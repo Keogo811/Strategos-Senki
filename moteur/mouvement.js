@@ -13,6 +13,8 @@ function objectif(u, monde) {
   const o = u.ordre;
   if (o.cible != null) {
     const c = monde.trouver(o.cible);
+    // Cible cachée : on marche vers l'endroit où on l'a vue pour la dernière fois.
+    if (o.perdue && o.vue) return { x: o.vue[0], y: o.vue[1], dernier: true };
     // On ne court pas après des fuyards, sauf si l'ordre était de charger.
     return c && !c.perdue && (!c.fuite || o.type === "charger") ? { x: c.x, y: c.y, dernier: false } : null;
   }

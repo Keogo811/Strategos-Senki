@@ -264,11 +264,14 @@ export function creerRelief({ graine = 216, gouttes = 14000 } = {}) {
   };
   /** Altitude du point stocké le plus proche : moins fine, mais bien plus rapide. */
   const hauteurRapide = (x, y) => altitudes[borner(Math.round(y / PAS), 0, RANGS - 1) * COLS + borner(Math.round(x / PAS), 0, COLS - 1)];
+  const arbres = new Float32Array(altitudes.length);
+  for (let i = 0; i < arbres.length; i++) arbres[i] = foret((i % COLS) * PAS, Math.floor(i / COLS) * PAS);
+  const foretRapide = (x, y) => arbres[borner(Math.round(y / PAS), 0, RANGS - 1) * COLS + borner(Math.round(x / PAS), 0, COLS - 1)];
   const dansEau = (x, y) => Math.abs(distanceRiviere(x, y)) < DEMI_LIT;
 
   return {
     graine, largeur: LARGEUR, hauteur: HAUTEUR, pas: PAS, cols: COLS, rangs: RANGS,
     altitudes, distances, avances, cours, altitude, gradient, pente, distanceRiviere, dansEau,
-    gues, gue, profondeurEau, foret, hauteurRapide,
+    gues, gue, profondeurEau, foret, foretRapide, hauteurRapide,
   };
 }

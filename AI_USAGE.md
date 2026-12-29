@@ -8,3 +8,4 @@
 | 3 | tours simultanés, refus expliqués au tour suivant, format à décider en jouant | tout le code : tour, film, déploiement, adversaire d'essai, tests |
 | 4 | pas de points de vie, pas de super-pouvoirs, peur comme moteur | tout le code : combat, chiffres d'équilibrage, tests, dessin du combat |
 | 5 | relief « plus réaliste, pas plus compliqué » | tout le code : pente, bois, gués, visibilité, tests |
+| 5.1 | retours de jeu : lisibilité, couleurs, sons, rotation, brouillard, menu Io ou Ia, modes de difficulté | tout le code : interface, icônes, sons fabriqués, vision, tests |

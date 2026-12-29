@@ -1,14 +1,16 @@
 // La souris et le clavier. Mêmes gestes que Lines of Battle :
 // gauche pour choisir, droit pour ordonner, droit glissé pour tracer.
 import { angleCourt, simplifier, toucheUnite } from "../moteur/geometrie.js";
-import { dessinerFantome, fantomeEn, COULEURS_ORDRE } from "./dessin-unites.js";
+import { dessinerFantome, fantomeEn, placeEnseigne } from "./dessin-unites.js";
+import { ORDRES } from "./textes.js";
 
 const TOUCHES = { 1: "marcher", 2: "charger", 3: "tenir", 4: "harceler", 5: "replier" };
 const SEUIL = 6; // pixels : en dessous, c'est un clic
 
 export class Commandes {
-  constructor(toile, vue, partie, { changer }) {
-    Object.assign(this, { toile, vue, partie, changer });
+  constructor(toile, vue, partie, { changer, signaler = () => {} }) {
+    Object.assign(this, { toile, vue, partie, changer, signaler });
+    this.actif = true;
     this.souris = null;   // [x, y] à l'écran
     this.geste = null;
     this.touches = new Set();
@@ -17,9 +19,13 @@ export class Commandes {
 
   sousLaSouris(ex, ey) {
     const [x, y] = this.vue.versCarte(ex, ey);
-    const marge = 5 / this.vue.zoom;
-    return this.partie.etat.unites
-      .filter((u) => !u.perdue && toucheUnite(u, x, y, marge) && this.partie.visible?.(u) !== false)
+    const marge = 6 / this.vue.zoom;
+    const unites = this.partie.etat.unites.filter((u) => !u.perdue && this.partie.visible(u));
+    // L'enseigne se clique aussi : c'est une cible bien plus facile que la troupe.
+    const enseigne = unites.find((u) => { const [a, b] = placeEnseigne(this.vue, u); return (a - ex) ** 2 + (b - ey) ** 2 < 19 ** 2; });
+    if (enseigne) return enseigne;
+    return unites
+      .filter((u) => toucheUnite(u, x, y, marge))
       .sort((a, b) => (a.x - x) ** 2 + (a.y - y) ** 2 - (b.x - x) ** 2 - (b.y - y) ** 2)[0] ?? null;
   }
 
@@ -34,19 +40,20 @@ export class Commandes {
     t.addEventListener("wheel", (e) => {
       e.preventDefault();
       const d = e.deltaY * (e.deltaMode === 1 ? 32 : 1);
+      if (!this.actif) return;
       this.vue.zoomer(Math.exp(-Math.max(-240, Math.min(240, d)) * 0.0014), e.clientX, e.clientY);
       this.changer();
     }, { passive: false });
     addEventListener("keydown", (e) => this.clavier(e));
-    addEventListener("keyup", (e) => { this.touches.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key); this.changer(); });
+    addEventListener("keyup", (e) => { this.touches.delete(e.code); this.touches.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key); this.changer(); });
     addEventListener("blur", () => this.touches.clear());
   }
 
   appuyer(e) {
-    if (this.geste) return;
+    if (this.geste || !this.actif) return;
     const p = [e.clientX, e.clientY];
     this.toile.setPointerCapture(e.pointerId);
-    if (e.button === 1) { e.preventDefault(); this.toile.classList.add("tire"); this.geste = { nom: "carte", bouton: 1, avant: p }; return; }
+    if (e.button === 1) { e.preventDefault(); this.toile.classList.add("tire"); this.geste = { nom: e.shiftKey ? "rotation" : "carte", bouton: 1, avant: p }; return; }
     if (this.partie.phase === "film") return;
     if (e.button === 0) this.geste = { nom: "cadre", bouton: 0, debut: p, fin: p, ajouter: e.shiftKey };
     if (e.button === 2 && this.partie.selection.size) {
@@ -62,6 +69,7 @@ export class Commandes {
     this.souris = p;
     const g = this.geste;
     if (g?.nom === "carte") { this.vue.deplacer(p[0] - g.avant[0], p[1] - g.avant[1]); g.avant = p; }
+    else if (g?.nom === "rotation") { this.vue.tourner((p[0] - g.avant[0]) * 0.006); g.avant = p; }
     else if (g) {
       g.fin = p;
       g.bouge ||= Math.abs(p[0] - g.debut[0]) + Math.abs(p[1] - g.debut[1]) > SEUIL;
@@ -77,8 +85,8 @@ export class Commandes {
     this.toile.classList.remove("tire");
     if (this.partie.phase !== "film") {
       if (g.nom === "cadre") this.choisir(g);
-      if (g.nom === "tourner" && g.bouge) this.tourner(g);
-      if (g.nom === "tracer") this.ordonner(g);
+      if (g.nom === "tourner" && g.bouge) { this.tourner(g); this.signaler("ordre"); }
+      if (g.nom === "tracer") { this.ordonner(g); this.signaler("ordre"); }
     }
     this.changer();
   }
@@ -89,6 +97,7 @@ export class Commandes {
     if (!g.bouge) {
       const u = this.sousLaSouris(...g.debut);
       if (!u || !partie.mienne(u)) return;
+      this.signaler("choisir");
       g.ajouter && partie.selection.has(u.id) ? partie.selection.delete(u.id) : partie.selection.add(u.id);
       return;
     }
@@ -98,6 +107,7 @@ export class Commandes {
       const [x, y] = vue.versEcran(u.x, u.y);
       if (partie.mienne(u) && !u.perdue && x >= x0 && x <= x1 && y >= y0 && y <= y1) partie.selection.add(u.id);
     }
+    if (partie.selection.size) this.signaler("choisir");
   }
 
   capVers(u, ecran) {
@@ -192,12 +202,14 @@ export class Commandes {
   }
 
   clavier(e) {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || !this.actif) return;
     const { partie, vue } = this;
     if (e.key.startsWith("Arrow")) { this.touches.add(e.key); e.preventDefault(); }
     else if (e.key === "+" || e.key === "=") vue.zoomer(1.2);
     else if (e.key === "-") vue.zoomer(1 / 1.2);
     // Position de la touche, pour que les chiffres marchent sans Maj sur un clavier AZERTY.
+    // Position des touches, pas leur lettre : A et E en AZERTY, Q et E en QWERTY.
+    else if (e.code === "KeyQ" || e.code === "KeyE") this.touches.add(e.code);
     else if (/^Digit[1-5]$/.test(e.code) || /^Numpad[1-5]$/.test(e.code)) partie.choisirType(TOUCHES[e.code.slice(-1)]);
     else if (e.key.toLowerCase() === "y") partie.effacer();
     else if (e.key.toLowerCase() === "v") this.touches.add("v");
@@ -218,9 +230,9 @@ export class Commandes {
       ctx.fillRect(x0, y0, x1 - x0, y1 - y0); ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
     } else if (g.nom === "tourner") {
       const [u] = partie.choisies;
-      dessinerFantome(ctx, vue, { ...u, cap: this.capVers(u, g.fin) }, COULEURS_ORDRE.marcher);
+      if (u) dessinerFantome(ctx, vue, { ...u, cap: this.capVers(u, g.fin) }, ORDRES.marcher.couleur);
     } else if (g.nom === "tracer") {
-      const couleur = COULEURS_ORDRE[this.typeAvecChemin], unites = partie.choisies;
+      const couleur = ORDRES[this.typeAvecChemin].couleur, unites = partie.choisies;
       ctx.strokeStyle = couleur; ctx.lineWidth = 2.5; ctx.lineCap = ctx.lineJoin = "round";
       ctx.beginPath();
       if (unites.length === 1) ctx.moveTo(...vue.versEcran(unites[0].x, unites[0].y));
@@ -229,5 +241,17 @@ export class Commandes {
       if (unites.length > 1) for (const r of this.repartir(unites, g.points)) dessinerFantome(ctx, vue, fantomeEn(r.u, r.x, r.y, r.cap), couleur);
     }
     ctx.restore();
+  }
+
+  /** Ce que ferait un clic ici : affiché à côté du pointeur. */
+  get apercu() {
+    if (!this.souris || this.geste || !this.actif || this.partie.phase === "film") return null;
+    const u = this.sousLaSouris(...this.souris), { partie } = this;
+    const choix = partie.selection.size > 0, plan = partie.phase === "plan";
+    const type = ORDRES[this.typeAvecChemin];
+    if (u && partie.mienne(u)) return { sur: u, texte: partie.selection.has(u.id) ? (plan ? "Clic droit glissé : la tourner" : null) : choix && plan ? "Clic droit : la suivre" : null };
+    if (u) return { sur: u, texte: choix && plan ? `Clic droit : ${{ marcher: "avancer sur lui", charger: "l'attaquer", harceler: "le cribler de javelots", replier: "reculer devant lui" }[this.typeAvecChemin]}` : null, couleur: type.couleur };
+    if (!choix) return { sol: true };
+    return { sol: true, texte: plan ? `Clic droit : ${type.nom.toLowerCase()} ici` : "Clic droit : placer ici", couleur: plan ? type.couleur : null };
   }
 }

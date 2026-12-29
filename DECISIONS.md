@@ -19,6 +19,13 @@ Format : choix, alternative, raison.
 | 29/12/2026 | Un ordre inachevé continue au tour suivant | un ordre par tour, comme le modèle | évite de retracer chaque chemin | Claude |
 | 29/12/2026 | Tous les ennemis restent affichés ; V montre ce que mes hommes voient | brouillard de guerre | la règle reste à choisir par Keogo, le calcul est prêt | Claude |
 | 29/12/2026 | Petit bois placé pour équilibrer la carte | milieu de la vallée | deux Ia d'essai : 76 victoires d'Io et 41 d'Ia sur 120 ; très sensible à quelques mètres | Claude |
+| 29/12/2026 | Trois modes : facile voit tout, normal voit ce que voient ses troupes, réaliste à définir | un seul mode | remplace la décision précédente sur le brouillard | Keogo |
+| 29/12/2026 | Menu d'accueil avec un choix entre Io et Ia, sans effet pour l'instant | pas de menu | voulu ainsi, à développer | Keogo |
+| 29/12/2026 | Ia subit le même brouillard que le joueur | Ia voit tout | une adversaire qui triche ne s'apprend pas | Claude |
+| 29/12/2026 | Une cible perdue de vue est cherchée à sa dernière position connue | la suivre quand même | sinon l'ordre trahirait ce que le joueur ne voit pas | Claude |
+| 29/12/2026 | « Marcher » s'affiche « Avancer » ; « Charger » porte la mention « l'attaque » | renommer Charger en Attaquer | Keogo ne savait pas quel ordre attaquait | Claude |
+| 29/12/2026 | Quand la carte tourne, elle est repeinte pour garder la lumière en haut à gauche | lumière fixe au sol | éclairé par en bas, l'œil inverse creux et bosses | Claude |
+| 29/12/2026 | Sons fabriqués dans le navigateur | fichiers audio | aucun droit à gérer, rien à télécharger | Claude |
 
 Encore ouvert : un ou deux ordres normaux par unité et par tour (un seul noté pour
-l'instant), nombre et durée des tours, brouillard de guerre.
+l'instant), nombre et durée des tours (à redemander), contenu du mode réaliste.

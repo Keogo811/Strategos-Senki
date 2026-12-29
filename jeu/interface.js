@@ -1,0 +1,172 @@
+// Le poste de commandement : tout ce qui est écrit autour de la carte. Lit la partie, ne la change pas.
+import { TYPES } from "../moteur/unites.js";
+import { CAMPS } from "./dessin-unites.js";
+import { svgIcone } from "./icones.js";
+import { BON, COURAGE, ORDRES, RANGS, SOUFFLE, resume, teinte } from "./textes.js";
+
+const $ = (id) => document.getElementById(id);
+const ecrire = (el, texte) => { if (el.textContent !== texte) el.textContent = texte; };
+const style = (el, cle, v) => { if (el.style.getPropertyValue(cle) !== v) el.style.setProperty(cle, v); };
+
+export function construire(partie, noms, { choisir, ordonner, montrer, centrer }) {
+  $("armee").style.setProperty("--couleur-camp", CAMPS[partie.camp].plaque);
+  $("titre-armee").textContent = `L'armée d'${noms[partie.camp]}`;
+  $("troupes").replaceChildren(...partie.etat.unites.filter((u) => partie.mienne(u)).map((u) => {
+    const li = document.createElement("li"), b = document.createElement("button");
+    b.className = `troupe ${u.type}`;
+    b.dataset.id = u.id;
+    b.innerHTML = `<span class="jauge"><i></i></span><span class="blason">${svgIcone(u.type)}</span><span><b></b><span class="mot"></span></span><span class="consigne vide"></span>`;
+    b.querySelector("b").textContent = u.nom;
+    b.addEventListener("click", (e) => { b.blur(); choisir(u, e.shiftKey); });
+    b.addEventListener("dblclick", () => centrer(u.x, u.y));
+    li.append(b);
+    return li;
+  }));
+  $("ordres").replaceChildren(...Object.entries(ORDRES).map(([type, o], i) => {
+    const b = document.createElement("button");
+    b.dataset.type = type;
+    b.style.setProperty("--couleur-ordre", o.couleur);
+    b.innerHTML = `<kbd>${i + 1}</kbd><span class="rond">${svgIcone(type)}</span><b>${o.nom}</b><small>${o.resume}</small>`;
+    b.addEventListener("click", () => { b.blur(); ordonner(type); });
+    for (const [evt, t] of [["pointerenter", type], ["focus", type], ["pointerleave", null], ["blur", null]]) b.addEventListener(evt, () => montrer(t));
+    return b;
+  }));
+}
+
+export function montrerOrdre(type) {
+  const f = $("fiche-ordre");
+  f.hidden = !type;
+  if (!type) return;
+  const o = ORDRES[type];
+  f.style.setProperty("--couleur-ordre", o.couleur);
+  f.querySelector("h3").textContent = `${o.nom} : ${o.resume}`;
+  f.querySelector(".effet").textContent = o.effet;
+  f.querySelector(".pour").innerHTML = `<b>Pour</b> ${o.pour}`;
+  f.querySelector(".prix").innerHTML = `<b>Mais</b> ${o.prix}`;
+}
+
+function troupes(partie, poses) {
+  for (const b of $("troupes").querySelectorAll(".troupe")) {
+    const u = poses.find((v) => v.id === b.dataset.id);
+    const r = u.perdue ? { texte: "a quitté la bataille", valeur: 0 } : resume(u);
+    b.classList.toggle("fuite", Boolean(u.fuite));
+    b.classList.toggle("perdue", Boolean(u.perdue));
+    b.setAttribute("aria-pressed", String(partie.selection.has(u.id)));
+    ecrire(b.querySelector(".mot"), r.texte);
+    style(b, "--teinte", teinte(r.valeur));
+    style(b, "--valeur", `${Math.round((u.fuite || u.perdue ? 0 : u.moral) * 100)}%`);
+    const o = !u.fuite && !u.perdue && partie.phase === "plan" ? partie.ordreDe(partie.unite(u.id)) : null;
+    const c = b.querySelector(".consigne"), type = o?.type ?? "";
+    if (c.dataset.type !== type) {
+      c.dataset.type = type;
+      c.innerHTML = type ? svgIcone(type) : "";
+      c.className = `consigne${type ? "" : " vide"}`;
+      c.title = type ? ORDRES[type].nom : "Sans ordre";
+      if (type) c.style.setProperty("--couleur-ordre", ORDRES[type].couleur);
+    }
+    c.hidden = partie.phase !== "plan" || u.fuite || u.perdue;
+  }
+}
+
+function fiche(partie, poses) {
+  const choisies = poses.filter((u) => partie.selection.has(u.id) && !u.perdue), f = $("fiche");
+  f.hidden = !choisies.length;
+  if (!choisies.length) return;
+  const moyenne = (cle) => choisies.reduce((s, u) => s + u[cle], 0) / choisies.length;
+  const somme = (cle) => choisies.reduce((s, u) => s + u[cle], 0);
+  const seul = choisies.length === 1 ? choisies[0] : null;
+  ecrire(f.querySelector("h3"), seul ? seul.nom : `${choisies.length} troupes`);
+  const javelots = seul && TYPES[seul.type].javelots ? `, ${seul.javelots ? `${seul.javelots} volées de javelots` : "plus de javelots"}` : "";
+  ecrire(f.querySelector(".effectif"), `${somme("effectif")} hommes sur ${somme("initial")}${javelots}`);
+  const souffle = 1 - moyenne("fatigue");
+  const lignes = [[moyenne("moral"), COURAGE], [moyenne("cohesion"), RANGS], [souffle, SOUFFLE]];
+  f.querySelectorAll("dd").forEach((dd, i) => {
+    const [v, dire] = lignes[i];
+    style(dd, "--teinte", teinte(v)); style(dd, "--valeur", `${Math.round(v * 100)}%`);
+    ecrire(dd.querySelector("span"), dire(v));
+  });
+}
+
+/** Une seule phrase : quoi faire maintenant. */
+function conseil(partie) {
+  const n = partie.selection.size;
+  if (partie.etat.fin && partie.phase === "plan") return "";
+  if (partie.phase === "deploiement") return n ? "<b>Clic droit</b> : placer ici. <b>Clic droit glissé</b> : aligner." : "Place ton armée. <b>Clique</b> sur une troupe, ou entoure-en plusieurs.";
+  if (partie.phase === "film") return "";
+  if (!n) {
+    const libres = partie.etat.unites.filter((u) => partie.mienne(u) && !u.fuite && !u.perdue && !partie.ordreDe(u)).length;
+    return libres ? `<b>${libres} troupe${libres > 1 ? "s" : ""} sans ordre.</b> Clique sur une troupe pour la commander.` : "Tous tes ordres sont donnés. <b>Lance le tour.</b>";
+  }
+  if (partie.type === "charger") return "<b>Clic droit sur un ennemi</b> pour l'attaquer.";
+  if (partie.type === "harceler") return "<b>Clic droit sur un ennemi</b> pour le cribler de javelots.";
+  if (partie.type === "tenir") return "La troupe tient sa position.";
+  return "<b>Clic droit</b> : y aller. <b>Clic droit glissé</b> : dessiner le chemin.";
+}
+
+function nouvelles(partie, noms, centrer) {
+  const { film, etat, phase, camp } = partie, boite = $("nouvelles");
+  const faits = !film || phase === "deploiement" ? [] : film.nouvelles.filter((e) => e.type !== "choc" && (phase === "plan" || e.t <= film.t));
+  const rapports = phase === "plan" ? etat.rapports.filter((r) => r.camp === camp) : [];
+  const liste = phase === "film" ? faits.slice(-5) : faits;
+  boite.hidden = !liste.length && !rapports.length;
+  const cle = `${etat.tour}|${phase}|${rapports.length}|${liste.length}|${liste[0]?.t}|${liste.at(-1)?.t}`;
+  if (boite.dataset.cle === cle) return;
+  boite.dataset.cle = cle;
+  boite.querySelector("h2").textContent = `Tour ${etat.tour}`;
+  boite.querySelector("ol").replaceChildren(
+    ...rapports.map((r) => {
+      const li = document.createElement("li");
+      li.innerHTML = '<div class="rapport"><span class="pastille">!</span><span></span></div>';
+      li.querySelector("span:last-child").textContent = `Ordre ignoré. ${r.texte}`;
+      return li;
+    }),
+    ...liste.map((e) => {
+      const li = document.createElement("li"), b = document.createElement("button");
+      if (BON.has(e.type) === (e.camp === camp)) b.className = "bon";
+      b.innerHTML = `<span class="pastille">${svgIcone(e.type === "javelots" ? "harceler" : e.type)}</span><span></span>`;
+      b.lastChild.textContent = `${noms[e.camp]} : ${e.texte.charAt(0).toLowerCase()}${e.texte.slice(1)}.`;
+      b.title = "Montrer sur la carte";
+      b.addEventListener("click", () => { b.blur(); centrer(e.x, e.y); });
+      li.append(b);
+      return li;
+    }),
+  );
+  if (phase === "film") boite.scrollTop = boite.scrollHeight;
+}
+
+function fin(partie, noms) {
+  const { etat, phase } = partie, montrer = Boolean(etat.fin) && phase === "plan";
+  $("fin").hidden = !montrer;
+  if (!montrer) return false;
+  const pertes = (c) => etat.unites.filter((u) => u.camp === c).reduce((s, u) => s + u.initial - u.effectif, 0);
+  const autre = partie.camp === "io" ? "ia" : "io";
+  ecrire($("fin").querySelector("h2"), etat.fin.vainqueur === partie.camp ? `L'armée d'${noms[autre]} s'est rompue` : etat.fin.vainqueur ? "Ton armée s'est rompue" : "Les deux armées se sont rompues");
+  ecrire($("fin").querySelector("p"), `En ${etat.fin.tour} tours, tu as perdu ${pertes(partie.camp)} hommes, et ${noms[autre]} ${pertes(autre)}.`);
+  return true;
+}
+
+export function mettreAJour(partie, noms, poses, { vue, sons, centrer }) {
+  const { phase, etat, film } = partie, plan = phase === "plan", enFilm = phase === "film";
+  const finie = fin(partie, noms);
+  troupes(partie, poses);
+  fiche(partie, poses);
+  nouvelles(partie, noms, centrer);
+  const c = conseil(partie);
+  $("conseil").hidden = !c;
+  if ($("conseil").dataset.texte !== c) { $("conseil").dataset.texte = c; $("conseil").innerHTML = c; }
+  $("ordres").hidden = !plan || finie;
+  if (!plan) $("fiche-ordre").hidden = true;
+  for (const b of $("ordres").children) b.setAttribute("aria-pressed", String(b.dataset.type === partie.type));
+  $("film").hidden = !enFilm;
+  $("lancer").hidden = enFilm || finie;
+  ecrire($("lancer"), plan ? `Lancer le tour ${etat.tour + 1}` : "Commencer la bataille");
+  $("revoir").hidden = !plan || !film;
+  if (enFilm) {
+    ecrire($("pause"), partie.pause ? "Reprendre" : "Pause");
+    ecrire($("vitesse"), `Vitesse × ${partie.rythme}`);
+    $("moment").value = film.t / partie.dureeFilm;
+  }
+  $("boussole").firstElementChild.style.transform = `rotate(${vue.angle}rad)`;
+  const son = sons.muet ? "muet" : "son";
+  if ($("son").dataset.etat !== son) { $("son").dataset.etat = son; $("son").innerHTML = svgIcone(son); }
+}

@@ -22,6 +22,9 @@ export const REGLES = {
 /** « Première ligne lourde » devient « La première ligne lourde ». */
 export const sujet = (u) => `La ${u.nom.charAt(0).toLowerCase()}${u.nom.slice(1)}`;
 
+/** Un fait marquant : quand, où, à qui. L'affichage en fait un signe, un son et une nouvelle. */
+const noter = (tour, u, type, texte) => tour.evenements.push({ t: tour.t, camp: u.camp, id: u.id, type, texte, x: u.x, y: u.y });
+
 export const active = (u) => !u.perdue && !u.fuite;
 
 export function preparer(u, etat) {
@@ -93,7 +96,7 @@ export function force(u, largeur, cote, monde, contre) {
 /** Le premier contact, quand quelqu'un arrive en courant. Renvoie l'effet, à appliquer ensuite. */
 function choquer(attaquant, defenseur, dx, dy, cote) {
   const elan = attaquant.vitesse * Math.cos(Math.atan2(dy, dx) - attaquant.cap);
-  if (elan < 1.5) return () => {};
+  if (elan < 1.5) return null;
   let brise = false;
   let impact = Math.min(1.5, elan / 2.3) * TYPES[attaquant.type].masse * attaquant.cohesion;
   if (TYPES[attaquant.type].montee && defenseur.type === "lourde" && cote === "front" && defenseur.cohesion > 0.5) {
@@ -102,11 +105,12 @@ function choquer(attaquant, defenseur, dx, dy, cote) {
     brise = true;
   }
   const surprise = { front: 1, flanc: 1.8, dos: 2.6 }[cote];
-  return () => {
+  const effet = () => {
     baisser(defenseur, "cohesion", 0.11 * impact * surprise);
     baisser(defenseur, "moral", 0.07 * impact * surprise);
     if (brise) { baisser(attaquant, "cohesion", 0.3); baisser(attaquant, "moral", 0.12); }
   };
+  return { effet, brise };
 }
 
 function poursuivre(etat, chasseur, fuyard, dx, dy, dt, tour) {
@@ -133,7 +137,16 @@ export function melees(etat, contacts, dt, monde, tour) {
     let p = etat.pouls.get(cle);
     if (!p) {
       // Les deux chocs se calculent avant de s'appliquer : personne ne frappe le premier.
-      for (const effet of [choquer(a, b, dx, dy, cb), choquer(b, a, -dx, -dy, ca)]) effet();
+      const chocs = [[a, b, cb, choquer(a, b, dx, dy, cb)], [b, a, ca, choquer(b, a, -dx, -dy, ca)]];
+      for (const [, , , c] of chocs) c?.effet();
+      // Deux lignes qui se cognent de nouveau après un pas de recul, ce n'est pas une nouvelle.
+      if (tour.t - (etat.contacts.get(cle) ?? -Infinity) > 25) {
+        for (const [qui, sur, cote, c] of chocs) {
+          if (cote !== "front") noter(tour, sur, "flanc", `${sujet(sur)} est prise ${cote === "dos" ? "à revers" : "de flanc"}`);
+          else if (c?.brise) noter(tour, qui, "brisee", `${sujet(qui)} se brise sur les lances`);
+          else if (c) noter(tour, qui, "choc", `${sujet(qui)} charge de face`);
+        }
+      }
       p = { melee: true, reste: entre(etat, REGLES.melee), ea: 0.8 + 0.4 * tirer(etat), eb: 0.8 + 0.4 * tirer(etat) };
       etat.pouls.set(cle, p);
     }
@@ -177,6 +190,7 @@ export function melees(etat, contacts, dt, monde, tour) {
     a.x += dx * pousse; a.y += dy * pousse;
     b.x += dx * pousse; b.y += dy * pousse;
   }
+  for (const cle of vus) etat.contacts.set(cle, tour.t);
   for (const cle of etat.pouls.keys()) if (!vus.has(cle)) etat.pouls.delete(cle);
 }
 
@@ -207,7 +221,7 @@ export function tirs(etat, dt, monde, tour) {
       baisser(cible, "moral", 0.008 * decouvert * abri);
     });
     tour.lancers.push({ t: tour.t, de: u.id, vers: cible.id });
-    if (!u.javelots) tour.evenements.push({ t: tour.t, camp: u.camp, id: u.id, type: "javelots", texte: `${sujet(u)} n'a plus de javelots` });
+    if (!u.javelots) noter(tour, u, "javelots", `${sujet(u)} n'a plus de javelots`);
   }
   for (const effet of effets) effet();
 }
@@ -236,10 +250,10 @@ export function etats(etat, dt, tour) {
       u.calme = ennemi > 170 ? u.calme + dt : 0;
       if (sorti) {
         u.perdue = true;
-        tour.evenements.push({ t: tour.t, camp: u.camp, id: u.id, type: "perdue", texte: `${sujet(u)} quitte le champ de bataille` });
+        noter(tour, u, "perdue", `${sujet(u)} quitte le champ de bataille`);
       } else if (u.calme > REGLES.calmePourRallier && u.rallie < 1 && tirer(etat) < 0.02 * dt * (u.effectif / u.initial)) {
         Object.assign(u, { fuite: false, moral: 0.45, cohesion: 0.35, rallie: u.rallie + 1, ordre: null });
-        tour.evenements.push({ t: tour.t, camp: u.camp, id: u.id, type: "rallie", texte: `${sujet(u)} se reforme` });
+        noter(tour, u, "rallie", `${sujet(u)} se reforme`);
       }
       continue;
     }
@@ -252,11 +266,13 @@ export function etats(etat, dt, tour) {
   for (const u of paniques) {
     const cause = u.engage?.cote === "dos" ? ", prise à revers" : u.engage?.cote === "flanc" ? ", prise de flanc" : "";
     Object.assign(u, { fuite: true, ordre: null, calme: 0, demiTour: 0 });
-    tour.evenements.push({ t: tour.t, camp: u.camp, id: u.id, type: "fuite", texte: `${sujet(u)} s'enfuit${cause}` });
+    noter(tour, u, "fuite", `${sujet(u)} s'enfuit${cause}`);
     for (const v of etat.unites) {
       if (v === u || !active(v)) continue;
       if (v.camp === u.camp && distance(u, v) < REGLES.rayonContagion) baisser(v, "moral", REGLES.contagion * TYPES[u.type].poids);
-      if (v.engage?.contre === u.id) baisser(v, "moral", -0.06);
+      if (v.engage?.contre !== u.id) continue;
+      baisser(v, "moral", -0.06);
+      noter(tour, v, "percee", `${sujet(v)} enfonce l'ennemi`);
     }
   }
 }

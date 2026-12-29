@@ -6,7 +6,11 @@ export function planifierEssai(etat, camp) {
   const ordres = new Map();
   const actives = etat.unites.filter((u) => u.camp === camp && !u.fuite);
   const ennemis = etat.unites.filter((u) => u.camp !== camp && !u.fuite);
-  if (!ennemis.length) return ordres;
+  if (!ennemis.length) {
+    // Personne en vue : on avance droit devant, sans courir.
+    for (const u of actives) ordres.set(u.id, { type: "marcher", chemin: [[u.x + Math.cos(u.cap) * 140, u.y + Math.sin(u.cap) * 140]] });
+    return ordres;
+  }
   const proche = (u, liste) => liste.reduce((m, e) => (distance(u, e) < distance(u, m) ? e : m));
 
   for (const u of actives) {

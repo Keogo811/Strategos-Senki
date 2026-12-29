@@ -75,7 +75,10 @@ Encore ouvert (me poser la question le moment venu, pas tout d'un coup) :
 - Le format : nombre de tours et durée d'un tour. On joue d'abord UN tour, puis
   je décide.
 - Le style visuel précis.
-- Ce qu'on voit de l'ennemi : tout, ou seulement ce que mes hommes peuvent voir.
+- Ce que change le mode réaliste (facile : on voit tout ; normal : on voit ce que
+  voient mes troupes).
+- Ce que change le choix entre Io et Ia dans le menu. Pour l'instant : rien, à part
+  le nom et la couleur.
 
 
 ## 3. LES COMMANDES (modèle : Lines of Battle)

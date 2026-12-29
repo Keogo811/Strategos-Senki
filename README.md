@@ -24,8 +24,8 @@ Options dans l'adresse : `?graine=7` dessine une variante du même terrain,
 2. Donner les ordres au clic droit, puis « Lancer le tour ». Ia planifie en même temps.
 3. Regarder. On peut mettre en pause, ralentir, revenir en arrière et revoir le tour.
 
-Toutes les commandes sont dans le jeu, en haut à droite. V maintenu montre ce que voient
-tes hommes. Les deux armées sont encore des armées d'essai, identiques, et Ia est une
+Le bouton « Commandes » montre les gestes en images. A et E tournent la carte.
+En mode normal, on ne voit que ce que voient ses troupes, et Ia suit la même règle. Les deux armées sont encore des armées d'essai, identiques, et Ia est une
 adversaire provisoire qui avance tout droit.
 
 ## Où on en est
@@ -35,6 +35,7 @@ adversaire provisoire qui avance tout droit.
 - [x] Arc 3 : deux camps, un tour simultané, le film du combat
 - [x] Arc 4 : choc, cohésion, fatigue, moral et fuite
 - [x] Arc 5 : relief réel, gués, bois et visibilité
+- [x] Arc 5.1 : menu d'accueil, poste de commandement, sons, signes, rotation, brouillard
 - [ ] Arc 6 : les Grecs et les ordres conditionnels
 
 Le plan complet est dans [docs/contexte.md](docs/contexte.md).

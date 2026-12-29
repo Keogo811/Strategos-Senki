@@ -9,47 +9,86 @@
 <link rel="stylesheet" href="jeu/style.css">
 <script type="module" src="jeu/principal.js"></script>
 </head>
-<body>
-<canvas id="carte" aria-label="Carte du champ de bataille : une colline au nord-ouest, une crête au nord-est, une rivière au sud"></canvas>
-<h1>Strategos Senki</h1>
-<section id="unite" aria-live="polite" hidden><b></b><span></span></section>
-<p id="releve"><span class="altitude"></span><span class="pente"></span></p>
-<nav id="ordres" aria-label="Type d'ordre">
-  <button data-type="marcher"><kbd>1</kbd>Marcher</button>
-  <button data-type="charger"><kbd>2</kbd>Charger</button>
-  <button data-type="tenir"><kbd>3</kbd>Tenir</button>
-  <button data-type="harceler"><kbd>4</kbd>Harceler</button>
-  <button data-type="replier"><kbd>5</kbd>Se replier</button>
-</nav>
-<p id="consigne">Déploie ton armée à gauche de la ligne : choisis des unités, puis clic droit pour les placer.</p>
-<section id="film" hidden aria-label="Film du tour">
-  <button id="pause">Pause</button>
-  <input id="moment" type="range" min="0" max="1" step="0.001" value="0" aria-label="Moment du tour">
-  <button id="vitesse">Vitesse × 6</button>
-  <button id="passer">Passer</button>
-</section>
-<p id="annonce" role="status" hidden></p>
-<section id="fin" hidden><h2></h2><p></p><button id="recommencer">Nouvelle bataille</button></section>
-<section id="rapport" hidden><h2>Rapport du terrain</h2><ul></ul></section>
-<button id="revoir" hidden>Revoir le tour</button>
-<button id="lancer">Commencer la bataille</button>
-<details id="aide">
-  <summary>Commandes</summary>
-  <dl>
-    <dt>Clic gauche, ou cadre</dt><dd>choisir des unités (Maj pour ajouter)</dd>
-    <dt>Clic droit sur le sol</dt><dd>y aller tout droit</dd>
-    <dt>Clic droit glissé</dt><dd>tracer le chemin, ou une ligne pour plusieurs unités</dd>
-    <dt>Clic droit glissé depuis l'unité</dt><dd>la tourner sur place</dd>
-    <dt>Clic droit sur un ennemi</dt><dd>le prendre pour cible</dd>
-    <dt>Clic droit sur un allié</dt><dd>le suivre en colonne</dd>
-    <dt>1 à 5</dt><dd>type d'ordre</dd>
-    <dt>Y</dt><dd>effacer les ordres</dd>
-    <dt>V, maintenu</dt><dd>voir ce que voient tes hommes</dd>
-    <dt>Entrée</dt><dd>lancer le tour</dd>
-    <dt>Espace</dt><dd>pause pendant la bataille</dd>
-    <dt>Molette, molette enfoncée, flèches</dt><dd>zoom et déplacement</dd>
-  </dl>
-</details>
-<p id="attente" role="status">On dresse la carte…</p>
+<body class="accueil">
+<canvas id="carte" aria-label="Champ de bataille vu du ciel"></canvas>
+
+<main id="accueil">
+  <h1>Strategos<br>Senki</h1>
+  <p class="promesse">Tu donnes tes ordres. Puis tu regardes, sans pouvoir rien changer.</p>
+  <form id="choix">
+    <fieldset class="camp">
+      <legend>Qui es-tu ?</legend>
+      <label><input type="radio" name="joueur" value="Io" checked><span class="ecu io">ΙΩ</span><b>Io</b></label>
+      <label><input type="radio" name="joueur" value="Ia"><span class="ecu ia">ΙΑ</span><b>Ia</b></label>
+    </fieldset>
+    <fieldset class="difficulte">
+      <legend>Ce que tu vois</legend>
+      <label><input type="radio" name="difficulte" value="facile"><b>Facile</b><span>Toute la carte, tous les ennemis.</span></label>
+      <label><input type="radio" name="difficulte" value="normal" checked><b>Normal</b><span>Seulement ce que voient tes troupes.</span></label>
+      <label class="absent"><input type="radio" name="difficulte" value="realiste" disabled><b>Réaliste</b><span>Pas encore ouvert.</span></label>
+    </fieldset>
+    <div class="actions">
+      <button id="jouer" class="majeur" disabled>On dresse la carte…</button>
+      <button id="apprendre" type="button">Apprendre les commandes</button>
+    </div>
+  </form>
+</main>
+
+<div id="poste" hidden>
+  <aside id="armee">
+    <h2 id="titre-armee"></h2>
+    <ol id="troupes"></ol>
+    <section id="fiche" aria-live="polite" hidden>
+      <h3></h3>
+      <p class="effectif"></p>
+      <dl>
+        <div><dt>Courage</dt><dd><i></i><span></span></dd></div>
+        <div><dt>Rangs</dt><dd><i></i><span></span></dd></div>
+        <div><dt>Souffle</dt><dd><i></i><span></span></dd></div>
+      </dl>
+    </section>
+  </aside>
+
+  <aside id="droite">
+    <div id="outils">
+      <button id="tourner-gauche" title="Tourner la carte (A)" aria-label="Tourner la carte vers la gauche"></button>
+      <button id="boussole" title="Remettre le nord en haut" aria-label="Remettre le nord en haut"><span>N</span></button>
+      <button id="tourner-droite" title="Tourner la carte (E)" aria-label="Tourner la carte vers la droite"></button>
+      <button id="son" title="Couper ou remettre le son (M)" aria-label="Couper ou remettre le son"></button>
+      <button id="aide">Commandes</button>
+    </div>
+    <section id="nouvelles" hidden><h2></h2><ol></ol></section>
+  </aside>
+
+  <div id="bas">
+    <p id="conseil"></p>
+    <nav id="ordres" aria-label="Type d'ordre"></nav>
+    <section id="film" hidden aria-label="Film du tour">
+      <button id="pause">Pause</button>
+      <input id="moment" type="range" min="0" max="1" step="0.001" value="0" aria-label="Moment du tour">
+      <button id="vitesse"></button>
+      <button id="passer">Passer</button>
+    </section>
+  </div>
+  <div id="decision">
+    <button id="revoir" hidden>Revoir le tour</button>
+    <button id="lancer" class="majeur"></button>
+  </div>
+  <section id="fiche-ordre" hidden><h3></h3><p class="effet"></p><p class="pour"></p><p class="prix"></p></section>
+  <p id="bulle" hidden></p>
+  <section id="fin" hidden><h2></h2><p></p><button id="recommencer" class="majeur">Nouvelle bataille</button></section>
+</div>
+
+<dialog id="manuel">
+  <h2>Commander</h2>
+  <ol id="gestes"></ol>
+  <div id="cinq-ordres"></div>
+  <p class="touches"><kbd>A</kbd><kbd>E</kbd> tourner la carte <kbd>Entrée</kbd> lancer le tour <kbd>Espace</kbd> pause <kbd>Y</kbd> effacer un ordre <kbd>V</kbd> voir ce que voient tes troupes <kbd>M</kbd> son</p>
+  <footer>
+    <label>Volume <input id="volume" type="range" min="0" max="1" step="0.05"></label>
+    <button id="quitter" type="button">Revenir à l'accueil</button>
+    <button id="fermer" type="button" class="majeur">Compris</button>
+  </footer>
+</dialog>
 </body>
 </html>

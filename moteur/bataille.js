@@ -5,13 +5,14 @@ import { bouger, separer } from "./mouvement.js";
 import { active, etats, melees, preparer, sujet, tirs } from "./combat.js";
 import { TYPES } from "./unites.js";
 import { LARGEUR, HAUTEUR } from "./relief.js";
+import { ennemisVisibles } from "./vision.js";
 import { creerEffets } from "./terrain.js";
 
 export const PAS_TEMPS = 0.5;       // secondes
 export const DUREE_TOUR = 120;      // secondes simulées ; à fixer après l'arc 3
 
-export function creerBataille({ relief, unites, dureeTour = DUREE_TOUR, graine = 1 }) {
-  const etat = { relief, unites, dureeTour, tour: 0, temps: 0, rapports: [], grain: graine >>> 0, pouls: new Map(), fin: null };
+export function creerBataille({ relief, unites, dureeTour = DUREE_TOUR, graine = 1, brouillard = false }) {
+  const etat = { relief, unites, dureeTour, brouillard, tour: 0, temps: 0, rapports: [], grain: graine >>> 0, pouls: new Map(), contacts: new Map(), fin: null };
   for (const u of unites) preparer(u, etat);
   return etat;
 }
@@ -26,6 +27,18 @@ function part(etat, camp) {
     if (active(u)) reste += TYPES[u.type].poids;
   }
   return total ? reste / total : 0;
+}
+
+/** Chaque troupe apprend si sa cible est encore en vue, et retient où elle était. */
+function suivreCibles(etat, monde) {
+  const vus = {};
+  for (const u of etat.unites) {
+    const o = u.ordre, c = o?.cible != null ? monde.trouver(o.cible) : null;
+    if (!c) continue;
+    vus[u.camp] ??= ennemisVisibles(etat.unites, u.camp, monde, etat.brouillard);
+    o.perdue = !vus[u.camp].has(c.id);
+    if (!o.perdue) o.vue = [c.x, c.y];
+  }
 }
 
 function creerMonde(etat) {
@@ -68,8 +81,11 @@ export function jouerTour(etat, ordres = new Map()) {
     u.ordre = motif ? null : copierOrdre(ordres.get(u.id));
   }
   const images = [etat.unites.map(pose)];
+  etat.contacts.clear();
+  for (const cle of etat.pouls.keys()) etat.contacts.set(cle, 0);
   const tour = { t: 0, evenements: [], morts: [], lancers: [] };
   for (let t = 0; t < etat.dureeTour; t += PAS_TEMPS) {
+    if (t % 4 === 0) suivreCibles(etat, monde);
     for (const u of etat.unites) bouger(u, PAS_TEMPS, monde);
     tour.t = t + PAS_TEMPS;
     melees(etat, separer(etat.unites, PAS_TEMPS), PAS_TEMPS, monde, tour);

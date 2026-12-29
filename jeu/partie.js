@@ -1,6 +1,7 @@
 // L'état de l'interface : ce qui est sélectionné, les ordres en préparation, le film en cours.
 import { jouerTour, projeter } from "../moteur/bataille.js";
 import { creerEffets } from "../moteur/terrain.js";
+import { ennemisVisibles, grilleVisible } from "../moteur/vision.js";
 import { ZONES } from "../moteur/armees.js";
 import { angleCourt, borner } from "../moteur/geometrie.js";
 
@@ -29,7 +30,8 @@ export class Partie {
 
   donner(u, ordre) {
     if (this.phase === "deploiement") return this.placer(u, ordre);
-    this.brouillons.set(u.id, ordre && { etape: 0, ...ordre });
+    const cible = ordre?.cible != null && this.unite(ordre.cible);
+    this.brouillons.set(u.id, ordre && { etape: 0, ...ordre, ...(cible && !ordre.vue && { vue: [cible.x, cible.y] }) });
     this.projections.delete(u.id);
   }
 
@@ -44,20 +46,32 @@ export class Partie {
       u.x = px; u.y = py;
     }
     if (ordre.cap != null) u.cap = ordre.cap;
+    this.oublierVue();
   }
 
-  /** Ce que voient mes hommes, en ce moment : une grille de 0 et de 1. */
-  regard(pas = 16) {
-    const { relief } = this.etat;
-    const mes = this.poses().filter((u) => this.mienne(u) && !u.fuite && !u.perdue);
-    const cols = Math.ceil(relief.largeur / pas), rangs = Math.ceil(relief.hauteur / pas);
-    const vu = new Uint8Array(cols * rangs);
-    for (let r = 0; r < rangs; r++) for (let c = 0; c < cols; c++) {
-      const x = (c + 0.5) * pas, y = (r + 0.5) * pas;
-      vu[r * cols + c] = mes.some((u) => this.effets.voitPoint(u.x, u.y, x, y, u.type === "cavalerie" ? 2.4 : 1.7)) ? 1 : 0;
-    }
-    return { vu, cols, rangs, pas, visible: (v) => mes.some((u) => this.effets.voit(u, v)) };
+  /** Ce que voient mes troupes maintenant : les ennemis, et l'ombre du terrain. */
+  vus() {
+    if (this.phase !== "film") return (this.vusPlan ??= ennemisVisibles(this.etat.unites, this.camp, this.effets, this.etat.brouillard));
+    return this.vusA(this.film.t);
   }
+
+  /** Pendant le film, la vue est refaite toutes les deux secondes de bataille. */
+  vusA(t) {
+    const k = Math.min(this.film.images.length - 1, Math.floor(t / 2) * Math.round(2 / this.film.pas));
+    if (!this.film.vus.has(k)) this.film.vus.set(k, ennemisVisibles(this.imageComplete(k), this.camp, this.effets, this.etat.brouillard));
+    return this.film.vus.get(k);
+  }
+
+  ombre() {
+    if (this.phase !== "film") return (this.ombrePlan ??= grilleVisible(this.etat.unites, this.camp, this.effets, this.etat.relief));
+    const k = Math.min(this.film.images.length - 1, Math.floor(this.film.t / 4) * Math.round(4 / this.film.pas));
+    if (!this.film.ombres.has(k)) this.film.ombres.set(k, grilleVisible(this.imageComplete(k), this.camp, this.effets, this.etat.relief));
+    return this.film.ombres.get(k);
+  }
+
+  imageComplete(k) { return this.etat.unites.map((u, n) => ({ ...u, ...this.film.images[k][n] })); }
+  visible(u) { return this.mienne(u) || this.vus().has(u.id); }
+  oublierVue() { this.vusPlan = this.ombrePlan = null; }
 
   effacer() { for (const u of this.choisies) this.donner(u, null); }
 
@@ -84,7 +98,10 @@ export class Partie {
     if (this.film) this.morts.push(...this.film.morts);
     // Ia décide sans voir les ordres d'Io : elle ne reçoit que l'état du terrain.
     const ordres = new Map([...this.planifierIa(this.etat), ...this.brouillons]);
-    this.film = { ...jouerTour(this.etat, ordres), t: 0 };
+    this.film = { ...jouerTour(this.etat, ordres), t: 0, vus: new Map(), ombres: new Map() };
+    this.oublierVue();
+    // On n'apprend que ce qui arrive à ses troupes, ou à des ennemis en vue.
+    this.film.nouvelles = this.film.evenements.filter((e) => e.camp === this.camp || this.vusA(e.t).has(e.id));
     this.brouillons.clear();
     this.projections.clear();
     this.pause = false;

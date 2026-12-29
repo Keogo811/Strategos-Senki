@@ -63,7 +63,7 @@ export function creerEffets(relief) {
     for (let i = 1; i <= n; i++) {
       const k = i / (n + 1), x = x0 + dx * k, y = y0 + dy * k;
       if (relief.hauteurRapide(x, y) > h0 + (h1 - h0) * k) return false;
-      if (relief.foret(x, y) > 0.5 && (arbres += 10) > 35) return false;
+      if ((relief.foretRapide ?? relief.foret)(x, y) > 0.5 && (arbres += 10) > 35) return false;
     }
     return true;
   }

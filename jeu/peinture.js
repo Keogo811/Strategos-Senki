@@ -4,10 +4,16 @@ import { DEMI_LIT } from "../moteur/relief.js";
 
 export const FINESSE = 1.25; // pixels par mètre
 
-// La lumière vient du nord-ouest, comme sur les cartes anciennes :
-// avec une lumière du sud, l'œil inverse les creux et les bosses.
-const LUMIERE = normaliser([-0.62, -0.55, 0.62]);
-const APPOINT = normaliser([-0.9, 0.3, 0.7]);
+// La lumière vient toujours du haut à gauche de l'ÉCRAN, comme sur les cartes anciennes :
+// éclairé par en bas, l'œil inverse les creux et les bosses. Quand la carte tourne,
+// on la repeint donc avec une lumière tournée d'autant.
+let LUMIERE, APPOINT;
+function eclairer(angle) {
+  const c = Math.cos(angle), s = Math.sin(angle);
+  const tourner = ([x, y, z]) => normaliser([x * c + y * s, -x * s + y * c, z]);
+  LUMIERE = tourner([-0.62, -0.55, 0.62]);
+  APPOINT = tourner([-0.9, 0.3, 0.7]);
+}
 const EXAGERATION = 3.6; // pour l'ombrage seulement, pas pour les calculs du jeu
 
 const PRE = [104, 116, 66];
@@ -39,7 +45,7 @@ function ombresPortees({ altitudes: h, cols, rangs, pas }) {
     let ombre = 0;
     for (let k = 2; k < 60; k++) {
       const x = Math.round(c + dx * k), y = Math.round(r + dy * k);
-      if (x < 0 || y < 0) break;
+      if (x < 0 || y < 0 || x >= cols || y >= rangs) break;
       const depasse = h[y * cols + x] - h[r * cols + c] - k * pas * 0.2;
       if (depasse > 0) ombre = Math.max(ombre, Math.min(1, depasse / 7));
     }
@@ -73,7 +79,9 @@ function lireGrille(g, cols, rangs, x, y) {
   return (g[i] * (1 - u) + g[i + 1] * u) * (1 - v) + (g[i + cols] * (1 - u) + g[i + cols + 1] * u) * v;
 }
 
-export function peindreRelief(relief) {
+/** Peint la carte pour une vue tournée de `angle`. Marche dans un fil séparé, sans page. */
+export function peindreRelief(relief, angle = 0) {
+  eclairer(angle);
   const L = Math.round(relief.largeur * FINESSE), H = Math.round(relief.hauteur * FINESSE);
   const { cols, rangs, pas, graine } = relief;
   const h = new Float32Array(L * H);
@@ -93,8 +101,7 @@ export function peindreRelief(relief) {
   const grain = new Float32Array(L * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < L; x++) grain[y * L + x] = hasardCase(x >> 1, y >> 1, graine + 5);
 
-  const toile = document.createElement("canvas");
-  toile.width = L; toile.height = H;
+  const toile = new OffscreenCanvas(L, H);
   const ctx = toile.getContext("2d");
   const image = ctx.createImageData(L, H);
   const px = image.data;
@@ -184,12 +191,14 @@ export function peindreRelief(relief) {
     px[o + 3] = 255 * passage(-1.5, 2, dechire);
   }
   ctx.putImageData(image, 0, 0);
-  planterArbres(ctx, relief);
+  planterArbres(ctx, relief, angle);
   return toile;
 }
 
 /** Des arbres vus d'en haut : une ombre, un houppier, une touche de lumière. */
-function planterArbres(ctx, relief) {
+function planterArbres(ctx, relief, angle) {
+  const ca = Math.cos(angle), sa = Math.sin(angle);
+  const ox = 0.75 * ca + 0.65 * sa, oy = -0.75 * sa + 0.65 * ca; // l'ombre, elle aussi, suit l'écran
   const ecart = 9, arbres = [];
   for (let r = 0; r * ecart < relief.hauteur; r++) for (let c = 0; c * ecart < relief.largeur; c++) {
     const a = hasardCase(c, r, relief.graine + 141), b = hasardCase(c, r, relief.graine + 142), k = hasardCase(c, r, relief.graine + 143);
@@ -198,14 +207,27 @@ function planterArbres(ctx, relief) {
   }
   const teintes = ["#47532b", "#3d4a28", "#535c30", "#4a4f2a"];
   ctx.fillStyle = "rgba(20,18,16,.38)";
-  for (const [x, y, t] of arbres) { ctx.beginPath(); ctx.arc(x + t * 0.75, y + t * 0.65, t, 0, 7); ctx.fill(); }
+  for (const [x, y, t] of arbres) { ctx.beginPath(); ctx.arc(x + t * ox, y + t * oy, t, 0, 7); ctx.fill(); }
   for (const [x, y, t, k] of arbres) {
     ctx.fillStyle = teintes[Math.floor(k * 4)];
     ctx.beginPath(); ctx.arc(x, y, t, 0, 7); ctx.fill();
     ctx.fillStyle = "rgba(156,156,86,.42)";
     for (let i = 0; i < 4; i++) {
-      const a = 3.4 + i * 0.55 + k, d = t * (0.3 + 0.12 * i);
+      const a = 3.4 + i * 0.55 + k - angle, d = t * (0.3 + 0.12 * i);
       ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, t * 0.3, 0, 7); ctx.fill();
     }
   }
+}
+
+/** La carte en trois tailles : dessiner une image déjà réduite est plus net, et bien plus sûr. */
+export function enTailles(toile) {
+  const tailles = [toile];
+  for (let i = 0; i < 2; i++) {
+    const avant = tailles[i], t = new OffscreenCanvas(avant.width >> 1, avant.height >> 1);
+    const ctx = t.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(avant, 0, 0, t.width, t.height);
+    tailles.push(t);
+  }
+  return tailles.map((t) => t.transferToImageBitmap());
 }
