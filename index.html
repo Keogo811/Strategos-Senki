@@ -75,11 +75,13 @@
     </section>
 
     <footer id="depart" hidden>
-      <fieldset class="rangee"><legend>Ton grade</legend><div id="grades"></div><p id="sens-grade"></p></fieldset>
-      <fieldset class="rangee"><legend>Ce que tu vois</legend>
-        <div><label><input type="radio" name="difficulte" value="facile"><span>Tout</span></label><label><input type="radio" name="difficulte" value="normal" checked><span>Ce que voient tes troupes</span></label></div>
+      <fieldset class="rangee"><legend>Ton grade</legend><div id="grades"></div></fieldset>
+      <fieldset class="rangee"><legend>Tu vois</legend>
+        <div><label><input type="radio" name="difficulte" value="facile"><span>Tout</span></label><label title="Le reste du terrain est dans l'ombre"><input type="radio" name="difficulte" value="normal" checked><span>Ce que voient tes troupes</span></label></div>
       </fieldset>
+      <fieldset class="rangee"><legend>En face</legend><div id="forces"></div></fieldset>
       <button id="jouer" class="majeur">Livrer bataille</button>
+      <p><span id="sens-grade"></span> <span id="sens-force"></span></p>
     </footer>
   </form>
 </main>

@@ -230,7 +230,8 @@ export function mettreAJour(partie, noms, poses, { vue, sons, centrer }) {
   for (const b of $("ordres").children) b.setAttribute("aria-pressed", String(b.dataset.type ? b.dataset.type === partie.type : consignesOuvertes()));
   $("film").hidden = !enFilm;
   $("lancer").hidden = enFilm || finie;
-  ecrire($("lancer"), plan ? `Lancer le tour ${etat.tour + 1}` : "Commencer la bataille");
+  $("lancer").disabled = partie.enAttente;
+  ecrire($("lancer"), partie.enAttente ? `${noms[partie.camp === "io" ? "ia" : "io"]} réfléchit…` : plan ? `Lancer le tour ${etat.tour + 1}` : "Commencer la bataille");
   $("revoir").hidden = !plan || !film;
   if (enFilm) {
     ecrire($("pause"), partie.pause ? "Reprendre" : "Pause");

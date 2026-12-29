@@ -4,8 +4,8 @@ import { creerUnite } from "./unites.js";
 
 /** Où chaque camp se déploie : [x min, y min, x max, y max], et de quel côté il s'enfuit. */
 export const PLACES = {
-  io: { zone: [40, 40, 640, 960], fuite: [-1, 0], x: 490, y: 405, cap: 0.16 },
-  ia: { zone: [960, 40, 1560, 960], fuite: [1, 0], x: 1090, y: 505, cap: 0.16 - Math.PI },
+  io: { zone: [40, 40, 640, 960], fuite: [-1, 0], camp: [130, 350], x: 490, y: 405, cap: 0.16 },
+  ia: { zone: [960, 40, 1560, 960], fuite: [1, 0], camp: [1450, 560], x: 1090, y: 505, cap: 0.16 - Math.PI },
 };
 
 function ranger(camp, bataille, { x, y, cap }) {
@@ -36,6 +36,24 @@ export function assecher(unites, relief, places = PLACES) {
     }
   }
   return unites;
+}
+
+/** Un camp se plante au sec, à découvert et à peu près à plat. On cherche près de l'endroit prévu. */
+export function planterCamps(relief, places = PLACES) {
+  if (!relief) return places;
+  const sortie = {};
+  for (const [c, p] of Object.entries(places)) {
+    if (!p.camp) { sortie[c] = p; continue; }
+    let mieux = null;
+    for (let dx = -150; dx <= 150; dx += 25) for (let dy = -200; dy <= 200; dy += 25) {
+      const x = p.camp[0] + dx, y = p.camp[1] + dy;
+      if (x < 70 || y < 70 || x > relief.largeur - 70 || y > relief.hauteur - 70 || relief.bordEau(x, y) < 55 || relief.foret(x, y) > 0.2 || relief.marais(x, y) > 0.2) continue;
+      const note = Math.hypot(dx, dy) / 60 + relief.pente(x, y) * 30;
+      if (!mieux || note < mieux.note) mieux = { x, y, note };
+    }
+    sortie[c] = { ...p, camp: mieux ? [mieux.x, mieux.y] : p.camp };
+  }
+  return sortie;
 }
 
 /** Une vraie bataille (voir batailles/). `mien` : 0 ou 1, l'armée que commande le joueur, toujours nommée io. */

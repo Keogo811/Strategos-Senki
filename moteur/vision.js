@@ -15,7 +15,9 @@ export function ennemisVisibles(unites, camp, effets, brouillard = true) {
 /** L'état tel qu'un général le connaît : ses troupes, et les ennemis qu'elles voient. */
 export function etatConnu(etat, camp, effets) {
   const vus = ennemisVisibles(etat.unites, camp, effets, etat.brouillard);
-  return { ...etat, unites: etat.unites.filter((u) => u.camp === camp || vus.has(u.id)) };
+  // Voir une troupe, ce n'est pas lire les ordres de son général.
+  const cacher = (u) => ({ ...u, ordre: null, attente: null, reflexe: null, consignes: [], rupture: null });
+  return { ...etat, rapports: [], unites: etat.unites.filter((u) => u.camp === camp || vus.has(u.id)).map((u) => (u.camp === camp ? u : cacher(u))) };
 }
 
 /** Grille de ce que voit un camp : 1 = vu, 0 = caché. Sert à l'ombre sur la carte. */

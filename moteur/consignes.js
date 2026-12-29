@@ -17,7 +17,8 @@ function voisins(u, monde, amis, rayon, garder = () => true) {
     .sort((a, b) => distance(u, a) - distance(u, b));
 }
 const ennemis = (u, monde, rayon) => voisins(u, monde, false, rayon, vaillante);
-const surLeFlanc = (u, monde) => ennemis(u, monde, 240).find((v) => ecartFace(u, v) > 1.05);
+// Des cavaliers inquiètent de plus loin que des fantassins : ils arrivent plus vite.
+const surLeFlanc = (u, monde) => ennemis(u, monde, 240).find((v) => ecartFace(u, v) > 1.05 && (fiche(v).montee || distance(u, v) < 130));
 const devantRelevee = (u, monde) => voisins(u, monde, true, 130, (v) => v.ordre?.releve && ecartFace(u, v) < 1.3)[0];
 
 export const SITUATIONS = {

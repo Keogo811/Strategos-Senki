@@ -21,6 +21,7 @@ const ICONES = {
   general: { plein: "M12 1.5l3.2 6.7 7.3 1-5.3 5.1 1.3 7.3-6.5-3.5-6.5 3.5 1.3-7.3L1.5 9.2l7.3-1z", trait: "" },
   releve: { plein: "M1.5 7l6-4.5v9zM22.5 17l-6-4.5v9z", trait: "M7 7h13.5M17 17H3.5" },
   consigne: { plein: "", trait: "M5 3h14v18H5zM8.5 12.5l2.5 2.5 4.5-6" },
+  camp: { plein: "M12 2.5L22.5 21h-7L12 13.5 8.5 21h-7z", trait: "" },
   // Situations et actions des consignes
   approche: { plein: "M1.5 5l8 7-8 7z", trait: "M13 7.5l3.5 4.5-3.5 4.5M18.5 4v16" },
   voisine: { plein: "M4 3h7v13l-3.5 5L4 16z", trait: "M16.5 21V11M13 14.5L16.5 11l3.5 3.5" },
@@ -42,6 +43,7 @@ const ICONES = {
   droite: { plein: "M21 10.5l-1-7-5.5 4.5z", trait: "M18 8.5a8 8 0 1 0 1.5 7" },
 };
 ICONES.perdue = ICONES.fuite;
+ICONES.nouvelle = ICONES.camp;
 
 const chemins = new Map();
 

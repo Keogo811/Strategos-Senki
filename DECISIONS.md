@@ -37,6 +37,8 @@ Format : choix, alternative, raison.
 | 29/12/2026 | Choisir Io ou Ia change qui parle, la couleur et la main, pas la force | un vrai effet en jeu | le duel doit rester égal | Claude, à valider par Keogo |
 | 29/12/2026 | Aucune phrase ne dit si celui qui parle est un homme ou une femme | accorder chaque phrase | les jumeaux échangent leurs rôles d'une partie à l'autre | Claude, à valider par Keogo |
 | 29/12/2026 | Musiques du jeu libre 0 A.D., 26 Mo dans le dépôt | aucune musique, ou de la musique synthétique | vraies compositions, gratuites, licence claire | Claude, à valider par Keogo |
+| 29/12/2026 | Ia réfléchit pendant le film et la planification, sur ce qu'elle voit | attendre les ordres du joueur | aucune attente, et la preuve qu'elle ne triche pas | Claude |
+| 29/12/2026 | Un camp pris attire aussi le malheur sur les pillards : leurs rangs se défont | aucune contrepartie | sinon tout le monde enverrait sa cavalerie au camp | Claude, à valider par Keogo |
 
 Encore ouvert : un ou deux ordres normaux par unité et par tour (un seul noté pour
 l'instant), contenu du mode réaliste, façon de monter en grade.

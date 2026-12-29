@@ -46,7 +46,8 @@ Ia est encore une adversaire provisoire : la vraie arrive à l'arc 9.
 - [x] Arc 8.2 : seize cartes, sept batailles historiques, Carthage, un vrai menu et une bibliothèque
 - [x] Arc 8.3 : l'histoire d'Io et Ia, leurs mains sur la carte, les musiques, 105 anecdotes
 - [x] Arc 8.4 : l'expérience et le matériel des troupes
-- [ ] Arc 9 : les camps, et une vraie Ia avec des règles
+- [x] Arc 9 : les camps, et une vraie Ia avec des règles
+- [ ] Arc 10 : le journal et la leçon
 
 Le plan complet est dans [docs/contexte.md](docs/contexte.md).
 

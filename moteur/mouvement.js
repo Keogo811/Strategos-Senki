@@ -74,6 +74,13 @@ function fuir(u, dt, monde) {
     if (d > 260) continue;
     dx += ((u.x - p.x) / d) * (45 / d); dy += ((u.y - p.y) / d) * (45 / d);
   }
+  // Un camp debout attire les fuyards : c'est là qu'on se retrouve. Sauf si l'ennemi y est déjà.
+  const camp = monde.camps?.[u.camp];
+  if (camp && !camp.pris && !monde.unites.some((v) => v.camp !== u.camp && !v.fuite && !v.perdue && distance(camp, place(v)) < 190)) {
+    const d = distance(u, camp);
+    if (d < 45) { u.vitesse = Math.max(0, u.vitesse - 1.5 * dt); return; }
+    dx += (1.1 * (camp.x - u.x)) / d; dy += (1.1 * (camp.y - u.y)) / d;
+  }
   const direction = Math.atan2(dy, dx);
   u.cap = angleCourt(u.cap + borner(angleCourt(direction - u.cap), -1.2 * dt, 1.2 * dt));
   const voulue = fiche(u).course * 0.95 * (1 - 0.4 * u.fatigue) * (monde.freinSol ? monde.freinSol(u, direction) : 1);

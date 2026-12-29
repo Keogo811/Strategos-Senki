@@ -18,3 +18,4 @@
 | 8.2 | des cartes, dont des batailles historiques, un menu plus riche | relief en données, seize cartes, sept batailles, armée de Carthage, menu, bibliothèque, tests |
 | 8.3 | l'histoire des jumeaux, l'échange avant Cannes, les mains sur la carte, les musiques | portraits et mains dessinés en code, dialogues, prologue, lecteur de musique, 87 nouvelles anecdotes, tests |
 | 8.4 | un système d'expérience et de matériel, pour la future campagne | niveaux, effets, gains, bilan des troupes, tests, propositions pour la campagne |
+| 9 | les camps à protéger, leur malus au tour suivant, une vraie Ia | camps, douze plans, simulation des réponses, fil séparé, tests d'honnêteté |

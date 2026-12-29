@@ -202,6 +202,11 @@ export const BATAILLE = [
   { quand: "mongeneral", main: "plate", texte: [["autre", "À partir de maintenant, tes ordres arrivent d'un homme qui court."]] },
   { quand: "songeneral", main: "poing", film: true, texte: [["moi", "Ton général est tombé dans la foule."]] },
   { quand: "songeneral", main: "poing", texte: [["autre", "Une armée n'est pas un homme."], ["moi", "Regarde-les. Ils pensent le contraire."]] },
+  // Les camps
+  { quand: "moncamp", main: "pointe", film: true, texte: [["autre", "Ton camp brûle. Ils ne le savent pas encore."]] },
+  { quand: "moncamp", main: "pointe", texte: [["autre", "Tes tentes, ton eau, tes blessés. Tout est à moi."], ["moi", "Ils se battront sans dormir."], ["autre", "Un tour. Peut-être deux."]] },
+  { quand: "soncamp", main: "pointe", film: true, texte: [["moi", "Regarde derrière toi. De la fumée."]] },
+  { quand: "soncamp", main: "poing", texte: [["autre", "Un camp se remonte."], ["moi", "Pas une armée qui l'a vu brûler."]] },
   // Percées, chocs
   { quand: "choc", main: "poing", film: true, texte: [["", "Le bronze contre le bronze."]] },
   { quand: "choc", main: "poing", film: true, texte: [["autre", "Écoute."]] },

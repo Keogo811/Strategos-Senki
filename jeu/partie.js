@@ -7,8 +7,11 @@ import { choisirAnecdote, situationsDu } from "./anecdotes.js";
 import { angleCourt, borner } from "../moteur/geometrie.js";
 
 export class Partie {
-  constructor(etat, planifierIa, camp = "io") {
-    this.planifierIa = planifierIa;
+  /** `ia` : { penser(etat) } rend une promesse de { ordres, consignes, plan }. Voir jeu/adversaire.js. */
+  constructor(etat, ia, camp = "io") {
+    this.ia = ia;
+    this.pensee = null;         // ce qu'Ia prépare pour le prochain tour, sans voir mes ordres
+    this.enAttente = false;
     this.etat = etat;
     this.effets = creerEffets(etat.relief);
     this.camp = camp;
@@ -111,23 +114,39 @@ export class Partie {
     return this.projections.get(u.id);
   }
 
-  lancer() {
-    if (this.phase === "deploiement") { this.phase = "plan"; return; }
-    if (this.phase !== "plan" || this.etat.fin) return;
+  /** Ia commence à réfléchir dès que le terrain est connu : elle n'attend pas mes ordres. */
+  penser() { this.pensee = this.etat.fin ? null : Promise.resolve(this.ia.penser(this.etat)); }
+
+  /** Rend vrai quand il s'est passé quelque chose. */
+  async lancer() {
+    if (this.phase === "deploiement") { this.phase = "plan"; this.penser(); return true; }
+    if (this.phase !== "plan" || this.etat.fin || this.enAttente) return false;
+    this.enAttente = true;
+    const sienne = await this.pensee;
+    this.enAttente = false;
     if (this.film) this.morts.push(...this.film.morts);
-    // Ia décide sans voir les ordres d'Io : elle ne reçoit que l'état du terrain.
-    const ordres = new Map([...this.planifierIa(this.etat), ...this.brouillons]);
-    this.film = { ...jouerTour(this.etat, ordres, this.consignes), t: 0, vus: new Map(), ombres: new Map() };
+    this.planAdverse = sienne.plan ?? null; // gardé pour la leçon d'après-bataille
+    this.film = { ...jouerTour(this.etat, new Map([...sienne.ordres, ...this.brouillons]), new Map([...(sienne.consignes ?? []), ...this.consignes])), t: 0, vus: new Map(), ombres: new Map() };
     this.oublierVue();
     // On n'apprend que ce qui arrive à ses troupes, ou à des ennemis en vue.
     for (const m of this.film.morts) m.vu = m.camp === this.camp || this.vusA(m.t).has(m.id);
-    this.film.nouvelles = this.film.evenements.filter((e) => e.camp === this.camp || this.vusA(e.t).has(e.id));
+    this.film.nouvelles = this.film.evenements.filter((e) => e.camp === this.camp || e.type === "camp" || e.type !== "consigne" && e.type !== "nouvelle" && this.vusA(e.t).has(e.id));
     this.anecdote = null;
     this.brouillons.clear();
     this.consignes.clear();
     this.projections.clear();
     this.pause = false;
     this.phase = "film";
+    this.penser();
+    return true;
+  }
+
+  /** L'état des deux camps à cet instant : { io: { x, y, prise, pris }, ia: … }. */
+  camps() {
+    const { camps } = this.etat;
+    if (this.phase !== "film" || !this.film.prises.length) return camps;
+    const p = this.film.prises[Math.min(this.film.prises.length - 1, Math.floor(this.film.t / this.film.pas))];
+    return Object.fromEntries(["io", "ia"].filter((c) => camps[c]).map((c, i) => [c, { ...camps[c], prise: p[i], pris: p[i] >= 1 }]));
   }
 
   /** Avance le film. Renvoie vrai tant qu'il reste des images à montrer. */

@@ -6,6 +6,7 @@ import { angleCourt, borner, distance } from "./geometrie.js";
 import { epaisseur, fiche, mesurer } from "./unites.js";
 import { LARGEUR, HAUTEUR } from "./relief.js";
 import { nouveauxFaits } from "./qualite.js";
+import { presDuCamp } from "./camps.js";
 
 export const REGLES = {
   rangsAuContact: 2,          // seuls les premiers rangs frappent
@@ -266,11 +267,12 @@ export function etats(etat, dt, tour) {
         cris.push(u);
       } else if (!court) u.crie = false;
       // `effort` et `derange` viennent du terrain traversé (terrain.js).
-      baisser(u, "fatigue", (u.vitesse < 0.1 ? 0.001 : (court ? -t.essoufflement : -0.00035) * (u.effort ?? 1)) * dt);
+      baisser(u, "fatigue", (u.vitesse < 0.1 ? (etat.camps?.[u.camp]?.effet ? 0.0004 : 0.001) : (court ? -t.essoufflement : -0.00035) * (u.effort ?? 1)) * dt);
       if (u.vitesse >= 0.1) baisser(u, "cohesion", (u.derange ?? 0) * t.tenue * dt);
       baisser(u, "cohesion", (u.vitesse < 0.1 ? -0.009 : court ? (t.serree ? 0.006 : 0.002) * t.tenue : u.cohesion < 0.8 ? -0.001 : 0.0002) * dt);
-      const plafond = 1 - 1.2 * (1 - u.effectif / u.initial);
-      if (ennemi > 60 && u.moral < plafond) u.moral = Math.min(plafond, u.moral + 0.0013 * dt);
+      // Sans camp, on ne se remet pas : plus d'eau, plus de tentes, plus d'endroit où revenir.
+      const sansCamp = etat.camps?.[u.camp]?.effet, plafond = 1 - 1.2 * (1 - u.effectif / u.initial) - (sansCamp ? 0.2 : 0);
+      if (ennemi > 60 && u.moral < plafond) u.moral = Math.min(plafond, u.moral + (sansCamp ? 0.0005 : 0.0013) * dt);
     }
 
     if (u.fuite) {
@@ -283,7 +285,7 @@ export function etats(etat, dt, tour) {
       if (sorti || noye) {
         u.perdue = true;
         noter(tour, u, "perdue", noye ? `${sujet(u)} se jette à l'eau et ne reviendra pas` : `${sujet(u)} quitte le champ de bataille`);
-      } else if (u.calme > REGLES.calmePourRallier && u.rallie < 1 && tirer(etat) < 0.02 * dt * (u.effectif / u.initial)) {
+      } else if (u.calme > REGLES.calmePourRallier && u.rallie < (presDuCamp(etat, u) ? 2 : 1) && !etat.camps?.[u.camp]?.effet && tirer(etat) < (presDuCamp(etat, u) ? 0.05 : 0.02) * dt * (u.effectif / u.initial)) {
         Object.assign(u, { fuite: false, moral: 0.45, cohesion: 0.35, rallie: u.rallie + 1, ordre: null });
         noter(tour, u, "rallie", `${sujet(u)} se reforme`);
       }

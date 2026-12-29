@@ -10,11 +10,12 @@ import { ACTIONS, consigneDeclenchee, DELAI_OFFICIERS } from "./consignes.js";
 import { delaiOrdre, grade } from "./grades.js";
 import { creerEffets } from "./terrain.js";
 import { PLACES } from "./armees.js";
+import { creerCamps, payerCamps, vivreCamps } from "./camps.js";
 
 export const PAS_TEMPS = 0.5;       // secondes
 
 export function creerBataille({ relief, unites, dureeTour, grade: cle = 4, graine = 1, brouillard = false, places = PLACES }) {
-  const etat = { relief, unites, grade: cle, dureeTour: dureeTour ?? grade(cle).duree, brouillard, places, tour: 0, temps: 0, rapports: [], grain: graine >>> 0, pouls: new Map(), contacts: new Map(), fin: null };
+  const etat = { relief, unites, grade: cle, dureeTour: dureeTour ?? grade(cle).duree, brouillard, places, tour: 0, temps: 0, rapports: [], grain: graine >>> 0, pouls: new Map(), contacts: new Map(), fin: null, camps: creerCamps(places) };
   for (const u of unites) preparer(u, etat);
   return etat;
 }
@@ -67,7 +68,7 @@ function suivreCibles(etat, monde) {
 
 function creerMonde(etat) {
   const parId = new Map(etat.unites.map((u) => [u.id, u]));
-  return { ...(etat.relief && creerEffets(etat.relief)), relief: etat.relief, unites: etat.unites, places: etat.places, trouver: (id) => parId.get(id) ?? null };
+  return { ...(etat.relief && creerEffets(etat.relief)), relief: etat.relief, unites: etat.unites, places: etat.places, camps: etat.camps, trouver: (id) => parId.get(id) ?? null };
 }
 
 export function copierOrdre(o) {
@@ -112,10 +113,11 @@ export function jouerTour(etat, ordres = new Map(), consignes = new Map()) {
     // L'ordre part avec un messager. En attendant, la troupe continue ce qu'elle faisait.
     u.attente = { ordre: copierOrdre(ordres.get(u.id)), a: delaiOrdre(etat, u) };
   }
-  const images = [etat.unites.map(pose)];
+  const images = [etat.unites.map(pose)], prises = etat.camps.io ? [[etat.camps.io.prise, etat.camps.ia.prise]] : [];
   etat.contacts.clear();
   for (const cle of etat.pouls.keys()) etat.contacts.set(cle, 0);
   const tour = { t: 0, evenements: [], morts: [], lancers: [] };
+  payerCamps(etat, noter, tour);
   for (let t = 0; t < etat.dureeTour; t += PAS_TEMPS) {
     for (const u of etat.unites) recevoirOrdre(u, t);
     if (t % 4 === 0) { suivreCibles(etat, monde); appliquerConsignes(etat, monde, tour, t); }
@@ -125,6 +127,8 @@ export function jouerTour(etat, ordres = new Map(), consignes = new Map()) {
     melees(etat, separer(etat.unites, PAS_TEMPS), PAS_TEMPS, monde, tour);
     tirs(etat, PAS_TEMPS, monde, tour);
     etats(etat, PAS_TEMPS, tour);
+    vivreCamps(etat, PAS_TEMPS, noter, tour);
+    if (etat.camps.io) prises.push([etat.camps.io.prise, etat.camps.ia.prise]);
     images.push(etat.unites.map(pose));
   }
   etat.tour++;
@@ -132,7 +136,7 @@ export function jouerTour(etat, ordres = new Map(), consignes = new Map()) {
   for (const u of etat.unites) { u.vitesse = 0; u.px = u.x; u.py = u.y; if (u.ordre?.fini) u.ordre = null; }
   const debout = ["io", "ia"].filter((c) => part(etat, c) > SEUIL_ARMEE);
   if (debout.length < 2) etat.fin ??= { vainqueur: debout[0] ?? null, tour: etat.tour };
-  return { images, pas: PAS_TEMPS, evenements: tour.evenements, morts: tour.morts, lancers: tour.lancers };
+  return { images, prises, pas: PAS_TEMPS, evenements: tour.evenements, morts: tour.morts, lancers: tour.lancers };
 }
 
 /** Où sera cette unité à la fin du tour, si rien ne la gêne ? Sert au fantôme de l'interface. */

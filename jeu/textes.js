@@ -46,6 +46,8 @@ export const EVENEMENTS = {
   perdue: { titre: "Perdue" },
   javelots: { titre: "" },
   assaut: { titre: "" },
+  camp: { titre: "Camp pris !" },
+  nouvelle: { titre: "Le camp est perdu !" },
 };
 /** Un bon ou un mauvais fait, pour celui à qui il arrive. */
 export const BON = new Set(["percee", "rallie", "choc"]);

@@ -94,9 +94,9 @@ svg { display: block; width: 100%; height: 100%; }
 .rangee input:checked + span { background: var(--os); color: var(--noir); font-weight: 700; box-shadow: none; }
 .rangee input:focus-visible + span { outline: 3px solid var(--argile); outline-offset: 2px; }
 .rangee p { margin-top: 7px; font-size: 18px; line-height: 1.28; color: var(--sable); }
-#depart { position: sticky; bottom: -4vh; margin: 2.4vh -72px -4vh; padding: 14px 72px 3vh; display: flex; align-items: flex-start; gap: 40px; background: var(--noir); border-top: 3px solid var(--argile); }
-#depart .rangee { margin: 0; } #depart .rangee:first-child { flex: 1; } #depart legend { font-size: 19px; margin-bottom: 5px; }
-#depart .majeur { align-self: center; flex: none; }
+#depart { position: sticky; bottom: -4vh; margin: 2.4vh -72px -4vh; padding: 11px 72px 2.4vh; display: grid; grid-template-columns: auto auto auto 1fr; align-items: start; gap: 8px 26px; background: var(--noir); border-top: 3px solid var(--argile); }
+#depart .rangee { margin: 0; } #depart legend { font-size: 18px; margin-bottom: 3px; } #depart .rangee div { gap: 5px; flex-wrap: nowrap; } #depart .rangee span { padding: 3px 9px 5px; font-size: 17px; white-space: nowrap; }
+#depart .majeur { justify-self: end; align-self: center; padding: 12px 24px 15px; } #depart p { grid-column: 1 / -1; font-size: 17px; line-height: 1.2; color: var(--sable); }
 
 #rayons { display: flex; gap: 8px; margin-left: 24px; }
 #rayons button, .onglets button { padding: 5px 14px 8px; font-size: 19px; color: var(--sable); box-shadow: inset 0 0 0 2px var(--argile-fonce); }
@@ -317,7 +317,7 @@ input[type="range"] { accent-color: var(--argile); cursor: pointer; }
 @media (max-width: 1240px) { #ordres button { width: 98px; } #lancer { font-size: 22px; padding: 16px 20px 20px; } #conseil { font-size: 18px; } #droite, #nouvelles, #histoire { width: 290px; } #armee { width: 256px; } }
 @media (max-width: 1060px) { #decision { bottom: 176px; } }
 @media (max-height: 760px) { #fiche { display: grid; } #fiche .effectif { margin-bottom: 4px; } #ordres small { display: none; } #ordres .rond { width: 44px; height: 44px; padding: 10px; } #fiche-ordre { bottom: 160px; } .troupe .mot { font-size: 15px; } }
-@media (max-width: 1000px) { .deux { grid-template-columns: 1fr; gap: 2vh; } #accueil { padding-left: 40px; padding-right: 40px; } #depart { margin-left: -40px; margin-right: -40px; padding-left: 40px; padding-right: 40px; flex-wrap: wrap; } }
+@media (max-width: 1000px) { .deux { grid-template-columns: 1fr; gap: 2vh; } #accueil { padding-left: 40px; padding-right: 40px; } #depart { margin-left: -40px; margin-right: -40px; padding-left: 40px; padding-right: 40px; grid-template-columns: 1fr 1fr; } #depart .rangee div { flex-wrap: wrap; } }
 @media (max-height: 820px) {
   #panneau-consignes { padding: 11px 20px 12px; } #panneau-consignes > p { display: none; } #places { margin-top: 8px; } #si button, #alors button { padding: 1px 10px 3px; font-size: 18px; }
   #accueil { padding-top: 22px; }

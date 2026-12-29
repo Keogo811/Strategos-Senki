@@ -120,3 +120,19 @@ vient de ses connaissances générales : à vérifier avant de publier.
 | Les Libyens d'Hannibal ont de meilleures armures après Trasimène | SOURCE | Polybe 3.87 et 3.114 |
 | Beaucoup de Romains de Cannes sont des recrues | SOURCE | Polybe 3.106 et 3.108-109 ; nous l'appliquons aux hastati seulement |
 | Expérience gagnée : ennemis tués, durée, pression supportée ; moitié moins si l'on fuit | ÉQUILIBRAGE | idée de Keogo ; chiffres de nous |
+
+## Les camps et Ia
+
+| Règle | Étiquette | Référence ou raison |
+|---|---|---|
+| Un camp se perd si personne ne le garde ; le prix se paie au tour suivant | ÉQUILIBRAGE | décision de Keogo ; 90 s pour le prendre, choix de nous |
+| Piller défait les rangs | SOURCE | thème constant chez les anciens, par exemple Polybe 10.17 et Xénophon, Helléniques 4.3.18 |
+| On retrouve des javelots, du souffle et ses camarades près du camp | HYPOTHÈSE | bon sens ; chiffres de nous |
+| Un camp pris démoralise l'armée | HYPOTHÈSE | Coronée 394, Pharsale 48 (César, Guerre civile 3.95-97) ; chiffres de nous |
+
+Ia n'est pas un réseau de neurones. Elle imagine jusqu'à douze plans, joue chacun dans une copie du
+moteur contre une ou deux réponses probables, note le résultat et garde le meilleur. Elle ne reçoit
+que ce que voient ses troupes. Un test vérifie que ses décisions sont les mêmes quels que soient les
+ordres d'Io. Contre l'adversaire d'essai des arcs précédents, à armées grecques égales et camps
+échangés : 13 victoires sur 20 pour la force « Adversaire », 9 sur 12 (une nulle) pour « Stratège ».
+Ce sont de petits échantillons.

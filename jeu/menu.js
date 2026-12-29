@@ -3,6 +3,7 @@
 import { NATIONS } from "../armees/index.js";
 import { BATAILLES } from "../batailles/index.js";
 import { carteAuHasard, CARTES, LIBRES } from "../cartes/index.js";
+import { FORCES } from "../ia/regles.js";
 import { GRADES } from "../moteur/grades.js";
 import { creerUnite, fiche } from "../moteur/unites.js";
 import { MUNITIONS } from "../moteur/combat.js";
@@ -33,6 +34,7 @@ export function brancherMenu({ jouer, quand = () => {} }) {
   $("leur-armee").innerHTML = cles.map((n, i) => bouton("leur", n, NATIONS[n].nom, i === 2)).join("");
   document.querySelectorAll("[data-niveau]").forEach((d) => { d.innerHTML = NIVEAUX.slice(0, 4).map((n, i) => bouton(`niveau-${d.dataset.niveau}`, i, n.nom, i === 1)).join(""); });
   document.querySelectorAll("[data-materiel]").forEach((d) => { d.innerHTML = MATERIELS.map((n, i) => bouton(`materiel-${d.dataset.materiel}`, i, n.nom, i === 1)).join(""); });
+  $("forces").innerHTML = Object.entries(FORCES).map(([k, f]) => bouton("force", k, f.nom, k === "rivale")).join("");
   $("grades").innerHTML = GRADES.map((g) => bouton("grade", g.cle, "", g.cle === 3)).join("");
   $("terrains").innerHTML = LIBRES.map((c, i) => `<label><input type="radio" name="carte" value="${c}"${i ? "" : " checked"}><img src="${apercu(c)}" alt="" width="400" height="250" loading="lazy"><span>${CARTES[c].nom}</span></label>`).join("")
     + `<label class="hasard"><input type="radio" name="carte" value="hasard"><i>?</i><span>Terre inconnue</span></label>`;
@@ -66,7 +68,7 @@ export function ouvrirPage(page, plus = {}) { Object.assign(etat, { page }, plus
 /** Ce que le joueur a choisi, prêt pour la partie. */
 export function choixDuJoueur() {
   const f = new FormData($("choix"));
-  const commun = { joueur: f.get("joueur"), grade: Number(f.get("grade")), difficulte: f.get("difficulte") };
+  const commun = { joueur: f.get("joueur"), grade: Number(f.get("grade")), difficulte: f.get("difficulte"), force: f.get("force") };
   if (etat.page === "histoire") return { ...commun, bataille: etat.bataille, cote: etat.cote };
   return { ...commun, carte: f.get("carte") === "hasard" ? carteAuHasard(etat.hasard) : CARTES[f.get("carte")], mienne: f.get("mienne"), leur: f.get("leur"),
     qualite: Object.fromEntries([["io", "mienne"], ["ia", "leur"]].map(([c, q]) => [c, { niveau: Number(f.get(`niveau-${q}`)), materiel: Number(f.get(`materiel-${q}`)) }])) };
@@ -81,6 +83,7 @@ function montrer() {
   document.querySelectorAll("#grades span").forEach((s, i) => { s.textContent = GRADES[i].noms[nation]; });
   $("sens-grade").textContent = `${majuscule(g.sens[nation])}. Tu peux changer tes ordres toutes les ${g.duree / 60} minutes de bataille.`;
   $("devise").textContent = `${majuscule(NATIONS[nation].epoque)} ${NATIONS[nation].devise}`;
+  $("sens-force").textContent = FORCES[f.get("force")].texte;
   const c = f.get("carte") === "hasard" ? { texte: "Une terre tirée au sort, différente à chaque fois. Les deux moitiés se valent." } : CARTES[f.get("carte")];
   $("sens-terrain").textContent = c.texte;
   if (etat.page === "histoire") montrerBataille();

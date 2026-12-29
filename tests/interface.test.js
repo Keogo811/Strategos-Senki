@@ -11,9 +11,10 @@ import { CONSIGNES_ROMAINES, MODELES_CONSIGNES } from "../jeu/textes.js";
 import { ACTIONS, SITUATIONS } from "../moteur/consignes.js";
 
 test("chaque fait annoncé par le moteur a son texte et son icône", () => {
-  const code = ["combat", "bataille"].map((f) => readFileSync(new URL(`../moteur/${f}.js`, import.meta.url), "utf8")).join("\n");
+  const code = ["combat", "bataille", "camps"].map((f) => readFileSync(new URL(`../moteur/${f}.js`, import.meta.url), "utf8")).join("\n");
   const types = new Set([...code.matchAll(/noter\(tour, \w+, (?:[^"]*\? )?"(\w+)"(?: : "(\w+)")?/g)].flatMap((m) => [m[1], m[2]]).filter(Boolean));
-  assert.ok(types.size >= 11, [...types].join());
+  types.add("camp").add("nouvelle");
+  assert.ok(types.size >= 13, [...types].join());
   for (const t of types) {
     assert.ok(t in EVENEMENTS, `texte de ${t}`);
     // Les javelots empruntent l'icône de « harceler », l'assaut ne s'affiche pas.

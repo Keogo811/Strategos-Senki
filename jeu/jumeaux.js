@@ -181,7 +181,7 @@ export function situationsJumeaux(partie, montrer) {
   const reste = (c) => { const l = etat.unites.filter((u) => u.camp === c); return l.filter((u) => !u.fuite && !u.perdue).length / l.length; };
   const moi = reste(camp), lui = reste(camp === "io" ? "ia" : "io");
   if (!film) return etat.tour === 0 ? [{ quand: "debut" }] : [];
-  for (const [type, mien, quand] of [["general", true, "mongeneral"], ["general", false, "songeneral"]]) { const e = trouver(type, mien); if (e) a(quand, e); }
+  for (const [type, mien, quand] of [["camp", true, "moncamp"], ["camp", false, "soncamp"], ["general", true, "mongeneral"], ["general", false, "songeneral"]]) { const e = trouver(type, mien); if (e) a(quand, e); }
   if (etat.rapports.some((r) => r.camp === camp)) { const r = etat.rapports.find((x) => x.camp === camp); a("refus", partie.unite(r.id)); }
   if (moi < 0.6 && moi < lui - 0.15) a("jeperds"); else if (lui < 0.6 && lui < moi - 0.15) a("jegagne");
   for (const [type, mien, quand] of [["fuite", true, "mafuite"], ["fuite", false, "safuite"], ["flanc", true, "monflanc"], ["flanc", false, "sonflanc"], ["releve", true, "releve"], ["brisee", true, "brisee"], ["brisee", false, "brisee"], ["rallie", true, "rallie"], ["javelots", true, "javelots"]]) { const e = trouver(type, mien); if (e) a(quand, e); }

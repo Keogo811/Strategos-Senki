@@ -2,11 +2,12 @@ import { creerRelief } from "../moteur/relief.js";
 import { creerBataille } from "../moteur/bataille.js";
 import { BATAILLES } from "../batailles/index.js";
 import { CARTES } from "../cartes/index.js";
-import { armees, armeesBataille, assecher } from "../moteur/armees.js";
+import { armees, armeesBataille, assecher, planterCamps } from "../moteur/armees.js";
 import { creerEffets } from "../moteur/terrain.js";
-import { etatConnu } from "../moteur/vision.js";
 import { fiche } from "../moteur/unites.js";
-import { planifierEssai } from "../ia/essai.js";
+import { seDeployer } from "../ia/regles.js";
+import { creerAdversaire } from "./adversaire.js";
+import { dessinerCamp, nommerCamp } from "./dessin-camps.js";
 import { Vue } from "./vue.js";
 import { Fond } from "./fond.js";
 import { Partie } from "./partie.js";
@@ -42,15 +43,17 @@ let partie = nouvellePartie({ difficulte: "facile" }), commandes = null, voile =
 
 const fond = new Fond(relief, { pret: () => { quandPret?.(); quandPret = null; redessiner(); } });
 
-function nouvellePartie({ difficulte, grade = 4, mienne = "grec", leur = "grec", bataille = null, cote = 0, qualite = {} }) {
+function nouvellePartie({ difficulte, grade = 4, mienne = "grec", leur = "grec", bataille = null, cote = 0, qualite = {}, force = "rivale" }) {
   // ?duree=180 essaie des tours plus longs, sans toucher au code.
   const duree = Number(options.get("duree")), b = BATAILLES[bataille];
-  const { unites, places } = b ? armeesBataille(b, cote) : { unites: armees({ io: mienne, ia: leur }, undefined, qualite) };
+  const { unites, places: prevues } = b ? armeesBataille(b, cote) : { unites: armees({ io: mienne, ia: leur }, undefined, qualite) };
+  const places = planterCamps(relief, prevues);
   const etat = creerBataille({
     relief, unites: assecher(unites, relief, places), places, grade, brouillard: difficulte !== "facile", graine: (Math.random() * 4294967296) >>> 0,
     ...(duree >= 20 && duree <= 600 && { dureeTour: duree }),
   });
-  const p = new Partie(etat, (e) => planifierEssai(etatConnu(e, "ia", effets), "ia"));
+  if (!b) seDeployer(etat, "ia"); // dans une vraie bataille, elle garde le déploiement historique
+  const p = new Partie(etat, accueil ? { penser: () => ({ ordres: new Map() }) } : creerAdversaire({ carte: relief.carte, relief, effets, force }));
   p.bataille = b ?? null; p.cote = cote;
   return p;
 }
@@ -97,6 +100,8 @@ function dessiner(dt, maintenant) {
   const montrees = poses.filter((u) => accueil || partie.visible(u));
   dessinerMorts(ctx, vue, partie.morts, Infinity);
   if (partie.film) dessinerMorts(ctx, vue, partie.film.morts, enFilm ? temps : Infinity);
+  const camps = Object.entries(partie.camps());
+  for (const [c, k] of camps) dessinerCamp(ctx, vue, k, c, partie.etat.unites.find((u) => u.camp === c).nation, { prise: k.prise, pris: k.pris, temps: maintenant / 1000 });
   if (enFilm) for (const u of montrees) dessinerPoussiere(ctx, vue, u, temps);
   // Les fuyards d'abord : ils passent sous ceux qui tiennent.
   // Qui tire en ce moment ? On le voit au geste des hommes.
@@ -105,6 +110,7 @@ function dessiner(dt, maintenant) {
   if (accueil) return bouge || fondu;
 
   if (partie.etat.brouillard || touches.has("v")) dessinerOmbre();
+  for (const [c, k] of camps) nommerCamp(ctx, vue, k, c, { prise: k.prise, pris: k.pris, mien: c === partie.camp, nom: c === partie.camp ? "Ton camp" : `Camp d'${noms[c]}` });
   if (partie.phase === "deploiement") dessinerZone();
   if (partie.phase === "plan" && !partie.etat.fin) {
     for (const u of poses) {
@@ -240,6 +246,7 @@ function sonoriser(poses, t) {
 /** Trois rythmes de tambour : ça va mal, ça va bien, à savoir. */
 function alerteDe(e) {
   if (e.type === "choc" || e.type === "assaut") return null;
+  if (e.type === "nouvelle") return "alerte-mal";
   if (e.type === "consigne" || e.type === "releve" || e.type === "javelots") return e.camp === partie.camp ? "alerte-info" : null;
   return BON.has(e.type) === (e.camp === partie.camp) ? "alerte-bien" : "alerte-mal";
 }
@@ -255,6 +262,7 @@ function sonsDe(e) {
     case "fuite": return [["deroute", 0]];
     case "percee": return [["victoire", 0.8]];
     case "rallie": return [["ordre", 0]];
+    case "camp": return [["deroute", 0], ["victoire", 1.2]];
     default: return [];
   }
 }
@@ -286,12 +294,14 @@ function dimensionner() {
   redessiner();
 }
 
-function lancer() {
-  if (partie.etat.fin || partie.phase === "film") return;
+async function lancer() {
+  if (partie.etat.fin || partie.phase === "film" || partie.enAttente) return;
+  const jouee = partie;
   const deploiement = partie.phase === "deploiement";
   dernierT = 0;
   jumeaux.taire();
-  partie.lancer();
+  redessiner(); // si Ia n'a pas fini, le bouton le dit
+  if (!(await jouee.lancer()) || jouee !== partie) return;
   if (deploiement) { partie.selection.clear(); parler([{ quand: "debut" }]); }
   sons.jouer("tour");
   surveiller();
@@ -346,6 +356,8 @@ function entrer(choix) {
   const { joueur } = choix, autre = joueur === "Io" ? "Ia" : "Io";
   noms = { io: joueur, ia: autre };
   choisirPalettes(joueur);
+  partie.ia.arreter?.();
+  accueil = false;
   partie = commandes.partie = nouvellePartie(choix);
   commandes.enseignes = new Map();
   partie.anecdote = choisirAnecdote(["deploiement"], partie.armees, partie.anecdotesVues);
@@ -390,7 +402,7 @@ function parler(situations, delai = 500) {
 function crier(e) {
   if (performance.now() - jumeaux.dernier < 14000) return;
   const mien = e.camp === partie.camp;
-  const quand = { fuite: mien ? "mafuite" : "safuite", flanc: mien ? "monflanc" : "sonflanc", general: mien ? "mongeneral" : "songeneral", choc: "choc" }[e.type];
+  const quand = { fuite: mien ? "mafuite" : "safuite", flanc: mien ? "monflanc" : "sonflanc", general: mien ? "mongeneral" : "songeneral", camp: mien ? "moncamp" : "soncamp", choc: "choc" }[e.type];
   const d = quand && jumeaux.choisir([{ quand }], { film: true });
   if (d) jumeaux.dire(d.texte, { bref: true });
 }

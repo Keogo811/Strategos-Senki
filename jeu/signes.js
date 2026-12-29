@@ -21,12 +21,12 @@ export function dessinerSignes(ctx, vue, nouvelles, t, rythme, camp) {
     const bon = BON.has(e.type) === (e.camp === camp);
     const couleur = e.type === "choc" ? OS : bon ? "#ffc81f" : "#ff4326";
     const arrivee = Math.min(1, age / 0.22), depart = Math.min(1, (DUREE - age) / 0.5);
-    const taille = (e.type === "choc" ? 15 : 24) * (1 + 0.7 * (1 - arrivee));
+    const taille = (e.type === "choc" || e.type === "consigne" ? 14 : 24) * (1 + 0.7 * (1 - arrivee));
     ctx.save();
     ctx.globalAlpha = depart;
     // Une onde sur le sol : l'œil est attiré même s'il regardait ailleurs.
     const onde = Math.min(1, age / 0.9);
-    if (onde < 1) {
+    if (onde < 1 && e.type !== "consigne") {
       ctx.beginPath(); ctx.arc(x, y, taille + onde * 62, 0, 7);
       ctx.strokeStyle = couleur; ctx.lineWidth = 5 * (1 - onde); ctx.stroke();
     }

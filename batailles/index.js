@@ -1,6 +1,7 @@
 // Sept batailles réelles. Des données seulement : où sont les troupes au premier matin.
 // Les effectifs sont réduits, mais les proportions entre les camps sont gardées.
 // `recit` : ce qui s'est passé. `doute` : ce que les historiens discutent, ou ce qu'on a simplifié.
+// `camp` : où sont les tentes. `zone` : où l'on peut se déployer.
 // `droite` se lit depuis le général : un nombre négatif, c'est sa gauche.
 
 const E = 0, O = Math.PI, S = Math.PI / 2; // regarder vers l'est, l'ouest, le sud de la carte
@@ -14,7 +15,7 @@ export const BATAILLES = {
     contexte: "Darius envoie une flotte punir Athènes. L'armée perse débarque dans la plaine de Marathon. Athènes n'a que ses hoplites et ceux de Platées : ni archers, ni cavaliers.",
     camps: [
       { nation: "grec", nom: "Athéniens et Platéens", chef: "Miltiade et Callimaque", defi: "Tes ailes sont fortes, ton centre est mince. Traverse vite la zone des flèches.",
-        ...ouest, x: 470, y: 500, zone: [330, 90, 660, 910], bataille: [
+        ...ouest, x: 470, y: 500, camp: [270, 480], zone: [330, 90, 660, 910], bataille: [
           { code: "p1", modele: "hoplites", nom: "Ligne de Platées", devant: 0, droite: -236, consignes: flanc },
           { code: "a1", modele: "hoplites", nom: "1re tribu de l'aile gauche", devant: 0, droite: -174 },
           { code: "a2", modele: "hoplites", nom: "2e tribu de l'aile gauche", devant: 0, droite: -112 },
@@ -25,7 +26,7 @@ export const BATAILLES = {
           { code: "d3", modele: "epilectes", nom: "Tribu de Callimaque", hommes: 400, devant: 0, droite: 264, general: true, consignes: flanc },
         ] },
       { nation: "perse", nom: "Perses et Saces", chef: "Datis et Artaphernès", defi: "Ton centre est ton élite. Arrête les ailes avant qu'elles ne se referment.",
-        ...est, x: 1060, y: 490, zone: [820, 200, 1225, 920], bataille: [
+        ...est, x: 1060, y: 490, camp: [1215, 520], zone: [820, 200, 1225, 920], bataille: [
           { code: "s1", modele: "immortels", niveau: 2, nom: "Garde perse du centre", devant: 0, droite: -30, general: true },
           { code: "s2", modele: "sparabara", nom: "Ligne de Saces du centre", devant: 0, droite: 38 },
           ...[-222, -160, -98].map((d, i) => ({ code: `g${i + 1}`, modele: i ? "sparabara" : "takabara", nom: `${i + 1}${i ? "e" : "re"} troupe de l'aile gauche`, devant: 0, droite: d, consignes: flanc })),
@@ -45,7 +46,7 @@ export const BATAILLES = {
     contexte: "Xerxès est reparti, mais Mardonios garde le meilleur de son armée. Les cités grecques sont unies, pour une fois. Les deux armées s'observent de part et d'autre de l'Asopos.",
     camps: [
       { nation: "grec", nom: "Ligue des Grecs", chef: "Pausanias", defi: "Garde tes hauteurs. Les cavaliers perses te cherchent sur la plaine, ne la leur donne pas.",
-        ...ouest, x: 440, y: 470, zone: [180, 90, 760, 920], bataille: [
+        ...ouest, x: 440, y: 470, camp: [240, 480], zone: [180, 90, 760, 920], bataille: [
           { code: "a1", modele: "hoplites", nom: "1re ligne d'Athéniens", devant: 0, droite: -236, consignes: flanc },
           { code: "a2", modele: "hoplites", nom: "2e ligne d'Athéniens", devant: 0, droite: -172 },
           { code: "m1", modele: "hoplites", nom: "Ligne de Mégare", devant: 0, droite: -96 },
@@ -58,7 +59,7 @@ export const BATAILLES = {
           { code: "h2", modele: "psiloi", nom: "2e troupe d'hilotes", devant: 40, droite: -20, consignes: esquive },
         ] },
       { nation: "perse", nom: "Armée de Mardonios", chef: "Mardonios", defi: "Use-les avec tes flèches et tes cavaliers. Ne te jette pas sur leurs lances.",
-        ...est, x: 1170, y: 500, zone: [980, 80, 1540, 920], bataille: [
+        ...est, x: 1170, y: 500, camp: [1470, 500], zone: [980, 80, 1540, 920], bataille: [
           { code: "i1", modele: "immortels", niveau: 3, materiel: 2, nom: "Garde de Mardonios", devant: 0, droite: -176, general: true, consignes: [["voisine", "soutenir"]] },
           { code: "s1", modele: "sparabara", nom: "1re ligne de Perses", devant: 0, droite: -112 },
           { code: "s2", modele: "sparabara", nom: "Ligne de Mèdes", devant: 0, droite: -48 },
@@ -83,13 +84,13 @@ export const BATAILLES = {
     contexte: "Les Athéniens viennent de fortifier un temple en terre béotienne et rentrent chez eux. Le soir tombe. Pagondas de Thèbes convainc les siens d'attaquer maintenant. Une hauteur sépare les deux armées.",
     camps: [
       { nation: "grec", nom: "Athéniens", chef: "Hippocrate", defi: "Ton aile droite peut gagner vite. Mais ta gauche fait face à vingt-cinq rangs de Thébains.",
-        ...ouest, x: 610, y: 500, zone: [240, 170, 760, 850], bataille: [
+        ...ouest, x: 610, y: 500, camp: [250, 500], zone: [240, 170, 760, 850], bataille: [
           ...[-190, -126, -62, 2, 66, 130, 194].map((d, i) => ({ code: `h${i + 1}`, modele: i === 5 ? "epilectes" : "hoplites", hommes: i === 5 ? 400 : 480, nom: `${i + 1}${i ? "e" : "re"} tribu d'Athènes`, devant: 0, droite: d, general: i === 3, consignes: i === 0 || i === 6 ? flanc : [] })),
           { code: "c1", modele: "hippeis", nom: "1re troupe d'hippeis", devant: -10, droite: -262 },
           { code: "c2", modele: "hippeis", nom: "2e troupe d'hippeis", devant: -10, droite: 266 },
         ] },
       { nation: "grec", nom: "Béotiens", chef: "Pagondas", defi: "Laisse ta droite profonde enfoncer la ligne. Garde des cavaliers derrière la crête.",
-        ...est, x: 1120, y: 500, zone: [960, 170, 1540, 850], bataille: [
+        ...est, x: 1120, y: 500, camp: [1500, 500], zone: [960, 170, 1540, 850], bataille: [
           { code: "t1", modele: "hoplites", nom: "Colonne des Thébains", rangs: 25, hommes: 700, devant: 0, droite: 172 },
           { code: "t2", modele: "hoplites", nom: "2e colonne des Thébains", rangs: 25, hommes: 700, devant: 0, droite: 142, general: true },
           { code: "m1", modele: "hoplites", nom: "Ligne d'Haliarte", devant: 0, droite: 94 },
@@ -115,7 +116,7 @@ export const BATAILLES = {
     contexte: "Argos, Mantinée et Athènes se liguent contre Sparte, au cœur du Péloponnèse. Le roi Agis veut effacer un hiver de honte. C'est la plus grande bataille entre Grecs depuis longtemps.",
     camps: [
       { nation: "grec", nom: "Spartiates et alliés", chef: "Agis, roi de Sparte", defi: "Ta gauche sera débordée. Renforce-la avant le premier tour, pas pendant.",
-        ...ouest, x: 500, y: 500, zone: [200, 150, 700, 860], bataille: [
+        ...ouest, x: 500, y: 500, camp: [230, 520], zone: [200, 150, 700, 860], bataille: [
           { code: "k1", modele: "peltastes", niveau: 2, nom: "Troupe de Skirites", hommes: 300, devant: 0, droite: -236, consignes: flanc },
           { code: "b1", modele: "hoplites", niveau: 3, nom: "Ligne des hommes de Brasidas", hommes: 400, devant: 0, droite: -176, consignes: flanc },
           ...[-116, -62, -8, 46].map((d, i) => ({ code: `s${i + 1}`, modele: "spartiates", nom: `${i + 1}${i ? "e" : "re"} ligne de Spartiates`, devant: 0, droite: d, general: i === 2 })),
@@ -125,7 +126,7 @@ export const BATAILLES = {
           { code: "c2", modele: "hippeis", nom: "2e troupe d'hippeis", hommes: 120, devant: -12, droite: 240 },
         ] },
       { nation: "grec", nom: "Argos, Mantinée, Athènes", chef: "Les stratèges alliés", defi: "Tes mille d'élite peuvent percer. Alors ne pille pas : retourne-toi contre le centre.",
-        ...est, x: 1090, y: 500, zone: [900, 150, 1400, 860], bataille: [
+        ...est, x: 1090, y: 500, camp: [1290, 600], zone: [900, 150, 1400, 860], bataille: [
           { code: "m1", modele: "hoplites", nom: "1re ligne de Mantinée", devant: 0, droite: 210, consignes: flanc },
           { code: "m2", modele: "hoplites", nom: "2e ligne de Mantinée", devant: 0, droite: 146 },
           { code: "e1", modele: "epilectes", niveau: 2, nom: "Ligne des mille d'Argos", hommes: 480, devant: 0, droite: 84, general: true, consignes: [["recule", "charger"]] },
@@ -148,7 +149,7 @@ export const BATAILLES = {
     contexte: "Sparte domine la Grèce et ne perd jamais une bataille rangée. Thèbes est moins nombreuse. Épaminondas décide de frapper là où personne ne frappe : du côté du roi.",
     camps: [
       { nation: "grec", nom: "Thébains", chef: "Épaminondas et Pélopidas", defi: "Ta gauche est un bélier. Tout le reste doit seulement ne pas se battre.",
-        ...ouest, x: 540, y: 500, zone: [300, 120, 700, 880], bataille: [
+        ...ouest, x: 540, y: 500, camp: [150, 500], zone: [300, 120, 700, 880], bataille: [
           { code: "b1", modele: "epilectes", niveau: 3, nom: "Troupe du Bataillon sacré", hommes: 300, devant: 14, droite: -236, general: true, consignes: flanc },
           { code: "t1", modele: "hoplites", nom: "1re colonne des Thébains", rangs: 30, hommes: 800, devant: -6, droite: -196 },
           { code: "t2", modele: "hoplites", nom: "2e colonne des Thébains", rangs: 30, hommes: 800, devant: -6, droite: -166 },
@@ -158,7 +159,7 @@ export const BATAILLES = {
           { code: "p1", modele: "peltastes", nom: "Troupe de peltastes", devant: 20, droite: 60, consignes: esquive },
         ] },
       { nation: "grec", nom: "Spartiates et alliés", chef: "Cléombrote, roi de Sparte", defi: "Leur colonne est étroite. Enveloppe-la avant qu'elle ne t'atteigne.",
-        ...est, x: 1070, y: 500, zone: [900, 120, 1300, 880], bataille: [
+        ...est, x: 1070, y: 500, camp: [1450, 500], zone: [900, 120, 1300, 880], bataille: [
           ...[230, 180, 130, 80].map((d, i) => ({ code: `s${i + 1}`, modele: "spartiates", nom: `${i + 1}${i ? "e" : "re"} ligne de Spartiates`, rangs: 12, hommes: 460, devant: 0, droite: d, general: i === 1, consignes: i ? [] : flanc })),
           ...[14, -50, -114, -178, -242].map((d, i) => ({ code: `a${i + 1}`, modele: "hoplites", nom: `${i + 1}${i ? "e" : "re"} ligne d'alliés`, devant: 0, droite: d, depart: { moral: 0.82 }, consignes: [["voisine", "replier"]] })),
           { code: "c1", modele: "hippeis", nom: "1re troupe d'hippeis", hommes: 170, niveau: 0, devant: 60, droite: 170, depart: { cohesion: 0.7, moral: 0.85 } },
@@ -177,7 +178,7 @@ export const BATAILLES = {
     contexte: "Le consul Flaminius poursuit Hannibal le long du lac. Il n'a pas envoyé d'éclaireurs. À l'aube, ses légions s'engagent en colonne entre les collines et l'eau. La brume couvre tout, sauf les crêtes.",
     camps: [
       { nation: "rome", nom: "Légions de Flaminius", chef: "Flaminius", defi: "Tu es déjà dans le piège. Forme une ligne, vite, et ouvre-toi une sortie vers l'est.",
-        x: 700, y: 600, cap: E, fuite: [-1, 0], zone: [200, 545, 1330, 690], bataille: [
+        x: 700, y: 600, cap: E, fuite: [-1, 0], camp: [90, 650], zone: [200, 545, 1330, 690], bataille: [
           { code: "v1", modele: "velites", nom: "1re troupe de vélites", devant: 420, droite: 0, depart: { cohesion: 0.7 } },
           { code: "h1", modele: "hastati", nom: "1re ligne de hastati", rangs: 10, devant: 330, droite: 0, depart: { cohesion: 0.5, moral: 0.8 }, consignes: releve },
           { code: "p1", modele: "principes", nom: "1re ligne de principes", rangs: 10, devant: 225, droite: 0, depart: { cohesion: 0.5, moral: 0.8 }, consignes: flanc },
@@ -189,7 +190,7 @@ export const BATAILLES = {
           { code: "c1", modele: "equites", nom: "Troupe d'equites", devant: -385, droite: 0, depart: { cohesion: 0.7 } },
         ] },
       { nation: "carthage", nom: "Armée d'Hannibal", chef: "Hannibal", defi: "Ferme les deux bouts du couloir avant de descendre. Tout doit tomber en même temps.",
-        x: 740, y: 385, cap: S, fuite: [0, -1], zone: [60, 190, 1560, 480], bataille: [
+        x: 740, y: 385, cap: S, fuite: [0, -1], camp: [1500, 500], zone: [60, 190, 1560, 480], bataille: [
           { code: "l1", modele: "libyens", niveau: 3, materiel: 2, nom: "1re ligne de Libyens", devant: 40, droite: -560, consignes: flanc },
           { code: "i1", modele: "iberes", niveau: 2, nom: "Ligne d'Ibères", devant: 20, droite: -420, general: true },
           { code: "l2", modele: "libyens", niveau: 3, materiel: 2, nom: "2e ligne de Libyens", devant: 10, droite: -300 },
@@ -214,7 +215,7 @@ export const BATAILLES = {
     contexte: "Rome veut en finir. Huit légions et leurs alliés, quatre-vingt mille hommes, contre cinquante mille. Varron commande ce jour-là et serre ses manipules pour percer au centre. Hannibal l'attend.",
     camps: [
       { nation: "rome", nom: "Légions des deux consuls", chef: "Varron et Paul-Émile", defi: "Tu as le nombre. Garde de la place autour de tes hommes, et surveille tes ailes.",
-        ...ouest, x: 460, y: 500, zone: [180, 90, 680, 840], bataille: [
+        ...ouest, x: 460, y: 500, camp: [140, 480], zone: [180, 90, 680, 840], bataille: [
           ...[-120, -40, 40, 120].map((d, i) => ({ code: `h${i + 1}`, modele: "hastati", niveau: 0, nom: `${i + 1}${i ? "e" : "re"} ligne de hastati`, rangs: 9, hommes: 420, devant: 0, droite: d, consignes: releve })),
           ...[-120, -40, 40, 120].map((d, i) => ({ code: `p${i + 1}`, modele: "principes", nom: `${i + 1}${i ? "e" : "re"} ligne de principes`, rangs: 9, hommes: 420, devant: -48, droite: d + 14, general: i === 1, consignes: prend })),
           ...[-70, 70].map((d, i) => ({ code: `t${i + 1}`, modele: "triarii", niveau: 2, nom: `${i + 1}${i ? "e" : "re"} ligne de triarii`, devant: -96, droite: d, consignes: [["releve", "soutenir"], ["flanc", "face"]] })),
@@ -223,7 +224,7 @@ export const BATAILLES = {
           { code: "c2", modele: "equites", nom: "Troupe des alliés", hommes: 225, devant: -10, droite: -262 },
         ] },
       { nation: "carthage", nom: "Armée d'Hannibal", chef: "Hannibal", defi: "Que ton centre recule sans rompre. Tes Africains et ta cavalerie feront le reste.",
-        ...est, x: 1050, y: 500, zone: [840, 90, 1420, 840], bataille: [
+        ...est, x: 1050, y: 500, camp: [1460, 480], zone: [840, 90, 1420, 840], bataille: [
           { code: "g1", modele: "gaulois", nom: "1re bande de Gaulois", hommes: 400, devant: 20, droite: -84, consignes: [["courage", "replier"]] },
           { code: "i1", modele: "iberes", niveau: 2, nom: "Ligne d'Ibères", hommes: 380, devant: 52, droite: -10, general: true, consignes: [["courage", "replier"]] },
           { code: "g2", modele: "gaulois", nom: "2e bande de Gaulois", hommes: 400, devant: 42, droite: 62, consignes: [["courage", "replier"]] },
