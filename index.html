@@ -27,6 +27,11 @@
       <label><input type="radio" name="difficulte" value="normal" checked><b>Normal</b><span>Seulement ce que voient tes troupes.</span></label>
       <label class="absent"><input type="radio" name="difficulte" value="realiste" disabled><b>Réaliste</b><span>Pas encore ouvert.</span></label>
     </fieldset>
+    <fieldset class="grade">
+      <legend>Ton grade</legend>
+      <div id="grades"></div>
+      <p id="sens-grade"></p>
+    </fieldset>
     <div class="actions">
       <button id="jouer" class="majeur" disabled>On dresse la carte…</button>
       <button id="apprendre" type="button">Apprendre les commandes</button>
@@ -41,6 +46,7 @@
     <section id="fiche" aria-live="polite" hidden>
       <h3></h3>
       <p class="effectif"></p>
+      <p class="messager"></p>
       <dl>
         <div><dt>Courage</dt><dd><i></i><span></span></dd></div>
         <div><dt>Rangs</dt><dd><i></i><span></span></dd></div>
@@ -58,6 +64,10 @@
       <button id="aide">Commandes</button>
     </div>
     <section id="nouvelles" hidden><h2></h2><ol></ol></section>
+    <section id="histoire" hidden>
+      <button id="fermer-histoire" aria-label="Fermer l'anecdote">×</button>
+      <h2></h2><p class="recit"></p><p class="source"></p>
+    </section>
   </aside>
 
   <div id="bas">

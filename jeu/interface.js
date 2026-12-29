@@ -16,7 +16,8 @@ export function construire(partie, noms, { choisir, ordonner, montrer, centrer }
     b.className = `troupe ${u.type}`;
     b.dataset.id = u.id;
     b.innerHTML = `<span class="jauge"><i></i></span><span class="blason">${svgIcone(u.type)}</span><span><b></b><span class="mot"></span></span><span class="consigne vide"></span>`;
-    b.querySelector("b").textContent = u.nom;
+    b.querySelector("b").textContent = u.general ? `${u.nom} ★` : u.nom;
+    if (u.general) b.title = "Le général est avec cette troupe";
     b.addEventListener("click", (e) => { b.blur(); choisir(u, e.shiftKey); });
     b.addEventListener("dblclick", () => centrer(u.x, u.y));
     li.append(b);
@@ -78,6 +79,10 @@ function fiche(partie, poses) {
   ecrire(f.querySelector("h3"), seul ? seul.nom : `${choisies.length} troupes`);
   const javelots = seul && TYPES[seul.type].javelots ? `, ${seul.javelots ? `${seul.javelots} volées de javelots` : "plus de javelots"}` : "";
   ecrire(f.querySelector(".effectif"), `${somme("effectif")} hommes sur ${somme("initial")}${javelots}`);
+  const delais = choisies.map((u) => partie.delai(partie.unite(u.id))), pire = Math.max(...delais);
+  const m = f.querySelector(".messager");
+  m.hidden = partie.phase !== "plan" || seul?.fuite;
+  ecrire(m, partie.etat.tour === 0 ? "Plan de bataille : l'ordre est déjà connu." : seul?.engage ? "Au corps à corps : elle ne peut plus que tenir ou reculer." : `Ton messager arrive en ${Math.round(pire)} secondes.`);
   const souffle = 1 - moyenne("fatigue");
   const lignes = [[moyenne("moral"), COURAGE], [moyenne("cohesion"), RANGS], [souffle, SOUFFLE]];
   f.querySelectorAll("dd").forEach((dd, i) => {
@@ -145,12 +150,23 @@ function fin(partie, noms) {
   return true;
 }
 
+function anecdote(partie) {
+  const a = partie.phase === "film" ? null : partie.anecdote, b = $("histoire");
+  b.hidden = !a;
+  if (!a || b.dataset.titre === a.titre) return;
+  b.dataset.titre = a.titre;
+  b.querySelector("h2").textContent = a.titre;
+  b.querySelector(".recit").textContent = a.texte;
+  b.querySelector(".source").textContent = a.source;
+}
+
 export function mettreAJour(partie, noms, poses, { vue, sons, centrer }) {
   const { phase, etat, film } = partie, plan = phase === "plan", enFilm = phase === "film";
   const finie = fin(partie, noms);
   troupes(partie, poses);
   fiche(partie, poses);
   nouvelles(partie, noms, centrer);
+  anecdote(partie);
   const c = conseil(partie);
   $("conseil").hidden = !c;
   if ($("conseil").dataset.texte !== c) { $("conseil").dataset.texte = c; $("conseil").innerHTML = c; }

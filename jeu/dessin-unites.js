@@ -141,6 +141,11 @@ export function dessinerEnseigne(ctx, vue, u, { choisie, survolee, etat, nom, te
   ctx.strokeStyle = choisie ? "#ffffff" : u.fuite ? camp.plaque : camp.casque; ctx.lineWidth = choisie ? 3.4 : 1.8; ctx.stroke();
   dessinerIcone(ctx, u.fuite ? "fuite" : u.type, u.type === "cavalerie" ? x - 2 : x, y, r * 1.15, u.fuite ? camp.plaque : OS);
 
+  // L'étoile du général : les ordres partent de là.
+  if (u.general && !u.fuite) {
+    ctx.beginPath(); ctx.arc(x + r * 0.95, y - r * 0.95, 8.5, 0, 7); ctx.fillStyle = NOIR; ctx.fill();
+    dessinerIcone(ctx, "general", x + r * 0.95, y - r * 0.95, 13, "#ffc81f");
+  }
   if (etat && !u.fuite) {
     const v = u.moral, l = 30, bx = x - l / 2, by = y + r * (u.type === "legere" ? 1.28 : 1) + 5;
     // Une troupe prête à fuir clignote pendant le film.

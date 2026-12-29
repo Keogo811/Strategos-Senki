@@ -28,6 +28,8 @@ Format : choix, alternative, raison.
 | 29/12/2026 | Sons fabriqués dans le navigateur | fichiers audio | aucun droit à gérer, rien à télécharger | Claude |
 | 29/12/2026 | Enregistrements du jeu libre 0 A.D., mélangés en foules | sons fabriqués | jugés ridicules par Keogo ; remplace la décision précédente. Condition : citer Wildfire Games et garder CC BY-SA pour les sons | Keogo et Claude |
 | 29/12/2026 | Mettre l'ennemi en fuite rend 15 points de courage, et 4 aux voisines | aucun effet | demande de Keogo | Keogo, chiffres de Claude |
+| 29/12/2026 | La durée d'un tour dépend du grade : 5, 4, 3 ou 2 minutes de bataille | durée unique | un général expérimenté fait passer ses ordres plus vite | Keogo |
+| 29/12/2026 | Un messager met du temps à porter chaque ordre, sauf au premier tour | ordre immédiat | « ils n'ont pas de talkie-walkie » : le plan d'avant la bataille vaut plus que les ordres pendant | Claude, d'après Keogo |
 
 Encore ouvert : un ou deux ordres normaux par unité et par tour (un seul noté pour
-l'instant), nombre et durée des tours (à redemander), contenu du mode réaliste.
+l'instant), contenu du mode réaliste, façon de monter en grade.

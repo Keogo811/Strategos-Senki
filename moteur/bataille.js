@@ -6,13 +6,13 @@ import { active, etats, melees, preparer, sujet, tirs } from "./combat.js";
 import { TYPES } from "./unites.js";
 import { LARGEUR, HAUTEUR } from "./relief.js";
 import { ennemisVisibles } from "./vision.js";
+import { delaiOrdre, grade } from "./grades.js";
 import { creerEffets } from "./terrain.js";
 
 export const PAS_TEMPS = 0.5;       // secondes
-export const DUREE_TOUR = 120;      // secondes simulées ; à fixer après l'arc 3
 
-export function creerBataille({ relief, unites, dureeTour = DUREE_TOUR, graine = 1, brouillard = false }) {
-  const etat = { relief, unites, dureeTour, brouillard, tour: 0, temps: 0, rapports: [], grain: graine >>> 0, pouls: new Map(), contacts: new Map(), fin: null };
+export function creerBataille({ relief, unites, dureeTour, grade: cle = 4, graine = 1, brouillard = false }) {
+  const etat = { relief, unites, grade: cle, dureeTour: dureeTour ?? grade(cle).duree, brouillard, tour: 0, temps: 0, rapports: [], grain: graine >>> 0, pouls: new Map(), contacts: new Map(), fin: null };
   for (const u of unites) preparer(u, etat);
   return etat;
 }
@@ -27,6 +27,13 @@ function part(etat, camp) {
     if (active(u)) reste += TYPES[u.type].poids;
   }
   return total ? reste / total : 0;
+}
+
+/** Le messager arrive : l'ordre remplace le précédent. */
+function recevoirOrdre(u, t) {
+  if (!u.attente || t < u.attente.a) return;
+  if (!u.fuite && !u.perdue) u.ordre = u.attente.ordre;
+  u.attente = null;
 }
 
 /** Chaque troupe apprend si sa cible est encore en vue, et retient où elle était. */
@@ -59,6 +66,8 @@ const pose = (u) => ({
 export function motifRefus(etat, u, o) {
   if (!o) return null;
   if (u.fuite || u.perdue) return "est en fuite et n'a pas entendu l'ordre";
+  if (u.engage && u.engage.cote !== "front") return "est prise de côté et ne peut plus manœuvrer";
+  if (u.engage && o.type !== "replier" && o.type !== "tenir" && o.cible !== u.engage.contre) return "est au corps à corps et ne peut plus manœuvrer, sauf reculer";
   if (o.type === "harceler" && !TYPES[u.type].javelots) return "n'a rien à lancer et ne peut pas harceler";
   if (o.cible != null && !etat.unites.some((v) => v.id === o.cible && !v.perdue)) return "ne trouve plus sa cible";
   if (o.chemin) {
@@ -77,15 +86,22 @@ export function jouerTour(etat, ordres = new Map()) {
   for (const u of etat.unites) {
     if (!ordres.has(u.id)) continue;
     const motif = motifRefus(etat, u, ordres.get(u.id));
-    if (motif) etat.rapports.push({ id: u.id, camp: u.camp, texte: `${sujet(u)} ${motif}.` });
-    u.ordre = motif ? null : copierOrdre(ordres.get(u.id));
+    if (motif) {
+      etat.rapports.push({ id: u.id, camp: u.camp, texte: `${sujet(u)} ${motif}.` });
+      u.attente = null;
+      continue;
+    }
+    // L'ordre part avec un messager. En attendant, la troupe continue ce qu'elle faisait.
+    u.attente = { ordre: copierOrdre(ordres.get(u.id)), a: delaiOrdre(etat, u) };
   }
   const images = [etat.unites.map(pose)];
   etat.contacts.clear();
   for (const cle of etat.pouls.keys()) etat.contacts.set(cle, 0);
   const tour = { t: 0, evenements: [], morts: [], lancers: [] };
   for (let t = 0; t < etat.dureeTour; t += PAS_TEMPS) {
+    for (const u of etat.unites) recevoirOrdre(u, t);
     if (t % 4 === 0) suivreCibles(etat, monde);
+    for (const u of etat.unites) { u.px = u.x; u.py = u.y; }
     for (const u of etat.unites) bouger(u, PAS_TEMPS, monde);
     tour.t = t + PAS_TEMPS;
     melees(etat, separer(etat.unites, PAS_TEMPS), PAS_TEMPS, monde, tour);
@@ -95,7 +111,7 @@ export function jouerTour(etat, ordres = new Map()) {
   }
   etat.tour++;
   etat.temps += etat.dureeTour;
-  for (const u of etat.unites) { u.vitesse = 0; if (u.ordre?.fini) u.ordre = null; }
+  for (const u of etat.unites) { u.vitesse = 0; u.px = u.x; u.py = u.y; if (u.ordre?.fini) u.ordre = null; }
   const debout = ["io", "ia"].filter((c) => part(etat, c) > SEUIL_ARMEE);
   if (debout.length < 2) etat.fin ??= { vainqueur: debout[0] ?? null, tour: etat.tour };
   return { images, pas: PAS_TEMPS, evenements: tour.evenements, morts: tour.morts, lancers: tour.lancers };
@@ -103,13 +119,16 @@ export function jouerTour(etat, ordres = new Map()) {
 
 /** Où sera cette unité à la fin du tour, si rien ne la gêne ? Sert au fantôme de l'interface. */
 export function projeter(etat, unite, ordre) {
-  const copie = { ...unite, ordre: copierOrdre(ordre), engage: null };
+  const copie = { ...unite, ordre: copierOrdre(unite.ordre), engage: null };
+  const delai = ordre === unite.ordre ? 0 : delaiOrdre(etat, unite);
   const monde = { ...creerMonde(etat), unites: [] };
   const trace = [[copie.x, copie.y]];
+  let recu = false;
   for (let t = 0; t < etat.dureeTour; t++) {
+    if (t >= delai && !recu) { copie.ordre = copierOrdre(ordre); recu = true; }
     bouger(copie, 1, monde);
     if (t % 4 === 3) trace.push([copie.x, copie.y]);
   }
   trace.push([copie.x, copie.y]);
-  return { unite: copie, trace, fini: Boolean(copie.ordre?.fini) };
+  return { unite: copie, trace, delai, fini: Boolean(copie.ordre?.fini) };
 }

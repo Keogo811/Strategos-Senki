@@ -9,14 +9,15 @@ import { LARGEUR, HAUTEUR } from "./relief.js";
 export const REGLES = {
   rangsAuContact: 2,          // seuls les premiers rangs frappent
   faceTournee: { front: 1, flanc: 0.35, dos: 0.12 }, // part des hommes qui font face
-  taux: 0.0008,               // blessés par homme au contact et par seconde
-  melee: [10, 24],            // durée d'une poussée, en secondes
-  repit: [14, 40],            // puis on se fait face à distance
-  usureMelee: 0.0034, usureRepit: 0.0008, // moral perdu par seconde
-  peurFlanc: 0.005, peurDos: 0.01,
+  taux: 0.00042,               // blessés par homme au contact et par seconde
+  melee: [10, 26],            // durée d'une poussée, en secondes
+  repit: [25, 90],            // puis on se fait face à distance
+  usureMelee: 0.0018, usureRepit: 0.0002, // moral perdu par seconde
+  peurFlanc: 0.0024, peurDos: 0.0055,
   peurPertes: 2.4,            // moral perdu par fraction de l'effectif tombée
   contagion: 0.1, rayonContagion: 110,
-  calmePourRallier: 45,
+  peurGeneral: 0.12,
+  calmePourRallier: 60,
 };
 
 /** « Première ligne lourde » devient « La première ligne lourde ». */
@@ -29,6 +30,7 @@ export const active = (u) => !u.perdue && !u.fuite;
 
 export function preparer(u, etat) {
   Object.assign(u, {
+    attente: null,
     cohesion: 1, fatigue: 0, moral: 1, fuite: false, perdue: false, engage: null,
     initial: u.effectif, blesses: 0, chocs: 0, calme: 0, rallie: 0, recharge: 0,
     javelots: TYPES[u.type].javelots ?? 0,
@@ -169,7 +171,7 @@ export function melees(etat, contacts, dt, monde, tour) {
       for (const u of [a, b]) {
         baisser(u, "moral", REGLES.usureRepit * dt);
         baisser(u, "cohesion", -0.002 * dt);
-        baisser(u, "fatigue", 0.0004 * dt);
+        baisser(u, "fatigue", 0.00055 * dt);
       }
       continue;
     }
@@ -181,9 +183,9 @@ export function melees(etat, contacts, dt, monde, tour) {
     blesser(etat, a, (fb * REGLES.taux * dt) / TYPES[a.type].protection, [dx, dy], tour);
     for (const [u, part] of [[a, pa], [b, 1 - pa]]) {
       const domine = Math.max(0, 0.5 - part) * 2; // 0 à égalité, 1 si l'on est submergé
-      baisser(u, "moral", (REGLES.usureMelee + 0.013 * domine) * dt);
-      baisser(u, "cohesion", (0.0014 + 0.007 * domine) * dt);
-      baisser(u, "fatigue", -0.0017 * dt);
+      baisser(u, "moral", (REGLES.usureMelee + 0.0055 * domine) * dt);
+      baisser(u, "cohesion", (0.0008 + 0.0032 * domine) * dt);
+      baisser(u, "fatigue", -0.0011 * dt);
     }
     // Le plus fort fait reculer l'autre, pas à pas.
     const pousse = (pa - 0.5) * 0.7 * dt;
@@ -228,7 +230,7 @@ export function tirs(etat, dt, monde, tour) {
 
 /** Effort, repos, ordre des rangs, puis la question : tient-on encore ? */
 export function etats(etat, dt, tour) {
-  const paniques = [];
+  const paniques = [], cris = [];
   for (const u of etat.unites) {
     if (u.perdue) continue;
     const t = TYPES[u.type];
@@ -238,6 +240,8 @@ export function etats(etat, dt, tour) {
       if (court && !u.crie && u.ordre?.type === "charger" && ennemi < 110) {
         u.crie = true;
         noter(tour, u, "assaut", `${sujet(u)} s'élance en criant`);
+        // Le cri effraie en face et entraîne les siens (César, Guerre civile 3.92).
+        cris.push(u);
       } else if (!court) u.crie = false;
       // `effort` et `derange` viennent du terrain traversé (terrain.js).
       baisser(u, "fatigue", (u.vitesse < 0.1 ? 0.001 : (court ? -t.essoufflement : -0.00035) * (u.effort ?? 1)) * dt);
@@ -266,11 +270,20 @@ export function etats(etat, dt, tour) {
       paniques.push(u);
     }
   }
+  for (const u of cris) {
+    for (const v of etat.unites) if (v.camp !== u.camp && active(v) && distance(u, v) < 130) baisser(v, "moral", 0.012);
+  }
+  for (const u of cris) baisser(u, "moral", -0.02);
   // Ceux qui craquent au même instant craquent ensemble ; la peur se propage ensuite.
   for (const u of paniques) {
     const cause = u.engage?.cote === "dos" ? ", prise à revers" : u.engage?.cote === "flanc" ? ", prise de flanc" : "";
     Object.assign(u, { fuite: true, ordre: null, calme: 0, demiTour: 0 });
     noter(tour, u, "fuite", `${sujet(u)} s'enfuit${cause}`);
+    if (u.general) {
+      // Le général n'est pas immortel : quand il recule, toute l'armée le voit.
+      noter(tour, u, "general", "Le général est emporté par la fuite");
+      for (const v of etat.unites) if (v.camp === u.camp && active(v)) baisser(v, "moral", REGLES.peurGeneral);
+    }
     for (const v of etat.unites) {
       if (v === u || !active(v)) continue;
       if (v.camp === u.camp && distance(u, v) < REGLES.rayonContagion) baisser(v, "moral", REGLES.contagion * TYPES[u.type].poids);

@@ -21,7 +21,6 @@ Bibliographie de départ : `docs/contexte.md`, partie 8.
 | Un cheval ne se jette pas sur une ligne de lances en ordre | HYPOTHÈSE | idée répandue chez les historiens ; référence précise à trouver |
 | Les javelots tuent peu, mais désordonnent et inquiètent | HYPOTHÈSE | à vérifier dans la thèse d'Anders sur l'infanterie légère romaine |
 | La fuite d'une unité inquiète ses voisines à moins de 110 m | ÉQUILIBRAGE | la contagion de la peur est décrite, la distance est inventée |
-| Une ligne cède après 3 à 7 minutes de contact | ÉQUILIBRAGE | temps très raccourci : les sources parlent d'une à trois heures |
 | Une armée réduite à un tiers de ses forces quitte le champ | ÉQUILIBRAGE | évite de chasser les derniers fuyards pendant dix tours |
 | Allure en pente | SOURCE | formule de Tobler, 1993, pour un marcheur ; appliquée ici à une troupe, ce qui est une hypothèse |
 | Frapper vers le bas avantage, vers le haut gêne (40 % au plus) | HYPOTHÈSE | allonge et équilibre ; chiffre choisi par nous |
@@ -29,3 +28,11 @@ Bibliographie de départ : `docs/contexte.md`, partie 8.
 | Un sol cassé ou boisé défait les rangs serrés plus que les troupes dispersées | SOURCE | Polybe, 18.31, sur la phalange et le terrain ; étendu ici à toute ligne serrée |
 | Une rivière profonde se passe lentement et en désordre, un gué presque normalement | HYPOTHÈSE | vitesses choisies par nous |
 | Une crête ou 35 m de bois cachent ce qui est derrière | HYPOTHÈSE | ligne de vue à hauteur d'homme |
+| Un ordre met du temps à arriver, et plus encore loin du général | HYPOTHÈSE | on commandait par trompettes, enseignes et messagers ; la vitesse (6 m/s) est choisie par nous |
+| Au corps à corps, une troupe n'obéit plus qu'à l'ordre de tenir ou de reculer | HYPOTHÈSE | les historiens débattent du contrôle possible en pleine bataille ; Konijnendijk le lie à l'entraînement |
+| Le grade fixe la durée d'un tour (300, 240, 180, 120 s) et la vitesse des ordres | ÉQUILIBRAGE | idée de Keogo ; un lochagos n'aurait pas commandé 4000 hommes |
+| Les noms des grades perses (dathapati, thatapati, hazarapati, baivarapati) | SOURCE | organisation par dix ; Shahbazi, « Army », Encyclopaedia Iranica. Formes en partie reconstruites |
+| La fuite du général décourage toute l'armée | SOURCE | Hérodote 9.63, mort de Mardonios ; le chiffre est de nous |
+| Le cri de charge encourage les siens et effraie l'ennemi | SOURCE | César, Guerre civile 3.92 ; chiffres de nous |
+| Percer rend courage à la troupe et à ses voisines | ÉQUILIBRAGE | demande de Keogo |
+| Un choc de face dure de dix à quarante minutes | HYPOTHÈSE | Sabin parle d'une heure ou plus, Végèce de deux à trois heures pour une bataille ; encore raccourci pour le jeu |

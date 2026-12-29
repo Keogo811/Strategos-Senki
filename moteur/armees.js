@@ -14,6 +14,7 @@ export function armeeEssai(camp, { x, y, cap }) {
   const rangs = ["Première", "Deuxième", "Troisième", "Quatrième", "Cinquième", "Sixième"];
   for (let i = 0; i < 6; i++) poser(`l${i + 1}`, "lourde", 0, -160 + i * 64, `${rangs[i]} ligne lourde`);
   for (let i = 0; i < 3; i++) poser(`v${i + 1}`, "legere", 38, -120 + i * 120, `${rangs[i]} troupe légère`);
+  l[3].general = true; // le général se tient au milieu de la ligne
   poser("c1", "cavalerie", -8, -238, "Cavalerie de gauche");
   poser("c2", "cavalerie", -8, 238, "Cavalerie de droite");
   return l;

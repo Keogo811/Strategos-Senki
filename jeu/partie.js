@@ -2,7 +2,9 @@
 import { jouerTour, projeter } from "../moteur/bataille.js";
 import { creerEffets } from "../moteur/terrain.js";
 import { ennemisVisibles, grilleVisible } from "../moteur/vision.js";
+import { delaiOrdre } from "../moteur/grades.js";
 import { ZONES } from "../moteur/armees.js";
+import { choisirAnecdote, situationsDu } from "./anecdotes.js";
 import { angleCourt, borner } from "../moteur/geometrie.js";
 
 export class Partie {
@@ -17,11 +19,16 @@ export class Partie {
     this.brouillons = new Map(); // ordres donnés pendant ce tour ; null = ordre effacé
     this.projections = new Map();
     this.film = null;
-    this.rythme = 6;           // secondes de bataille par seconde réelle
+    // Secondes de bataille par seconde réelle : un tour se regarde en une demi-minute environ.
+    this.rythmes = [2, 5, 10, 20, 40];
+    this.rythme = etat.dureeTour > 200 ? 10 : 5;
+    this.anecdote = null;
+    this.anecdotesVues = new Set();
     this.pause = false;
     this.morts = [];           // les corps des tours précédents
   }
 
+  get armees() { return [...new Set(this.etat.unites.map((u) => u.nation ?? "grec"))]; }
   unite(id) { return this.etat.unites.find((u) => u.id === id); }
   mienne(u) { return u.camp === this.camp; }
   get choisies() { return this.etat.unites.filter((u) => this.selection.has(u.id) && !u.perdue); }
@@ -43,7 +50,7 @@ export class Partie {
       const [x, y] = ordre.chemin[ordre.chemin.length - 1];
       const px = borner(x, min + 10, max - 10), py = borner(y, 40, this.etat.relief.hauteur - 40);
       if (Math.abs(this.etat.relief.distanceRiviere(px, py)) < 22) return;
-      u.x = px; u.y = py;
+      u.x = u.px = px; u.y = u.py = py;
     }
     if (ordre.cap != null) u.cap = ordre.cap;
     this.oublierVue();
@@ -103,6 +110,7 @@ export class Partie {
     // On n'apprend que ce qui arrive à ses troupes, ou à des ennemis en vue.
     for (const m of this.film.morts) m.vu = m.camp === this.camp || this.vusA(m.t).has(m.id);
     this.film.nouvelles = this.film.evenements.filter((e) => e.camp === this.camp || this.vusA(e.t).has(e.id));
+    this.anecdote = null;
     this.brouillons.clear();
     this.projections.clear();
     this.pause = false;
@@ -113,9 +121,17 @@ export class Partie {
   avancer(dtReel) {
     if (this.phase !== "film") return false;
     if (!this.pause) this.film.t += dtReel * this.rythme;
-    if (this.film.t >= this.dureeFilm) this.phase = "plan";
+    if (this.film.t >= this.dureeFilm) {
+      this.phase = "plan";
+      if (!this.film.raconte) { this.film.raconte = true; this.anecdote = choisirAnecdote(situationsDu(this.film, this.etat, this.camp), this.armees, this.anecdotesVues); }
+    }
     return true;
   }
+
+  accelerer() { this.rythme = this.rythmes[(this.rythmes.indexOf(this.rythme) + 1) % this.rythmes.length]; }
+
+  /** Combien de temps mettra l'ordre à atteindre cette troupe. */
+  delai(u) { return this.phase === "deploiement" ? 0 : delaiOrdre(this.etat, u); }
 
   revoir() {
     if (this.phase !== "plan" || !this.film) return;

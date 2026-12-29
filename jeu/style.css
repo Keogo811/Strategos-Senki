@@ -51,6 +51,13 @@ svg { display: block; width: 100%; height: 100%; }
 .difficulte label:has(input:checked) b { font-weight: 700; }
 .difficulte label:has(input:focus-visible) { outline: 3px solid var(--argile); outline-offset: 2px; }
 .difficulte .absent { opacity: .55; cursor: default; }
+.grade { margin-top: 3vh; }
+#grades { display: flex; flex-wrap: wrap; gap: 8px; }
+#grades label { position: relative; cursor: pointer; }
+#grades span { display: block; padding: 6px 13px 9px; font-size: 20px; color: var(--sable); box-shadow: inset 0 0 0 2px var(--argile-fonce); }
+#grades input:checked + span { background: var(--os); color: var(--noir); font-weight: 700; box-shadow: none; }
+#grades input:focus-visible + span { outline: 3px solid var(--argile); outline-offset: 2px; }
+#sens-grade { margin-top: 8px; font-size: 19px; color: var(--sable); }
 .actions { margin-top: 4vh; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
 #apprendre { padding: 6px 0; font-size: 20px; border-bottom: 2px solid var(--argile); }
 body:not(.accueil) #accueil { transform: translateX(-102%); visibility: hidden; transition: transform .7s cubic-bezier(.6, 0, .3, 1), visibility 0s .7s; }
@@ -81,6 +88,7 @@ body:not(.accueil) #accueil { transform: translateX(-102%); visibility: hidden; 
 #fiche { padding: 12px 18px 16px; border-top: 3px solid var(--argile); }
 #fiche h3 { font-size: 23px; line-height: 1.1; }
 #fiche .effectif { margin: 2px 0 8px; color: var(--sable); font-size: 18px; }
+#fiche .messager { margin: 0 0 8px; font-size: 17px; line-height: 1.2; color: #ffb184; }
 #fiche dl div { display: grid; grid-template-columns: 74px 1fr; align-items: center; padding: 2px 0; }
 #fiche dt { font-size: 18px; }
 #fiche dd { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 10px; font-size: 18px; color: var(--teinte); }
@@ -103,6 +111,12 @@ body:not(.accueil) #accueil { transform: translateX(-102%); visibility: hidden; 
 #nouvelles .pastille { width: 26px; height: 26px; padding: 5px; border-radius: 50%; color: var(--noir); background: #ff4326; }
 #nouvelles .bon .pastille { background: #ffc81f; }
 #nouvelles .rapport .pastille { background: var(--sable); font-weight: 700; padding: 2px 0 0; text-align: center; }
+
+#histoire { position: relative; width: 330px; margin-top: 14px; padding: 14px 18px 16px; color: var(--noir); background: var(--os) !important; border-top: 6px solid var(--argile); }
+#histoire h2 { padding-right: 26px; font-size: 22px; line-height: 1.15; }
+#histoire .recit { margin-top: 7px; font-size: 18px; line-height: 1.32; }
+#histoire .source { margin-top: 8px; font-size: 17px; font-style: italic; }
+#fermer-histoire { position: absolute; top: 6px; right: 12px; font-size: 28px; line-height: 1; }
 
 /* ---------- Ordres, en bas ---------- */
 #bas { position: fixed; bottom: 0; left: calc(50% + 40px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
@@ -160,7 +174,7 @@ input[type="range"] { accent-color: var(--argile); cursor: pointer; }
 #manuel footer label { display: flex; align-items: center; gap: 12px; }
 #quitter { margin-left: auto; border-bottom: 2px solid var(--argile-fonce); }
 
-@media (max-width: 1240px) { #ordres button { width: 98px; } #lancer { font-size: 22px; padding: 16px 20px 20px; } #conseil { font-size: 18px; } #droite, #nouvelles { width: 290px; } #armee { width: 256px; } }
+@media (max-width: 1240px) { #ordres button { width: 98px; } #lancer { font-size: 22px; padding: 16px 20px 20px; } #conseil { font-size: 18px; } #droite, #nouvelles, #histoire { width: 290px; } #armee { width: 256px; } }
 @media (max-width: 1060px) { #decision { bottom: 176px; } }
 @media (max-height: 760px) { #fiche { display: grid; } #fiche .effectif { margin-bottom: 4px; } #ordres small { display: none; } #ordres .rond { width: 44px; height: 44px; padding: 10px; } #fiche-ordre { bottom: 160px; } .troupe .mot { font-size: 15px; } #accueil { padding-top: 3vh; } }
 @media (max-height: 820px) {

@@ -8,6 +8,9 @@ import { LARGEUR, HAUTEUR } from "./relief.js";
 const DUREE_DEMI_TOUR = 6; // chaque homme se retourne sur place
 const MARGE_CONTACT = 1.5; // à cette distance, les lances se touchent
 
+/** Où était l'autre au début de cet instant : sinon, qui bouge en premier voit l'autre plus loin. */
+const place = (v) => ({ x: v.px ?? v.x, y: v.py ?? v.y });
+
 /** Point que l'unité cherche à rejoindre, ou null. */
 function objectif(u, monde) {
   const o = u.ordre;
@@ -16,13 +19,13 @@ function objectif(u, monde) {
     // Cible cachée : on marche vers l'endroit où on l'a vue pour la dernière fois.
     if (o.perdue && o.vue) return { x: o.vue[0], y: o.vue[1], dernier: true };
     // On ne court pas après des fuyards, sauf si l'ordre était de charger.
-    return c && !c.perdue && (!c.fuite || o.type === "charger") ? { x: c.x, y: c.y, dernier: false } : null;
+    return c && !c.perdue && (!c.fuite || o.type === "charger") ? { ...place(c), dernier: false } : null;
   }
   if (o.suivre != null) {
     const c = monde.trouver(o.suivre);
     if (!c || c.fuite || c.perdue) return null;
     const recul = (c.profondeur + u.profondeur) / 2 + 10;
-    return { x: c.x - Math.cos(c.cap) * recul, y: c.y - Math.sin(c.cap) * recul, dernier: true, cap: c.cap };
+    return { x: place(c).x - Math.cos(c.cap) * recul, y: place(c).y - Math.sin(c.cap) * recul, dernier: true, cap: c.cap };
   }
   if (!o.chemin) return null;
   while (o.etape < o.chemin.length - 1) {
@@ -64,9 +67,9 @@ function fuir(u, dt, monde) {
   let dx = u.camp === "io" ? -0.6 : 0.6, dy = 0;
   for (const v of monde.unites) {
     if (v.camp === u.camp || v.fuite || v.perdue) continue;
-    const d = Math.max(distance(u, v), 15);
+    const p = place(v), d = Math.max(distance(u, p), 15);
     if (d > 260) continue;
-    dx += ((u.x - v.x) / d) * (45 / d); dy += ((u.y - v.y) / d) * (45 / d);
+    dx += ((u.x - p.x) / d) * (45 / d); dy += ((u.y - p.y) / d) * (45 / d);
   }
   const direction = Math.atan2(dy, dx);
   u.cap = angleCourt(u.cap + borner(angleCourt(direction - u.cap), -1.2 * dt, 1.2 * dt));
@@ -82,8 +85,8 @@ function harceler(u, monde) {
   let menace = null, min = Infinity;
   for (const v of monde.unites) {
     if (v.camp === u.camp || v.fuite || v.perdue) continue;
-    const d = distance(u, v) - (u.profondeur + v.profondeur) / 2;
-    if (d < min) { min = d; menace = v; }
+    const p = place(v), d = distance(u, p) - (u.profondeur + v.profondeur) / 2;
+    if (d < min) { min = d; menace = p; }
   }
   if (!menace) return null;
   const fuiteDe = (d) => {

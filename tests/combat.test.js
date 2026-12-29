@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { creerUnite } from "../moteur/unites.js";
 import { creerBataille, jouerTour } from "../moteur/bataille.js";
 
-const duel = (a, b, graine, ordres, tours = 14) => {
+const duel = (a, b, graine, ordres, tours = 40) => {
   const etat = creerBataille({ relief: null, unites: [a, b], graine });
   let evenements = [], duree = null;
   for (let i = 0; i < tours && duree === null; i++) {
@@ -29,15 +29,15 @@ test("deux armées en miroir : aucun camp n'est favorisé", () => {
   assert.ok(io > n * 0.36 && io < n * 0.64, `Io gagne ${io} fois sur ${n}`);
 });
 
-test("un choc de face dure plusieurs minutes et le vainqueur perd peu d'hommes", () => {
+test("un choc de face dure de dix à quarante minutes et le vainqueur perd peu d'hommes", () => {
   let pertes = 0, durees = 0;
   for (let g = 1; g <= 30; g++) {
     const r = face(g), v = r.a.fuite || r.a.perdue ? r.b : r.a;
     pertes += 1 - v.effectif / v.initial;
     durees += r.duree;
   }
-  assert.ok(pertes / 30 < 0.08, `le vainqueur perd ${(pertes / 0.3).toFixed(1)} %`);
-  assert.ok(durees / 30 > 180 && durees / 30 < 900, `durée moyenne ${Math.round(durees / 30)} s`);
+  assert.ok(pertes / 30 < 0.07, `le vainqueur perd ${(pertes / 0.3).toFixed(1)} %`);
+  assert.ok(durees / 30 > 600 && durees / 30 < 2400, `durée moyenne ${Math.round(durees / 30)} s`);
 });
 
 test("prise de flanc, une ligne cède plus vite que de face, et de dos encore plus vite", () => {
@@ -106,7 +106,7 @@ test("deux armées identiques : le premier de la liste n'a aucun avantage", asyn
     const unites = g % 2 ? armeesEssai() : armeesEssai().reverse();
     const camp = unites[0].camp;
     const etat = creerBataille({ relief: null, unites, graine: g });
-    for (let i = 0; i < 20 && !etat.fin; i++) jouerTour(etat, new Map([...planifierEssai(etat, "ia"), ...planifierEssai(etat, "io")]));
+    for (let i = 0; i < 45 && !etat.fin; i++) jouerTour(etat, new Map([...planifierEssai(etat, "ia"), ...planifierEssai(etat, "io")]));
     const v = etat.fin?.vainqueur;
     if (!v) continue;
     finies++;

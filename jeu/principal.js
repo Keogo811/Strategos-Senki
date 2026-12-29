@@ -13,6 +13,8 @@ import { Sons } from "./sons.js";
 import { svgIcone } from "./icones.js";
 import { remplirManuel } from "./manuel.js";
 import { dessinerSignes } from "./signes.js";
+import { GRADES } from "../moteur/grades.js";
+import { choisirAnecdote } from "./anecdotes.js";
 import { construire, mettreAJour, montrerOrdre } from "./interface.js";
 import { decrireSol } from "./textes.js";
 import {
@@ -30,17 +32,17 @@ const relief = creerRelief(Number.isFinite(graine) ? { graine } : {});
 const effets = creerEffets(relief);
 const vue = new Vue(relief);
 let noms = { io: "Io", ia: "Ia" }, demande = 0, avant = 0, densite = 1, accueil = true, dernierT = 0;
-let partie = nouvellePartie("facile"), commandes = null, voile = null;
+let partie = nouvellePartie({ difficulte: "facile" }), commandes = null, voile = null;
 
 const fond = new Fond(relief, Number.isFinite(graine) ? graine : null, {
   pret: () => { if ($("jouer").disabled) { $("jouer").disabled = false; $("jouer").textContent = "Livrer bataille"; } redessiner(); },
 });
 
-function nouvellePartie(difficulte) {
+function nouvellePartie({ difficulte, grade = 4 }) {
   // ?duree=180 essaie des tours plus longs, sans toucher au code.
   const duree = Number(options.get("duree"));
   const etat = creerBataille({
-    relief, unites: armeesEssai(), brouillard: difficulte !== "facile", graine: (Math.random() * 4294967296) >>> 0,
+    relief, unites: armeesEssai(), grade, brouillard: difficulte !== "facile", graine: (Math.random() * 4294967296) >>> 0,
     ...(duree >= 20 && duree <= 600 && { dureeTour: duree }),
   });
   return new Partie(etat, (e) => planifierEssai(etatConnu(e, "ia", effets), "ia"));
@@ -260,7 +262,8 @@ function commencer() {
   // Pour l'instant, ce choix ne change que le nom et la couleur.
   noms = { io: joueur, ia: autre };
   choisirPalettes(joueur);
-  partie = commandes.partie = nouvellePartie(choix.get("difficulte"));
+  partie = commandes.partie = nouvellePartie({ difficulte: choix.get("difficulte"), grade: Number(choix.get("grade")) });
+  partie.anecdote = choisirAnecdote(["deploiement"], partie.armees, partie.anecdotesVues);
   construire(partie, noms, {
     choisir: (u, ajouter) => {
       if (partie.phase === "film") return centrer(partie.poses().find((p) => p.id === u.id).x, partie.poses().find((p) => p.id === u.id).y);
@@ -297,8 +300,9 @@ function brancher() {
   clic("lancer", lancer);
   clic("revoir", () => { dernierT = 0; partie.revoir(); });
   clic("pause", () => { partie.pause = !partie.pause; });
-  clic("vitesse", () => { partie.rythme = { 3: 6, 6: 12, 12: 24, 24: 3 }[partie.rythme]; });
+  clic("vitesse", () => partie.accelerer());
   clic("passer", () => { partie.film.t = partie.dureeFilm; partie.pause = false; });
+  clic("fermer-histoire", () => { partie.anecdote = null; });
   clic("tourner-gauche", () => vue.tourner(-Math.PI / 8));
   clic("tourner-droite", () => vue.tourner(Math.PI / 8));
   clic("boussole", () => vue.tourner(-vue.angle));
@@ -322,7 +326,20 @@ function brancher() {
   toile.addEventListener("contextrestored", () => { fond.demander(vue.angle); redessiner(); });
 }
 
+/** Les quatre grades, et ce qu'ils changent. */
+function remplirGrades() {
+  const ancien = Number(new FormData($("choix")).get("grade")) || 4;
+  $("grades").innerHTML = GRADES.map((g) => `<label><input type="radio" name="grade" value="${g.cle}"${g.cle === ancien ? " checked" : ""}><span>${g.noms.grec}</span></label>`).join("");
+  direGrade();
+}
+function direGrade() {
+  const g = GRADES[Number(new FormData($("choix")).get("grade")) - 1];
+  $("sens-grade").textContent = `${g.sens.grec[0].toUpperCase()}${g.sens.grec.slice(1)}. Tu peux changer tes ordres toutes les ${g.duree / 60} minutes de bataille.`;
+}
+
 remplirManuel();
+remplirGrades();
+$("choix").addEventListener("change", direGrade);
 brancher();
 dimensionner();
 vue.zoom = Math.max(1.25, vue.zoomMin * 1.3);

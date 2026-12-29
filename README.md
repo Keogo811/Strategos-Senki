@@ -15,8 +15,8 @@ Il faut [Node](https://nodejs.org) 22 ou plus. Rien à installer d'autre.
 
 Puis ouvrir http://localhost:8080. Tests : `npm test`.
 
-Options dans l'adresse : `?graine=7` dessine une variante du même terrain,
-`?duree=180` essaie des tours de 180 secondes au lieu de 120.
+Options dans l'adresse : `?graine=7` dessine une variante du même terrain, et
+`?duree=180` force la durée d'un tour, sinon fixée par le grade.
 
 ## Jouer
 
@@ -37,6 +37,7 @@ adversaire provisoire qui avance tout droit.
 - [x] Arc 5 : relief réel, gués, bois et visibilité
 - [x] Arc 5.1 : menu d'accueil, poste de commandement, sons, signes, rotation, brouillard
 - [x] Arc 5.2 : sons réels, cris de victoire
+- [x] Arc 5.3 : grades, messagers, endurance, anecdotes sourcées
 - [ ] Arc 6 : les Grecs et les ordres conditionnels
 
 Le plan complet est dans [docs/contexte.md](docs/contexte.md).
