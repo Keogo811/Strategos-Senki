@@ -43,6 +43,7 @@ Format : choix, alternative, raison.
 | 29/12/2026 | La nuit arrête la bataille après deux heures, sans vainqueur | jouer jusqu'à la fin | sinon deux armées prudentes s'attendent sans fin | Claude, à valider par Keogo |
 | 29/12/2026 | Garder la règle de la cohue même si elle ne change pas le résultat moyen de Cannes | la retirer | elle vient des sources et punit une armée entassée | Claude, à valider par Keogo |
 | 29/12/2026 | Batailles historiques : effectifs et niveaux retouchés pour que les deux camps aient une chance | garder les proportions des sources, ou forcer le vrai vainqueur | les jumeaux testent si l'histoire pouvait tourner autrement ; Platées et Trasimène restent très déséquilibrées | Claude, à valider par Keogo |
+| 29/12/2026 | Un seul cerveau pour Ia ; les niveaux plus faibles hésitent et oublient des troupes | plus de calcul pour le niveau le plus fort | mesuré : plus de plans ne gagnait pas plus | Claude, à valider par Keogo |
 
 Encore ouvert : un ou deux ordres normaux par unité et par tour (un seul noté pour
 l'instant), contenu du mode réaliste, façon de monter en grade.

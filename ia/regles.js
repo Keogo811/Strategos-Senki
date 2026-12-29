@@ -236,20 +236,25 @@ export function evaluer(etat, camp, avecFin = true) {
   return note;
 }
 
+// Trois forces, un seul cerveau. Imaginer douze plans au lieu de six, et les rejouer plus loin, coûtait
+// quatre fois plus et ne gagnait pas plus : 9 victoires sur 20. Voir docs/equilibrage.md.
+// hesitation : ce qui brouille son jugement ; oubli : la part des troupes laissées sans nouvel ordre.
 export const FORCES = {
-  apprentie: { nom: "Novice", texte: "En face, on suit son instinct, et on se trompe souvent.", plans: 0, reponses: 0 },
-  rivale: { nom: "Adversaire", texte: "En face, on imagine six plans avant de choisir.", plans: 6, reponses: 1 },
-  stratege: { nom: "Stratège", texte: "En face, on imagine douze plans, et tes réponses à chacun.", plans: 12, reponses: 2 },
+  apprentie: { nom: "Novice", texte: "En face, on change d'avis et on oublie des troupes.", plans: 0, oubli: 0.2 },
+  rivale: { nom: "Adversaire", texte: "En face, on imagine quatre plans, mais on hésite.", plans: 4, hesitation: 0.12, oubli: 0.1 },
+  stratege: { nom: "Stratège", texte: "En face, on imagine six plans, et trois réponses à chacun.", plans: 6, hesitation: 0.02, oubli: 0 },
 };
 const PAS_REVE = 120; // secondes entre deux ordres, dans sa tête
-const REPONSES = [PLANS[0], PLANS[9]];
+// Ce que l'autre pourrait faire : l'assaut, l'approche, l'attente. Avec l'assaut seul, elle attendait
+// toujours, et perdait contre quiconque avançait sans charger.
+const REPONSES = [PLANS[0], PLANS[1], PLANS[2]];
 
 /**
  * Une adversaire pour toute une bataille. Elle se souvient de ce qu'elle a vu disparaître.
  * `penser(etatConnu)` rend { ordres, consignes, plan }.
  */
 export function creerIa({ camp = "ia", force = "rivale", graine = 1 } = {}) {
-  const { plans, reponses } = FORCES[force], memoire = new Map();
+  const { plans, hesitation = 0, oubli } = FORCES[force], memoire = new Map();
   let grain = graine >>> 0, dernier = null;
   const hasard = () => { grain = (Math.imul(grain, 1664525) + 1013904223) >>> 0; return grain / 4294967296; };
 
@@ -259,28 +264,22 @@ export function creerIa({ camp = "ia", force = "rivale", graine = 1 } = {}) {
     for (const u of connu.unites) if (u.camp !== camp) memoire.set(u.id, { u: { ...u }, tour: connu.tour });
     const souvenirs = [...memoire.values()].filter((m) => !vus.has(m.u.id) && connu.tour - m.tour <= 2 && !m.u.fuite && !m.u.perdue).map((m) => m.u);
     const etat = { ...connu, unites: [...connu.unites, ...souvenirs] };
-    if (!plans) {
-      const p = connu.tour < 2 ? PLANS[1] : hasard() < 0.7 ? PLANS[0] : PLANS[2];
-      return rendre(etat, p, null);
-    }
+    // Novice : un plan au hasard, et une fois sur trois il en change.
+    if (!plans) return rendre(etat, dernier && hasard() < 0.65 ? dernier : PLANS[Math.floor(hasard() * PLANS.length)], null);
     // On essaie toujours le plan en cours : changer d'avis à chaque tour épuise une armée.
-    const candidats = plans >= PLANS.length ? PLANS : [...new Set([dernier, PLANS[0], PLANS[2], PLANS[3], PLANS[1], PLANS[6], PLANS[4], PLANS[5]])].filter(Boolean).slice(0, plans);
+    const candidats = [...new Set([dernier, PLANS[0], PLANS[2], PLANS[3], PLANS[1], PLANS[6], PLANS[4], PLANS[5]])].filter(Boolean).slice(0, plans);
     const autre = camp === "io" ? "ia" : "io", duree = connu.tour === 0 ? 1200 : 480; // la première décision se rêve jusqu'au bout
-    let mieux = null;
-    const notes = candidats.map((p) => {
-      let somme = 0, pire = 1;
-      for (let r = 0; r < reponses; r++) {
+    const noter = (p) => {
+      const vues = REPONSES.map((reponse, r) => {
         const reve = rever(etat, camp, PAS_REVE, 1000 + r * 77 + connu.tour);
         // Quelques minutes d'avance : chacun suit son plan et l'adapte à ce qu'il voit.
-        for (let k = 0; k < duree / PAS_REVE && !reve.fin; k++) jouerTour(reve, new Map([...appliquerPlan(reve, camp, p), ...appliquerPlan(reve, autre, REPONSES[r])]));
-        const v = evaluer(reve, camp);
-        somme += v; pire = Math.min(pire, v);
-      }
-      const note = 0.7 * (somme / reponses) + 0.3 * pire + (p === dernier ? 0.035 : 0) + hasard() * (plans < 12 ? 0.02 : 0.004);
-      if (!mieux || note > mieux.note) mieux = { p, note };
-      return { nom: p.nom, note };
-    });
-    return rendre(etat, mieux.p, notes);
+        for (let k = 0; k < duree / PAS_REVE && !reve.fin; k++) jouerTour(reve, new Map([...appliquerPlan(reve, camp, p), ...appliquerPlan(reve, autre, reponse)]));
+        return evaluer(reve, camp);
+      });
+      return { p, nom: p.nom, note: 0.7 * moyenne(vues, (v) => v) + 0.3 * Math.min(...vues) + (p === dernier ? 0.035 : 0) + hasard() * hesitation };
+    };
+    const notes = candidats.map(noter).sort((x, y) => y.note - x.note);
+    return rendre(etat, notes[0].p, notes);
   }
 
   function rendre(etat, plan, notes) {
@@ -291,7 +290,9 @@ export function creerIa({ camp = "ia", force = "rivale", graine = 1 } = {}) {
       const c = u.type === "legere" ? [["approche", "replier"]] : u.type === "cavalerie" ? [["recule", "charger"]] : [["flanc", "face"]];
       consignes.set(u.id, c.map(([si, alors]) => ({ si, alors, faite: false })));
     }
-    return { ordres: appliquerPlan(etat, camp, plan), consignes, plan: plan.nom, notes };
+    const ordres = appliquerPlan(etat, camp, plan);
+    if (etat.tour) for (const id of [...ordres.keys()]) if (hasard() < oubli) ordres.delete(id);
+    return { ordres, consignes, plan: plan.nom, notes };
   }
   return { penser, get plan() { return dernier?.nom ?? null; } };
 }

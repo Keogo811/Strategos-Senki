@@ -135,13 +135,10 @@ vient de ses connaissances générales : à vérifier avant de publier.
 | On retrouve des javelots, du souffle et ses camarades près du camp | HYPOTHÈSE | bon sens ; chiffres de nous |
 | Un camp pris démoralise l'armée | HYPOTHÈSE | Coronée 394, Pharsale 48 (César, Guerre civile 3.95-97) ; chiffres de nous |
 
-Ia n'est pas un réseau de neurones. Elle imagine jusqu'à douze plans, joue chacun dans une copie du
-moteur contre une ou deux réponses probables, note le résultat et garde le meilleur. Elle ne reçoit
-que ce que voient ses troupes. Un test vérifie que ses décisions sont les mêmes quels que soient les
-ordres d'Io. Contre l'adversaire d'essai des arcs précédents, à armées grecques égales et camps
-échangés : 13 victoires sur 20 pour la force « Adversaire », 9 sur 12 (une nulle) pour « Stratège ».
-Ce sont de petits échantillons, mesurés avant les règles de l'arc 11. Avec les règles finales :
-10 victoires sur 12 pour « Adversaire ».
+Ia n'est pas un réseau de neurones. Elle imagine quelques plans (quatre ou six selon sa force), joue
+chacun dans une copie du moteur contre trois réponses probables, note le résultat et garde le meilleur.
+Elle ne reçoit que ce que voient ses troupes. Un test vérifie que ses décisions sont les mêmes quels
+que soient les ordres d'Io. Ses résultats sont dans `docs/equilibrage.md`.
 
 ## Ajouts de l'arc 11
 

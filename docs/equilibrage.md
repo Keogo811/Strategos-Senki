@@ -37,6 +37,29 @@ Les deux camps ont la même armée et suivent le même plan, 72 batailles par ar
 | Perse | 31 - 29 | 12 |
 | Carthage | 33 - 26 | 13 |
 
+## Les trois forces d'Ia
+
+Armées égales (Grecs, puis Rome), camps échangés, sur la plaine :
+
+| Duel | Victoires | Nuls |
+|---|---|---|
+| Stratège - Adversaire | 14 - 9 | 1 |
+| Adversaire - Novice | 12 - 8 | 0 |
+| Stratège - Novice | 18 - 5 | 1 |
+
+L'ordre est bon, l'écart entre deux niveaux voisins reste à confirmer : vingt batailles ne suffisent
+pas pour en être sûr.
+
+Trois erreurs trouvées en mesurant :
+
+- « Novice » battait « Adversaire » 12 à 8. Dans ses rêves, Ia n'imaginait qu'une réponse, l'assaut.
+  Elle attendait donc presque toujours, et perdait contre quiconque avançait sans charger. Elle
+  imagine maintenant l'assaut, l'approche et l'attente.
+- « Novice » suivait surtout l'assaut, un des plans les plus forts. Il tire maintenant un plan au
+  hasard, en change, et oublie une troupe sur cinq.
+- Imaginer douze plans au lieu de six n'apportait rien : 6 - 8, puis 14 - 11, puis 9 - 11 selon la
+  version, pour bien plus de calcul. Cette version est retirée.
+
 ## Ce qui a changé pendant cet arc
 
 - **La cohue.** Une troupe avec des amis collés devant et derrière, et l'ennemi sur le côté, se bat

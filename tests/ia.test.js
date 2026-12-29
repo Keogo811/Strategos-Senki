@@ -57,3 +57,16 @@ test("elle se déploie dans sa zone, et plutôt sur les hauteurs", () => {
   const [x0, y0, x1, y1] = places.ia.zone;
   for (const u of e.unites) if (u.camp === "ia") assert.ok(u.x >= x0 && u.x <= x1 && u.y >= y0 && u.y <= y1);
 });
+
+test("Novice oublie des troupes, Stratège jamais", () => {
+  const compter = (force) => {
+    const etat = creerBataille({ unites: armees({ io: "grec", ia: "grec" }), graine: 3 }), ia = creerIa({ camp: "ia", force, graine: 5 });
+    ia.penser(etatConnu(etat, "ia", null));
+    etat.tour = 1;
+    let n = 0;
+    for (let k = 0; k < 4; k++) n += ia.penser(etatConnu(etat, "ia", null)).ordres.size;
+    return n / 4 / etat.unites.filter((u) => u.camp === "ia").length;
+  };
+  assert.equal(compter("stratege"), 1);
+  assert.ok(compter("apprentie") < 0.95);
+});
