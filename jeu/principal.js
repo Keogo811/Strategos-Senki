@@ -42,10 +42,10 @@ let partie = nouvellePartie({ difficulte: "facile" }), commandes = null, voile =
 
 const fond = new Fond(relief, { pret: () => { quandPret?.(); quandPret = null; redessiner(); } });
 
-function nouvellePartie({ difficulte, grade = 4, mienne = "grec", leur = "grec", bataille = null, cote = 0 }) {
+function nouvellePartie({ difficulte, grade = 4, mienne = "grec", leur = "grec", bataille = null, cote = 0, qualite = {} }) {
   // ?duree=180 essaie des tours plus longs, sans toucher au code.
   const duree = Number(options.get("duree")), b = BATAILLES[bataille];
-  const { unites, places } = b ? armeesBataille(b, cote) : { unites: armees({ io: mienne, ia: leur }) };
+  const { unites, places } = b ? armeesBataille(b, cote) : { unites: armees({ io: mienne, ia: leur }, undefined, qualite) };
   const etat = creerBataille({
     relief, unites: assecher(unites, relief, places), places, grade, brouillard: difficulte !== "facile", graine: (Math.random() * 4294967296) >>> 0,
     ...(duree >= 20 && duree <= 600 && { dureeTour: duree }),
@@ -269,6 +269,7 @@ function finDuFilm() {
   partie.finie = true;
   sons.jouer(gagne ? "victoire" : "deroute", { force: 0.9 });
   musique.jouer(gagne ? "victoire" : "defaite");
+  clearTimeout(attenteParole);
   jumeaux.taire();
   const texte = apresBataille({ bataille: partie.bataille?.cle, gagnant: !fin.vainqueur ? null : gagne ? partie.cote : 1 - partie.cote, gagne });
   $("fin").querySelector(".paroles").innerHTML = texte.map(([q, t]) => `<li class="${jumeaux.nommer(q) || "recit"}">${t}</li>`).join("");

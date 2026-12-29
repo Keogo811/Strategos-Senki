@@ -3,12 +3,14 @@
 // nombre décrit une arme, un équipement, un espacement ou un entraînement.
 
 import { NATIONS } from "../armees/index.js";
+import { ficheAjustee, NIVEAUX, niveauDe, nouveauxFaits } from "./qualite.js";
 
 // corps : aptitude au corps à corps, d'après l'arme et l'entraînement
 // protection : bouclier et armure          masse : poids du choc
 // trempe : 1 pour un homme ordinaire ; plus bas, il s'effraie moins vite
 // serree : rangs serrés, qui ne laissent passer personne
-const BASE = { nation: "grec", trempe: 1, tir: null, derive: 0, intervalles: false, mur: false, bouclier: "rond", montee: false };
+// tenue : à quelle vitesse les rangs se défont ; reaction : le temps de comprendre un ordre
+const BASE = { nation: "grec", trempe: 1, tenue: 1, reaction: 1, tir: null, derive: 0, intervalles: false, mur: false, bouclier: "rond", montee: false };
 
 /** Des troupes neutres, pour les tests et les essais. */
 const ESSAI = {
@@ -36,13 +38,18 @@ for (const [nation, n] of Object.entries(NATIONS)) {
   for (const [cle, m] of Object.entries(n.modeles)) MODELES[cle] = { ...BASE, ...m, nation };
 }
 
-/** Les caractéristiques d'une troupe. */
-export const fiche = (u) => MODELES[u.modele];
+/** Les caractéristiques d'une troupe, avec son expérience et son matériel. */
+export const fiche = (u) => u.fiche ?? MODELES[u.modele];
 
-/** `plus` : ce qui change pour cette troupe-là : { rangs, hommes, depart: { fatigue, moral, cohesion } }. */
+/**
+ * `plus` : ce qui change pour cette troupe-là. rangs, hommes ; depart : { fatigue, moral, cohesion } ;
+ * niveau : de 0 (recrues) à 4 ; experience : des points, à la place du niveau ; materiel : de 0 à 3.
+ */
 export function creerUnite(id, camp, modele, x, y, cap, nom, plus = {}) {
   const m = MODELES[modele];
+  const experience = plus.experience ?? NIVEAUX[plus.niveau ?? 1].seuil, niveau = niveauDe(experience), materiel = plus.materiel ?? 1;
   const u = {
+    experience, niveau, materiel, fiche: ficheAjustee(modele, m, niveau, materiel), faits: nouveauxFaits(),
     id, camp, modele, type: m.type, nation: m.nation, nom: nom ?? m.nom, x, y, cap,
     rangs: plus.rangs ?? m.rangs, depart: plus.depart ?? null,
     effectif: plus.hommes ?? m.hommes, vitesse: 0, demiTour: 0, ordre: null, consignes: [], front: 0, profondeur: 0,

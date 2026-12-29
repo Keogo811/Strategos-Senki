@@ -2,6 +2,8 @@
 // Un tour, c'est le temps qui passe avant de pouvoir changer d'avis. Les durées sont
 // de l'équilibrage ; les noms viennent des sources (voir SOURCES.md).
 
+import { fiche } from "./unites.js";
+
 export const GRADES = [
   { cle: 1, duree: 300, reaction: 45, noms: { grec: "Lochagos", rome: "Centurion", perse: "Dathapati", carthage: "Chef de bande" }, sens: { grec: "chef de compagnie", rome: "chef de centurie", perse: "chef de dix", carthage: "chef d'une troupe de son peuple" } },
   { cle: 2, duree: 240, reaction: 32, noms: { grec: "Taxiarque", rome: "Tribun militaire", perse: "Thatapati", carthage: "Capitaine" }, sens: { grec: "chef de régiment", rome: "officier de légion", perse: "chef de cent", carthage: "chef de plusieurs bandes" } },
@@ -20,8 +22,9 @@ export function delaiOrdre(etat, u) {
   const g = grade(etat.grade);
   const chef = etat.unites.find((v) => v.camp === u.camp && v.general);
   if (!chef) return 0;
-  if (chef === u && !u.fuite) return g.reaction / 3;
-  if (chef.fuite || chef.perdue) return g.reaction + SANS_GENERAL;
+  const comprendre = g.reaction * fiche(u).reaction; // des vétérans se mettent en marche plus vite
+  if (chef === u && !u.fuite) return comprendre / 3;
+  if (chef.fuite || chef.perdue) return comprendre + SANS_GENERAL;
   const dx = chef.x - u.x, dy = chef.y - u.y;
-  return g.reaction + Math.sqrt(dx * dx + dy * dy) / VITESSE_MESSAGER;
+  return comprendre + Math.sqrt(dx * dx + dy * dy) / VITESSE_MESSAGER;
 }

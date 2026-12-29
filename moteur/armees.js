@@ -19,8 +19,9 @@ function ranger(camp, bataille, { x, y, cap }) {
   });
 }
 
-/** Deux armées face à face. Par exemple : armees({ io: "grec", ia: "perse" }). */
-export const armees = (choix, places = PLACES) => ["io", "ia"].flatMap((camp) => ranger(camp, NATIONS[choix[camp]].bataille, places[camp]));
+/** Deux armées face à face. Par exemple : armees({ io: "grec", ia: "perse" }).
+ * `qualite` : { io: { niveau, materiel }, ia: … }, pour des recrues ou des vétérans. */
+export const armees = (choix, places = PLACES, qualite = {}) => ["io", "ia"].flatMap((camp) => ranger(camp, NATIONS[choix[camp]].bataille.map((t) => ({ ...t, ...qualite[camp] })), places[camp]));
 
 /** Personne ne se déploie dans l'eau : on glisse vers le sol sec le plus proche. */
 export function assecher(unites, relief, places = PLACES) {

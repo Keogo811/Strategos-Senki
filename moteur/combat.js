@@ -5,6 +5,7 @@
 import { angleCourt, borner, distance } from "./geometrie.js";
 import { epaisseur, fiche, mesurer } from "./unites.js";
 import { LARGEUR, HAUTEUR } from "./relief.js";
+import { nouveauxFaits } from "./qualite.js";
 
 export const REGLES = {
   rangsAuContact: 2,          // seuls les premiers rangs frappent
@@ -35,7 +36,7 @@ export function preparer(u, etat) {
     attente: null,
     cohesion: 1, fatigue: 0, moral: 1, fuite: false, perdue: false, engage: null,
     initial: u.effectif, blesses: 0, chocs: 0, calme: 0, rallie: 0, recharge: 0,
-    coups: fiche(u).tir?.coups ?? 0, plante: 0, reflexe: null,
+    coups: fiche(u).tir?.coups ?? 0, coupsDepart: fiche(u).tir?.coups ?? 0, faits: nouveauxFaits(), plante: 0, reflexe: null,
     // Toutes les troupes n'ont pas le même courage : le point de rupture est tiré au sort.
     rupture: 0.2 + 0.1 * tirer(etat),
   }, u.depart);
@@ -68,12 +69,13 @@ export function secteur(u, dx, dy) {
   return a < 1 ? "front" : a < 2.3 ? "flanc" : "dos";
 }
 
-function blesser(etat, u, nombre, vers, tour) {
+function blesser(etat, u, nombre, vers, tour, auteur) {
   u.blesses += nombre;
   const n = Math.min(Math.floor(u.blesses), u.effectif);
   if (n < 1) return;
   u.blesses -= n;
   u.effectif -= n;
+  auteur.faits.tues += n;
   u.chocs += n;
   baisser(u, "moral", (REGLES.peurPertes * n) / u.initial);
   while (u.chocs >= 10) {
@@ -128,7 +130,7 @@ function choquer(attaquant, defenseur, dx, dy, cote) {
 
 function poursuivre(etat, chasseur, fuyard, dx, dy, dt, tour) {
   const files = chasseur.front / fiche(chasseur).ecartFile;
-  blesser(etat, fuyard, files * fiche(chasseur).poursuite * dt, [-dx, -dy], tour);
+  blesser(etat, fuyard, files * fiche(chasseur).poursuite * dt, [-dx, -dy], tour, chasseur);
 }
 
 /** Tous les corps à corps, pendant dt secondes. */
@@ -177,6 +179,9 @@ export function melees(etat, contacts, dt, monde, tour) {
       if (!u.engage || grave[cote] > grave[u.engage.cote]) u.engage = { contre: v.id, cote, melee: p.melee, dx: dx * s, dy: dy * s };
       if (cote === "flanc") baisser(u, "moral", REGLES.peurFlanc * dt);
       if (cote === "dos") baisser(u, "moral", REGLES.peurDos * dt);
+      u.faits.combat += dt;
+      // Tenir sous la pression : pris de côté, ou le courage déjà bas.
+      if (cote !== "front" || u.moral < 0.55) u.faits.tenu += dt;
     }
     if (!p.melee) {
       for (const u of [a, b]) {
@@ -192,8 +197,8 @@ export function melees(etat, contacts, dt, monde, tour) {
     const gene = (u, cote) => (cote === "front" && mur(u) ? 0.68 : 1);
     const fa = force(a, l, ca, monde, b) * p.ea * gene(b, cb), fb = force(b, l, cb, monde, a) * p.eb * gene(a, ca);
     const pa = fa / (fa + fb || 1);
-    blesser(etat, b, (fa * REGLES.taux * dt) / protection(b, cb), [-dx, -dy], tour);
-    blesser(etat, a, (fb * REGLES.taux * dt) / protection(a, ca), [dx, dy], tour);
+    blesser(etat, b, (fa * REGLES.taux * dt) / protection(b, cb), [-dx, -dy], tour, a);
+    blesser(etat, a, (fb * REGLES.taux * dt) / protection(a, ca), [dx, dy], tour, b);
     for (const [u, part] of [[a, pa], [b, 1 - pa]]) {
       const domine = Math.max(0, 0.5 - part) * 2; // 0 à égalité, 1 si l'on est submergé
       baisser(u, "moral", (REGLES.usureMelee + 0.0055 * domine) * dt);
@@ -234,7 +239,7 @@ export function tirs(etat, dt, monde, tour) {
     const abri = monde.abri ? monde.abri(cible) : 1;
     const touches = (u.effectif * tir.touche * decouvert * abri * (0.6 + 0.8 * tirer(etat))) / protection(cible, secteur(cible, dx, dy));
     effets.push(() => {
-      blesser(etat, cible, touches, [dx, dy], tour);
+      blesser(etat, cible, touches, [dx, dy], tour, u);
       baisser(cible, "cohesion", tir.trouble * decouvert * abri);
       baisser(cible, "moral", tir.trouble * 0.55 * decouvert * abri);
     });
@@ -262,8 +267,8 @@ export function etats(etat, dt, tour) {
       } else if (!court) u.crie = false;
       // `effort` et `derange` viennent du terrain traversé (terrain.js).
       baisser(u, "fatigue", (u.vitesse < 0.1 ? 0.001 : (court ? -t.essoufflement : -0.00035) * (u.effort ?? 1)) * dt);
-      if (u.vitesse >= 0.1) baisser(u, "cohesion", (u.derange ?? 0) * dt);
-      baisser(u, "cohesion", (u.vitesse < 0.1 ? -0.009 : court ? (t.serree ? 0.006 : 0.002) : u.cohesion < 0.8 ? -0.001 : 0.0002) * dt);
+      if (u.vitesse >= 0.1) baisser(u, "cohesion", (u.derange ?? 0) * t.tenue * dt);
+      baisser(u, "cohesion", (u.vitesse < 0.1 ? -0.009 : court ? (t.serree ? 0.006 : 0.002) * t.tenue : u.cohesion < 0.8 ? -0.001 : 0.0002) * dt);
       const plafond = 1 - 1.2 * (1 - u.effectif / u.initial);
       if (ennemi > 60 && u.moral < plafond) u.moral = Math.min(plafond, u.moral + 0.0013 * dt);
     }

@@ -6,6 +6,7 @@ import { carteAuHasard, CARTES, LIBRES } from "../cartes/index.js";
 import { GRADES } from "../moteur/grades.js";
 import { creerUnite, fiche } from "../moteur/unites.js";
 import { MUNITIONS } from "../moteur/combat.js";
+import { MATERIELS, NIVEAUX } from "../moteur/qualite.js";
 import { ANECDOTES, THEMES } from "./anecdotes.js";
 import { CAMPS } from "./dessin-unites.js";
 import { svgEmbleme } from "./emblemes.js";
@@ -30,6 +31,8 @@ export function brancherMenu({ jouer, quand = () => {} }) {
   const cles = Object.keys(NATIONS);
   $("mon-armee").innerHTML = cles.map((n, i) => bouton("mienne", n, NATIONS[n].nom, i === 0)).join("");
   $("leur-armee").innerHTML = cles.map((n, i) => bouton("leur", n, NATIONS[n].nom, i === 2)).join("");
+  document.querySelectorAll("[data-niveau]").forEach((d) => { d.innerHTML = NIVEAUX.slice(0, 4).map((n, i) => bouton(`niveau-${d.dataset.niveau}`, i, n.nom, i === 1)).join(""); });
+  document.querySelectorAll("[data-materiel]").forEach((d) => { d.innerHTML = MATERIELS.map((n, i) => bouton(`materiel-${d.dataset.materiel}`, i, n.nom, i === 1)).join(""); });
   $("grades").innerHTML = GRADES.map((g) => bouton("grade", g.cle, "", g.cle === 3)).join("");
   $("terrains").innerHTML = LIBRES.map((c, i) => `<label><input type="radio" name="carte" value="${c}"${i ? "" : " checked"}><img src="${apercu(c)}" alt="" width="400" height="250" loading="lazy"><span>${CARTES[c].nom}</span></label>`).join("")
     + `<label class="hasard"><input type="radio" name="carte" value="hasard"><i>?</i><span>Terre inconnue</span></label>`;
@@ -65,7 +68,8 @@ export function choixDuJoueur() {
   const f = new FormData($("choix"));
   const commun = { joueur: f.get("joueur"), grade: Number(f.get("grade")), difficulte: f.get("difficulte") };
   if (etat.page === "histoire") return { ...commun, bataille: etat.bataille, cote: etat.cote };
-  return { ...commun, carte: f.get("carte") === "hasard" ? carteAuHasard(etat.hasard) : CARTES[f.get("carte")], mienne: f.get("mienne"), leur: f.get("leur") };
+  return { ...commun, carte: f.get("carte") === "hasard" ? carteAuHasard(etat.hasard) : CARTES[f.get("carte")], mienne: f.get("mienne"), leur: f.get("leur"),
+    qualite: Object.fromEntries([["io", "mienne"], ["ia", "leur"]].map(([c, q]) => [c, { niveau: Number(f.get(`niveau-${q}`)), materiel: Number(f.get(`materiel-${q}`)) }])) };
 }
 
 function montrer() {

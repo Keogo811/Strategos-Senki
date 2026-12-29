@@ -37,7 +37,7 @@ function appliquerConsignes(etat, monde, tour, t) {
     if (!active(u) || u.reflexe) continue;
     const d = consigneDeclenchee(u, monde);
     if (!d) continue;
-    u.reflexe = { ordre: copierOrdre(d.ordre), a: t + DELAI_OFFICIERS };
+    u.reflexe = { ordre: copierOrdre(d.ordre), a: t + DELAI_OFFICIERS * fiche(u).reaction };
     noter(tour, u, d.ordre.releve ? "releve" : "consigne", `${sujet(u)} applique sa consigne : ${ACTIONS[d.consigne.alors].nom}`);
   }
 }

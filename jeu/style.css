@@ -84,7 +84,9 @@ svg { display: block; width: 100%; height: 100%; }
 #sens-terrain { margin: -4px 0 10px; color: var(--sable); }
 [data-page="duel"] .deux { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
 
-.rangee + .rangee { margin-top: 2.4vh; }
+.rangee + .rangee { margin-top: 2.4vh; } .rangee + .petite { margin-top: 9px; }
+.petite div { gap: 6px !important; }
+.petite { display: grid; grid-template-columns: 96px 1fr; align-items: baseline; } #accueil .petite legend { float: left; margin: 0; font-size: 18px; font-weight: 400; color: var(--sable); } .petite.rangee span { padding: 2px 9px 4px; font-size: 17px; }
 .rangee div { display: flex; flex-wrap: wrap; gap: 8px; }
 .rangee label { position: relative; cursor: pointer; }
 .rangee span { display: block; padding: 5px 13px 8px; font-size: 19px; color: var(--sable); box-shadow: inset 0 0 0 2px var(--argile-fonce); }
@@ -161,6 +163,8 @@ body:not(.accueil) #accueil { transform: translateX(-102%); visibility: hidden; 
 .troupe[aria-pressed="true"] { background: var(--os); color: var(--noir); }
 .troupe .blason { --fond-embleme: var(--couleur-camp); width: 32px; height: 32px; padding: 5px; color: var(--os); background: var(--couleur-camp); border-radius: 50%; }
 .troupe .prevues { display: grid; gap: 3px; } .troupe .prevues i { width: 6px; height: 6px; background: var(--argile); transform: rotate(45deg); }
+.troupe .blason { position: relative; } .galons { position: absolute; left: -5px; bottom: -3px; display: flex; gap: 2px; padding: 2px; background: var(--noir); transform: none; } .galons i { width: 4px; height: 7px; background: #ffc81f; } .galons.neuf i { background: var(--sable); height: 3px; width: 7px; }
+.troupe.legere .galons { transform: rotate(-45deg); left: -11px; bottom: 5px; }
 .troupe.legere .blason { border-radius: 4px; transform: rotate(45deg) scale(.8); } .troupe.legere .blason svg { transform: rotate(-45deg) scale(1.15); }
 .troupe.cavalerie .blason, .troupe.archers .blason { border-radius: 2px; }
 .troupe b { display: block; font-size: 18px; line-height: 1.05; white-space: nowrap; }
@@ -179,6 +183,7 @@ body:not(.accueil) #accueil { transform: translateX(-102%); visibility: hidden; 
 #fiche { max-height: 62vh; overflow: auto; padding: 10px 18px 12px; border-top: 3px solid var(--argile); }
 #fiche h3 { font-size: 23px; line-height: 1.1; }
 #fiche .effectif { margin: 2px 0 8px; color: var(--sable); font-size: 18px; }
+#fiche .qualite { margin: -6px 0 8px; font-size: 17px; line-height: 1.2; }
 #fiche .messager { margin: 0 0 8px; font-size: 17px; line-height: 1.2; color: #ffb184; }
 #consignes { display: block; width: calc(100% + 36px); margin: 9px -18px -12px; padding: 8px 18px 11px; text-align: left; border-top: 1px solid var(--argile-fonce); }
 #consignes:hover { background: rgb(224 127 69 / .22); }
@@ -280,8 +285,12 @@ input[type="range"] { accent-color: var(--argile); cursor: pointer; }
 #fin { position: fixed; top: 0; left: calc(50% + 40px); transform: translateX(-50%); padding: 24px 44px 28px; text-align: center; background: var(--vernis); border-bottom: 3px solid var(--argile); }
 #fin h2 { font-size: 42px; line-height: 1.05; color: var(--argile); }
 #fin .bilan { margin: 8px 0 18px; font-size: 21px; }
-#fin { max-width: 720px; max-height: 92vh; overflow: auto; }
+#fin { width: min(800px, calc(100vw - 744px)); min-width: 620px; max-height: 92vh; overflow: auto; }
 #fin .paroles { margin: 0 0 20px; text-align: left; } #fin .paroles li { font-size: 21px; }
+#bilan-troupes { margin: 0 0 20px; text-align: left; } #bilan-troupes h3 { font-size: 24px; }
+#bilan-troupes table { width: 100%; border-collapse: collapse; font-size: 17px; line-height: 1.2; } #bilan-troupes th { padding: 4px 8px; font-weight: 400; text-align: right; color: var(--sable); }
+#bilan-troupes td { padding: 4px 8px 5px; text-align: right; border-top: 1px solid var(--argile-fonce); white-space: nowrap; } #bilan-troupes :is(th, td):first-child { text-align: left; padding-left: 0; }
+#bilan-troupes td i { display: inline-block; width: 19px; height: 19px; margin-right: 9px; vertical-align: -3px; color: var(--argile); } #bilan-troupes .cite td { color: #ffd977; } #bilan-troupes b { color: #ffc81f; }
 #fin .vrai { margin: 0 -44px 20px; padding: 16px 44px 18px; text-align: left; color: var(--noir); background: var(--os); }
 #fin .vrai h3 { font-size: 24px; } #fin .recit { margin-top: 5px; font-size: 19px; line-height: 1.34; } #fin .lecon { margin-top: 9px; font-size: 21px; font-weight: 700; line-height: 1.25; } #fin .source { margin-top: 6px; font-size: 17px; font-style: italic; }
 

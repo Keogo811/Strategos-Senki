@@ -108,3 +108,15 @@ Ce que Claude a relu en ligne pour cet arc, en extraits : Hérodote 6.107-117 et
 4.93-96, Xénophon, Helléniques 4.3 et 6.4, Polybe 3.110-118 et 15.9-16, Tite-Live 22.44-52 et
 33.32-36, Frontin livres 1 et 2, B. Devereaux sur Cannes et sur les pulsations du combat. Le reste
 vient de ses connaissances générales : à vérifier avant de publier.
+
+## Expérience et matériel
+
+| Règle | Étiquette | Référence ou raison |
+|---|---|---|
+| Des soldats expérimentés prennent d'eux-mêmes la bonne décision | SOURCE | César, Guerre civile 3.93 : ils s'arrêtent à mi-charge sans ordre |
+| L'expérience calme la peur, garde les rangs, économise le souffle | HYPOTHÈSE | admis par tous, mesuré par personne ; chiffres de nous |
+| Elle n'augmente presque pas la force au corps à corps (7 % au plus) | ÉQUILIBRAGE | règle d'or du projet : aucun bonus magique |
+| Un meilleur matériel protège et pèse | HYPOTHÈSE | bon sens ; chiffres de nous |
+| Les Libyens d'Hannibal ont de meilleures armures après Trasimène | SOURCE | Polybe 3.87 et 3.114 |
+| Beaucoup de Romains de Cannes sont des recrues | SOURCE | Polybe 3.106 et 3.108-109 ; nous l'appliquons aux hastati seulement |
+| Expérience gagnée : ennemis tués, durée, pression supportée ; moitié moins si l'on fuit | ÉQUILIBRAGE | idée de Keogo ; chiffres de nous |

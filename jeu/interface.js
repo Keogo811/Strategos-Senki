@@ -1,6 +1,7 @@
 // Le poste de commandement : tout ce qui est écrit autour de la carte. Lit la partie, ne la change pas.
 import { fiche as caracteristiques } from "../moteur/unites.js";
 import { mur, MUNITIONS } from "../moteur/combat.js";
+import { experienceGagnee, MATERIELS, NIVEAUX, niveauDe } from "../moteur/qualite.js";
 import { NATIONS } from "../armees/index.js";
 import { CAMPS } from "./dessin-unites.js";
 import { consignesOuvertes, mettreAJourConsignes, phrase } from "./consignes.js";
@@ -23,7 +24,8 @@ export function construire(partie, noms, { choisir, ordonner, montrer, centrer, 
     b.dataset.id = u.id;
     b.innerHTML = `<span class="jauge"><i></i></span><span class="blason">${u.modele in EMBLEMES ? svgEmbleme(u.modele) : svgIcone(u.type)}</span><span><b></b><span class="mot"></span></span><span class="prevues" title="Consignes données d'avance"></span><span class="consigne vide"></span>`;
     b.querySelector("b").textContent = u.general ? `${u.nom} ★` : u.nom;
-    if (u.general) b.title = "Le général est avec cette troupe";
+    b.title = `${NIVEAUX[u.niveau].nom}, matériel ${MATERIELS[u.materiel].nom.toLowerCase()}${u.general ? ". Le général est avec cette troupe." : ""}`;
+    if (u.niveau !== 1) b.querySelector(".blason").insertAdjacentHTML("beforeend", `<em class="galons${u.niveau ? "" : " neuf"}">${"<i></i>".repeat(Math.max(1, u.niveau - 1))}</em>`);
     b.addEventListener("click", (e) => { b.blur(); choisir(u, e.shiftKey); });
     b.addEventListener("dblclick", () => centrer(u.x, u.y));
     li.append(b);
@@ -110,6 +112,9 @@ function fiche(partie, poses) {
   const munitions = !tir ? "" : `, ${seul.coups ? `${seul.coups} volée${seul.coups > 1 ? "s" : ""} de ${MUNITIONS[tir.arme]}` : `plus de ${MUNITIONS[tir.arme]}`}`;
   const osier = seul && mur(seul) ? ", derrière le mur d'osier" : "";
   ecrire(f.querySelector(".effectif"), `${somme("effectif")} hommes sur ${somme("initial")}${munitions}${osier}`);
+  const q = f.querySelector(".qualite");
+  q.hidden = !seul;
+  if (seul) ecrire(q, `${NIVEAUX[seul.niveau].nom}, matériel ${MATERIELS[seul.materiel].nom.toLowerCase()}${seul.rangs !== caracteristiques(seul).rangs ? `, ${seul.rangs} rangs` : ""}`);
   const delais = choisies.map((u) => partie.delai(partie.unite(u.id))), pire = Math.max(...delais);
   const m = f.querySelector(".messager");
   m.hidden = partie.phase !== "plan" || seul?.fuite;
@@ -184,7 +189,18 @@ function fin(partie, noms) {
   v.hidden = !b;
   if (b) { ecrire(v.querySelector(".recit"), b.recit); ecrire(v.querySelector(".lecon"), b.lecon); ecrire(v.querySelector(".source"), b.source); }
   ecrire($("fin").querySelector(".bilan"), `En ${etat.fin.tour} tours, tu as perdu ${pertes(partie.camp)} hommes, et ${noms[autre]} ${pertes(autre)}.`);
+  if ($("bilan-troupes").dataset.cle !== String(etat.grain)) { $("bilan-troupes").dataset.cle = etat.grain; bilanTroupes(partie); }
   return true;
+}
+
+/** Ce que chaque troupe a fait et appris. Servira à la campagne ; ici, c'est un hommage. */
+function bilanTroupes(partie) {
+  const l = partie.etat.unites.filter((u) => partie.mienne(u)).map((u) => ({ u, gain: experienceGagnee(u) })).sort((a, b) => b.gain.total - a.gain.total);
+  const minutes = (s) => (s >= 60 ? `${Math.round(s / 60)} min` : s ? "moins d'1 min" : "—");
+  $("bilan-troupes").innerHTML = `<h3>Tes troupes</h3><table><thead><tr><th></th><th>Restent</th><th>Ennemis tués</th><th>Au combat</th><th>Sous pression</th><th>Expérience</th></tr></thead><tbody>${l.map(({ u, gain }, i) => {
+    const monte = niveauDe(u.experience + gain.total) > u.niveau;
+    return `<tr class="${i < 3 && gain.total ? "cite" : ""}"><td><i style="--fond-embleme:var(--noir)">${u.modele in EMBLEMES ? svgEmbleme(u.modele) : ""}</i>${u.nom}</td><td>${u.effectif} / ${u.initial}</td><td>${u.faits.tues}</td><td>${minutes(u.faits.combat)}</td><td>${minutes(u.faits.tenu)}</td><td>+${gain.total}${monte ? ` <b>${NIVEAUX[niveauDe(u.experience + gain.total)].nom}</b>` : ""}</td></tr>`;
+  }).join("")}</tbody></table>`;
 }
 
 function anecdote(partie) {

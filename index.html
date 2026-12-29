@@ -54,7 +54,11 @@
         <fieldset class="terrain"><legend>Le terrain</legend><p id="sens-terrain"></p><div id="terrains"></div></fieldset>
         <div>
           <fieldset class="rangee"><legend>Ton armée</legend><div id="mon-armee"></div><p id="devise"></p></fieldset>
+          <fieldset class="rangee petite"><legend>Expérience</legend><div data-niveau="mienne"></div></fieldset>
+          <fieldset class="rangee petite"><legend>Matériel</legend><div data-materiel="mienne"></div></fieldset>
           <fieldset class="rangee"><legend>En face</legend><div id="leur-armee"></div></fieldset>
+          <fieldset class="rangee petite"><legend>Expérience</legend><div data-niveau="leur"></div></fieldset>
+          <fieldset class="rangee petite"><legend>Matériel</legend><div data-materiel="leur"></div></fieldset>
         </div>
       </div>
     </section>
@@ -94,6 +98,7 @@
     <section id="fiche" aria-live="polite" hidden>
       <h3></h3>
       <p class="effectif"></p>
+      <p class="qualite"></p>
       <p class="messager"></p>
       <dl>
         <div><dt>Courage</dt><dd><i></i><span></span></dd></div>
@@ -145,7 +150,7 @@
   </div>
   <section id="fiche-ordre" hidden><h3></h3><p class="effet"></p><p class="pour"></p><p class="prix"></p></section>
   <p id="bulle" hidden></p>
-  <section id="fin" hidden><h2></h2><p class="bilan"></p><ol class="paroles"></ol><div class="vrai" hidden><h3>Ce qui s'est vraiment passé</h3><p class="recit"></p><p class="lecon"></p><p class="source"></p></div><button id="recommencer" class="majeur">Revenir au menu</button></section>
+  <section id="fin" hidden><h2></h2><p class="bilan"></p><ol class="paroles"></ol><div class="vrai" hidden><h3>Ce qui s'est vraiment passé</h3><p class="recit"></p><p class="lecon"></p><p class="source"></p></div><div id="bilan-troupes"></div><button id="recommencer" class="majeur">Revenir au menu</button></section>
 </div>
 
 <dialog id="manuel">

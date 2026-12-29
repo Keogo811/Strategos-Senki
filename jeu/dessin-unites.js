@@ -137,6 +137,12 @@ export function dessinerEnseigne(ctx, vue, u, place, { choisie, survolee, etat, 
   if (u.fuite || !(u.modele in EMBLEMES)) dessinerIcone(ctx, u.fuite ? "fuite" : u.type, ix, y, r * 1.2, u.fuite ? camp.plaque : OS);
   else dessinerEmbleme(ctx, u.modele, ix, y, r * (u.type === "legere" ? 1.22 : 1.4), OS, camp.plaque);
 
+  // Les galons : une barre d'or par niveau gagné au-dessus de l'ordinaire.
+  if (u.niveau > 1 && !u.fuite) for (let i = 0; i < u.niveau - 1; i++) {
+    const gx = x - (u.niveau - 2) * 3.5 + i * 7, gy = y - r * (u.type === "legere" ? 1.28 : 1) - 5.5;
+    ctx.fillStyle = NOIR; ctx.fillRect(gx - 3.8, gy - 3.4, 7.6, 6.8); ctx.fillStyle = "#ffc81f"; ctx.fillRect(gx - 2, gy - 1.9, 4, 3.8);
+  }
+
   // L'étoile du général : les ordres partent de là.
   if (u.general && !u.fuite) {
     ctx.beginPath(); ctx.arc(x + r * 0.95, y - r * 0.95, 8, 0, 7); ctx.fillStyle = NOIR; ctx.fill();
