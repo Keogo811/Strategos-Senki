@@ -17,6 +17,14 @@ export const COMMENCEMENT = [
   ["ia", "La prochaine."],
 ];
 
+/** Avant la première bataille : l'autre jumeau enseigne. */
+export const PREMIERE_LECON = [
+  ["autre", "Assieds-toi. Avant de te battre contre moi, je vais te montrer mes gestes."],
+  ["moi", "Tu m'apprends à te vaincre ?"],
+  ["autre", "Je t'apprends à perdre moins vite. Une plaine, neuf troupes. Les miennes n'ont jamais combattu."],
+  ["autre", "Retiens une seule chose : un ordre voyage à cheval. Il part de toi, et il met du temps."],
+];
+
 /** Avant une vraie bataille, et après, selon l'armée qui l'emporte. */
 export const HISTOIRES = {
   marathon: {

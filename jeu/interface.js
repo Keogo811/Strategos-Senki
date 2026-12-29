@@ -157,7 +157,9 @@ function conseil(partie) {
   if (partie.type === "charger") return "<b>Clic droit sur un ennemi</b> pour l'attaquer.";
   if (partie.type === "harceler") return "<b>Clic droit sur un ennemi</b> pour le harceler de loin.";
   if (partie.type === "tenir") return "La troupe tient sa position.";
-  return "<b>Clic droit</b> : y aller. <b>Clic droit glissé</b> : dessiner le chemin.";
+  // Tant qu'on n'a rien tracé, on rappelle ce que coûte un ordre tardif.
+  const attente = Math.round(Math.max(0, ...partie.choisies.map((u) => partie.delai(u))));
+  return `<b>Clic droit</b> : y aller. <b>Clic droit glissé</b> : dessiner le chemin.${attente ? ` L'ordre arrivera en <b>${attente} s</b>.` : ""}`;
 }
 
 function nouvelles(partie, noms, centrer) {
@@ -262,7 +264,7 @@ export function mettreAJour(partie, noms, poses, { vue, sons, centrer }) {
   nouvelles(partie, noms, centrer);
   anecdote(partie);
   const c = conseil(partie);
-  $("conseil").hidden = !c || consignesOuvertes();
+  $("conseil").hidden = !c || consignesOuvertes() || Boolean(partie.ecole?.partie);
   if ($("conseil").dataset.texte !== c) { $("conseil").dataset.texte = c; $("conseil").innerHTML = c; }
   $("ordres").hidden = !plan || finie;
   if (!plan) $("fiche-ordre").hidden = true;

@@ -13,7 +13,7 @@ export const GRADES = [
 ];
 export const grade = (cle) => GRADES.find((g) => g.cle === cle) ?? GRADES[3];
 
-const VITESSE_MESSAGER = 6; // m/s : un cavalier au galop sur un terrain encombré
+export const VITESSE_MESSAGER = 6; // m/s : un cavalier au galop sur un terrain encombré
 export const SANS_GENERAL = 60; // secondes de plus quand le général a fui
 
 /** Le temps, en secondes, avant que l'ordre donné par le général atteigne la troupe. */

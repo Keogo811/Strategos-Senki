@@ -4,16 +4,18 @@ import { NATIONS } from "../armees/index.js";
 import { BATAILLES } from "../batailles/index.js";
 import { carteAuHasard, CARTES, LIBRES } from "../cartes/index.js";
 import { FORCES } from "../ia/regles.js";
-import { effectifReel, profil } from "../moteur/armees.js";
+import { armeesBataille, effectifReel, profil } from "../moteur/armees.js";
 import { GRADES } from "../moteur/grades.js";
 import { creerUnite, fiche } from "../moteur/unites.js";
 import { MUNITIONS } from "../moteur/combat.js";
 import { MATERIELS, NIVEAUX } from "../moteur/qualite.js";
 import { ANECDOTES, THEMES } from "./anecdotes.js";
-import { CAMPS } from "./dessin-unites.js";
+import { CAMPS, choisirPalettes } from "./dessin-unites.js";
 import { svgEmbleme } from "./emblemes.js";
 import { dessinerHommes } from "./figurines.js";
-import { svgIcone } from "./icones.js";
+import { svgFrise } from "./frise.js";
+import { REGLES_DU_JEU } from "./manuel.js";
+import { dessinerIcone, svgIcone } from "./icones.js";
 import { svgPortrait } from "./visages.js";
 import { regler, reglages } from "./reglages.js";
 import { hommes } from "./textes.js";
@@ -23,25 +25,50 @@ const majuscule = (t) => t[0].toUpperCase() + t.slice(1);
 const apercu = (cle) => `cartes/apercus/${cle}.webp`;
 const bouton = (nom, valeur, texte, coche) => `<label><input type="radio" name="${nom}" value="${valeur}"${coche ? " checked" : ""}><span>${texte}</span></label>`;
 
-const etat = { page: "titre", bataille: "cannes", cote: 0, rayon: "troupes", nation: "grec", theme: null, hasard: 1 + Math.floor(Math.random() * 99999) };
+const ENTREES = {
+  ecole: { nom: "Première bataille", texte: "Apprends en jouant, un geste à la fois. Cinq minutes.", icone: "general" },
+  histoire: { nom: "Batailles historiques", texte: "Marathon, Leuctres, Cannes… et si tu avais commandé ?", icone: "laurier" },
+  duel: { nom: "Duel libre", texte: "Une carte, deux armées, ton plan.", icone: "choc" },
+  bibliotheque: { nom: "Bibliothèque", texte: "Les règles, les troupes, et ce que racontent les anciens.", icone: "consignes" },
+};
+
+const etat = { page: "titre", bataille: "cannes", cote: 0, rayon: "regles", nation: "grec", theme: null, hasard: 1 + Math.floor(Math.random() * 99999), troupes: { mienne: null, leur: null } };
 let signaler = () => {}, changement = () => {};
 
 /** `sons.jouer` pour les clics ; `quand` est appelé à chaque changement de page ou de choix. */
 export function brancherMenu({ jouer, quand = () => {} }) {
   signaler = jouer; changement = quand;
   document.querySelectorAll(".retour").forEach((b) => { b.innerHTML = svgIcone("retour"); });
-  for (const q of ["io", "ia"]) document.querySelector(`.ecu.${q}`).innerHTML = svgPortrait(q);
+  for (const q of ["io", "ia"]) document.querySelector(`.jumeau.${q} .portrait`).innerHTML = svgPortrait(q, { rond: false });
+  $("anneau").innerHTML = svgAnneau();
+  $("frise").innerHTML = svgFrise({ ...CAMPS.io }, { ...CAMPS.ia });
+  $("autres").innerHTML = `<button type="button" data-aller="reglages"><i>${svgIcone("reglages")}</i>Réglages</button><button type="button" id="origine"><i>${svgIcone("masques")}</i>Les jumeaux</button><button type="button" disabled title="En préparation"><i>${svgIcone("camp")}</i>Campagne, bientôt</button>`;
   const cles = Object.keys(NATIONS);
-  $("mon-armee").innerHTML = cles.map((n, i) => bouton("mienne", n, NATIONS[n].nom, i === 0)).join("");
-  $("leur-armee").innerHTML = cles.map((n, i) => bouton("leur", n, NATIONS[n].nom, i === 2)).join("");
-  document.querySelectorAll("[data-niveau]").forEach((d) => { d.innerHTML = NIVEAUX.slice(0, 4).map((n, i) => bouton(`niveau-${d.dataset.niveau}`, i, n.nom, i === 1)).join(""); });
-  document.querySelectorAll("[data-materiel]").forEach((d) => { d.innerHTML = MATERIELS.map((n, i) => bouton(`materiel-${d.dataset.materiel}`, i, n.nom, i === 1)).join(""); });
+  for (const [q, depart] of [["mienne", 0], ["leur", 2]]) document.querySelector(`[data-armee="${q}"]`).insertAdjacentHTML("beforeend", `<div class="rangee nations"><div>${cles.map((n, i) => bouton(q, n, NATIONS[n].nom, i === depart)).join("")}</div></div>
+    <div class="reglage"><span>Toute l'armée</span>${Object.entries(TREMPES).map(([k, t]) => `<button type="button" data-trempe="${k}" title="${t.texte}">${t.nom}</button>`).join("")}</div>
+    <div class="entete"><span class="lu"></span><b>Expérience</b><b>Matériel</b></div><ol class="troupes"></ol>`);
   $("forces").innerHTML = Object.entries(FORCES).map(([k, f]) => bouton("force", k, f.nom, k === "rivale")).join("");
   $("grades").innerHTML = GRADES.map((g) => bouton("grade", g.cle, "", g.cle === 3)).join("");
   $("terrains").innerHTML = LIBRES.map((c, i) => `<label><input type="radio" name="carte" value="${c}"${i ? "" : " checked"}><img src="${apercu(c)}" alt="" width="400" height="250" loading="lazy"><span>${CARTES[c].nom}</span></label>`).join("")
     + `<label class="hasard"><input type="radio" name="carte" value="hasard"><i>?</i><span>Terre inconnue</span></label>`;
   $("liste-batailles").innerHTML = Object.values(BATAILLES).sort((a, b) => a.an - b.an).map((b) => `<button type="button" data-bataille="${b.cle}"><i>${-b.an}</i><b>${b.nom}</b><span>${b.accroche}</span></button>`).join("");
+  // Un clic sur un cran règle une seule troupe. Le nom du niveau s'écrit au passage de la souris.
+  document.querySelectorAll(".armee").forEach((a) => {
+    const q = a.dataset.armee, lire = (t) => { a.querySelector(".lu").textContent = t; };
+    a.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      signaler("choisir");
+      const nation = new FormData($("choix")).get(q), l = etat.troupes[q];
+      if (b.dataset.trempe) etat.troupes[q] = TREMPES[b.dataset.trempe].faire(nation);
+      else { const { code, quoi, rang } = b.closest("[data-code]") ? { code: b.closest("[data-code]").dataset.code, ...b.dataset } : {}; if (!code) return; l[code] = { ...l[code], [quoi]: Number(rang) }; }
+      montrer();
+      if (b.title) lire(b.title);
+    });
+    a.addEventListener("pointerover", (e) => { const b = e.target.closest("button[title]"); lire(b ? b.title : ""); });
+  });
   $("choix").addEventListener("change", (e) => {
+    if (e.target.name === "mienne" || e.target.name === "leur") etat.troupes[e.target.name] = null;
     if (e.target.name === "carte" && e.target.value === "hasard") etat.hasard = 1 + Math.floor(Math.random() * 99999);
     if (e.target.name) signaler("choisir");
     montrer();
@@ -71,9 +98,10 @@ export function ouvrirPage(page, plus = {}) { Object.assign(etat, { page }, plus
 export function choixDuJoueur() {
   const f = new FormData($("choix"));
   const commun = { joueur: f.get("joueur"), grade: Number(f.get("grade")), difficulte: f.get("difficulte"), force: f.get("force") };
+  if (etat.page === "titre") return { ...commun, bataille: "ecole", cote: 0, grade: 3, difficulte: "facile", force: "apprentie" };
   if (etat.page === "histoire") return { ...commun, bataille: etat.bataille, cote: etat.cote };
   return { ...commun, carte: f.get("carte") === "hasard" ? carteAuHasard(etat.hasard) : CARTES[f.get("carte")], mienne: f.get("mienne"), leur: f.get("leur"),
-    qualite: Object.fromEntries([["io", "mienne"], ["ia", "leur"]].map(([c, q]) => [c, profil(f.get(q), { experience: Number(f.get(`niveau-${q}`)) - 1, materiel: Number(f.get(`materiel-${q}`)) - 1 })])) };
+    qualite: { io: etat.troupes.mienne, ia: etat.troupes.leur } };
 }
 
 function montrer() {
@@ -84,18 +112,79 @@ function montrer() {
   const nation = etat.page === "histoire" ? BATAILLES[etat.bataille].camps[etat.cote].nation : f.get("mienne"), g = GRADES[Number(f.get("grade")) - 1];
   document.querySelectorAll("#grades span").forEach((s, i) => { s.textContent = GRADES[i].noms[nation]; });
   $("sens-grade").textContent = `${majuscule(g.sens[nation])}. Tu peux changer tes ordres toutes les ${g.duree / 60} minutes de bataille.`;
-  $("devise").textContent = `${majuscule(NATIONS[nation].epoque)} ${NATIONS[nation].devise}`;
   $("sens-force").textContent = FORCES[f.get("force")].texte;
   const c = f.get("carte") === "hasard" ? { texte: "Une terre tirée au sort, différente à chaque fois. Les deux moitiés se valent." } : CARTES[f.get("carte")];
   $("sens-terrain").textContent = c.texte;
+  choisirPalettes(f.get("joueur"));
+  if (etat.page === "titre") montrerTitre(f.get("joueur"));
+  if (etat.page === "duel") for (const q of ["mienne", "leur"]) montrerArmee(q, f.get(q));
   if (etat.page === "histoire") montrerBataille();
   if (etat.page === "bibliotheque") montrerRayon();
   changement(etat);
 }
 
+/** Le premier écran : ce qu'on n'a jamais fait passe devant. */
+function montrerTitre(joueur) {
+  const ordre = reglages.ecole ? ["histoire", "duel", "bibliotheque", "ecole"] : ["ecole", "histoire", "duel", "bibliotheque"];
+  if ($("entrees").dataset.cle !== ordre.join()) {
+    $("entrees").dataset.cle = ordre.join();
+    $("entrees").innerHTML = ordre.map((k, i) => { const e = ENTREES[k]; return `<button type="${k === "ecole" ? "submit" : "button"}" ${k === "ecole" ? "" : `data-aller="${k}"`} style="--i:${i}"${k === "ecole" && !reglages.ecole ? ' class="premiere"' : ""}><i>${svgIcone(e.icone)}</i><b>${e.nom}</b><span>${e.texte}</span></button>`; }).join("");
+  }
+  for (const q of ["io", "ia"]) document.querySelector(`.jumeau.${q} i`).textContent = q === joueur.toLowerCase() ? "C'est toi" : "Prendre sa place";
+}
+
+/** Un grand anneau de grecques, derrière le titre. */
+function svgAnneau() {
+  const g = (n, r, k) => Array.from({ length: n }, (_, i) => `<path d="M-13 0H13V-17H-6V-8H5" transform="rotate(${(i * 360) / n}) translate(0 ${-r}) scale(${k})"/>`).join("");
+  return `<svg viewBox="-500 -500 1000 1000" fill="none" stroke="#e07f45" stroke-width="3.600"><g class="tourne">${g(84, 452, 1.2)}<circle r="478"/><circle r="434"/></g><g class="tourne envers">${Array.from({ length: 48 }, (_, i) => `<path d="M0 -392C9 -372 9 -352 0 -332C-9 -352 -9 -372 0 -392z" transform="rotate(${i * 7.5})"/>`).join("")}<circle r="322"/></g></svg>`;
+}
+
+// ---------- Le duel : une armée, troupe par troupe ----------
+const auHasard = (n) => Object.fromEntries(Object.entries(profil(n)).map(([k, t]) => { const d = () => Math.floor(Math.random() * 3) - 1; return [k, { niveau: Math.max(0, Math.min(NIVEAUX.length - 1, t.niveau + d())), materiel: Math.max(0, Math.min(MATERIELS.length - 1, t.materiel + d())) }]; }));
+const TREMPES = {
+  histoire: { nom: "D'époque", texte: "Comme dans une vraie armée : des jeunes à côté de vieux soldats", faire: (n) => profil(n) },
+  jeune: { nom: "Jeune", texte: "La même armée, un cran plus bas partout", faire: (n) => profil(n, { experience: -1, materiel: -1 }) },
+  aguerrie: { nom: "Aguerrie", texte: "La même armée, un cran plus haut partout", faire: (n) => profil(n, { experience: 1, materiel: 1 }) },
+  hasard: { nom: "Au hasard", texte: "Chaque troupe tire son sort", faire: auHasard },
+};
+const crans = (quoi, table, v) => `<span class="crans ${quoi}">${table.map((t, i) => `<button type="button" data-quoi="${quoi}" data-rang="${i}" title="${quoi === "niveau" ? "Expérience" : "Matériel"} : ${t.nom.toLowerCase()}"${i <= v ? ' class="plein"' : ""} aria-pressed="${i === v}"></button>`).join("")}</span>`;
+
+function montrerArmee(q, nation) {
+  etat.troupes[q] ??= profil(nation);
+  const a = document.querySelector(`[data-armee="${q}"]`), c = CAMPS[q === "mienne" ? "io" : "ia"];
+  for (const [k, v] of [["--plaque", c.plaque], ["--sombre", c.cimier], ["--bord", c.casque]]) a.style.setProperty(k, v);
+  a.querySelector(".troupes").innerHTML = NATIONS[nation].bataille.map((t) => { const { niveau, materiel } = etat.troupes[q][t.code]; return `<li data-code="${t.code}"><i>${svgEmbleme(t.modele)}</i><b>${t.nom}</b>${crans("niveau", NIVEAUX, niveau)}${crans("materiel", MATERIELS, materiel)}</li>`; }).join("");
+}
+
+// ---------- Les batailles historiques ----------
+let mouvement = 0;
+/** Les deux armées glissent à leur place sur la carte : on voit la bataille avant de la choisir. */
+function animerPlan(b, cote) {
+  const toile = $("bataille").querySelector("canvas"), ctx = toile.getContext("2d"), { unites } = armeesBataille(b, cote), k = toile.width / 1600, depart = performance.now(), calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  cancelAnimationFrame(mouvement);
+  const peindre = (t) => {
+    const f = calme ? 1 : Math.min(1, (t - depart) / 900), g = 1 - (1 - f) ** 3;
+    ctx.clearRect(0, 0, toile.width, toile.height);
+    for (const u of unites) {
+      const c = CAMPS[u.camp], recul = (1 - g) * 260;
+      ctx.save();
+      ctx.translate((u.x - Math.cos(u.cap) * recul) * k, (u.y - Math.sin(u.cap) * recul) * k); ctx.rotate(u.cap); ctx.globalAlpha = g;
+      const p = Math.max(u.profondeur, 12) * k, l = u.front * k;
+      ctx.lineJoin = "round"; ctx.strokeStyle = "#17100d"; ctx.lineWidth = 7; ctx.strokeRect(-p / 2, -l / 2, p, l);
+      ctx.fillStyle = c.plaque; ctx.strokeStyle = c.casque; ctx.lineWidth = 2; ctx.fillRect(-p / 2, -l / 2, p, l); ctx.strokeRect(-p / 2, -l / 2, p, l);
+      ctx.restore();
+      if (u.general) { ctx.globalAlpha = g; dessinerIcone(ctx, "general", u.x * k, u.y * k, 40, "#17100d"); dessinerIcone(ctx, "general", u.x * k, u.y * k, 28, "#ffc81f"); ctx.globalAlpha = 1; }
+    }
+    if (f < 1) mouvement = requestAnimationFrame(peindre);
+  };
+  mouvement = requestAnimationFrame(peindre);
+}
+
 function montrerBataille() {
   const b = BATAILLES[etat.bataille], p = $("bataille");
   document.querySelectorAll("#liste-batailles button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.bataille === b.cle)));
+  const vue = `${b.cle}|${etat.cote}|${CAMPS.io.plaque}`;
+  if (p.dataset.vue !== vue) { p.dataset.vue = vue; animerPlan(b, etat.cote); }
   const img = p.querySelector("img");
   if (!img.src.endsWith(apercu(b.carte))) img.src = apercu(b.carte);
   p.querySelector("h3").textContent = b.nom;
@@ -106,11 +195,12 @@ function montrerBataille() {
 }
 
 // ---------- La bibliothèque ----------
-const RAYONS = { troupes: "Les troupes", anecdotes: "Les anciens racontent" };
+const RAYONS = { regles: "Comment on gagne", troupes: "Les troupes", anecdotes: "Les anciens racontent" };
 
 function montrerRayon() {
   $("rayons").innerHTML = Object.entries(RAYONS).map(([k, n]) => `<button type="button" data-rayon="${k}" aria-pressed="${k === etat.rayon}">${n}</button>`).join("");
-  if (etat.rayon === "troupes") montrerTroupes(); else montrerAnecdotes();
+  if (etat.rayon === "regles") $("rayon").innerHTML = REGLES_DU_JEU();
+  else if (etat.rayon === "troupes") montrerTroupes(); else montrerAnecdotes();
 }
 
 const barre = (nom, v) => `<div><dt>${nom}</dt><dd style="--v:${Math.round(Math.max(0.04, Math.min(1, v)) * 100)}%"></dd></div>`;

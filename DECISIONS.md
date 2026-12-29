@@ -53,6 +53,10 @@ Format : choix, alternative, raison.
 | 29/12/2026 | Mains calculées en trois dimensions hors du jeu, puis affichées en images | mains dessinées en code | « réalistes, pas stylisées » ; le jeu reste sans bibliothèque | Keogo, moyen choisi par Claude |
 | 29/12/2026 | Io et Ia : cheveux blancs et yeux blancs, même visage, coiffure différente | portraits d'avant | d'après « Krieg Senki », les livres de Keogo ; le style des vases grecs reste | Keogo, dessin de Claude |
 | 29/12/2026 | L'enseigne a la forme du bouclier de la troupe | rond, carré, losange ou fanion pour tout le monde | on reconnaît une troupe à sa silhouette, avant même le blason | Claude, à valider par Keogo |
+| 29/12/2026 | Apprendre en jouant : dix-sept étapes courtes, un geste à la fois, au moment où il sert | une page d'explications avant de jouer | Keogo : « pas le submerger d'infos indigestes » ; on peut arrêter la leçon à tout moment | Claude, à valider par Keogo |
+| 29/12/2026 | Le chemin du messager et son temps s'affichent sur la carte, et le cavalier galope pendant le film | un chiffre dans la fiche | le délai est la règle la plus frustrante si on ne la voit pas | Claude, d'après Keogo |
+| 29/12/2026 | Dans le duel, chaque troupe a son expérience et son matériel, réglables un par un | un réglage pour toute l'armée | demande de Keogo ; « D'époque » donne le mélange historique, sans rien régler | Keogo |
+| 29/12/2026 | Le menu occupe tout l'écran, on choisit son jumeau en cliquant sur son visage | un panneau sur le côté | plus beau, plus direct ; les animations s'arrêtent si l'ordinateur demande moins de mouvement | Claude, à valider par Keogo |
 
 Encore ouvert : un ou deux ordres normaux par unité et par tour (un seul noté pour
 l'instant), contenu du mode réaliste, façon de monter en grade.
