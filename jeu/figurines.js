@@ -285,7 +285,7 @@ export function dessinerHommes(ctx, vue, u, temps, camp, densite, direct = false
     return;
   }
   const cle = `${u.modele}|${camp.manteau}|${densite}`, anime = u.fuite || u.engage || u.tire || (u.vitesse ?? 0) > 0.15;
-  const etat = `${Math.ceil(u.effectif)}|${u.rangs}|${u.front}|${u.fuite}|${Math.round((u.cohesion ?? 1) * 40)}|${!!u.engage?.melee}|${vue.zoom.toFixed(3)}|${Math.round(cap * 5)}|${anime ? Math.floor(temps * 8 + (numero(u.id) & 7) / 8) : ""}`;
+  const etat = `${Math.ceil(u.effectif)}|${u.rangs}|${u.front}|${Math.round(u.profondeur)}|${u.fuite}|${Math.round((u.cohesion ?? 1) * 40)}|${!!u.engage?.melee}|${vue.zoom.toFixed(3)}|${Math.round(cap * 5)}|${anime ? Math.floor(temps * 8 + (numero(u.id) & 7) / 8) : ""}`;
   let k = CALQUES.get(u.id);
   const vieux = !k || k.cle !== cle || Math.abs(Math.log(k.zoom / vue.zoom)) > 0.5 || k.fuite !== u.fuite;
   if (vieux || k.etat !== etat) {

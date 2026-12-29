@@ -2,7 +2,7 @@
 // doit marcher tout l'arc, donc une ligne longue tourne lentement.
 
 import { angleCourt, borner, distance } from "./geometrie.js";
-import { fiche, disques, epaisseur } from "./unites.js";
+import { fiche, disques, epaisseur, mesurer } from "./unites.js";
 import { LARGEUR, HAUTEUR } from "./relief.js";
 
 const DUREE_DEMI_TOUR = 6; // chaque homme se retourne sur place
@@ -64,7 +64,46 @@ function pivoter(u, cap, dt) {
   return ecart;
 }
 
-/** En fuite, on court loin de l'ennemi et vers son propre bord de carte. */
+const DIRECTIONS = 24;
+export const ISSUE = { vue: 150, passage: 8 }; // mètres : jusqu'où l'on cherche une sortie, et la demi-largeur d'une foule qui passe
+
+/** Les ennemis debout autour de cette troupe, en disques. Personne ne traverse leur ligne. */
+function mur(u, monde) {
+  const l = [];
+  for (const v of monde.unites) {
+    if (v.camp === u.camp || v.fuite || v.perdue) continue;
+    const p = place(v);
+    if (Math.abs(p.x - u.x) + Math.abs(p.y - u.y) > ISSUE.vue * 1.5 + v.front) continue;
+    for (const d of disques({ ...v, x: p.x, y: p.y })) l.push([d.x - u.x, d.y - u.y, d.r + ISSUE.passage]);
+  }
+  return l;
+}
+
+/** Dans chaque direction, combien de mètres avant de buter sur une ligne ennemie. */
+function degagements(obstacles, eau) {
+  return Array.from({ length: DIRECTIONS }, (_, k) => {
+    const a = (k / DIRECTIONS) * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a);
+    let libre = ISSUE.vue;
+    // Un lac ou la mer ferme la poche aussi bien qu'une ligne d'hommes (Trasimène).
+    if (eau) for (let d = 30; d < ISSUE.vue; d += 30) if (eau(c * d, s * d)) { libre = d; break; }
+    for (const [x, y, r] of obstacles) {
+      const devant = x * c + y * s, cote = Math.abs(-x * s + y * c);
+      if (devant > 0 && cote < r) libre = Math.min(libre, Math.max(0, devant - Math.sqrt(r * r - cote * cote)));
+    }
+    return libre;
+  });
+}
+
+/** Une eau où l'on se noie, vue depuis cette troupe. Une rivière ralentit, un lac arrête. */
+const eauDe = (u, monde) => (monde.relief?.carte?.lac ? (dx, dy) => monde.relief.bordEau(u.x + dx, u.y + dy) < -4 : null);
+
+/** Cette troupe est-elle enfermée ? Vrai si aucune direction ne mène dehors. */
+export function encerclee(u, monde) {
+  const o = mur(u, monde);
+  return o.length > 0 && degagements(o, eauDe(u, monde)).every((d) => d < ISSUE.vue);
+}
+
+/** En fuite, on court vers la trouée qui mène chez soi. S'il n'y en a pas, on est pris dans la poche. */
 function fuir(u, dt, monde) {
   const [fx, fy] = monde.places?.[u.camp].fuite ?? [u.camp === "io" ? -1 : 1, 0];
   let dx = 0.6 * fx, dy = 0.6 * fy;
@@ -81,16 +120,41 @@ function fuir(u, dt, monde) {
     if (d < 45) { u.vitesse = Math.max(0, u.vitesse - 1.5 * dt); return; }
     dx += (1.1 * (camp.x - u.x)) / d; dy += (1.1 * (camp.y - u.y)) / d;
   }
-  const direction = Math.atan2(dy, dx);
+  const obstacles = mur(u, monde);
+  let direction = Math.atan2(dy, dx), porte = DIRECTIONS;
+  u.cerne = false;
+  if (obstacles.length) {
+    const libres = degagements(obstacles, eauDe(u, monde)), max = Math.max(...libres);
+    porte = libres.filter((d) => d >= ISSUE.vue).length;
+    u.cerne = porte === 0;
+    // Une sortie en vue : la plus proche de l'envie de rentrer. Sinon, l'endroit le plus loin des lances.
+    let note = -Infinity, choix = direction;
+    for (let k = 0; k < DIRECTIONS; k++) {
+      if (libres[k] < max - 1) continue;
+      const a = angleCourt((k / DIRECTIONS) * 2 * Math.PI), n = Math.cos(a - direction) + (u.issue != null && Math.abs(angleCourt(a - u.issue)) < 0.4 ? 0.3 : 0);
+      if (n > note) { note = n; choix = a; }
+    }
+    direction = u.issue = choix;
+  }
   u.cap = angleCourt(u.cap + borner(angleCourt(direction - u.cap), -1.2 * dt, 1.2 * dt));
   // Au début, la foule se gêne : il faut se retourner et pousser ceux de derrière. Plus elle est
   // profonde, plus c'est long. C'est là que les poursuivants font le plus de morts.
   u.depuisFuite = (u.depuisFuite ?? 0) + dt;
-  const cohue = u.type === "legere" || u.type === "cavalerie" ? 1 : u.depuisFuite < 10 + 20 * epaisseur(u) ? 0.72 : 1;
-  const voulue = fiche(u).course * 0.95 * cohue * (1 - 0.4 * u.fatigue) * (monde.freinSol ? monde.freinSol(u, direction) : 1);
+  // Ensuite, sans bouclier, on court plus vite que des hommes en armes : seuls les chevaux et les légers rattrapent.
+  const leger = u.type === "legere" || u.type === "cavalerie", cohue = leger ? 1 : u.depuisFuite < 10 + 20 * epaisseur(u) ? 0.72 : 1.2;
+  // Une porte étroite, et tout le monde pousse : on n'avance presque plus.
+  const goulot = u.cerne ? 0.35 : porte <= 3 ? 0.55 : porte <= 6 ? 0.8 : Infinity;
+  const voulue = fiche(u).course * 0.95 * Math.min(cohue, goulot) * (1 - 0.4 * u.fatigue) * (monde.freinSol ? monde.freinSol(u, direction) : 1);
   u.vitesse += borner(voulue - u.vitesse, -2 * dt, 1.2 * dt);
-  u.x = borner(u.x + Math.cos(direction) * u.vitesse * dt, 15, LARGEUR - 15);
-  u.y = borner(u.y + Math.sin(direction) * u.vitesse * dt, 15, HAUTEUR - 15);
+  let px = Math.cos(direction) * u.vitesse * dt, py = Math.sin(direction) * u.vitesse * dt;
+  // On ne passe pas à travers des hommes debout : la foule bute, et glisse le long de leur ligne.
+  for (const [x, y, r] of obstacles) {
+    const n = Math.sqrt(x * x + y * y) || 1, vers = (px * x + py * y) / n;
+    if (vers > 0 && n - vers < r) { px -= (x / n) * vers; py -= (y / n) * vers; }
+  }
+  u.x = borner(u.x + px, 15, LARGEUR - 15);
+  u.y = borner(u.y + py, 15, HAUTEUR - 15);
+  mesurer(u);
 }
 
 /** Harceler : rester à portée de javelot, et s'esquiver quand une ligne approche. */
@@ -128,6 +192,7 @@ export function bouger(u, dt, monde) {
     const h = harceler(u, monde);
     if (h) { but = h.but; o = { ...o, type: h.type ?? o.type, chemin: null, cap: null }; }
   }
+  if (o?.elan != null && (o.elan -= dt) <= 0) { u.ordre = null; return; }
   if (!but) {
     u.vitesse = Math.max(0, u.vitesse - t.elan * dt * 2);
     if (o && !o.fini && o.cap != null) {

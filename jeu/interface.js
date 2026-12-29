@@ -85,7 +85,7 @@ function general(partie, noms) {
 function troupes(partie, poses) {
   for (const b of $("troupes").querySelectorAll(".troupe")) {
     const u = poses.find((v) => v.id === b.dataset.id);
-    const r = u.perdue ? { texte: "a quitté la bataille", valeur: 0 } : resume(u);
+    const r = u.perdue ? { texte: u.aneantie ? "anéantie" : "a quitté la bataille", valeur: 0 } : resume(u);
     b.classList.toggle("fuite", Boolean(u.fuite));
     b.classList.toggle("perdue", Boolean(u.perdue));
     const choisie = String(partie.selection.has(u.id));

@@ -45,6 +45,10 @@ Ces trois lignes datent d'avant l'arc 11.1 (général mobile, poursuite plus mor
 règles actuelles, sur dix batailles seulement (Grecs contre Grecs, plaine) : Stratège bat Adversaire
 6 à 4, Adversaire bat Novice 8 à 2.
 
+Depuis l'arc 11.4, le vainqueur d'un duel perd environ 13 % de son armée, et le vaincu 46 % (32 batailles,
+plans tirés au sort). Avec les plans de l'époque, le vrai vainqueur gagne, sur 24 batailles : Marathon 15,
+Platées 3, Délion 24, Mantinée 18, Leuctres 17, Trasimène 24, Cannes 16.
+
 L'ordre est bon, l'écart entre deux niveaux voisins reste à confirmer : vingt batailles ne suffisent
 pas pour en être sûr.
 

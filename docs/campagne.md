@@ -24,6 +24,11 @@ Io et Ia jouent une guerre entière, une nuit après l'autre. Chaque nuit est un
 
 Risque : c'est beaucoup de travail. Version minimale : cinq nuits, trois chemins, une sauvegarde locale.
 
+## Décidé par Keogo
+
+- **Une troupe anéantie** (29/12/2026) : son expérience et son matériel sont perdus. Son nom reste, et on peut
+  la reformer avec des recrues. Une troupe seulement battue garde ses survivants et leur expérience.
+
 ## Autres idées pour le menu et le jeu
 
 | Idée | Pourquoi ça te plairait | Effort |
@@ -40,5 +45,4 @@ Risque : c'est beaucoup de travail. Version minimale : cinq nuits, trois chemins
 ## Questions pour Keogo
 
 1. La campagne raconte-t-elle une vraie guerre (Hannibal en Italie) ou une guerre rêvée par les jumeaux ?
-2. Une troupe détruite est-elle perdue pour toujours ?
-3. Le matériel s'achète-t-il, se gagne-t-il, ou s'use-t-il aussi ?
+2. Le matériel s'achète-t-il, se gagne-t-il, ou s'use-t-il aussi ?

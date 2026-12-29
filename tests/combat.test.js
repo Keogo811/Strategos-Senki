@@ -117,7 +117,7 @@ test("deux armées identiques : le premier de la liste n'a aucun avantage", asyn
   assert.ok(finies >= 34, `${finies} batailles finies`);
   assert.ok(premier > finies * 0.27 && premier < finies * 0.73, `le premier gagne ${premier} fois sur ${finies}`);
   // La poursuite tue davantage depuis le 29/12 (choix de Keogo) : même le vainqueur a des troupes rattrapées.
-  assert.ok(pertes / finies < 0.2, `le vainqueur perd ${((pertes / finies) * 100).toFixed(1)} %`);
+  assert.ok(pertes / finies < 0.25, `le vainqueur perd ${((pertes / finies) * 100).toFixed(1)} %`);
 });
 
 test("mettre l'ennemi en fuite rend courage à la troupe et à ses voisines", () => {

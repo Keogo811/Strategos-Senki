@@ -242,7 +242,7 @@ export function evaluer(etat, camp, avecFin = true) {
   for (const u of etat.unites) {
     if (u.perdue) continue;
     const vie = 0.45 + 0.55 * (u.effectif / u.initial), etatHommes = (0.25 + 0.75 * u.moral) * (0.8 + 0.2 * u.cohesion) * (0.85 + 0.15 * (1 - u.fatigue));
-    let v = fiche(u).poids * (u.initial / fiche(u).hommes) * vie * (u.fuite ? 0.12 : etatHommes);
+    let v = fiche(u).poids * (u.initial / fiche(u).hommes) * vie * (u.fuite ? (u.cerne ? 0.02 : 0.12) : etatHommes);
     if (u.engage?.cote === "flanc") v *= 0.85;
     if (u.engage?.cote === "dos") v *= 0.7;
     s[u.camp] += v;

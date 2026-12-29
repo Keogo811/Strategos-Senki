@@ -4,6 +4,7 @@
 
 import { angleCourt, borner, distance } from "./geometrie.js";
 import { epaisseur, fiche, mesurer } from "./unites.js";
+import { encerclee } from "./mouvement.js";
 import { LARGEUR, HAUTEUR } from "./relief.js";
 import { nouveauxFaits } from "./qualite.js";
 import { presDuCamp } from "./camps.js";
@@ -21,7 +22,10 @@ export const REGLES = {
   peurPertes: 2.4,            // moral perdu par fraction de l'effectif tombée
   contagion: 0.1, rayonContagion: 110,
   peurGeneral: 0.12,
-  poursuite: 1.4,             // frapper un homme qui a tourné le dos et jeté son bouclier
+  poursuite: 2.8,             // frapper un homme qui a tourné le dos et jeté son bouclier
+  massacre: 1.3,              // et quand il n'a nulle part où courir
+  peurPoche: 0.0045,          // moral perdu par seconde quand on se bat sans aucune issue
+  elan: { lourde: 30, archers: 0, legere: 60, cavalerie: 75 }, // secondes passées à poursuivre, sans ordre. Les archers restent et tirent
   calmePourRallier: 60,
 };
 
@@ -173,23 +177,27 @@ function choquer(attaquant, defenseur, dx, dy, cote) {
   return { effet, brise };
 }
 
-function poursuivre(etat, chasseur, fuyard, dx, dy, dt, tour) {
-  const files = chasseur.front / fiche(chasseur).ecartFile;
-  blesser(etat, fuyard, files * fiche(chasseur).poursuite * REGLES.poursuite * dt, [-dx, -dy], tour, chasseur);
+/** Des cavaliers entrent dans la foule ; des fantassins ne frappent que là où ils la touchent. */
+function poursuivre(etat, chasseur, fuyard, touches, dx, dy, dt, tour) {
+  const large = fiche(chasseur).montee ? chasseur.front : Math.min(chasseur.front, largeurContact(touches, dx, dy) + 14), files = large / fiche(chasseur).ecartFile;
+  // Si la foule court, seuls les derniers sont à portée : un deuxième poursuivant n'ajoute que la moitié.
+  // Enfermée, elle est frappée de tous les côtés à la fois.
+  const rang = fuyard.frappes = (fuyard.frappes ?? 0) + 1, place = fuyard.cerne ? 1 : 1 / 2 ** (rang - 1);
+  blesser(etat, fuyard, files * fiche(chasseur).poursuite * REGLES.poursuite * (fuyard.cerne ? REGLES.massacre : 1) * place * dt, [-dx, -dy], tour, chasseur);
 }
 
 /** Tous les corps à corps, pendant dt secondes. */
 export function melees(etat, contacts, dt, monde, tour) {
   const vus = new Set();
-  for (const u of etat.unites) u.engage = null;
+  for (const u of etat.unites) { u.engage = null; u.frappes = 0; }
   for (const { a, b, touches } of contacts) {
     if (a.perdue || b.perdue || (a.fuite && b.fuite)) continue;
     let dx = 0, dy = 0;
     for (const p of touches) { dx += p.dx; dy += p.dy; }
     const n = Math.sqrt(dx * dx + dy * dy) || 1;
     dx /= n; dy /= n;
-    if (b.fuite) { poursuivre(etat, a, b, dx, dy, dt, tour); continue; }
-    if (a.fuite) { poursuivre(etat, b, a, -dx, -dy, dt, tour); continue; }
+    if (b.fuite) { poursuivre(etat, a, b, touches, dx, dy, dt, tour); continue; }
+    if (a.fuite) { poursuivre(etat, b, a, touches, -dx, -dy, dt, tour); continue; }
 
     const ca = secteur(a, dx, dy), cb = secteur(b, -dx, -dy);
     const cle = `${a.id}|${b.id}`;
@@ -299,8 +307,23 @@ export function tirs(etat, dt, monde, tour) {
   for (const effet of effets) effet();
 }
 
+/**
+ * L'armée battue s'en va tout entière, et les vainqueurs courent après elle. Une troupe qui
+ * tient sa place ou se replie garde son ordre : c'est au général de l'avoir voulu.
+ */
+export function derouter(etat, vainqueur, tour) {
+  const perdants = etat.unites.filter((u) => u.camp !== vainqueur && !u.perdue), chef = perdants.find((u) => u.general) ?? perdants[0];
+  if (chef) noter(tour, chef, "debacle", "Toute l'armée s'effondre, la poursuite commence");
+  for (const u of perdants) if (!u.fuite) Object.assign(u, { fuite: true, ordre: null, calme: 0, demiTour: 0, depuisFuite: 0, engage: null });
+  for (const v of etat.unites) {
+    if (v.camp !== vainqueur || !active(v) || (v.ordre && !v.ordre.fini && ["tenir", "replier", "harceler"].includes(v.ordre.type))) continue;
+    const proie = perdants.reduce((m, u) => { const d = distance(u, v); return !m || d < m.d ? { u, d } : m; }, null);
+    if (proie && proie.d < (fiche(v).montee ? 600 : 260)) v.ordre = { type: "charger", cible: proie.u.id, etape: 0, fini: false, vue: [proie.u.x, proie.u.y], elan: Infinity };
+  }
+}
+
 /** Effort, repos, ordre des rangs, puis la question : tient-on encore ? */
-export function etats(etat, dt, tour) {
+export function etats(etat, dt, tour, monde) {
   const paniques = [], cris = [];
   for (const u of etat.unites) {
     if (u.perdue) continue;
@@ -330,6 +353,12 @@ export function etats(etat, dt, tour) {
     }
 
     if (u.fuite) {
+      if (u.effectif <= Math.max(5, u.initial * 0.04)) {
+        // Les derniers ne vont nulle part.
+        Object.assign(u, { perdue: true, aneantie: true, effectif: 0, cerne: false });
+        noter(tour, u, "aneantie", `${sujet(u)} est anéantie`);
+        continue;
+      }
       baisser(u, "cohesion", 0.05 * dt);
       baisser(u, "fatigue", -0.0015 * dt);
       const sorti = u.x < 18 || u.y < 18 || u.x > LARGEUR - 18 || u.y > HAUTEUR - 18;
@@ -342,15 +371,28 @@ export function etats(etat, dt, tour) {
       } else if (u.general) {
         // Le général arrête ses hommes bien avant les autres : il est au milieu d'eux.
         if (u.calme > GENERAL.calme && u.rallie < GENERAL.ralliements && tirer(etat) < GENERAL.ralliement * dt) {
-          Object.assign(u, { fuite: false, moral: 0.6, cohesion: 0.5, rallie: u.rallie + 1, ordre: null });
+          Object.assign(u, { fuite: false, cerne: false, issue: null, moral: 0.6, cohesion: 0.5, rallie: u.rallie + 1, ordre: null });
+          mesurer(u);
           noter(tour, u, "rallie", `Le général arrête ses hommes : ${sujet(u).charAt(0).toLowerCase()}${sujet(u).slice(1)} se reforme`);
         }
       } else if (u.calme > REGLES.calmePourRallier && u.rallie < (presDuCamp(etat, u) ? 2 : 1) && !etat.camps?.[u.camp]?.effet && tirer(etat) < (presDuCamp(etat, u) ? 0.03 : 0.007) * dt * (u.effectif / u.initial)) {
-        Object.assign(u, { fuite: false, moral: 0.45, cohesion: 0.35, rallie: u.rallie + 1, ordre: null });
+        Object.assign(u, { fuite: false, cerne: false, issue: null, moral: 0.45, cohesion: 0.35, rallie: u.rallie + 1, ordre: null });
+        mesurer(u);
         noter(tour, u, "rallie", `${sujet(u)} se reforme`);
       }
       continue;
     }
+
+    // Encerclés et au contact : plus personne derrière soi, plus d'issue. Le courage s'en va avec l'espoir.
+    if (monde && u.engage) {
+      if (u.engage.cote === "front") u.cerne = false;
+      else if (tour.t % 3 === 0 || u.cerne == null) {
+        const avant = u.cerne;
+        u.cerne = encerclee(u, monde);
+        if (u.cerne && !avant && tour.t - (u.pocheVue ?? -Infinity) > 60) { u.pocheVue = tour.t; noter(tour, u, "poche", `${sujet(u)} est encerclée`); }
+      }
+      if (u.cerne) { baisser(u, "moral", REGLES.peurPoche * dt); baisser(u, "cohesion", 0.002 * dt); }
+    } else u.cerne = false;
 
     // Des fuyards qui traversent une ligne amie la bousculent (Leuctres : Xénophon, Helléniques, 6.4.13).
     if (t.serree && !t.montee) for (const v of etat.unites) {
@@ -382,6 +424,8 @@ export function etats(etat, dt, tour) {
       if (v.engage?.contre !== u.id) continue;
       // Le cri de victoire : ceux qui ont percé reprennent courage, et leurs voisins aussi.
       baisser(v, "moral", -0.15);
+      // Sans ordre, on court quand même après ceux qui viennent de tourner le dos.
+      if ((!v.ordre || v.ordre.fini || (v.ordre.cible === u.id && v.ordre.type !== "charger" && v.ordre.type !== "harceler")) && REGLES.elan[v.type]) v.ordre = { type: "charger", cible: u.id, etape: 0, fini: false, vue: [u.x, u.y], elan: REGLES.elan[v.type] };
       for (const w of etat.unites) if (w !== v && w.camp === v.camp && active(w) && distance(v, w) < REGLES.rayonContagion) baisser(w, "moral", -0.04);
       noter(tour, v, "percee", `${sujet(v)} enfonce l'ennemi et pousse un cri de victoire`);
     }

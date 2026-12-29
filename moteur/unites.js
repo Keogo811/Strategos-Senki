@@ -66,6 +66,11 @@ export function mesurer(u) {
   const t = fiche(u);
   u.front = Math.max(4, Math.ceil(u.effectif / u.rangs) * t.ecartFile);
   u.profondeur = u.rangs * t.ecartRang;
+  if (u.fuite) {
+    // En vingt secondes, une ligne qui fuit n'est plus une ligne : c'est une foule, à peu près ronde.
+    const k = Math.min(1, (u.depuisFuite ?? 0) / 20), cote = Math.max(5, Math.sqrt(u.effectif * (t.montee ? 5 : 1.9)));
+    u.front += (cote - u.front) * k; u.profondeur += (cote - u.profondeur) * k;
+  }
 }
 
 /** L'unité vue comme une rangée de disques : simple à tester, et ça pivote sans accroc. */

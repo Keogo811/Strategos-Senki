@@ -271,6 +271,9 @@ function sonsDe(e) {
     case "brisee": return [["choc-cavalerie", 0], ["cheval", 0.7]];
     case "fuite": return [["deroute", 0]];
     case "percee": return [["victoire", 0.8]];
+    case "poche": return [["choc", 0], ["deroute", 0.5]];
+    case "aneantie": return [["deroute", 0]];
+    case "debacle": return [["deroute", 0], ["victoire", 1.1], ["deroute", 2.2]];
     case "rallie": return [["ordre", 0]];
     case "chefmort": return [["deroute", 0], [`cri-${u?.nation ?? "grec"}`, 0.9]];
     case "camp": return [["deroute", 0], ["victoire", 1.2]];
@@ -450,7 +453,7 @@ function parler(situations, delai = 500) {
 function crier(e) {
   if (partie.ecole?.partie || e.type !== "chefmort" && performance.now() - jumeaux.dernier < 14000) return;
   const mien = e.camp === partie.camp;
-  const quand = { fuite: mien ? "mafuite" : "safuite", flanc: mien ? "monflanc" : "sonflanc", general: mien ? "mongeneral" : "songeneral", chefmort: mien ? "mamort" : "samort", camp: mien ? "moncamp" : "soncamp", choc: "choc" }[e.type];
+  const quand = { fuite: mien ? "mafuite" : "safuite", flanc: mien ? "monflanc" : "sonflanc", general: mien ? "mongeneral" : "songeneral", chefmort: mien ? "mamort" : "samort", camp: mien ? "moncamp" : "soncamp", choc: "choc", poche: mien ? "mapoche" : "sapoche", aneantie: mien ? "maperte" : "saperte" }[e.type];
   const d = quand && jumeaux.choisir([{ quand }], { film: true });
   if (d) jumeaux.dire(d.texte, { bref: true });
 }

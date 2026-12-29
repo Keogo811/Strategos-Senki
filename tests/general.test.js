@@ -41,7 +41,7 @@ test("la troupe du général perd courage deux fois moins vite", () => {
 });
 
 test("le général se remet d'une déroute bien avant les autres", () => {
-  const tours = (general) => { let s = 0; for (let g = 0; g < 12; g++) { const e = enFuite(general); e.grain = g * 97 + 1; let t = 0; while (e.unites[0].fuite && !e.unites[0].perdue && t++ < 12) jouerTour(e); s += t; } return s / 12; };
+  const tours = (general) => { let s = 0; for (let g = 0; g < 12; g++) { const e = enFuite(general); e.grain = g * 97 + 1; let t = 0; while (e.unites[0].fuite && !e.unites[0].perdue && t++ < 12) jouerTour(e); s += e.temps / e.dureeTour; } return s / 12; };
   const lui = tours(true), autres = tours(false);
   assert.ok(lui < 1.6, `lui : ${lui.toFixed(1)} minutes`);
   assert.ok(autres > lui * 1.8, `les autres : ${autres.toFixed(1)} minutes`);

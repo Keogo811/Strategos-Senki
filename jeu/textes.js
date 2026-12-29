@@ -44,7 +44,10 @@ export const EVENEMENTS = {
   chefmort: { titre: "Le général est mort" },
   releve: { titre: "Relève" },
   consigne: { titre: "" },
-  perdue: { titre: "Perdue" },
+  perdue: { titre: "Partis" },
+  poche: { titre: "Encerclés !" },
+  aneantie: { titre: "Anéantis !" },
+  debacle: { titre: "L'armée s'effondre !" },
   javelots: { titre: "" },
   assaut: { titre: "" },
   camp: { titre: "Camp pris !" },
@@ -81,7 +84,8 @@ export const teinte = (v) => (v > 0.6 ? "#a6d95f" : v > 0.35 ? "#ffc81f" : "#ff5
 
 /** Le mot qui résume une troupe, et sa gravité. */
 export function resume(u) {
-  if (u.fuite) return { texte: "en fuite", valeur: 0 };
+  if (u.fuite) return { texte: u.cerne ? "pris dans la poche" : "en fuite", valeur: 0 };
+  if (u.cerne) return { texte: "encerclée, aucune issue", valeur: 0.05 };
   if (u.engage?.cote === "dos") return { texte: "prise à revers", valeur: 0.1 };
   if (u.engage?.cote === "flanc") return { texte: "prise de flanc", valeur: 0.2 };
   if (u.engage && u.serre > 0.45) return { texte: "trop serrés pour se battre", valeur: 0.25 };

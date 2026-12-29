@@ -2,7 +2,7 @@
 // et chaque position est enregistrée : l'affichage ne fait que relire le film.
 
 import { bouger, separer } from "./mouvement.js";
-import { active, etats, melees, noter, preparer, sujet, tirs } from "./combat.js";
+import { active, derouter, etats, melees, noter, preparer, sujet, tirs } from "./combat.js";
 import { fiche } from "./unites.js";
 import { LARGEUR, HAUTEUR } from "./relief.js";
 import { ennemisVisibles } from "./vision.js";
@@ -22,6 +22,9 @@ export function creerBataille({ relief, unites, dureeTour, grade: cle = 4, grain
 
 /** Quand il ne reste qu'un tiers de l'armée en ligne, le reste s'en va : la bataille est perdue. */
 const SEUIL_ARMEE = 0.35;
+/** Le film du dernier tour continue : la bataille est gagnée, la poursuite commence. En secondes. */
+export const POURSUITE = 150;
+const debouts = (etat) => ["io", "ia"].filter((c) => part(etat, c) > SEUIL_ARMEE);
 function part(etat, camp) {
   let total = 0, reste = 0;
   for (const u of etat.unites) {
@@ -97,7 +100,7 @@ export function photographier(etat) {
 
 const pose = (u) => ({
   id: u.id, x: u.x, y: u.y, cap: u.cap, vitesse: u.vitesse, effectif: u.effectif,
-  front: u.front, cohesion: u.cohesion, fatigue: u.fatigue, moral: u.moral, fuite: u.fuite, perdue: u.perdue, engage: u.engage, serre: u.serre ?? 0, general: Boolean(u.general),
+  front: u.front, profondeur: u.profondeur, cerne: Boolean(u.cerne), cohesion: u.cohesion, fatigue: u.fatigue, moral: u.moral, fuite: u.fuite, perdue: u.perdue, engage: u.engage, serre: u.serre ?? 0, general: Boolean(u.general),
 });
 
 /** Pourquoi cet ordre est impossible, ou null s'il peut être exécuté. */
@@ -138,7 +141,8 @@ export function jouerTour(etat, ordres = new Map(), consignes = new Map()) {
   for (const cle of etat.pouls.keys()) etat.contacts.set(cle, 0);
   const tour = { t: 0, evenements: [], morts: [], lancers: [] };
   payerCamps(etat, noter, tour);
-  for (let t = 0; t < etat.dureeTour; t += PAS_TEMPS) {
+  let duree = etat.dureeTour;
+  for (let t = 0; t < duree; t += PAS_TEMPS) {
     for (const u of etat.unites) recevoirOrdre(u, t);
     if (t % 4 === 0) { suivreCibles(etat, monde); appliquerConsignes(etat, monde, tour, t); }
     for (const u of etat.unites) { u.px = u.x; u.py = u.y; }
@@ -146,16 +150,24 @@ export function jouerTour(etat, ordres = new Map(), consignes = new Map()) {
     tour.t = t + PAS_TEMPS;
     melees(etat, separer(etat.unites, PAS_TEMPS), PAS_TEMPS, monde, tour);
     tirs(etat, PAS_TEMPS, monde, tour);
-    etats(etat, PAS_TEMPS, tour);
+    etats(etat, PAS_TEMPS, tour, monde);
     vivreCamps(etat, PAS_TEMPS, noter, tour);
     if (etat.camps.io) prises.push([etat.camps.io.prise, etat.camps.ia.prise]);
     images.push(etat.unites.map(pose));
+    if (t + PAS_TEMPS === etat.dureeTour && !etat.fin && duree === etat.dureeTour) {
+      const reste = debouts(etat);
+      if (reste.length === 1 && etat.unites.some((u) => u.camp !== reste[0] && !u.perdue)) { duree += POURSUITE; derouter(etat, reste[0], tour); }
+    }
   }
   etat.tour++;
-  etat.temps += etat.dureeTour;
+  etat.temps += duree;
   for (const u of etat.unites) { u.vitesse = 0; u.px = u.x; u.py = u.y; if (u.ordre?.fini) u.ordre = null; }
-  const debout = ["io", "ia"].filter((c) => part(etat, c) > SEUIL_ARMEE);
-  if (debout.length < 2) etat.fin ??= { vainqueur: debout[0] ?? null, tour: etat.tour };
+  const debout = debouts(etat);
+  if (debout.length < 2) {
+    etat.fin ??= { vainqueur: debout[0] ?? null, tour: etat.tour };
+    // La bataille s'arrête, pas le massacre : ceux qui étaient enfermés n'en sont pas sortis.
+    if (debout.length === 1) for (const u of etat.unites) if (u.camp !== debout[0] && u.cerne && !u.perdue) Object.assign(u, { effectif: 0, perdue: true, aneantie: true, cerne: false });
+  }
   else if (etat.temps >= JOUR) etat.fin ??= { vainqueur: null, tour: etat.tour, nuit: true };
   return { images, prises, pas: PAS_TEMPS, evenements: tour.evenements, morts: tour.morts, lancers: tour.lancers };
 }
