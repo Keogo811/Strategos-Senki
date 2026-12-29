@@ -23,3 +23,4 @@
 | 11 | équilibrage, Cannes possible | outil de batailles automatiques, règle de la cohue, cavalerie au trot, nuit, tests de bon sens |
 | 11.1 | général au choix, plus de morts en poursuite, vrais effectifs, niveaux par troupe | règles, recherche des effectifs, test « l'histoire peut se répéter » |
 | 11.2 | portraits, mains réalistes, icônes plus distinctes, soldats plus petits et bien plus nombreux | dessin des visages, rendu des mains en trois dimensions, enseignes, calques des troupes, tests |
+| 11.3 | expliquer sans noyer, surtout le délai des ordres ; menu plus beau et plus vivant ; expérience et matériel différents pour chaque troupe | leçon jouée, messagers, règles illustrées, frise animée, réglages du duel, tests |

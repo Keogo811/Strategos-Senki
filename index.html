@@ -17,21 +17,16 @@
 <main id="accueil">
   <form id="choix">
     <section class="page" data-page="titre">
-      <h1>Strategos Senki</h1>
-      <p class="promesse">Tu donnes tes ordres. Puis tu regardes, sans pouvoir rien changer.</p>
-      <nav id="entrees">
-        <button type="button" data-aller="histoire"><b>Batailles historiques</b><span>Marathon, Leuctres, Cannes… et si tu avais commandé ?</span></button>
-        <button type="button" data-aller="duel"><b>Duel libre</b><span>Une carte, deux armées, ton plan.</span></button>
-        <button type="button" data-aller="bibliotheque"><b>Bibliothèque</b><span>Les troupes, et ce que racontent les anciens.</span></button>
-        <button type="button" data-aller="reglages"><b>Réglages</b><span>Sons, enseignes, commandes.</span></button>
-        <button type="button" id="origine"><b>Les jumeaux</b><span>Pourquoi Io et Ia se battent depuis toujours.</span></button>
-        <button type="button" disabled><b>Campagne</b><span>En préparation.</span></button>
-      </nav>
-      <fieldset class="camp">
-        <legend>Qui es-tu ?</legend>
-        <label><input type="radio" name="joueur" value="Io" checked><span class="ecu io"></span><b>Io</b></label>
-        <label><input type="radio" name="joueur" value="Ia"><span class="ecu ia"></span><b>Ia</b></label>
-      </fieldset>
+      <div id="anneau" aria-hidden="true"></div>
+      <label class="jumeau io"><input type="radio" name="joueur" value="Io" checked><span class="portrait"></span><span class="nom"><b>Io</b><i></i></span></label>
+      <div class="centre">
+        <h1><span>Strategos</span> <span>Senki</span></h1>
+        <p class="promesse">Tu donnes tes ordres. Puis tu regardes, sans pouvoir rien changer.</p>
+        <nav id="entrees"></nav>
+        <nav id="autres"></nav>
+      </div>
+      <label class="jumeau ia"><input type="radio" name="joueur" value="Ia"><span class="portrait"></span><span class="nom"><b>Ia</b><i></i></span></label>
+      <div id="frise" aria-hidden="true"></div>
     </section>
 
     <section class="page large" data-page="histoire" hidden>
@@ -39,7 +34,7 @@
       <div class="deux">
         <div id="liste-batailles"></div>
         <div id="bataille">
-          <img alt="" width="400" height="250">
+          <div class="plan"><img alt="" width="400" height="250"><canvas width="1200" height="750" aria-hidden="true"></canvas></div>
           <h3></h3><p class="quand"></p>
           <p class="contexte"></p>
           <div id="cotes"></div>
@@ -50,16 +45,10 @@
 
     <section class="page large" data-page="duel" hidden>
       <header><button type="button" class="retour" data-aller="titre" aria-label="Revenir au menu"></button><h2>Duel libre</h2></header>
-      <div class="deux">
-        <fieldset class="terrain"><legend>Le terrain</legend><p id="sens-terrain"></p><div id="terrains"></div></fieldset>
-        <div>
-          <fieldset class="rangee"><legend>Ton armée</legend><div id="mon-armee"></div><p id="devise"></p></fieldset>
-          <fieldset class="rangee petite"><legend>Expérience</legend><div data-niveau="mienne"></div></fieldset>
-          <fieldset class="rangee petite"><legend>Matériel</legend><div data-materiel="mienne"></div></fieldset>
-          <fieldset class="rangee"><legend>En face</legend><div id="leur-armee"></div></fieldset>
-          <fieldset class="rangee petite"><legend>Expérience</legend><div data-niveau="leur"></div></fieldset>
-          <fieldset class="rangee petite"><legend>Matériel</legend><div data-materiel="leur"></div></fieldset>
-        </div>
+      <div class="trois">
+        <fieldset class="terrain"><legend>Le terrain</legend><div id="terrains"></div><p id="sens-terrain"></p></fieldset>
+        <section class="armee" data-armee="mienne"><h3>Ton armée</h3></section>
+        <section class="armee" data-armee="leur"><h3>En face</h3></section>
       </div>
     </section>
 
@@ -71,7 +60,7 @@
     <section class="page" data-page="reglages" hidden>
       <header><button type="button" class="retour" data-aller="titre" aria-label="Revenir au menu"></button><h2>Réglages</h2></header>
       <div id="reglages"></div>
-      <button id="apprendre" type="button">Apprendre les commandes</button>
+      <button id="apprendre" type="button">Revoir les commandes</button>
     </section>
 
     <footer id="depart" hidden>
@@ -94,6 +83,7 @@
 
 <div id="poste" hidden>
   <div id="scene" hidden title="Cliquer pour passer"></div>
+  <section id="ecole" hidden aria-live="polite"><span class="visage"></span><p></p><footer><span class="pas" aria-hidden="true"></span><button class="arreter">Arrêter la leçon</button><button class="suite majeur">Suivant</button></footer></section>
   <aside id="armee">
     <h2 id="titre-armee"></h2>
     <ol id="troupes"></ol>

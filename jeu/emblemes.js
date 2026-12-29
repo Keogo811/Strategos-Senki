@@ -99,3 +99,9 @@ export function svgEmbleme(modele) {
   // Une petite marge : le contour déborde de la plaque.
   return `<svg class="embleme" viewBox="-3 -3 54 54" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="${PLAQUES[forme]}" fill="${couleurs.p}" stroke="${NOIR}" stroke-width="6.500"/><path d="${PLAQUES[forme]}" fill="${couleurs.p}" stroke="var(--bord, #f6cf83)" stroke-width="2.600"/>${blason.map(([c, d, l]) => (l ? `<path d="${d}" fill="none" stroke="${couleurs[c]}" stroke-width="${l}"/>` : `<path d="${d}" fill="${couleurs[c]}"/>`)).join("")}</svg>`;
 }
+
+/** Le tracé de la plaque et le blason en SVG, pour qui veut les poser ailleurs (la frise du menu). */
+export function plaqueEtBlason(modele, camp) {
+  const [forme, blason] = BLASONS[modele], couleurs = { o: OS, d: OR, p: camp.plaque, s: camp.cimier, n: NOIR };
+  return [PLAQUES[forme], blason.map(([c, d, l]) => (l ? `<path d="${d}" fill="none" stroke="${couleurs[c]}" stroke-width="${l}" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="${d}" fill="${couleurs[c]}"/>`)).join("")];
+}

@@ -3,6 +3,7 @@ import { jouerTour, photographier, projeter } from "../moteur/bataille.js";
 import { creerEffets } from "../moteur/terrain.js";
 import { ennemisVisibles, grilleVisible } from "../moteur/vision.js";
 import { delaiOrdre } from "../moteur/grades.js";
+import { partir } from "./messagers.js";
 import { choisirAnecdote, situationsDu } from "./anecdotes.js";
 import { angleCourt, borner } from "../moteur/geometrie.js";
 
@@ -127,8 +128,9 @@ export class Partie {
     this.enAttente = false;
     if (this.film) this.morts.push(...this.film.morts);
     this.planAdverse = sienne.plan ?? null; // gardé pour la leçon d'après-bataille
+    const messages = partir(this.etat, this.camp, this.brouillons, (u) => delaiOrdre(this.etat, u));
     const avant = photographier(this.etat), ordres = new Map([...sienne.ordres, ...this.brouillons]), consignes = new Map([...(sienne.consignes ?? []), ...this.consignes]);
-    this.film = { ...jouerTour(this.etat, ordres, consignes), t: 0, vus: new Map(), ombres: new Map() };
+    this.film = { ...jouerTour(this.etat, ordres, consignes), messages, t: 0, vus: new Map(), ombres: new Map() };
     this.oublierVue();
     this.journal.push({ avant, ordres, consignes, evenements: this.film.evenements, lancers: this.film.lancers, apres: photographier(this.etat) });
     // On n'apprend que ce qui arrive à ses troupes, ou à des ennemis en vue.

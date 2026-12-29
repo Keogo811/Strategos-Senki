@@ -41,6 +41,10 @@ Armées égales (Grecs, puis Rome), camps échangés, sur la plaine :
 | Adversaire - Novice | 12 - 8 | 0 |
 | Stratège - Novice | 18 - 5 | 1 |
 
+Ces trois lignes datent d'avant l'arc 11.1 (général mobile, poursuite plus mortelle). Refaite avec les
+règles actuelles, sur dix batailles seulement (Grecs contre Grecs, plaine) : Stratège bat Adversaire
+6 à 4, Adversaire bat Novice 8 à 2.
+
 L'ordre est bon, l'écart entre deux niveaux voisins reste à confirmer : vingt batailles ne suffisent
 pas pour en être sûr.
 
