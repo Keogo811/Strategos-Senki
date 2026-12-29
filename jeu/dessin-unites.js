@@ -238,7 +238,8 @@ export function dessinerOrdre(ctx, vue, u, ordre, projection, choisie, enRetrait
     ctx.restore();
     return;
   }
-  if (ordre.chemin && !projection.fini) {
+  // Une troupe arrêtée en route (un ennemi, un ordre abandonné) n'a plus de chemin à montrer.
+  if (ordre.chemin && !projection.fini && projection.unite.ordre) {
     const reste = ordre.chemin.slice(projection.unite.ordre.etape);
     ligne(ctx, vue, [[projection.unite.x, projection.unite.y], ...reste], couleur, 2, alpha * 0.8, [2, 8]);
   }

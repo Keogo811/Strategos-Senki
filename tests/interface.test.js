@@ -52,3 +52,12 @@ test("deux portraits du même visage n'ont jamais la même découpe", async () =
   const nom = (s) => s.match(/clipPath id="([^"]+)"/)[1];
   assert.notEqual(nom(svgPortrait("io")), nom(svgPortrait("io")));
 });
+
+test("dessiner un ordre abandonné en route ne casse pas l'affichage", async () => {
+  globalThis.Path2D ??= class {}; // Node ne sait pas dessiner
+  const { dessinerOrdre } = await import("../jeu/dessin-unites.js");
+  const { creerUnite } = await import("../moteur/unites.js");
+  const ctx = new Proxy({}, { get: (o, k) => o[k] ?? (() => ({ addColorStop() {} })), set: (o, k, v) => { o[k] = v; return true; } });
+  const u = creerUnite("a", "io", "hastati", 300, 300, 0), vue = { versEcran: (x, y) => [x, y], zoom: 1, angle: 0 };
+  assert.doesNotThrow(() => dessinerOrdre(ctx, vue, u, { type: "marcher", chemin: [[400, 300]] }, { unite: { ...u, ordre: null }, trace: [[300, 300], [310, 300]], fini: false }, false));
+});
