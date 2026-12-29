@@ -270,6 +270,7 @@ export function commencerImage(hommes = 1700) { const r = retard; budget = homme
 
 /** Dessine toute la troupe, un homme pour un homme. `direct` : sans calque, pour une image fixe. */
 export function dessinerHommes(ctx, vue, u, temps, camp, densite, direct = false) {
+  if (u.effectif < 1) return; // plus personne debout
   const f = figurine(u), cap = u.cap + vue.angle, [sx, sy] = vue.versEcran(u.x, u.y);
   const r = Math.max(f.rayon * TAILLE, 0.56 / vue.zoom), px = r * vue.zoom * densite;
   const demi = Math.hypot(u.front, u.profondeur) / 2 + (u.fuite ? 24 : 4) + 14 * (1 - (u.cohesion ?? 1));
