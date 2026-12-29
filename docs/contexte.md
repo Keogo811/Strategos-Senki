@@ -41,6 +41,14 @@ ce qui nous distingue. Ce qui nous distingue :
 Ses auteurs annoncent aussi une époque romaine pour plus tard.
 
 
+L'HISTOIRE. Io et Ia sont des jumeaux. Ils s'entraînent sans fin à la stratégie, par des
+batailles imaginées ensemble. C'est si intense qu'on s'y croirait. Le jeu, c'est cette
+simulation. Deux généraux loin l'un de l'autre, mais c'est tout comme un duel. Le ton :
+immersif, stylé, intimidant. Pendant la planification, leurs mains passent parfois sur la
+carte et ils se parlent. Ils décortiquent aussi de vraies batailles (« Reproduisons Cannes »).
+Inspiration : les Total War, pour les troupes qui gagnent de l'expérience.
+
+
 ## 2. DÉCIDÉ, PROPOSÉ, OUVERT
 
 Décidé par moi :

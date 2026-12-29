@@ -219,8 +219,8 @@ export const BATAILLES = {
           ...[-120, -40, 40, 120].map((d, i) => ({ code: `p${i + 1}`, modele: "principes", nom: `${i + 1}${i ? "e" : "re"} ligne de principes`, rangs: 9, hommes: 420, devant: -48, droite: d + 14, general: i === 1, consignes: prend })),
           ...[-70, 70].map((d, i) => ({ code: `t${i + 1}`, modele: "triarii", nom: `${i + 1}${i ? "e" : "re"} ligne de triarii`, devant: -96, droite: d, consignes: [["releve", "soutenir"], ["flanc", "face"]] })),
           ...[-90, 0, 90].map((d, i) => ({ code: `v${i + 1}`, modele: "velites", nom: `${i + 1}${i ? "e" : "re"} troupe de vélites`, devant: 46, droite: d, consignes: esquive })),
-          { code: "c1", modele: "equites", nom: "Troupe d'equites des citoyens", hommes: 150, devant: -10, droite: 262 },
-          { code: "c2", modele: "equites", nom: "Troupe d'equites des alliés", hommes: 225, devant: -10, droite: -262 },
+          { code: "c1", modele: "equites", nom: "Troupe des citoyens", hommes: 150, devant: -10, droite: 262 },
+          { code: "c2", modele: "equites", nom: "Troupe des alliés", hommes: 225, devant: -10, droite: -262 },
         ] },
       { nation: "carthage", nom: "Armée d'Hannibal", chef: "Hannibal", defi: "Que ton centre recule sans rompre. Tes Africains et ta cavalerie feront le reste.",
         ...est, x: 1050, y: 500, zone: [840, 90, 1420, 840], bataille: [

@@ -16,3 +16,4 @@
 | 8 | la Perse, pas seulement les Grecs | sources, fiche des Perses, tir à l'arc, mur d'osier, équilibrage, tests |
 | 8.1 | noms des cavaliers, icônes par troupe, consignes plus accessibles, historique refermable, dessin des troupes, QZSD, sons d'alerte | emblèmes, figurines, panneau des consignes, placement des enseignes, tambours, tests |
 | 8.2 | des cartes, dont des batailles historiques, un menu plus riche | relief en données, seize cartes, sept batailles, armée de Carthage, menu, bibliothèque, tests |
+| 8.3 | l'histoire des jumeaux, l'échange avant Cannes, les mains sur la carte, les musiques | portraits et mains dessinés en code, dialogues, prologue, lecteur de musique, 87 nouvelles anecdotes, tests |

@@ -13,6 +13,10 @@ import { Partie } from "./partie.js";
 import { Commandes } from "./commandes.js";
 import { Sons } from "./sons.js";
 import { svgIcone } from "./icones.js";
+import { apresBataille, avantBataille, Jumeaux, situationsJumeaux } from "./jumeaux.js";
+import { COMMENCEMENT } from "./dialogues.js";
+import { Musique } from "./musique.js";
+import { prologue } from "./prologue.js";
 import { remplirManuel } from "./manuel.js";
 import { dessinerSignes } from "./signes.js";
 import { brancherMenu, choixDuJoueur, ouvrirPage } from "./menu.js";
@@ -28,7 +32,7 @@ import {
 const $ = (id) => document.getElementById(id);
 const toile = $("carte"), ctx = toile.getContext("2d");
 const options = new URLSearchParams(location.search);
-const sons = new Sons();
+const sons = new Sons(), musique = new Musique(), jumeaux = new Jumeaux();
 const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let relief = creerRelief(CARTES.vallee), effets = creerEffets(relief), quandPret = null;
@@ -47,7 +51,7 @@ function nouvellePartie({ difficulte, grade = 4, mienne = "grec", leur = "grec",
     ...(duree >= 20 && duree <= 600 && { dureeTour: duree }),
   });
   const p = new Partie(etat, (e) => planifierEssai(etatConnu(e, "ia", effets), "ia"));
-  p.bataille = b ?? null;
+  p.bataille = b ?? null; p.cote = cote;
   return p;
 }
 
@@ -212,6 +216,9 @@ function sonoriser(poses, t) {
   }
   const pans = Object.fromEntries(Object.entries(cote).map(([k, v]) => [k, v / n[k]]));
   sons.ambiance({ ...n, pans, pres: presence() });
+  // Quand les lignes se touchent, les tambours prennent la place de la mélodie, plus bas que les cris.
+  const bruit = n.melee + n.massacre + n.rumeur;
+  if (bruit > 0.12) musique.jouer("combat", { niveau: 0.42 });
   if (t > dernierT && t - dernierT < 8) {
     const force = 0.55 + 0.45 * presence();
     for (const e of partie.film.nouvelles.filter(passe)) {
@@ -219,6 +226,7 @@ function sonoriser(poses, t) {
       for (const [nom, dans] of sonsDe(e)) sons.jouer(nom, { pan: ou.pan, force: ou.force * force, dans });
       // Un coup de tambour prévient, plus discret que la bataille et jamais deux fois de suite.
       const alerte = alerteDe(e);
+      crier(e);
       if (alerte) sons.jouer(alerte, { pan: ou.pan * 0.5, force: reglages.volumeAlertes });
     }
     for (const l of partie.film.lancers.filter(passe)) {
@@ -254,7 +262,16 @@ function sonsDe(e) {
 function finDuFilm() {
   dernierT = 0;
   sons.ambiance({ pres: presence() });
-  if (partie.etat.fin?.vainqueur) sons.jouer(partie.etat.fin.vainqueur === partie.camp ? "victoire" : "deroute", { force: 0.9 });
+  const { fin } = partie.etat, nation = partie.etat.unites.find((u) => partie.mienne(u)).nation;
+  if (!fin) { musique.jouer(nation); parler(situationsJumeaux(partie, aEcran), 700); surveiller(); return; }
+  const gagne = fin.vainqueur === partie.camp;
+  if (partie.finie) return;
+  partie.finie = true;
+  sons.jouer(gagne ? "victoire" : "deroute", { force: 0.9 });
+  musique.jouer(gagne ? "victoire" : "defaite");
+  jumeaux.taire();
+  const texte = apresBataille({ bataille: partie.bataille?.cle, gagnant: !fin.vainqueur ? null : gagne ? partie.cote : 1 - partie.cote, gagne });
+  $("fin").querySelector(".paroles").innerHTML = texte.map(([q, t]) => `<li class="${jumeaux.nommer(q) || "recit"}">${t}</li>`).join("");
 }
 
 function centrer(x, y) { vue.x = x; vue.y = y; vue.zoom = Math.max(vue.zoom, 1.5); vue.limiter(); redessiner(); }
@@ -272,24 +289,23 @@ function lancer() {
   if (partie.etat.fin || partie.phase === "film") return;
   const deploiement = partie.phase === "deploiement";
   dernierT = 0;
+  jumeaux.taire();
   partie.lancer();
-  if (deploiement) partie.selection.clear();
+  if (deploiement) { partie.selection.clear(); parler([{ quand: "debut" }]); }
   sons.jouer("tour");
+  surveiller();
   redessiner();
 }
 
-/** Change de champ de bataille, puis appelle `suite` quand la carte est peinte. */
-function dresser(carte, suite) {
-  if (carte.cle === relief.carte.cle && carte.graine === relief.carte.graine && fond.tailles) return suite();
-  $("chargement").hidden = false;
-  $("chargement").querySelector("h2").textContent = carte.nom;
-  $("chargement").querySelector("p").textContent = carte.texte;
+/** Change de champ de bataille. La promesse est tenue quand la carte est peinte. */
+function dresser(carte) {
+  if (carte.cle === relief.carte.cle && carte.graine === relief.carte.graine && fond.tailles) return Promise.resolve();
   // On laisse au navigateur le temps d'afficher l'écran d'attente avant le calcul.
-  requestAnimationFrame(() => setTimeout(() => {
+  return new Promise((pret) => requestAnimationFrame(() => setTimeout(() => {
     relief = creerRelief(carte); effets = creerEffets(relief); vue.relief = relief; voile = null;
-    quandPret = () => { $("chargement").hidden = true; suite(); };
+    quandPret = pret;
     fond.changer(relief, 0);
-  }, 30));
+  }, 120)));
 }
 
 /** Montre les deux armées, en laissant libre la place des panneaux. */
@@ -304,9 +320,25 @@ function cadrer() {
   vue.limiter();
 }
 
+/** Le premier écran : qui sont ces deux-là ? */
+function raconterOrigine() {
+  regler({ origineVue: true });
+  sons.demarrer(); musique.jouer("menu");
+  jumeaux.commencer("Io");
+  prologue({ titre: "Strategos Senki", texte: COMMENCEMENT, nommer: (q) => q, bouton: "Prendre place", suite: redessiner });
+}
+
 function commencer(choix = choixDuJoueur()) {
   sons.demarrer();
-  dresser(choix.bataille ? CARTES[BATAILLES[choix.bataille].carte] : choix.carte, () => entrer(choix));
+  const b = BATAILLES[choix.bataille], carte = b ? CARTES[b.carte] : choix.carte, pret = dresser(carte);
+  musique.jouer(b ? b.camps[choix.cote].nation : choix.mienne);
+  jumeaux.commencer(choix.joueur, b ? choix.cote : null);
+  if (!reglages.jumeaux || options.has("bataille") || options.has("carte")) return pret.then(() => entrer(choix));
+  prologue({
+    titre: b ? b.nom : carte.nom, lieu: b ? b.date[0].toUpperCase() + b.date.slice(1) : carte.texte,
+    texte: avantBataille({ bataille: choix.bataille, carte: carte.cle, mienne: choix.mienne, leur: choix.leur }),
+    nommer: (q) => jumeaux.nommer(q), pret, bouton: "Entrer dans la bataille", suite: () => entrer(choix),
+  });
 }
 
 function entrer(choix) {
@@ -334,8 +366,38 @@ function entrer(choix) {
   document.body.classList.remove("accueil");
   $("poste").hidden = false;
   cadrer();
-  if (options.has("test")) window.jeu = { get partie() { return partie; }, vue, sons, fond, commandes, redessiner };
+  if (options.has("test")) window.jeu = { get partie() { return partie; }, jumeaux, musique, vue, sons, fond, commandes, redessiner };
   redessiner();
+  const chef = partie.etat.unites.find((u) => partie.mienne(u) && u.general);
+  parler([{ quand: "deploiement", cible: aEcran(chef.x, chef.y) }], 2600);
+}
+
+let attenteParole = 0, veille = 0;
+const aEcran = (x, y) => vue.versEcran(x, y);
+/** Laisse parler les jumeaux un peu plus tard, si rien n'a changé entre-temps. */
+function parler(situations, delai = 500) {
+  clearTimeout(attenteParole);
+  const p = partie, phase = p.phase;
+  attenteParole = setTimeout(() => {
+    if (accueil || p !== partie || partie.phase !== phase) return;
+    const d = jumeaux.choisir(situations);
+    if (d) jumeaux.dire(d.texte, { main: d.main, cible: d.cible });
+  }, delai);
+}
+
+/** En plein combat, une phrase courte, et jamais deux de suite. */
+function crier(e) {
+  if (performance.now() - jumeaux.dernier < 14000) return;
+  const mien = e.camp === partie.camp;
+  const quand = { fuite: mien ? "mafuite" : "safuite", flanc: mien ? "monflanc" : "sonflanc", general: mien ? "mongeneral" : "songeneral", choc: "choc" }[e.type];
+  const d = quand && jumeaux.choisir([{ quand }], { film: true });
+  if (d) jumeaux.dire(d.texte, { bref: true });
+}
+
+/** Le joueur ne fait plus rien depuis longtemps : l'autre s'impatiente, une seule fois. */
+function surveiller() {
+  clearTimeout(veille);
+  if (!accueil && partie.phase === "plan" && !partie.etat.fin) veille = setTimeout(() => parler([{ quand: "attente" }], 0), 75000);
 }
 
 /** Retour au menu, sans recharger la page : la musique et les réglages restent. */
@@ -343,6 +405,9 @@ function quitter(page = "titre") {
   accueil = true; dernierT = 0;
   commandes.actif = false; commandes.touches.clear();
   sons.ambiance();
+  clearTimeout(attenteParole); clearTimeout(veille);
+  jumeaux.taire();
+  musique.jouer("menu");
   document.body.classList.add("accueil");
   $("poste").hidden = true;
   if ($("manuel").open) $("manuel").close();
@@ -358,6 +423,7 @@ function basculerConsignes() {
   ouvrirConsignes();
   sons.jouer("choisir");
 }
+function changerMusique() { regler({ musique: !reglages.musique }); musique.appliquer(); }
 function changerEnseignes() { const l = ["pleines", "discretes", "cachees"]; regler({ enseignes: l[(l.indexOf(reglages.enseignes) + 1) % 3] }); }
 
 function brancher() {
@@ -367,6 +433,7 @@ function brancher() {
     if (e.key === "Enter") lancer();
     else if (e.key === " ") partie.pause = !partie.pause;
     else if (e.key.toLowerCase() === "m") sons.basculer();
+    else if (e.key.toLowerCase() === "b") changerMusique();
     else if (e.key.toLowerCase() === "f") changerEnseignes();
     else if (e.key.toLowerCase() === "n") regler({ nouvelles: !reglages.nouvelles });
     else if (e.code === "Digit6" || e.code === "Numpad6") basculerConsignes();
@@ -386,6 +453,9 @@ function brancher() {
   clic("tourner-droite", () => vue.tourner(Math.PI / 8));
   clic("boussole", () => vue.tourner(-vue.angle));
   clic("son", () => sons.basculer());
+  clic("musique", changerMusique);
+  clic("origine", raconterOrigine);
+  toile.addEventListener("pointerdown", () => { jumeaux.retirer(); surveiller(); });
   clic("enseignes", changerEnseignes);
   clic("replier-nouvelles", () => regler({ nouvelles: !reglages.nouvelles }));
   clic("consignes", basculerConsignes);
@@ -398,6 +468,7 @@ function brancher() {
   $("moment").addEventListener("input", (e) => { partie.film.t = Number(e.target.value) * partie.dureeFilm * 0.999; dernierT = partie.film.t; partie.pause = true; redessiner(); });
   $("moment").addEventListener("change", (e) => e.target.blur());
   $("choix").addEventListener("pointerdown", () => sons.demarrer(), { once: true });
+  addEventListener("pointerdown", () => musique.appliquer(), { once: true });
   $("choix").addEventListener("submit", (e) => { e.preventDefault(); commencer(); });
   addEventListener("resize", dimensionner);
   addEventListener("focus", redessiner);
@@ -408,11 +479,13 @@ function brancher() {
 
 remplirManuel();
 sons.regler(reglages.volume);
-brancherMenu({ jouer: (nom, plus) => sons.jouer(nom, plus), quand: () => { if (sons.volume !== reglages.volume) sons.regler(reglages.volume); redessiner(); } });
+brancherMenu({ jouer: (nom, plus) => sons.jouer(nom, plus), quand: () => { if (sons.volume !== reglages.volume) sons.regler(reglages.volume); musique.appliquer(); redessiner(); } });
 brancher();
 dimensionner();
 vue.zoom = Math.max(1.25, vue.zoomMin * 1.3);
 redessiner();
+musique.jouer("menu");
+if (!reglages.origineVue && !options.size) raconterOrigine();
 // Raccourci d'essai : ?bataille=cannes&cote=1 ou ?carte=plaine&mienne=rome&leur=carthage
 if (options.has("bataille") || options.has("carte")) {
   const commun = { joueur: options.get("joueur") ?? "Io", grade: Number(options.get("grade")) || 3, difficulte: options.get("vision") ?? "normal" };

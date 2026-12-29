@@ -12,6 +12,8 @@
 <body class="accueil">
 <canvas id="carte" aria-label="Champ de bataille vu du ciel"></canvas>
 
+<div id="mains" aria-hidden="true"></div>
+
 <main id="accueil">
   <form id="choix">
     <section class="page" data-page="titre">
@@ -22,12 +24,13 @@
         <button type="button" data-aller="duel"><b>Duel libre</b><span>Une carte, deux armées, ton plan.</span></button>
         <button type="button" data-aller="bibliotheque"><b>Bibliothèque</b><span>Les troupes, et ce que racontent les anciens.</span></button>
         <button type="button" data-aller="reglages"><b>Réglages</b><span>Sons, enseignes, commandes.</span></button>
+        <button type="button" id="origine"><b>Les jumeaux</b><span>Pourquoi Io et Ia se battent depuis toujours.</span></button>
         <button type="button" disabled><b>Campagne</b><span>En préparation.</span></button>
       </nav>
       <fieldset class="camp">
         <legend>Qui es-tu ?</legend>
-        <label><input type="radio" name="joueur" value="Io" checked><span class="ecu io">ΙΩ</span><b>Io</b></label>
-        <label><input type="radio" name="joueur" value="Ia"><span class="ecu ia">ΙΑ</span><b>Ia</b></label>
+        <label><input type="radio" name="joueur" value="Io" checked><span class="ecu io"></span><b>Io</b></label>
+        <label><input type="radio" name="joueur" value="Ia"><span class="ecu ia"></span><b>Ia</b></label>
       </fieldset>
     </section>
 
@@ -77,9 +80,14 @@
   </form>
 </main>
 
-<div id="chargement" hidden><h2></h2><p></p></div>
+<section id="prologue" hidden aria-live="polite">
+  <span class="grand io"></span>
+  <div class="milieu"><h2></h2><p class="lieu"></p><ol></ol><button class="majeur"></button></div>
+  <span class="grand ia"></span>
+</section>
 
 <div id="poste" hidden>
+  <div id="scene" hidden title="Cliquer pour passer"></div>
   <aside id="armee">
     <h2 id="titre-armee"></h2>
     <ol id="troupes"></ol>
@@ -102,6 +110,7 @@
       <button id="boussole" title="Remettre le nord en haut" aria-label="Remettre le nord en haut"><span>N</span></button>
       <button id="tourner-droite" title="Tourner la carte (E)" aria-label="Tourner la carte vers la droite"></button>
       <button id="enseignes" title="Enseignes : entières, petites ou cachées (F)" aria-label="Changer la taille des enseignes"></button>
+      <button id="musique" title="Couper ou remettre la musique (B)" aria-label="Couper ou remettre la musique"></button>
       <button id="son" title="Couper ou remettre le son (M)" aria-label="Couper ou remettre le son"></button>
       <button id="aide">Menu</button>
     </div>
@@ -136,14 +145,14 @@
   </div>
   <section id="fiche-ordre" hidden><h3></h3><p class="effet"></p><p class="pour"></p><p class="prix"></p></section>
   <p id="bulle" hidden></p>
-  <section id="fin" hidden><h2></h2><p class="bilan"></p><div class="vrai" hidden><h3>Ce qui s'est vraiment passé</h3><p class="recit"></p><p class="lecon"></p><p class="source"></p></div><button id="recommencer" class="majeur">Revenir au menu</button></section>
+  <section id="fin" hidden><h2></h2><p class="bilan"></p><ol class="paroles"></ol><div class="vrai" hidden><h3>Ce qui s'est vraiment passé</h3><p class="recit"></p><p class="lecon"></p><p class="source"></p></div><button id="recommencer" class="majeur">Revenir au menu</button></section>
 </div>
 
 <dialog id="manuel">
   <h2>Commander</h2>
   <ol id="gestes"></ol>
   <div id="cinq-ordres"></div>
-  <p class="touches"><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches : déplacer la carte <kbd>A</kbd><kbd>E</kbd> la tourner <kbd>6</kbd> consignes <kbd>F</kbd> enseignes <kbd>N</kbd> nouvelles <kbd>Entrée</kbd> lancer le tour <kbd>Espace</kbd> pause <kbd>Y</kbd> effacer un ordre <kbd>V</kbd> voir ce que voient tes troupes <kbd>M</kbd> son</p>
+  <p class="touches"><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches : déplacer la carte <kbd>A</kbd><kbd>E</kbd> la tourner <kbd>6</kbd> consignes <kbd>F</kbd> enseignes <kbd>N</kbd> nouvelles <kbd>Entrée</kbd> lancer le tour <kbd>Espace</kbd> pause <kbd>Y</kbd> effacer un ordre <kbd>V</kbd> voir ce que voient tes troupes <kbd>M</kbd> son <kbd>B</kbd> musique</p>
   <footer>
     <button id="quitter" type="button">Revenir à l'accueil</button>
     <button id="fermer" type="button" class="majeur">Compris</button>

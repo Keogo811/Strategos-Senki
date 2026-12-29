@@ -11,6 +11,7 @@ import { CAMPS } from "./dessin-unites.js";
 import { svgEmbleme } from "./emblemes.js";
 import { dessinerHommes } from "./figurines.js";
 import { svgIcone } from "./icones.js";
+import { svgPortrait } from "./jumeaux.js";
 import { regler, reglages } from "./reglages.js";
 
 const $ = (id) => document.getElementById(id);
@@ -25,6 +26,7 @@ let signaler = () => {}, changement = () => {};
 export function brancherMenu({ jouer, quand = () => {} }) {
   signaler = jouer; changement = quand;
   document.querySelectorAll(".retour").forEach((b) => { b.innerHTML = svgIcone("retour"); });
+  for (const q of ["io", "ia"]) document.querySelector(`.ecu.${q}`).innerHTML = svgPortrait(q);
   const cles = Object.keys(NATIONS);
   $("mon-armee").innerHTML = cles.map((n, i) => bouton("mienne", n, NATIONS[n].nom, i === 0)).join("");
   $("leur-armee").innerHTML = cles.map((n, i) => bouton("leur", n, NATIONS[n].nom, i === 2)).join("");
@@ -129,8 +131,8 @@ function montrerAnecdotes() {
 }
 
 // ---------- Les réglages ----------
-const CURSEURS = [["volume", "Bataille", "Le bruit du combat."], ["volumeAlertes", "Alertes", "Les coups de tambour qui préviennent."]];
-const BASCULES = [["enseignes", "Enseignes", { pleines: "Entières", discretes: "Petites", cachees: "Cachées" }]];
+const CURSEURS = [["volumeMusique", "Musique", "Plus basse pendant les combats."], ["volume", "Bataille", "Le bruit du combat."], ["volumeAlertes", "Alertes", "Les coups de tambour qui préviennent."]];
+const BASCULES = [["enseignes", "Enseignes", { pleines: "Entières", discretes: "Petites", cachees: "Cachées" }], ["musique", "Musique", { true: "Oui", false: "Non" }], ["jumeaux", "Paroles des jumeaux", { true: "Oui", false: "Non" }], ["mains", "Mains sur la carte", { true: "Oui", false: "Non" }]];
 
 function remplirReglages() {
   $("reglages").innerHTML = CURSEURS.map(([k, n, t]) => `<label class="curseur"><b>${n}</b><span>${t}</span><input type="range" min="0" max="1" step="0.05" data-reglage="${k}" value="${reglages[k]}"></label>`).join("")

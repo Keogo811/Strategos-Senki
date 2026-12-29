@@ -223,6 +223,8 @@ export function mettreAJour(partie, noms, poses, { vue, sons, centrer }) {
   }
   $("boussole").firstElementChild.style.transform = `rotate(${vue.angle + etat.relief.nord}rad)`;
   if ($("enseignes").dataset.etat !== reglages.enseignes) { $("enseignes").dataset.etat = reglages.enseignes; $("enseignes").innerHTML = svgIcone("rallie"); }
+  const m = String(reglages.musique);
+  if ($("musique").dataset.etat !== m) { $("musique").dataset.etat = m; $("musique").innerHTML = svgIcone("musique"); }
   const son = sons.muet ? "muet" : "son";
   if ($("son").dataset.etat !== son) { $("son").dataset.etat = son; $("son").innerHTML = svgIcone(son); }
 }
