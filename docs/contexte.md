@@ -72,8 +72,8 @@ Proposé par Claude, à confirmer ou à changer :
 - Moteur en JavaScript sans bibliothèque, dessin en Canvas 2D, GitHub Pages.
 
 Encore ouvert (me poser la question le moment venu, pas tout d'un coup) :
-- Le format : nombre de tours et durée d'un tour. On joue d'abord UN tour, puis
-  je décide.
+- Comment on monte en grade. Le grade fixe déjà la durée d'un tour : plus il est
+  haut, plus le tour est court (5, 4, 3 ou 2 minutes de bataille).
 - Le style visuel précis.
 - Ce que change le mode réaliste (facile : on voit tout ; normal : on voit ce que
   voient mes troupes).

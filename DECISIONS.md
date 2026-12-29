@@ -32,6 +32,7 @@ Format : choix, alternative, raison.
 | 29/12/2026 | Un messager met du temps à porter chaque ordre, sauf au premier tour | ordre immédiat | « ils n'ont pas de talkie-walkie » : le plan d'avant la bataille vaut plus que les ordres pendant | Claude, d'après Keogo |
 | 29/12/2026 | Les caractéristiques sont dans des fiches (`armees/`), le moteur ne connaît aucune nation | règles par nation dans le moteur | ajouter une armée = ajouter un fichier | Claude |
 | 29/12/2026 | Une consigne ne sert qu'une fois | elle se redéclenche | sinon une troupe ferait des allers-retours sans fin | Claude |
+| 29/12/2026 | La Perse perd le plus souvent un choc de face contre des hoplites | armées de même force | c'est ce que racontent les sources ; elle doit gagner par le tir, l'espace et la cavalerie | Claude, à valider par Keogo |
 
 Encore ouvert : un ou deux ordres normaux par unité et par tour (un seul noté pour
 l'instant), contenu du mode réaliste, façon de monter en grade.

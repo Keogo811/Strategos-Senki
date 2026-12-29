@@ -1,0 +1,45 @@
+// L'armée perse vers 480 av. J.-C., au temps de Xerxès. Une partie seulement : les
+// effectifs donnés par Hérodote sont jugés impossibles par les historiens.
+// Nos récits sont presque tous grecs : voir SOURCES.md pour les doutes.
+
+const ARC = { arme: "fleches", coups: 24, portee: 150, touche: 0.0025, trouble: 0.0052, cadence: 11 };
+
+export const PERSE = {
+  nom: "Perse",
+  epoque: "vers 480 av. J.-C.",
+  devise: "Un mur d'osier, une pluie de flèches, des cavaliers partout. Fragile au corps à corps.",
+  modeles: {
+    sparabara: {
+      type: "archers", nom: "Sparabara", hommes: 480, rangs: 10, ecartFile: 1.1, ecartRang: 1.2,
+      marche: 1.3, course: 2.4, elan: 0.45, serree: true, bouclier: "osier", mur: true,
+      corps: 0.8, protection: 0.8, masse: 0.8, poids: 0.85, essoufflement: 0.0024, poursuite: 0.02, tir: ARC,
+    },
+    immortels: {
+      type: "archers", nom: "Immortels", hommes: 500, rangs: 10, ecartFile: 1.05, ecartRang: 1.2,
+      marche: 1.3, course: 2.5, elan: 0.5, serree: true, bouclier: "osier", mur: true,
+      corps: 0.95, protection: 0.92, masse: 0.9, poids: 1, essoufflement: 0.0022, poursuite: 0.022, trempe: 0.7,
+      tir: { ...ARC, touche: 0.0027 },
+    },
+    takabara: {
+      type: "legere", nom: "Takabara", hommes: 300, rangs: 5, ecartFile: 1.5, ecartRang: 1.8,
+      marche: 1.45, course: 3, elan: 0.75, serree: false, bouclier: "croissant",
+      corps: 0.62, protection: 0.62, masse: 0.45, poids: 0.4, essoufflement: 0.0017, poursuite: 0.045,
+      tir: { arme: "javelots", coups: 3, portee: 30, touche: 0.012, trouble: 0.012, cadence: 15 },
+    },
+    asabari: {
+      type: "cavalerie", nom: "Cavaliers perses", hommes: 200, rangs: 4, ecartFile: 1.9, ecartRang: 3.4,
+      marche: 1.9, course: 6.6, elan: 0.9, serree: false, montee: true, bouclier: "aucun",
+      corps: 0.78, protection: 0.7, masse: 1.05, poids: 0.55, essoufflement: 0.0014, poursuite: 0.075,
+      tir: { arme: "fleches", coups: 14, portee: 60, touche: 0.0045, trouble: 0.0065, cadence: 12 },
+    },
+  },
+  bataille: [
+    ...[-2, -1, 1, 2].map((i, n) => ({ code: `s${n + 1}`, modele: "sparabara", nom: `${n + 1}${n ? "e" : "re"} ligne de sparabara`, devant: 0, droite: i * 64 })),
+    { code: "i1", modele: "immortels", nom: "Garde des Immortels", devant: 0, droite: 0, general: true, consignes: [["voisine", "soutenir"]] },
+    ...[-1, 1].map((i, n) => ({ code: `t${n + 1}`, modele: "takabara", nom: `${n + 1}${n ? "e" : "re"} troupe de takabara`, devant: 40, droite: i * 95, consignes: [["approche", "replier"]] })),
+    { code: "a1", modele: "asabari", nom: "1re cavalerie de gauche", devant: 10, droite: -205, consignes: [["approche", "replier"]] },
+    { code: "a2", modele: "asabari", nom: "2e cavalerie de gauche", devant: -35, droite: -215 },
+    { code: "a3", modele: "asabari", nom: "1re cavalerie de droite", devant: 10, droite: 205, consignes: [["approche", "replier"]] },
+    { code: "a4", modele: "asabari", nom: "2e cavalerie de droite", devant: -35, droite: 215 },
+  ],
+};

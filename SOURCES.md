@@ -60,3 +60,18 @@ Bibliographie de départ : `docs/contexte.md`, partie 8.
 | Deux pila, lancés à 20 m au plus | SOURCE | Devereaux, « How a Legion Fights » |
 | Sept javelots par vélite | SOURCE | Devereaux, même article |
 | Les triarii s'effraient moins vite | HYPOTHÈSE | vétérans, dernière réserve chez Tite-Live 8.8 ; chiffre de nous |
+
+## La Perse, vers 480
+
+| Règle | Étiquette | Référence ou raison |
+|---|---|---|
+| Boucliers d'osier plantés en palissade, archers derrière | SOURCE | Hérodote 9.61-62 (Platées), 9.99 et 9.102 (Mycale) |
+| Un rang de boucliers et neuf rangs d'archers | HYPOTHÈSE | reconstitution courante ; Hérodote ne donne ni la profondeur ni la proportion |
+| Le mur gêne l'attaquant de face, et tombe quand les rangs cèdent | SOURCE | Hérodote 9.62 : on se bat d'abord au mur, puis au corps à corps ; chiffres de nous |
+| Une minute pour planter le mur | ÉQUILIBRAGE | choisi par nous |
+| Peu d'armure au corps à corps | SOURCE | Hérodote 9.62-63 ; mais le point de vue est grec |
+| Flèches efficaces jusqu'à 150 m, peu dangereuses contre les boucliers | HYPOTHÈSE | portée discutée ; White 2020 étudie les arcs perses, à lire en détail |
+| 24 volées par archer | HYPOTHÈSE | un carquois ; à vérifier |
+| Les Immortels se battent mieux et s'effraient moins | HYPOTHÈSE | troupe d'élite chez Hérodote 7.83 ; chiffres de nous |
+| Cavalerie qui tire et se dérobe | SOURCE | Hérodote 9.49 |
+| Équilibre entre armées | ÉQUILIBRAGE | avec l'Ia d'essai, sur terrain plat : Grecs 53 victoires sur 60 contre la Perse, Rome 33 sur 60 contre la Perse, Rome 38 sur 60 contre les Grecs. À reprendre à l'arc 11 |

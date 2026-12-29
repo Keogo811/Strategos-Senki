@@ -20,6 +20,7 @@ Options dans l'adresse : `?graine=7` dessine une variante du même terrain, et
 
 ## Jouer
 
+0. Choisir son armée (Grecs, Rome, Perse), celle d'en face, et son grade.
 1. Déployer l'armée à gauche de la ligne, puis « Commencer la bataille ».
 2. Donner les ordres au clic droit, puis « Lancer le tour ». Ia planifie en même temps.
 3. Regarder. On peut mettre en pause, ralentir, revenir en arrière et revoir le tour.
@@ -40,7 +41,8 @@ Ia est encore une adversaire provisoire : la vraie arrive à l'arc 9.
 - [x] Arc 5.3 : grades, messagers, endurance, anecdotes sourcées
 - [x] Arc 6 : les Grecs et les ordres conditionnels
 - [x] Arc 7 : Rome et la relève des lignes
-- [ ] Arc 8 : la Perse, le tir et les munitions
+- [x] Arc 8 : la Perse, le tir et les munitions
+- [ ] Arc 9 : les camps, et une vraie Ia avec des règles
 
 Le plan complet est dans [docs/contexte.md](docs/contexte.md).
 

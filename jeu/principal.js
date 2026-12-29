@@ -281,7 +281,7 @@ function commencer() {
   commandes.actif = true;
   document.body.classList.remove("accueil");
   $("poste").hidden = false;
-  vue.zoom = vue.largeur / 1240; vue.x = 730; vue.y = 485; vue.limiter();
+  vue.zoom = vue.largeur / 1290; vue.x = 685; vue.y = 485; vue.limiter();
   if (options.has("test")) window.jeu = { get partie() { return partie; }, vue, sons, fond, commandes, redessiner };
   redessiner();
 }
