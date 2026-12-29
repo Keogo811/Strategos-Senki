@@ -41,6 +41,7 @@ export const EVENEMENTS = {
   choc: { titre: "" },
   rallie: { titre: "Se reforme" },
   general: { titre: "Le général recule !" },
+  chefmort: { titre: "Le général est mort" },
   releve: { titre: "Relève" },
   consigne: { titre: "" },
   perdue: { titre: "Perdue" },
@@ -60,6 +61,15 @@ export const MODELES_CONSIGNES = {
   cavalerie: [["Contre-charger", "approche", "charger"], ["Achever les fuyards", "recule", "charger"], ["Éviter le piège", "flanc", "replier"], ["Secourir la ligne", "voisine", "soutenir"]],
 };
 export const CONSIGNES_ROMAINES = [["Se faire relever", "courage", "relever"], ["Prendre la relève", "releve", "soutenir"]];
+
+/**
+ * Un nombre d'hommes, à l'échelle de la bataille. Dans une vraie bataille, chaque soldat du simulateur
+ * en représente plusieurs : on montre le vrai nombre, arrondi.
+ */
+export function hommes(n, echelle = 1) {
+  const vrai = echelle === 1 ? n : Math.round((n * echelle) / 10) * 10;
+  return vrai.toLocaleString("fr-FR").replace(/\u202f/g, "\u00a0");
+}
 
 const mot = (v, seuils) => seuils.find(([max]) => v <= max)[1];
 export const COURAGE = (v) => mot(v, [[0.35, "prêts à fuir"], [0.6, "ébranlés"], [0.85, "inquiets"], [1, "résolus"]]);

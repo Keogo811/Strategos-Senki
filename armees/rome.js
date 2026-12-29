@@ -34,6 +34,9 @@ export const ROME = {
       corps: 0.85, protection: 0.82, masse: 1.15, poids: 0.5, essoufflement: 0.0016, poursuite: 0.06,
     },
   },
+  // [expérience, matériel]. Les trois lignes sont rangées par âge (Polybe 6.21) : les plus jeunes devant,
+  // les plus vieux derrière. L'armement suit la fortune (6.23).
+  profil: { h1: [0, 1], h2: [1, 1], h3: [0, 1], p1: [2, 1], p2: [2, 2], p3: [1, 1], t1: [3, 2], t2: [3, 1], v1: [0, 0], v2: [1, 0], v3: [0, 0], v4: [0, 0], c1: [1, 2], c2: [0, 2] },
   bataille: [
     ...[-1, 0, 1].map((i, n) => ({ code: `h${n + 1}`, modele: "hastati", nom: `${n + 1}${n ? "e" : "re"} ligne de hastati`, devant: 0, droite: i * 104, consignes: [["courage", "relever"]] })),
     // En quinconce : chaque ligne couvre l'intervalle de celle de devant.

@@ -7,28 +7,22 @@ parmi douze et le garde. Les côtés sont échangés. Carte : la plaine nue. Rel
 
 | Duel | Victoires | Nuls | Batailles |
 |---|---|---|---|
-| Grecs - Rome | 12 - 16 | 8 | 36 |
-| Grecs - Perse | 12 - 20 | 4 | 36 |
-| Grecs - Carthage | 14 - 15 | 7 | 36 |
-| Rome - Perse | 19 - 26 | 3 | 48 |
-| Rome - Carthage | 17 - 23 | 8 | 48 |
-| Perse - Carthage | 21 - 25 | 2 | 48 |
+| Grecs - Rome | 11 - 11 | 2 | 24 |
+| Grecs - Perse | 11 - 11 | 2 | 24 |
+| Grecs - Carthage | 9 - 13 | 2 | 24 |
+| Rome - Perse | 14 - 8 | 2 | 24 |
+| Rome - Carthage | 8 - 14 | 2 | 24 |
+| Perse - Carthage | 6 - 16 | 2 | 24 |
 
-| Vraie bataille | Victoires | Nuls | Batailles | Dans l'histoire |
-|---|---|---|---|---|
-| Marathon : Grecs - Perses | 21 - 25 | 2 | 48 | victoire grecque |
-| Platées : Grecs - Perses | 5 - 26 | 5 | 36 | victoire grecque |
-| Délion : Athènes - Béotie | 13 - 27 | 8 | 48 | victoire béotienne |
-| Mantinée : Sparte - alliés | 24 - 6 | 6 | 36 | victoire de Sparte |
-| Leuctres : Thèbes - Sparte | 29 - 11 | 8 | 48 | victoire de Thèbes |
-| Trasimène : Rome - Hannibal | 3 - 33 | 12 | 48 | victoire d'Hannibal |
-| Cannes : Rome - Hannibal | 22 - 22 | 4 | 48 | victoire d'Hannibal |
+Les batailles historiques ne sont pas équilibrées, et c'est voulu : leurs résultats sont dans
+`SOURCES.md`, au chapitre « Les sept batailles ».
 
 Ce sont de petits échantillons : un écart de cinq ou six victoires peut venir du hasard.
 
 ## Aucun côté n'est avantagé
 
-Les deux camps ont la même armée et suivent le même plan, 72 batailles par armée :
+Les deux camps ont la même armée et suivent le même plan, 72 batailles par armée (règles de l'arc 11 ;
+avec celles de l'arc 11.1, la Perse fait 24 - 26) :
 
 | Armée | Io - Ia | Nuls |
 |---|---|---|
@@ -72,9 +66,6 @@ Trois erreurs trouvées en mesurant :
 
 ## Ce qui n'est pas encore juste
 
-- En duel, le vainqueur perd 10 à 16 % de ses hommes. Les sources disent rarement plus de 5 %.
-  Mesuré sur 27 victoires, Rome contre Carthage : environ 4 % tombent dans les troupes qui tiennent,
-  10 % dans celles qui fuient. Baisser la violence du combat n'a donc presque rien changé.
-  La piste suivante est la poursuite : trop de troupes du gagnant fuient et se font rattraper.
-- Platées reste trop dure pour les Grecs. Je ne sais pas encore quelle part vient du fleuve.
+- En duel, le vainqueur perd environ 10 % de ses hommes et le vaincu 30 %. Les sources disent rarement
+  plus de 5 % pour le vainqueur.
 - Tout est mesuré avec des plans tirés au sort. Contre un humain, l'équilibre peut être différent.

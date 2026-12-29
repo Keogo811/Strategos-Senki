@@ -2,6 +2,8 @@
 // effectifs donnés par Hérodote sont jugés impossibles par les historiens.
 // Nos récits sont presque tous grecs : voir SOURCES.md pour les doutes.
 
+// Au corps à corps, Hérodote les juge égaux par le courage et la force, mais sans armure, et moins
+// exercés que les hoplites (9.62-63) : c'est ce que disent `corps` et `protection`.
 const ARC = { arme: "fleches", coups: 24, portee: 150, touche: 0.0025, trouble: 0.0052, cadence: 11 };
 
 export const PERSE = {
@@ -12,18 +14,18 @@ export const PERSE = {
     sparabara: {
       type: "archers", nom: "Sparabara", quoi: "Un rang de grands boucliers d'osier, et derrière, des archers sur neuf rangs.", hommes: 480, rangs: 10, ecartFile: 1.1, ecartRang: 1.2,
       marche: 1.3, course: 2.4, elan: 0.45, serree: true, bouclier: "osier", mur: true,
-      corps: 0.8, protection: 0.8, masse: 0.8, poids: 0.85, essoufflement: 0.0024, poursuite: 0.02, tir: ARC,
+      corps: 0.68, protection: 0.6, masse: 0.75, poids: 0.85, essoufflement: 0.0024, poursuite: 0.02, tir: ARC,
     },
     immortels: {
       type: "archers", nom: "Immortels", quoi: "La garde du Roi, dix mille hommes toujours remplacés. Lance, arc et étoffes précieuses.", hommes: 500, rangs: 10, ecartFile: 1.05, ecartRang: 1.2,
       marche: 1.3, course: 2.5, elan: 0.5, serree: true, bouclier: "osier", mur: true,
-      corps: 0.95, protection: 0.92, masse: 0.9, poids: 1, essoufflement: 0.0022, poursuite: 0.022, trempe: 0.7,
+      corps: 0.88, protection: 0.76, masse: 0.85, poids: 1, essoufflement: 0.0022, poursuite: 0.022, trempe: 0.7,
       tir: { ...ARC, touche: 0.0027 },
     },
     takabara: {
       type: "legere", nom: "Takabara", quoi: "De l'infanterie mobile : bouclier en croissant, lance courte ou hache.", hommes: 300, rangs: 5, ecartFile: 1.5, ecartRang: 1.8,
       marche: 1.45, course: 3, elan: 0.75, serree: false, bouclier: "croissant",
-      corps: 0.62, protection: 0.62, masse: 0.45, poids: 0.4, essoufflement: 0.0017, poursuite: 0.045,
+      corps: 0.6, protection: 0.55, masse: 0.45, poids: 0.4, essoufflement: 0.0017, poursuite: 0.045,
       tir: { arme: "javelots", coups: 3, portee: 30, touche: 0.012, trouble: 0.012, cadence: 15 },
     },
     asabari: {
@@ -33,6 +35,8 @@ export const PERSE = {
       tir: { arme: "fleches", coups: 14, portee: 60, touche: 0.0045, trouble: 0.0065, cadence: 12 },
     },
   },
+  // [expérience, matériel]. La garde est toujours au complet et la mieux équipée (Hérodote 7.83).
+  profil: { s1: [1, 1], s2: [2, 1], s3: [1, 1], s4: [0, 1], i1: [3, 3], t1: [1, 0], t2: [0, 0], a1: [2, 1], a2: [1, 1], a3: [2, 2], a4: [1, 1] },
   bataille: [
     ...[-2, -1, 1, 2].map((i, n) => ({ code: `s${n + 1}`, modele: "sparabara", nom: `${n + 1}${n ? "e" : "re"} ligne de sparabara`, devant: 0, droite: i * 64 })),
     { code: "i1", modele: "immortels", nom: "Garde des Immortels", devant: 0, droite: 0, general: true, consignes: [["voisine", "soutenir"]] },

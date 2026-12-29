@@ -17,12 +17,11 @@ const reliefs = new Map();
 const terrain = (cle) => { if (!reliefs.has(cle)) { const relief = creerRelief(CARTES[cle]); reliefs.set(cle, { relief, effets: creerEffets(relief) }); } return reliefs.get(cle); };
 
 /** Joue une bataille entière entre deux Ia. */
-export function jouer({ relief, effets, unites, places, graine, force = "plans", tours = 40, pareils = null }) {
+export function jouer({ relief, effets, unites, places, graine, force = "plans", tours = 40, pareils = null, plans = null }) {
   const etat = creerBataille({ relief, unites, graine, grade: 3, brouillard: Boolean(relief), ...(places && { places }) });
   // Les plans se rencontrent dans tous les ordres, au fil des graines.
-  const tirer = (k) => { const p = PLANS[k % PLANS.length]; return { penser: (e, c) => ({ ordres: appliquerPlan(e, c, p), consignes: [] }) }; };
-  const memePlan = pareils && { penser: (e, c) => ({ ordres: appliquerPlan(e, c, pareils), consignes: [] }) };
-  const ia = memePlan ? { io: memePlan, ia: memePlan } : force === "plans" ? { io: tirer(graine), ia: tirer(Math.floor(graine / PLANS.length) + graine * 5) } : { io: creerIa({ camp: "io", force, graine }), ia: creerIa({ camp: "ia", force, graine: graine + 1 }) };
+  const suivre = (p) => ({ penser: (e, c) => ({ ordres: appliquerPlan(e, c, p), consignes: [] }) }), tirer = (k) => suivre(PLANS[k % PLANS.length]);
+  const ia = plans ? { io: suivre(plans.io), ia: suivre(plans.ia) } : pareils ? { io: suivre(pareils), ia: suivre(pareils) } : force === "plans" ? { io: tirer(graine), ia: tirer(Math.floor(graine / PLANS.length) + graine * 5) } : { io: creerIa({ camp: "io", force, graine }), ia: creerIa({ camp: "ia", force, graine: graine + 1 }) };
   while (!etat.fin && etat.tour < tours) {
     const [a, b] = ["io", "ia"].map((c) => ia[c].penser(etatConnu(etat, c, effets), c));
     jouerTour(etat, new Map([...a.ordres, ...b.ordres]), new Map([...a.consignes, ...b.consignes]));

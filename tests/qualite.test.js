@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { armees, profil } from "../moteur/armees.js";
 import { creerBataille, jouerTour } from "../moteur/bataille.js";
 import { delaiOrdre } from "../moteur/grades.js";
 import { experienceGagnee, MATERIELS, NIVEAUX, niveauDe, relever } from "../moteur/qualite.js";
@@ -58,4 +59,15 @@ test("des recrues qui comblent les vides font baisser l'expérience", () => {
   const pleine = relever(u), seule = relever(u, { hommes: u.effectif });
   assert.equal(pleine.hommes, u.initial);
   assert.ok(pleine.experience < seule.experience);
+});
+
+test("dans une armée, chaque troupe a son expérience et son matériel", () => {
+  for (const nation of ["grec", "rome", "perse", "carthage"]) {
+    const p = profil(nation), l = armees({ io: nation, ia: nation }, undefined, { io: p }).filter((u) => u.camp === "io");
+    for (const u of l) assert.deepEqual([u.niveau, u.materiel], [p[u.id.slice(3)].niveau, p[u.id.slice(3)].materiel], u.id);
+    assert.ok(new Set(l.map((u) => u.niveau)).size >= 3, `${nation} : au moins trois niveaux d'expérience`);
+    assert.ok(new Set(l.map((u) => u.materiel)).size >= 3, `${nation} : au moins trois niveaux de matériel`);
+    const vieux = profil(nation, { experience: 2, materiel: 9 });
+    assert.ok(Object.keys(p).every((c) => vieux[c].niveau >= p[c].niveau && vieux[c].niveau <= 4 && vieux[c].materiel === 3));
+  }
 });

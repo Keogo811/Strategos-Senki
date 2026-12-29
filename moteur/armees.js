@@ -1,6 +1,8 @@
 // Range une armée sur le terrain, d'après sa fiche.
 import { NATIONS } from "../armees/index.js";
-import { creerUnite } from "./unites.js";
+import { creerUnite, MODELES } from "./unites.js";
+import { borner } from "./geometrie.js";
+import { MATERIELS, NIVEAUX } from "./qualite.js";
 
 /** Où chaque camp se déploie : [x min, y min, x max, y max], et de quel côté il s'enfuit. */
 export const PLACES = {
@@ -20,8 +22,22 @@ function ranger(camp, bataille, { x, y, cap }) {
 }
 
 /** Deux armées face à face. Par exemple : armees({ io: "grec", ia: "perse" }).
- * `qualite` : { io: { niveau, materiel }, ia: … }, pour des recrues ou des vétérans. */
-export const armees = (choix, places = PLACES, qualite = {}) => ["io", "ia"].flatMap((camp) => ranger(camp, NATIONS[choix[camp]].bataille.map((t) => ({ ...t, ...qualite[camp] })), places[camp]));
+ * `qualite` : { io: { h1: { niveau, materiel }, … }, ia: … }, troupe par troupe (voir `profil`).
+ * Sans elle, toutes les troupes sont ordinaires : c'est ce que veulent les tests et les mesures. */
+export const armees = (choix, places = PLACES, qualite = {}) => ["io", "ia"].flatMap((camp) => ranger(camp, NATIONS[choix[camp]].bataille.map((t) => ({ ...t, ...qualite[camp]?.[t.code] })), places[camp]));
+
+/**
+ * Ce que vaut chaque troupe d'une armée. Dans une vraie armée, ce n'est jamais la même chose partout :
+ * des jeunes à côté de vieux soldats, des armures héritées à côté d'armes de fortune.
+ * `experience` et `materiel` décalent toute l'armée vers le bas (-1) ou vers le haut (+1, +2).
+ */
+export function profil(nation, { experience = 0, materiel = 0 } = {}) {
+  const n = NATIONS[nation];
+  return Object.fromEntries(n.bataille.map(({ code }) => {
+    const [e, m] = n.profil[code];
+    return [code, { niveau: borner(e + experience, 0, NIVEAUX.length - 1), materiel: borner(m + materiel, 0, MATERIELS.length - 1) }];
+  }));
+}
 
 /** Personne ne se déploie dans l'eau : on glisse vers le sol sec le plus proche. */
 export function assecher(unites, relief, places = PLACES) {
@@ -56,11 +72,28 @@ export function planterCamps(relief, places = PLACES) {
   return sortie;
 }
 
+/**
+ * Met les vrais effectifs à l'échelle du simulateur, et place côte à côte les troupes d'une `ligne`
+ * selon la largeur que chacune occupe.
+ */
+function deployer(liste, echelle) {
+  const reduire = (t) => ({ ...t, hommes: Math.round(t.hommes / echelle) });
+  return liste.flatMap((t) => {
+    if (!t.ligne) return [reduire(t)];
+    const { ligne, centre = 0, ecart = 8 } = t, l = ligne.map(reduire), largeurs = l.map((x) => Math.ceil(x.hommes / (x.rangs ?? MODELES[x.modele].rangs)) * MODELES[x.modele].ecartFile);
+    let d = centre - (largeurs.reduce((s, v) => s + v, 0) + ecart * (l.length - 1)) / 2;
+    return l.map((x, i) => { const droite = d + largeurs[i] / 2; d += largeurs[i] + ecart; return { devant: 0, ...x, droite }; });
+  });
+}
+
 /** Une vraie bataille (voir batailles/). `mien` : 0 ou 1, l'armée que commande le joueur, toujours nommée io. */
 export function armeesBataille(b, mien = 0) {
   const places = { io: b.camps[mien], ia: b.camps[1 - mien] };
-  return { places, unites: ["io", "ia"].flatMap((camp) => ranger(camp, places[camp].bataille, places[camp])) };
+  return { places, echelle: b.echelle, unites: ["io", "ia"].flatMap((camp) => ranger(camp, deployer(places[camp].bataille, b.echelle), places[camp])) };
 }
+
+/** Combien d'hommes étaient vraiment là. */
+export const effectifReel = (camp) => camp.bataille.flatMap((t) => t.ligne ?? [t]).reduce((s, t) => s + t.hommes, 0);
 
 /** Deux armées d'essai identiques, pour les tests. */
 export function armeesEssai() {

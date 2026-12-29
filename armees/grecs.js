@@ -42,6 +42,9 @@ export const GRECS = {
       corps: 0.75, protection: 0.7, masse: 1.05, poids: 0.55, essoufflement: 0.0016, poursuite: 0.07,
     },
   },
+  // Ce que vaut chaque troupe d'ordinaire : [expérience, matériel]. Le citoyen paie son équipement :
+  // tous n'ont pas le même.
+  profil: { h1: [1, 1], h2: [0, 1], h3: [1, 2], h4: [2, 1], h5: [1, 1], h6: [0, 0], h7: [2, 2], e1: [3, 2], p1: [2, 1], p2: [1, 1], s1: [0, 0], c1: [1, 2], c2: [1, 1] },
   bataille: [
     ...[-4, -3, -2, -1, 0, 1, 2].map((i, n) => ({ code: `h${n + 1}`, modele: "hoplites", nom: `${n + 1}${n ? "e" : "re"} ligne d'hoplites`, devant: 0, droite: i * 63 + 5, consignes: [["flanc", "face"]] })),
     { code: "e1", modele: "epilectes", nom: "Ligne d'élite", devant: 0, droite: 183, general: true, consignes: [["recule", "charger"]] },

@@ -46,6 +46,9 @@ export const CARTHAGE = {
       corps: 0.95, protection: 0.84, masse: 1.28, poids: 0.7, essoufflement: 0.0015, poursuite: 0.065, trempe: 0.9,
     },
   },
+  // [expérience, matériel]. Les Africains et les Ibères suivent Hannibal depuis l'Espagne ; les Gaulois
+  // viennent d'arriver. Les Libyens portent des armures romaines (Polybe 3.87 et 3.114).
+  profil: { g1: [1, 0], g2: [0, 0], g3: [0, 1], i1: [3, 1], l1: [3, 2], l2: [3, 2], l3: [2, 2], b1: [3, 0], b2: [2, 0], j1: [1, 1], c1: [3, 2], n1: [3, 0], n2: [2, 0] },
   bataille: [
     { code: "g1", modele: "gaulois", nom: "1re bande de Gaulois", devant: 22, droite: -64, consignes: [["courage", "replier"]] },
     { code: "i1", modele: "iberes", nom: "Ligne d'Ibères", devant: 34, droite: 12, general: true, consignes: [["courage", "replier"]] },

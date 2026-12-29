@@ -107,7 +107,7 @@ function analyser(journal, t, camp, perdant) {
   const entree = journal[t.i], apres = new Map(entree.apres.unites.map((u) => [u.id, u]));
   // Ceux qui ont cédé pendant ce tour : la première à fuir compte plus que les autres, qui suivent.
   const fuites = entree.evenements.filter((e) => (e.type === "fuite" || e.type === "brisee") && e.camp === perdant).sort((a, b) => a.t - b.t);
-  const campPris = entree.evenements.find((e) => (e.type === "camp" || e.type === "nouvelle") && e.camp === perdant), general = entree.evenements.find((e) => e.type === "general" && e.camp === perdant);
+  const campPris = entree.evenements.find((e) => (e.type === "camp" || e.type === "nouvelle") && e.camp === perdant), general = entree.evenements.find((e) => (e.type === "general" || e.type === "chefmort") && e.camp === perdant);
   const lourde = fuites.find((e) => fiche(entree.avant.unites.find((u) => u.id === e.id)).poids > 0.5) ?? fuites[0];
   const u = lourde ? entree.avant.unites.find((x) => x.id === lourde.id) : [...entree.avant.unites].filter((x) => x.camp === perdant && vaillante(x)).sort((a, b) => (apres.get(a.id).moral - a.moral) - (apres.get(b.id).moral - b.moral))[0];
   let cause = campPris ? "camp" : u ? causeDe(u, entree, apres.get(u.id)) : "usure";

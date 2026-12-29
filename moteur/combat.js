@@ -7,6 +7,8 @@ import { epaisseur, fiche, mesurer } from "./unites.js";
 import { LARGEUR, HAUTEUR } from "./relief.js";
 import { nouveauxFaits } from "./qualite.js";
 import { presDuCamp } from "./camps.js";
+import { chanceDeTomber, GENERAL } from "./general.js";
+import { hasardCase } from "./bruit.js";
 
 export const REGLES = {
   rangsAuContact: 2,          // seuls les premiers rangs frappent
@@ -19,6 +21,7 @@ export const REGLES = {
   peurPertes: 2.4,            // moral perdu par fraction de l'effectif tombée
   contagion: 0.1, rayonContagion: 110,
   peurGeneral: 0.12,
+  poursuite: 1.4,             // frapper un homme qui a tourné le dos et jeté son bouclier
   calmePourRallier: 60,
 };
 
@@ -54,14 +57,26 @@ export function tirer(etat) {
 }
 const entre = (etat, [min, max]) => min + (max - min) * tirer(etat);
 
-/** Les rangs de derrière retiennent ceux de devant : deux fois plus profond, un tiers de peur en moins. */
-const appui = (u) => borner(epaisseur(u) ** -0.55, 0.45, 1.6);
+/**
+ * Les rangs de derrière retiennent ceux de devant : deux fois plus profond, un tiers de peur en moins.
+ * Derrière un mur d'osier, ils n'ont qu'un arc : ils rassurent bien moins, et ne poussent pas.
+ */
+const appui = (u) => borner(epaisseur(u) ** (u.type === "archers" ? -0.2 : -0.55), 0.45, 1.6);
+const poussee = (u) => epaisseur(u) ** (u.type === "archers" ? 0.05 : 0.45);
 /** v > 0 fait baisser, v < 0 fait remonter. Une troupe aguerrie perd courage moins vite. */
-const baisser = (u, cle, v) => { u[cle] = borner(u[cle] - (cle === "moral" && v > 0 ? v * fiche(u).trempe * appui(u) : v), 0, 1); };
+const baisser = (u, cle, v) => { u[cle] = borner(u[cle] - (cle === "moral" && v > 0 ? v * fiche(u).trempe * appui(u) * (u.general ? GENERAL.peur : 1) : v), 0, 1); };
 
 /** Le mur de boucliers d'osier : planté en une minute, utile de face tant que les rangs tiennent. */
 const MUR = 60;
 export const mur = (u) => fiche(u).mur && u.plante >= MUR && u.cohesion > 0.5;
+/**
+ * Ce qui traverse, de face, quand on lève son bouclier sous les flèches ou les pierres. Un javelot
+ * lourd, lancé de près, passe mieux : on n'en retient que la moitié.
+ */
+const COUVERT = { rond: 0.3, scutum: 0.28, oval: 0.4, croissant: 0.75, osier: 0.45, aucun: 1 };
+const couvert = (u, arme) => { const c = COUVERT[fiche(u).bouclier] ?? 1; return arme === "javelots" ? (1 + c) / 2 : c; };
+/** Une masse très profonde n'a presque pas de côté : les hommes du bord se tournent, et elle continue. */
+const masse = (u) => borner((epaisseur(u) - 1.5) / 4, 0, 1);
 const protection = (u, cote) => fiche(u).protection * (cote === "front" && mur(u) ? 1.5 : 1);
 
 /** De quel côté de l'unité vient cette direction ? */
@@ -79,14 +94,24 @@ function blesser(etat, u, nombre, vers, tour, auteur) {
   auteur.faits.tues += n;
   u.chocs += n;
   baisser(u, "moral", (REGLES.peurPertes * n) / u.initial);
-  while (u.chocs >= 10) {
-    u.chocs -= 10;
-    const lateral = (tirer(etat) - 0.5) * u.front * 0.8;
-    const recul = (tirer(etat) - 0.2) * 5;
+  if (u.general && tirer(etat) < chanceDeTomber(n, u.effectif)) tomber(etat, u, tour);
+  // Un corps au sol pour deux tués. Leur place vient d'un bruit fixe : elle ne change pas le combat.
+  while (u.chocs >= 2) {
+    u.chocs -= 2;
+    const g = tour.morts.length, lateral = (hasardCase(g, u.effectif, 5) - 0.5) * u.front * 0.95;
+    const recul = (hasardCase(g, u.effectif, 9) - 0.2) * 5;
     const [dx, dy] = vers;
     tour.morts.push({ t: tour.t, camp: u.camp, id: u.id, fuite: u.fuite, x: u.x + dx * (u.profondeur / 2 - recul) - dy * lateral, y: u.y + dy * (u.profondeur / 2 - recul) + dx * lateral });
   }
   mesurer(u);
+}
+
+/** Le général tombe. Toute l'armée l'apprend, et un lieutenant prend sa place, moins vite obéi. */
+function tomber(etat, u, tour) {
+  u.general = false;
+  etat.chefsMorts = { ...etat.chefsMorts, [u.camp]: true };
+  noter(tour, u, "chefmort", "Le général tombe au milieu des siens");
+  for (const v of etat.unites) if (v.camp === u.camp && active(v)) baisser(v, "moral", GENERAL.deuil + (v === u ? GENERAL.deuilDesSiens : 0));
 }
 
 /** Longueur de la ligne où les hommes se touchent vraiment. */
@@ -120,9 +145,9 @@ export function pression(u, unites) {
 /** Combien d'hommes se battent vraiment, et dans quel état. */
 export function force(u, largeur, cote, monde, contre) {
   const t = fiche(u);
-  const hommes = Math.min((largeur / t.ecartFile) * REGLES.rangsAuContact, u.effectif) * REGLES.faceTournee[cote];
+  const hommes = Math.min((largeur / t.ecartFile) * REGLES.rangsAuContact, u.effectif) * (REGLES.faceTournee[cote] + (cote === "flanc" ? 0.35 : cote === "dos" ? 0.15 : 0) * masse(u));
   const pente = monde.avantageHauteur ? monde.avantageHauteur(u, contre) : 1;
-  return hommes * (1 - 0.6 * (u.serre ?? 0)) * t.corps * epaisseur(u) ** 0.18 * (0.35 + 0.65 * u.cohesion) * (1 - 0.5 * u.fatigue) * pente;
+  return hommes * (1 - 0.6 * (u.serre ?? 0)) * t.corps * poussee(u) * (0.35 + 0.65 * u.cohesion) * (1 - 0.5 * u.fatigue) * pente;
 }
 
 /** Le premier contact, quand quelqu'un arrive en courant. Renvoie l'effet, à appliquer ensuite. */
@@ -150,7 +175,7 @@ function choquer(attaquant, defenseur, dx, dy, cote) {
 
 function poursuivre(etat, chasseur, fuyard, dx, dy, dt, tour) {
   const files = chasseur.front / fiche(chasseur).ecartFile;
-  blesser(etat, fuyard, files * fiche(chasseur).poursuite * dt, [-dx, -dy], tour, chasseur);
+  blesser(etat, fuyard, files * fiche(chasseur).poursuite * REGLES.poursuite * dt, [-dx, -dy], tour, chasseur);
 }
 
 /** Tous les corps à corps, pendant dt secondes. */
@@ -197,8 +222,8 @@ export function melees(etat, contacts, dt, monde, tour) {
     for (const [u, v, cote, s] of [[a, b, ca, 1], [b, a, cb, -1]]) {
       const grave = { front: 0, flanc: 1, dos: 2 };
       if (!u.engage || grave[cote] > grave[u.engage.cote]) u.engage = { contre: v.id, cote, melee: p.melee, dx: dx * s, dy: dy * s };
-      if (cote === "flanc") baisser(u, "moral", REGLES.peurFlanc * dt);
-      if (cote === "dos") baisser(u, "moral", REGLES.peurDos * dt);
+      if (cote === "flanc") baisser(u, "moral", REGLES.peurFlanc * (1 - 0.65 * masse(u)) * dt);
+      if (cote === "dos") baisser(u, "moral", REGLES.peurDos * (1 - 0.4 * masse(u)) * dt);
       u.faits.combat += dt;
       // Tenir sous la pression : pris de côté, ou le courage déjà bas.
       if (cote !== "front" || u.moral < 0.55) u.faits.tenu += dt;
@@ -222,7 +247,7 @@ export function melees(etat, contacts, dt, monde, tour) {
     blesser(etat, a, (fb * REGLES.taux * dt) / protection(a, ca), [dx, dy], tour, b);
     for (const [u, part] of [[a, pa], [b, 1 - pa]]) {
       const domine = Math.max(0, 0.5 - part) * 2; // 0 à égalité, 1 si l'on est submergé
-      baisser(u, "moral", (REGLES.usureMelee + 0.0055 * domine) * dt);
+      baisser(u, "moral", (REGLES.usureMelee + 0.008 * domine) * dt);
       baisser(u, "cohesion", (0.0008 + 0.0032 * domine) * dt);
       baisser(u, "fatigue", -0.0011 * dt);
     }
@@ -258,11 +283,15 @@ export function tirs(etat, dt, monde, tour) {
     const dx = (u.x - cible.x) / (distance(u, cible) || 1), dy = (u.y - cible.y) / (distance(u, cible) || 1);
     const decouvert = { front: 1, flanc: 2, dos: 2.6 }[secteur(cible, dx, dy)]; // le bouclier ne couvre que devant
     const abri = monde.abri ? monde.abri(cible) : 1;
-    const touches = (u.effectif * tir.touche * decouvert * abri * (0.6 + 0.8 * tirer(etat))) / protection(cible, secteur(cible, dx, dy));
+    // Au-delà de dix rangs, ceux de derrière ne voient plus rien et gardent leurs traits.
+    const lanceurs = Math.min(u.effectif, Math.ceil(u.effectif / u.rangs) * 10);
+    const couverture = secteur(cible, dx, dy) === "front" ? couvert(cible, tir.arme) : 1;
+    const touches = (lanceurs * tir.touche * decouvert * couverture * abri * (0.6 + 0.8 * tirer(etat))) / protection(cible, secteur(cible, dx, dy));
     effets.push(() => {
       blesser(etat, cible, touches, [dx, dy], tour, u);
-      baisser(cible, "cohesion", tir.trouble * decouvert * abri);
-      baisser(cible, "moral", tir.trouble * 0.55 * decouvert * abri);
+      const gene = tir.trouble * decouvert * abri * (0.4 + 0.6 * couverture);
+      baisser(cible, "cohesion", gene);
+      baisser(cible, "moral", gene * 0.55);
     });
     tour.lancers.push({ t: tour.t, de: u.id, vers: cible.id, arme: tir.arme });
     if (!u.coups) noter(tour, u, "javelots", `${sujet(u)} n'a plus de ${MUNITIONS[tir.arme]}`);
@@ -297,27 +326,39 @@ export function etats(etat, dt, tour) {
       baisser(u, "cohesion", (u.vitesse < 0.1 ? -0.009 : court ? (t.serree ? 0.006 : 0.002) * t.tenue : u.cohesion < 0.8 ? -0.001 : 0.0002) * dt);
       // Sans camp, on ne se remet pas : plus d'eau, plus de tentes, plus d'endroit où revenir.
       const sansCamp = etat.camps?.[u.camp]?.effet, plafond = 1 - 1.2 * (1 - u.effectif / u.initial) - (sansCamp ? 0.2 : 0);
-      if (ennemi > 60 && u.moral < plafond) u.moral = Math.min(plafond, u.moral + (sansCamp ? 0.0005 : 0.0013) * dt);
+      if (ennemi > 60 && u.moral < plafond) u.moral = Math.min(plafond, u.moral + (sansCamp ? 0.0005 : 0.0013) * (u.general ? GENERAL.ardeur : 1) * dt);
     }
 
     if (u.fuite) {
       baisser(u, "cohesion", 0.05 * dt);
       baisser(u, "fatigue", -0.0015 * dt);
       const sorti = u.x < 18 || u.y < 18 || u.x > LARGEUR - 18 || u.y > HAUTEUR - 18;
-      u.calme = ennemi > 170 ? u.calme + dt : 0;
+      u.calme = ennemi > (u.general ? GENERAL.distance : 170) ? u.calme + dt : 0;
       // Au bord d'un lac ou de la mer, il n'y a pas d'issue : on jette ses armes et on nage.
       const noye = etat.relief?.carte.lac && etat.relief.bordEau(u.x, u.y) < -12;
       if (sorti || noye) {
         u.perdue = true;
         noter(tour, u, "perdue", noye ? `${sujet(u)} se jette à l'eau et ne reviendra pas` : `${sujet(u)} quitte le champ de bataille`);
-      } else if (u.calme > REGLES.calmePourRallier && u.rallie < (presDuCamp(etat, u) ? 2 : 1) && !etat.camps?.[u.camp]?.effet && tirer(etat) < (presDuCamp(etat, u) ? 0.05 : 0.02) * dt * (u.effectif / u.initial)) {
+      } else if (u.general) {
+        // Le général arrête ses hommes bien avant les autres : il est au milieu d'eux.
+        if (u.calme > GENERAL.calme && u.rallie < GENERAL.ralliements && tirer(etat) < GENERAL.ralliement * dt) {
+          Object.assign(u, { fuite: false, moral: 0.6, cohesion: 0.5, rallie: u.rallie + 1, ordre: null });
+          noter(tour, u, "rallie", `Le général arrête ses hommes : ${sujet(u).charAt(0).toLowerCase()}${sujet(u).slice(1)} se reforme`);
+        }
+      } else if (u.calme > REGLES.calmePourRallier && u.rallie < (presDuCamp(etat, u) ? 2 : 1) && !etat.camps?.[u.camp]?.effet && tirer(etat) < (presDuCamp(etat, u) ? 0.03 : 0.007) * dt * (u.effectif / u.initial)) {
         Object.assign(u, { fuite: false, moral: 0.45, cohesion: 0.35, rallie: u.rallie + 1, ordre: null });
         noter(tour, u, "rallie", `${sujet(u)} se reforme`);
       }
       continue;
     }
 
-    if (u.moral < u.rupture || u.effectif < u.initial * 0.25) {
+    // Des fuyards qui traversent une ligne amie la bousculent (Leuctres : Xénophon, Helléniques, 6.4.13).
+    if (t.serree && !t.montee) for (const v of etat.unites) {
+      if (v.camp !== u.camp || !v.fuite || v.perdue || Math.abs(v.x - u.x) + Math.abs(v.y - u.y) > (u.front + v.front) / 2 + 30 || distance(u, v) > (u.profondeur + v.profondeur) / 2 + 6) continue;
+      baisser(u, "cohesion", 0.03 * dt); baisser(u, "moral", 0.003 * dt);
+    }
+
+    if (u.moral < u.rupture - (u.general ? GENERAL.rupture : 0) || u.effectif < u.initial * 0.25) {
       paniques.push(u);
     }
   }
@@ -328,7 +369,7 @@ export function etats(etat, dt, tour) {
   // Ceux qui craquent au même instant craquent ensemble ; la peur se propage ensuite.
   for (const u of paniques) {
     const cause = u.engage?.cote === "dos" ? ", prise à revers" : u.engage?.cote === "flanc" ? ", prise de flanc" : "";
-    Object.assign(u, { fuite: true, ordre: null, calme: 0, demiTour: 0 });
+    Object.assign(u, { fuite: true, ordre: null, calme: 0, demiTour: 0, depuisFuite: 0 });
     noter(tour, u, "fuite", `${sujet(u)} s'enfuit${cause}`);
     if (u.general) {
       // Le général n'est pas immortel : quand il recule, toute l'armée le voit.

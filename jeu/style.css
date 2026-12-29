@@ -70,7 +70,7 @@ svg { display: block; width: 100%; height: 100%; }
 #bataille .contexte { line-height: 1.34; }
 #cotes { clear: both; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 14px; }
 #cotes button { padding: 11px 15px 14px; text-align: left; align-self: stretch; display: flex; flex-direction: column; box-shadow: inset 0 0 0 2px var(--argile-fonce); }
-#cotes b { font-size: 21px; line-height: 1.12; } #cotes i { margin: 1px 0 6px; font-size: 17px; color: var(--sable); } #cotes span { font-size: 18px; line-height: 1.25; }
+#cotes b { font-size: 21px; line-height: 1.12; } #cotes i { margin: 1px 0 6px; font-size: 17px; color: var(--sable); } #cotes em { margin: 0 0 6px; font-style: normal; font-size: 23px; line-height: 1; color: var(--argile); } #cotes button[aria-pressed="true"] em { color: var(--argile-fonce); } #cotes span { font-size: 18px; line-height: 1.25; }
 #cotes button[aria-pressed="true"] { background: var(--os); color: var(--noir); box-shadow: none; } #cotes button[aria-pressed="true"] i { color: var(--argile-fonce); }
 #bataille .doute { margin-top: 13px; font-size: 17px; line-height: 1.3; color: var(--sable); }
 
@@ -185,6 +185,10 @@ body:not(.accueil) #accueil { transform: translateX(-102%); visibility: hidden; 
 #fiche .effectif { margin: 2px 0 8px; color: var(--sable); font-size: 18px; }
 #fiche .qualite { margin: -6px 0 8px; font-size: 17px; line-height: 1.2; }
 #fiche .messager { margin: 0 0 8px; font-size: 17px; line-height: 1.2; color: #ffb184; }
+.troupe.chef b::after { content: " ★"; color: #ffc81f; } .troupe.chef[aria-pressed="true"] b::after { color: var(--argile-fonce); }
+#commander { display: block; width: calc(100% + 36px); margin: 9px -18px 0; padding: 8px 18px 11px; text-align: left; border-top: 1px solid var(--argile-fonce); }
+#commander:hover:enabled { background: rgb(224 127 69 / .22); } #commander b { display: block; font-size: 18px; } #commander b::before { content: "★ "; color: #ffc81f; }
+#commander span { display: block; font-size: 17px; line-height: 1.22; color: var(--sable); } #commander + #consignes { margin-top: 0; }
 #consignes { display: block; width: calc(100% + 36px); margin: 9px -18px -12px; padding: 8px 18px 11px; text-align: left; border-top: 1px solid var(--argile-fonce); }
 #consignes:hover { background: rgb(224 127 69 / .22); }
 #consignes b { display: block; font-size: 18px; } #consignes b::after { content: " ›"; color: var(--argile); }
