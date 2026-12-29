@@ -1,156 +1,242 @@
-// Les visages d'Io et d'Ia, d'après le dessin au feutre de Keogo : trois quarts, l'un vers l'autre.
-// Io : tenue militaire, cheveux courts lâchés, une cicatrice qui coupe la lèvre et le menton.
-// Ia : tenue noble, cheveux longs, une chaîne à médaillon. Les mêmes yeux blancs, un seul point, des cernes.
-// Les coordonnées sont celles de la photo du tableau : on peut poser ce dessin dessus pour comparer.
-const ENCRE = "#17100d", ARGILE = "#e07f45", PEAU = "#f1ded0", OMBRE = "#cfae9f", CREUX = "#8f6a68", CHEVEUX = "#fbfaf6", MECHE = "#c4c0c4", OR = "#f2c550", BRONZE = "#c98d3c", LIN = "#eee2c8";
-const HABIT = { io: ["#c3221c", "#8e1410", "#e9604f"], ia: ["#3258b4", "#1b2f74", "#8fb0f0"] };
-
+// Les visages d'Io et d'Ia. Le dessin de Keogo sert de modèle, pas de calque : trois quarts, l'un vers
+// l'autre, traits d'encre nets, yeux blancs réduits à un point, cernes.
+// Ce sont des jumeaux : un seul visage, construit une fois, puis accordé à chacun (`TRAITS`).
+// Repère : 1000 de large, regard vers la droite. Ia est retournée à la fin.
+const ENCRE = "#1b1416";
 const n1 = (v) => Math.round(v * 10) / 10;
-/** Une courbe douce qui passe par tous les points. */
+const pts = (s) => { const v = s.trim().split(/\s+/), r = []; for (let i = 0; i < v.length; i += 2) { const p = [Number(v[i]), parseFloat(v[i + 1])]; r.push(p); if (v[i + 1].endsWith("!")) r.push(p); } return r; };
 function courbe(p, ferme = false) {
   const n = p.length, q = (i) => (ferme ? p[(i + n) % n] : p[Math.max(0, Math.min(n - 1, i))]);
   let d = `M${n1(p[0][0])} ${n1(p[0][1])}`;
   for (let i = 0; i < (ferme ? n : n - 1); i++) {
     const [a, b, c, e] = [q(i - 1), q(i), q(i + 1), q(i + 2)];
+    if (b[0] === c[0] && b[1] === c[1]) continue; // un angle vif
     d += `C${n1(b[0] + (c[0] - a[0]) / 6)} ${n1(b[1] + (c[1] - a[1]) / 6)} ${n1(c[0] - (e[0] - b[0]) / 6)} ${n1(c[1] - (e[1] - b[1]) / 6)} ${n1(c[0])} ${n1(c[1])}`;
   }
   return d + (ferme ? "z" : "");
 }
-/** Des points écrits à la suite, « x y x y ». Un point marqué « ! » est un angle vif : la pointe d'une mèche. */
-const pts = (s) => { const v = s.trim().split(/\s+/), r = []; for (let i = 0; i < v.length; i += 2) { const p = [Number(v[i]), parseFloat(v[i + 1])]; r.push(p); if (v[i + 1].endsWith("!")) r.push(p); } return r; };
-/** Un trait de plume : fin aux deux bouts, plein au milieu. `debut`, `fin` : ce qui reste d'épaisseur au bout. */
-function plume(s, l = 6, debut = 0.12, fin = 0.08) {
-  const p = pts(s), n = p.length, g = [], d = [];
-  for (let i = 0; i < n; i++) {
-    const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)], m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, t = i / (n - 1);
-    const w = (l / 2) * Math.max(t < 0.5 ? debut : fin, Math.sin(Math.PI * Math.min(1, Math.max(0, t))) ** 0.6), nx = (-(b[1] - a[1]) / m) * w, ny = ((b[0] - a[0]) / m) * w;
-    g.push([p[i][0] + nx, p[i][1] + ny]); d.push([p[i][0] - nx, p[i][1] - ny]);
+/** Le même chemin, échantillonné finement : les traits de plume restent lisses. */
+function lisser(p, pas = 7) {
+  const n = p.length, q = (i) => p[Math.max(0, Math.min(n - 1, i))], r = [];
+  for (let i = 0; i < n - 1; i++) {
+    const [a, b, c, e] = [q(i - 1), q(i), q(i + 1), q(i + 2)], m = Math.max(2, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / pas));
+    for (let k = 0; k < m; k++) { const t = k / m, u = t * t, v = u * t; r.push([0, 1].map((j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - e[j]) * u + (3 * b[j] - a[j] - 3 * c[j] + e[j]) * v))); }
   }
-  return `${courbe(g)}L${courbe(d.reverse()).slice(1)}z`;
+  r.push(p[n - 1]);
+  return r;
 }
-const encre = (liste, l, c = ENCRE, debut, fin, plus = "") => `<path d="${liste.split("|").map((s) => plume(s, l, debut, fin)).join("")}" fill="${c}"${plus}/>`;
-const aplat = (s, c, plus = "") => `<path d="${courbe(pts(s), true)}" fill="${c}"${plus}/>`;
-const forme = (d, c, contour = 0, plus = "") => `<path d="${d}" fill="${c}"${contour ? ` stroke="${ENCRE}" stroke-width="${contour}" stroke-linejoin="round" stroke-linecap="round"` : ""}${plus}/>`;
-const trait = (d, l, c = ENCRE) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${l}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const rond = (x, y, r, c, contour = 0, ry = r) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${ry}" fill="${c}"${contour ? ` stroke="${ENCRE}" stroke-width="${contour}"` : ""}/>`;
-
-
-// ---------- Io ----------
-function io() {
-  const [h, sombre, clair] = HABIT.io;
-  // La cuirasse de lin des hoplites : deux larges bretelles, deux disques, des franges de cuir au bras.
-  const manche = aplat("470 1285 390 1350 310 1475 245 1640 225 1800! 860 1800! 830 1560 660 1390 540 1290", sombre)
-    + [[430, 1345, 300, 1790, 96], [505, 1330, 420, 1800, 100], [600, 1390, 535, 1800, 98], [690, 1470, 655, 1800, 96], [770, 1540, 765, 1800, 90]].map(([x0, y0, x1, y1, l]) => forme(`M${x0 - 34} ${y0}L${x0 + 40} ${y0 + 26}L${x1 + l / 2} ${y1}H${x1 - l / 2}z`, h, 7) + trait(`M${x0 - 20} ${y0 + 60}L${x1 - l / 2 + 14} ${y1}`, 4, clair)).join("");
-  const plastron = aplat("960 1050 1080 1210 1200 1310 1330 1300 1425 1400 1560 1370 1610 1480 1650 1800! 800 1800! 812 1540 930 1500 940 1300", LIN)
-    + aplat("812 1545 935 1520 1010 1660 1050 1800! 805 1800!", "#d3c2a2")
-    + encre("830 1560 845 1660 835 1790|905 1560 925 1680 935 1790|1590 1420 1612 1560 1625 1790", 8)
-    + `<g transform="translate(1335 1748)">${Array.from({ length: 15 }, (_, i) => { const a = Math.PI + (i / 14) * Math.PI; return `<path d="M${n1(Math.cos(a) * 92)} ${n1(Math.sin(a) * 92)}Q${n1(Math.cos(a + 0.12) * 128)} ${n1(Math.sin(a + 0.12) * 128)} ${n1(Math.cos(a) * 156)} ${n1(Math.sin(a) * 156)}" fill="none" stroke="${ENCRE}" stroke-width="22" stroke-linecap="round"/><path d="M${n1(Math.cos(a) * 92)} ${n1(Math.sin(a) * 92)}Q${n1(Math.cos(a + 0.12) * 128)} ${n1(Math.sin(a + 0.12) * 128)} ${n1(Math.cos(a) * 156)} ${n1(Math.sin(a) * 156)}" fill="none" stroke="${BRONZE}" stroke-width="12" stroke-linecap="round"/>`; }).join("")}${rond(0, 0, 100, BRONZE, 8)}${rond(0, 0, 78, "#e0ad57", 4)}${rond(0, 0, 50, BRONZE, 6)}${rond(0, 0, 24, "#e0ad57", 6)}</g>`;
-  const encolure = aplat("990 1040 1075 1205 1200 1330 1330 1322 1432 1400 1395 1180 1300 1120", h) + aplat("1085 1200 1190 1300 1310 1295 1380 1240 1330 1200 1200 1240", sombre) + encre("1085 1215 1160 1290 1215 1335 1330 1322 1420 1372", 9) + encre("1120 1215 1190 1275 1290 1272 1350 1215", 6);
-  const cou = aplat("984 880 992 990 975 1058 1085 1205 1190 1262 1292 1250 1352 1182 1338 1080 1180 980", PEAU)
-    + aplat("990 900 1070 930 1130 1010 1225 1060 1360 1112 1352 1182 1290 1200 1180 1140 1100 1060 1010 1010", OMBRE)
-    + encre("1098 1020 1112 1090 1172 1205|1214 1062 1220 1125 1205 1180", 7) + encre("1256 1080 1288 1150 1292 1225|1282 1088 1318 1160 1318 1215|1310 1098 1345 1165", 7);
-  const loin = aplat("1392 1098 1470 1140 1535 1215 1568 1320 1576 1350! 1432 1402! 1392 1250 1330 1120", LIN) + aplat("1545 1235 1610 1340 1652 1452 1632 1490 1590 1465 1572 1350", "#d3c2a2")
-    + encre("1330 1115 1392 1250 1434 1408|1405 1102 1500 1170 1552 1270 1574 1352|1430 1404 1500 1376 1578 1348|1548 1240 1612 1345 1652 1455 1625 1492", 10) + encre("1362 1120 1415 1240 1450 1370|1440 1376 1500 1352 1560 1332", 11, h);
-  const epaule = aplat("600 1160 428 1248 438 1278 525 1290 645 1392 782 1532 905 1502 835 1335 705 1155", LIN) + aplat("438 1270 525 1290 645 1392 782 1532 905 1502 890 1470 780 1500 660 1370 540 1262", "#d3c2a2")
-    + encre("610 1160 500 1212 425 1255|440 1275 530 1288 650 1395 784 1534|780 1534 840 1520 908 1500", 11) + encre("520 1262 648 1362 790 1500 880 1482", 12, h)
-    + forme(Array.from({ length: 8 }, (_, i) => { const a = (i * Math.PI) / 4 + 0.35, b = a + Math.PI / 8, p = (r, t) => `${n1(650 + Math.cos(t) * r)} ${n1(1258 + Math.sin(t) * r * 0.86)}`; return `${i ? "L" : "M"}${p(52, a)}L${p(20, b)}`; }).join("") + "z", h, 5);
-  const bretelle = aplat("560 1092 740 1048 912 1008 985 1045 1068 1122 1140 1210 1186 1310 1206 1396! 930 1506! 880 1410 822 1318 755 1212 690 1150 600 1118", LIN)
-    + aplat("1010 1070 1090 1160 1150 1260 1186 1400 1206 1396! 1186 1310 1140 1210 1068 1122", "#d3c2a2")
-    + encre("556 1096 740 1046 912 1006 985 1045|975 1038 1068 1120 1142 1212 1188 1312 1210 1400|1210 1394 1080 1448 926 1508|928 1510 880 1410 822 1318 752 1210 685 1146 560 1094", 13)
-    + encre("612 1102 750 1068 905 1036 960 1066 1040 1142 1108 1232 1148 1318 1160 1382", 15, h) + encre("1158 1384 1050 1426 950 1464 902 1382 842 1288 775 1186 712 1130", 15, h);
-  const disque = (x, y, r) => rond(x, y, r, BRONZE, 9) + rond(x, y, r * 0.66, "#e0ad57", 5) + rond(x, y, r * 0.24, ENCRE) + trait(`M${x - r * 0.72} ${y - r * 0.3}A${r * 0.8} ${r * 0.8} 0 0 1 ${x - r * 0.1} ${y - r * 0.78}`, r * 0.09, "#fbe4ae");
-  const attaches = encre("1075 1455 1085 1500", 16) + encre("1075 1455 1085 1500", 8, h) + disque(1086, 1568, 70) + encre("1478 1392 1470 1420", 14) + disque(1467, 1460, 45) + encre("1150 1570 1210 1600 1245 1660|1420 1480 1380 1520 1365 1580", 9, h);
-
-  const visage = aplat("1070 620 1120 420 1300 350 1480 420 1534 560 1533 690 1519 772 1498 832 1500 884 1481 914 1465 936 1456 958 1465 975 1452 990 1454 1005 1442 1020 1441 1042 1428 1068 1398 1100 1360 1110 1300 1089 1205 1048 1128 990 1084 925 1062 860 1064 720", PEAU);
-  const ombres = aplat("1085 560 1100 760 1120 705 1125 660 1190 712 1200 640 1245 650 1325 660 1378 712 1395 735 1440 690 1490 720 1530 690 1530 540 1300 420", OMBRE, ' opacity=".62"') + aplat("1066 880 1105 950 1170 1012 1240 1050 1330 1088 1398 1099 1360 1110 1300 1089 1205 1048 1128 990 1084 925", OMBRE)
-    + aplat("1086 780 1120 880 1180 960 1130 985 1080 915 1062 850", OMBRE, ' opacity=".7"') + aplat("1440 790 1470 830 1492 884 1476 908 1462 880 1446 840", OMBRE, ' opacity=".8"') + aplat("1395 1010 1430 1014 1440 1022 1418 1034", OMBRE, ' opacity=".9"');
-  const cernes = aplat("1140 735 1165 790 1205 822 1262 834 1318 830 1350 800 1330 782 1268 796 1205 788 1168 752", CREUX, ' opacity=".62"') + aplat("1414 770 1430 812 1462 826 1496 812 1514 775 1484 792 1444 786", CREUX, ' opacity=".62"')
-    + encre("1130 732 1150 778 1196 816|1160 742 1186 784 1232 806|1204 818 1262 836 1322 830|1300 812 1330 806 1346 790", 7) + encre("1412 758 1424 792 1448 816|1452 806 1476 826 1484 842|1484 806 1504 792 1515 770", 6);
-  const oeil = `<g class="oeil">${aplat("1158 726 1190 700 1238 682 1290 684 1324 708 1340 746 1318 776 1270 789 1213 783 1178 757", "#fdfcfb")}${aplat("1158 726 1190 700 1238 682 1290 684 1324 708 1332 722 1285 702 1235 700 1190 718", "#c9b6b4", ' opacity=".8"')}
-    ${rond(1288, 734, 45, "#ffffff")}<circle cx="1288" cy="734" r="44" fill="none" stroke="#5d6470" stroke-width="7"/><circle cx="1288" cy="734" r="34" fill="none" stroke="#c9d3dc" stroke-width="4"/>${rond(1294, 733, 8, ENCRE)}
-    ${encre("1134 716 1178 700 1236 684 1292 686 1330 708 1346 748", 23, ENCRE, 0.2, 0.25)}${encre("1342 752 1316 784 1262 797 1204 788 1172 760", 8)}${encre("1150 706 1122 700|1164 698 1140 684|1184 688 1166 670", 7, ENCRE, 0.6)}${encre("1160 684 1225 664 1290 667 1334 692", 4.5)}</g>
-    <g class="oeil">${aplat("1420 744 1434 716 1466 705 1498 717 1512 745 1498 778 1466 790 1436 777", "#fdfcfb")}${rond(1469, 746, 28, "#ffffff", 0, 40)}<ellipse cx="1469" cy="746" rx="27" ry="39" fill="none" stroke="#5d6470" stroke-width="6"/><ellipse cx="1470" cy="746" rx="19" ry="29" fill="none" stroke="#c9d3dc" stroke-width="3"/>${rond(1478, 745, 6.5, ENCRE)}
-    ${encre("1412 754 1430 720 1466 706 1502 718 1522 748", 18, ENCRE, 0.2, 0.25)}${encre("1514 762 1484 792 1444 785 1424 764", 7)}</g>`;
-  const traits = encre("1116 654 1165 640 1225 635 1285 652 1344 692", 14, "#4d4649") + encre("1436 672 1470 662 1518 684", 11, "#4d4649")
-    + encre("1456 800 1482 838 1500 882 1482 914 1460 919", 9) + encre("1432 908 1453 893 1476 897", 8) + encre("1342 985 1388 979 1428 985 1458 978", 7) + aplat("1375 981 1405 970 1430 975 1456 974 1452 990 1425 1002 1392 998", "#b9807f", ' opacity=".55"') + encre("1342 985 1388 979 1428 985 1458 978", 7) + encre("1384 1004 1424 1009", 4)
-    + encre("1118 918 1136 948|1162 972 1212 1016", 7);
-  const cicatrice = encre("1434 942 1426 985 1412 1036 1395 1096", 14, "#a24b4b", 0.35, 0.3) + encre("1441 948 1433 986 1420 1036 1404 1088", 4.5, "#fff4ee") + encre("1414 968 1440 974|1408 1012 1428 1018|1397 1052 1416 1060", 5, "#a24b4b", 0.4, 0.4);
-  const contour = encre("1066 912 1100 966 1152 1020 1220 1056 1300 1091 1366 1112 1402 1098", 11) + encre("1442 1020 1441 1044 1428 1070 1398 1101", 8) + encre("1481 914 1465 936 1456 958 1466 976 1452 990 1455 1006 1442 1020", 5) + encre("1534 660 1532 700 1519 774 1500 832", 7);
-  const oreille = aplat("1000 688 1048 688 1086 712 1100 750 1088 806 1084 855 1064 905 1040 918 1004 890 975 832 960 772 966 720", PEAU) + aplat("1010 720 1062 722 1078 770 1070 850 1040 890 1010 840 998 780", OMBRE)
-    + encre("1090 716 1048 686 998 690 966 722 960 774 976 834 1006 890 1042 918 1070 914", 9) + encre("1076 722 1038 704 1002 716 986 762 996 830 1022 878 1050 892", 6) + encre("1002 748 1036 750 1046 776 1030 802 1042 828|1058 742 1078 784 1078 846", 7);
-
-  const nuque = aplat("900 520 1100 500 1100 740 1040 700 960 780 930 760", "#c9c4cb") + aplat("930 760 962 880 958 1005! 985 930 990 1035! 1012 940 1035 1000! 1050 900 1010 800", "#d9d5da") + encre("960 880 966 950 958 1008|990 910 996 980 990 1038|1012 900 1025 950 1036 1002", 8);
-  const coiffe = aplat("1156 224 1195 199 1262 208 1345 262 1432 345 1508 445 1562 555 1590 650 1604 722! 1574 676 1580 750! 1552 680 1557 776! 1532 700 1509 820! 1514 735 1506 620 1488 694! 1474 590 1437 660! 1440 555 1394 710! 1398 580 1376 684! 1350 548 1326 630! 1296 520 1286 575! 1272 505 1244 618! 1240 500 1189 690! 1184 520 1171 598! 1146 500 1122 634! 1110 545 1116 708! 1090 590 1104 818! 1074 660 1066 742! 1044 610 1030 700! 1004 580 985 662! 968 700 955 790 944 908! 934 800 934 892! 916 775 904 806! 903 690 886 756! 892 650 864 758! 880 620 857 650! 866 560 826 644! 846 545 862 465 890 388 936 324 1002 268 1082 234", CHEVEUX);
-  const volume = aplat("866 470 905 385 960 330 940 420 930 540 950 660 950 780 938 880 934 800 916 770 904 800 903 690 886 750 880 620 857 646 862 560", "#dcd8dd") + aplat("1350 548 1330 625 1300 530 1286 572 1272 510 1290 440 1330 460", "#e3e0e4") + aplat("1510 470 1562 580 1590 660 1602 716 1574 676 1580 745 1552 680 1557 770 1530 690 1520 560", "#dcd8dd") + aplat("1090 590 1103 812 1074 660 1060 560 1062 450 1080 480", "#e3e0e4");
-  const brins = encre("1002 270 938 326 890 392 862 468 848 545 826 640|1082 234 1002 268 960 300", 11) + encre("1156 224 1195 199 1262 208 1345 262 1432 345 1508 445 1562 555 1590 650 1604 720", 12) + encre("1156 226 1120 226 1082 234", 9)
-    + encre("866 560 857 648|880 610 864 756|898 640 886 754|906 690 904 804|920 740 934 890|948 740 944 906|1000 560 985 660|1040 580 1030 698|1060 620 1066 740|1084 560 1104 816|1100 520 1116 706", 9)
-    + encre("1130 470 1122 632|1160 460 1171 596|1212 400 1192 480 1184 580 1189 688|1262 400 1232 500 1244 616|1276 470 1286 573|1300 410 1306 520 1326 628|1334 450 1350 560 1376 682|1400 500 1396 610 1394 708|1448 440 1460 540 1437 658|1476 500 1488 692|1512 560 1514 700 1509 818|1540 580 1557 774|1564 580 1580 748", 9)
-    + encre("1096 266 1034 318 992 410 988 510 1002 566|1072 360 1058 450 1068 556 1088 640|962 366 938 476 948 586 934 700|1192 232 1252 288 1318 352|1300 256 1352 350 1402 452|1372 290 1440 398 1470 480|1186 270 1142 310 1124 366|1012 340 980 440 976 540|1440 380 1500 480 1530 590", 7)
-    + encre("1130 290 1096 340 1084 400|1240 262 1290 330 1318 400|1410 350 1452 430|900 420 884 500 886 560|1024 420 1018 500 1030 560|1160 330 1150 390|1350 420 1376 500|1500 480 1540 600", 5, MECHE);
-  return manche + `<g class="corps">${cou}${encolure}${plastron}${loin}${epaule}${bretelle}${attaches}</g><g class="cheveux">${nuque}</g>` + visage + ombres + cernes + oeil + traits + cicatrice + contour + oreille + `<g class="cheveux devant">${coiffe}${volume}${brins}</g>`;
+/** Deux bords autour d'une ligne, selon une largeur qui varie de 0 à 1 le long du trait. */
+function ruban(ligne, largeur) {
+  const n = ligne.length, g = [], d = [];
+  for (let i = 0; i < n; i++) {
+    const a = ligne[Math.max(0, i - 1)], b = ligne[Math.min(n - 1, i + 1)], m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = largeur(i / (n - 1)) / 2;
+    g.push([ligne[i][0] - ((b[1] - a[1]) / m) * w, ligne[i][1] + ((b[0] - a[0]) / m) * w]);
+    d.push([ligne[i][0] + ((b[1] - a[1]) / m) * w, ligne[i][1] - ((b[0] - a[0]) / m) * w]);
+  }
+  return [g, d];
 }
-// ---------- Ia ----------
-function ia() {
-  const [h, sombre, clair] = HABIT.ia;
-  const derriere = aplat("2050 528 2118 532 2192 575 2252 650 2292 760 2314 900 2338 1050 2372 1190 2412 1300 2440 1420 2452 1600! 1960 1600! 1990 1262 1955 1180 1915 1040 1880 910 1868 760 1888 655 1930 590 1985 545", CHEVEUX) + aplat("1880 700 1900 690 1925 900 1975 1100 2005 1300 1990 1290 1955 1180 1915 1040 1880 910", "#d6d2da") + aplat("2190 700 2260 900 2300 1200 2320 1600! 2100 1600! 2150 1300 2170 1000", "#c9c4cf");
-  const cou = aplat("2006 1100 2002 1230 1985 1290 1950 1330 1985 1500 2045 1530 2120 1450 2240 1330 2330 1290 2235 1280 2212 1200 2204 1090 2100 1090", PEAU)
-    + aplat("2006 1130 2030 1160 2060 1168 2110 1160 2160 1136 2204 1090 2212 1190 2190 1180 2150 1200 2085 1255 2030 1310 1992 1310 2002 1230", OMBRE)
-    + encre("2166 1150 2150 1200 2128 1246 2112 1258", 5) + encre("2141 1334 2118 1360 2116 1378 2160 1370 2196 1340", 5) + encre("2008 1140 2004 1230 1988 1288", 5) + encre("2020 1180 2014 1240 2004 1290|2036 1186 2032 1250 2018 1300|2052 1190 2050 1244 2040 1290|2068 1188 2068 1236", 4.5);
-  const robe = aplat("1988 1284 1950 1326 1872 1352 1846 1420 1832 1600! 2470 1600! 2448 1420 2402 1346 2330 1290 2244 1288 2206 1330 2110 1446 2042 1508 2010 1444", h)
-    + aplat("1872 1352 1846 1420 1832 1600! 1880 1600! 1890 1470 1930 1380 1960 1326", sombre) + aplat("2330 1290 2402 1346 2448 1420 2470 1600! 2400 1600! 2392 1470 2350 1380 2290 1320", sombre)
-    + encre("1990 1282 1950 1326 1872 1354 1846 1420 1832 1600|2326 1288 2402 1346 2448 1420 2468 1600", 9) + encre("1944 1348 1916 1430 1908 1540 1912 1600|1966 1356 1950 1440 1960 1560 1980 1600|2030 1520 2020 1560 2026 1600|2090 1480 2110 1540 2108 1600|2150 1410 2190 1500 2200 1600|2380 1366 2356 1440 2340 1540", 7) + encre("1930 1360 1896 1450 1886 1560|2070 1510 2066 1560 2072 1600|2126 1444 2156 1530 2160 1600", 5, clair);
-  const manteau = encre("1892 1360 1870 1450 1872 1600|2330 1296 2384 1390 2410 1490 2414 1600", 13) + encre("1892 1360 1870 1450 1872 1600|2330 1296 2384 1390 2410 1490 2414 1600", 7, OR, 0.6, 0.6);
-  const col = [[13, ENCRE], [8, OR]].map(([l, c]) => trait(courbe(pts("1990 1286 2008 1440 2042 1508 2110 1446 2206 1330 2246 1290")), l, c)).join("") + trait(courbe(pts("2008 1300 2024 1420 2046 1474 2098 1424 2186 1322")), 2.6, "#b98f2e")
-    + [[1996, 1296], [2010, 1420], [2042, 1508], [2106, 1450], [2198, 1340]].map(([x, y], i) => rond(x, y, i === 2 ? 11 : 6, i === 2 ? h : OR, 3.5)).join("") + rond(1924, 1338, 14, OR, 4.5) + rond(1924, 1338, 5.5, h, 2.5);
+const brise = (p) => p.map(([x, y], i) => `${i ? "L" : "M"}${n1(x)} ${n1(y)}`).join("");
+const profil = (debut, plein, fin) => (t) => (t < plein ? debut + (1 - debut) * Math.sin((t / plein) * Math.PI / 2) : fin + (1 - fin) * Math.cos(((t - plein) / (1 - plein)) * Math.PI / 2));
+/** Un trait de plume. `debut`, `fin` : l'épaisseur qui reste aux bouts ; `plein` : là où il est le plus gras. */
+function plume(s, l, { debut = 0.1, plein = 0.5, fin = 0.05 } = {}) {
+  const f = profil(debut, plein, fin), [g, d] = ruban(lisser(pts(s)), (t) => l * f(t));
+  return brise(g) + brise(d.reverse()).replace("M", "L") + "z";
+}
+const encre = (liste, l, o = {}, c = ENCRE, plus = "") => `<path d="${liste.split("|").map((s) => plume(s, l, o)).join("")}" fill="${c}"${plus}/>`;
+const aplat = (s, c, plus = "") => `<path d="${s.split("|").map((x) => courbe(pts(x), true)).join("")}" fill="${c}"${plus}/>`;
+const op = (v) => ` opacity="${v}"`;
 
-  const visage = aplat("2236 700 2190 620 2050 590 1944 640 1914 760 1908 850 1918 930 1935 985 1957 1044 1979 1094 2006 1130 2032 1156 2056 1164 2096 1153 2140 1126 2181 1084 2214 1030 2234 960 2242 850", PEAU);
-  const ombres = aplat("1914 740 1960 660 2100 640 2200 700 2240 840 2236 960 2222 1040 2196 1094 2196 1000 2206 880 2180 790 2120 776 2060 800 2020 840 2006 800 1960 800 1930 812", OMBRE, ' opacity=".6"')
-    + aplat("2216 1030 2181 1084 2140 1126 2096 1153 2056 1164 2092 1136 2136 1098 2174 1046 2204 980", OMBRE, ' opacity=".85"') + aplat("1996 890 1986 930 1970 966 1980 988 1994 984 1992 950", OMBRE, ' opacity=".75"') + aplat("2012 1088 2036 1093 2056 1088 2036 1101", OMBRE, ' opacity=".9"');
-  const cernes = aplat("2050 910 2070 936 2106 950 2148 947 2180 924 2186 904 2160 922 2120 932 2078 926", CREUX, ' opacity=".6"') + aplat("1916 898 1928 920 1950 926 1974 915 1983 898 1960 910 1932 906", CREUX, ' opacity=".6"')
-    + encre("2060 926 2082 944 2112 950|2106 942 2136 951 2162 942|2146 940 2170 930 2184 912", 4.2) + encre("1920 906 1932 922 1950 927|1950 919 1966 920 1980 908", 3.6);
-  const oeil = `<g class="oeil">${aplat("2046 898 2070 874 2108 860 2148 866 2176 890 2166 911 2130 924 2084 921", "#fdfcfb")}${aplat("2054 890 2108 860 2150 866 2176 888 2146 880 2108 876", "#c9b6b4", ' opacity=".85"')}${aplat("2061 886 2070 873 2096 862 2124 862 2131 874 2132 896 2122 914 2098 923 2076 916 2063 902", "#ffffff")}
-    ${trait("M2065 876C2057 892 2062 912 2080 920C2098 927 2120 920 2129 903C2134 890 2132 874 2125 864", 5.5, "#5d6470")}${trait("M2076 874C2069 890 2074 906 2087 911C2101 916 2116 909 2121 896C2124 887 2123 878 2119 871", 3, "#c9d3dc")}${rond(2089, 891, 6, ENCRE)}
-    ${encre("2038 906 2066 874 2108 858 2150 864 2182 888 2208 876", 16, ENCRE, 0.2, 0.08)}${encre("2056 911 2090 926 2132 927 2172 909", 5)}${encre("2178 880 2206 864|2188 892 2214 888", 4.5, ENCRE, 0.6)}${encre("2058 862 2104 844 2154 850 2192 874", 4)}</g>
-    <g class="oeil">${aplat("1918 892 1926 874 1948 864 1970 872 1982 891 1968 905 1938 906", "#fdfcfb")}${aplat("1928 886 1932 873 1948 866 1962 870 1965 884 1960 900 1946 906 1933 900", "#ffffff")}
-    ${trait("M1931 874C1925 888 1929 902 1942 906C1956 908 1965 896 1965 882C1965 876 1963 871 1960 868", 5, "#5d6470")}${rond(1943, 887, 5, ENCRE)}
-    ${encre("1908 895 1923 873 1948 862 1973 871 1990 890", 12.5, ENCRE, 0.2, 0.2)}${encre("1922 903 1948 910 1976 901", 4.5)}${encre("1922 862 1948 850 1974 860", 3.4)}</g>`;
-  const traits = encre("2034 852 2062 828 2104 806 2154 799 2204 822", 11, "#4d4649", 0.55) + encre("1994 850 1964 830 1930 815 1904 816", 9, "#4d4649", 0.55)
-    + encre("1986 926 1976 944 1968 964", 4.5) + encre("1965 966 1972 986 1988 990|1986 984 1996 978 2006 986", 5.5)
-    + aplat("1995 1060 2012 1051 2026 1055 2044 1051 2080 1050 2058 1070 2036 1080 2014 1077", "#9c5764") + aplat("2014 1069 2036 1071 2054 1067 2036 1079 2018 1077", "#c08690") + encre("1992 1059 2014 1062 2038 1063 2062 1060 2086 1047", 5.5) + encre("2083 1041 2091 1048 2089 1057", 3.4) + encre("2018 1090 2036 1093 2052 1089", 3.6) + encre("2006 1010 2010 1026", 3);
-  const contour = encre("2234 960 2215 1030 2182 1085 2140 1127 2096 1154 2056 1165 2030 1156", 8.5) + encre("1908 850 1918 932 1935 985 1957 1044 1979 1094 2004 1130 2034 1160", 7.5);
+/**
+ * Une mèche : une ligne qui va de la racine à la pointe, large au milieu. Base claire, une ombre
+ * d'un seul côté, et un trait fin qui n'apparaît qu'en descendant : la racine se fond dans la masse.
+ */
+let bases = []; // les formes pleines d'une chevelure : on cerne leur ensemble d'un seul trait
+function meche(s, l, { ombre = 1, base = "url(#CHV)", ton = "#c9c2d2", trait = 3.6, plein = 0.42, debut = 0.45, encreDes = 0.12, fil = 0 } = {}) {
+  const ligne = lisser(pts(s), 9), f = profil(debut, plein, 0), [g, d] = ruban(ligne, (t) => l * f(t)), n = ligne.length;
+  const cote = ombre > 0 ? g : d, milieu = cote.map((p, i) => { const k = 0.42 + 0.3 * (i / n); return [p[0] + (ligne[i][0] - p[0]) * k * 1.3, p[1] + (ligne[i][1] - p[1]) * k * 1.3]; });
+  const plein2 = `${brise(g)}${brise([...d].reverse()).replace("M", "L")}z`;
+  bases.push(plein2);
+  let r = `<path d="${plein2}" fill="${base}"/>`;
+  if (ombre) r += `<path d="${brise(cote.slice(Math.floor(n * 0.2)))}${brise(milieu.slice(Math.floor(n * 0.2)).reverse()).replace("M", "L")}z" fill="${ton}" opacity=".75"/>`;
+  const bord = (b, e) => { const [x, y] = ruban(b.slice(Math.floor(n * encreDes)), (t) => e * profil(0, 0.6, 0.25)(t)); return brise(x) + brise(y.reverse()).replace("M", "L") + "z"; };
+  // Quelques cheveux dans la mèche, à peine plus foncés qu'elle.
+  for (let k = 0; k < fil; k++) { const v = (k ? 0.45 : -0.25) * ombre || 0.2, a = Math.floor(n * (0.12 + k * 0.08)), b = Math.floor(n * (0.7 - k * 0.12)), l2 = ligne.slice(a, b).map((p, i) => { const c = g[a + i]; return [p[0] + (c[0] - p[0]) * v, p[1] + (c[1] - p[1]) * v]; }), [x, y] = ruban(l2, (t) => 2.4 * Math.sin(t * Math.PI)); r += `<path d="${brise(x)}${brise(y.reverse()).replace("M", "L")}z" fill="#a59cb4"/>`; }
+  return r + `<path d="${bord(g, trait)}${bord(d, trait)}" fill="${ENCRE}"/>`;
+}
+/** Une chevelure : ce que dessine `f`, cerné d'un trait régulier par derrière. */
+function cernee(f, e = 7.5) { bases = []; const d = f(); return `<path d="${bases.join("")}" fill="${ENCRE}" stroke="${ENCRE}" stroke-width="${e}" stroke-linejoin="round"/>${d}`; }
+const masse = (s, c) => { bases.push(courbe(pts(s), true)); return aplat(s, c); };
+const meches = (liste, o = {}) => liste.map(([s, l, plus]) => meche(s, l, { ...o, ...plus })).join("");
 
-  // La raie au milieu, un long rideau du côté de l'épaule, des mèches fines sur le front, une tresse prise dedans.
-  const rideau = aplat("2050 528 2118 532 2192 575 2252 650 2292 760 2314 900 2338 1050 2356 1200 2352 1360 2330 1500 2312 1600! 2262 1600! 2280 1400 2268 1230 2250 1080 2236 960 2220 850 2196 760 2150 690 2080 640", CHEVEUX);
-  const coiffe = aplat("2060 526 1985 545 1930 590 1888 655 1868 760 1872 860 1882 930 1912 1040 1948 1170 1992 1270! 1962 1120 1934 1000 1912 920 1906 850 1900 800! 1912 730 1922 790! 1934 740 1956 838! 1962 740 1966 784! 1988 720 1996 830 2016 940! 2010 820 2018 730 2026 792! 2040 720 2050 836! 2068 720 2078 780! 2096 710 2126 826! 2124 720 2150 776! 2170 716 2206 800 2230 900! 2240 760 2200 640 2130 560", CHEVEUX);
-  const volume = aplat("1888 670 1906 680 1896 800 1910 930 1960 1110 1990 1266 1948 1170 1912 1040 1882 930 1868 780", "#dcd8e0") + aplat("2196 760 2220 850 2250 1080 2280 1400 2262 1600! 2292 1600! 2306 1400 2290 1200 2270 1000 2240 800", "#dcd8e0") + aplat("2150 600 2230 680 2270 800 2250 780 2200 690 2130 630", "#e6e3e8");
-  const brins = encre("2056 526 1985 545 1930 590 1888 655 1868 760 1874 880 1912 1040 1950 1175 1992 1272", 9) + encre("1990 543 2050 527 2100 529 2150 548", 8) + encre("2050 528 2118 532 2192 575 2252 650 2292 760 2314 900 2338 1050 2358 1200 2354 1360 2328 1520 2314 1600", 10) + encre("2370 1190 2412 1300 2440 1410", 7)
-    + encre("2190 700 2220 850 2236 960 2252 1080 2270 1230 2282 1400 2262 1600", 8)
-    + encre("2060 540 2000 560 1940 620 1908 720 1900 800|2050 550 1986 600 1940 700 1926 802|2060 560 2000 640 1960 740 1956 836|2064 570 2010 660 1996 780 2016 938|2072 590 2046 700 2050 834|2090 600 2106 700 2126 824|2112 590 2146 690 2150 774", 5.5)
-    + encre("2120 550 2200 640 2250 780 2276 940 2300 1120 2316 1300 2304 1500|2140 570 2220 680 2264 850 2290 1050 2310 1250|2130 600 2200 700 2238 860 2262 1040 2290 1220 2300 1400|1900 760 1896 900 1930 1040 1964 1170|2290 900 2322 1080 2338 1240 2330 1420", 6)
-    + encre("2170 570 2240 670 2280 800|1980 560 1930 640 1890 760|2320 1150 2330 1300 2316 1460|2256 1120 2284 1300 2288 1460", 4, MECHE);
-  const tresse = Array.from({ length: 34 }, (_, i) => { const t = i / 33, x = 2224 + 90 * Math.sin(t * 1.35), y = 748 + t * 640, k = (1 - t * 0.3) * (i % 2 ? -1 : 1); return `<path transform="translate(${n1(x)} ${n1(y)}) rotate(${n1(-10 + t * 8)}) scale(${n1(k * 10) / 10} ${n1(Math.abs(k) * 10) / 10})" d="M-15 -17C-2 -21 12 -10 9 6C7 16 -1 20 -7 17C-5 6 -15 -4 -15 -17z" fill="${CHEVEUX}" stroke="${ENCRE}" stroke-width="3.400" stroke-linejoin="round"/>`; }).join("") + `<g transform="translate(2312 1404)">${forme("M-12 -8H12L10 10H-10z", OR, 3.6)}${forme("M-8 11C-13 30 -9 50 0 64C9 50 13 30 8 11z", CHEVEUX, 3.6)}</g>`;
-  const chaine = (() => {
-    const l = [[1893, 668, 11, 17], [1908, 680, 10, 15], [2052, 664, 12, 14], [2084, 676, 13, 15], [2120, 692, 14, 16], [2156, 710, 14, 17], [2188, 734, 13, 16], [2214, 762, 12, 15], [2236, 794, 10, 13]];
-    return [[9, ENCRE], [4.5, OR]].map(([e, c]) => trait(courbe(pts("1886 662 1910 682 1950 662 2000 650 2050 662 2120 692 2188 734 2240 800")), e, c)).join("") + l.map(([x, y, a, b]) => rond(x, y, a, OR, 4.5, b) + rond(x, y, a * 0.42, ENCRE, 0, b * 0.42)).join("")
-      + rond(1986, 652, 37, OR, 6, 46) + rond(1986, 652, 27, "#9a6d1c", 3.5, 35) + rond(1986, 652, 21, h, 3, 28) + aplat("1974 634 1984 628 1992 636 1980 648", "#dfe9ff") + rond(1986, 716, 7, OR, 4, 9);
-  })();
-  return `<g class="cheveux">${derriere}</g><g class="corps">${cou}${robe}${manteau}${col}</g>` + visage + ombres + cernes + oeil + traits + contour + `<g class="cheveux devant">${rideau}${coiffe}${volume}${brins}${tresse}${chaine}</g>`;
+const DEGRADES = `<linearGradient id="CHV" x1="0" y1="0" x2="0" y2="1160" gradientUnits="userSpaceOnUse"><stop offset=".08" stop-color="#ffffff"/><stop offset=".45" stop-color="#f7f4f8"/><stop offset=".8" stop-color="#e4dfe9"/></linearGradient>
+<linearGradient id="PEAU" x1="380" y1="300" x2="760" y2="620" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#eecfc4"/><stop offset=".45" stop-color="#f8e4da"/><stop offset="1" stop-color="#fdf0e8"/></linearGradient>
+<radialGradient id="CERNE" cx=".5" cy=".12" r=".5"><stop offset="0" stop-color="#75365a" stop-opacity=".8"/><stop offset=".45" stop-color="#8f4c6c" stop-opacity=".42"/><stop offset=".8" stop-color="#a86a80" stop-opacity=".1"/><stop offset="1" stop-color="#b0748a" stop-opacity="0"/></radialGradient>
+<linearGradient id="IRIS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9b3c6"/><stop offset=".45" stop-color="#e3e9f1"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+<linearGradient id="BLANC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3b5c2"/><stop offset=".4" stop-color="#f3edf1"/><stop offset="1" stop-color="#fdfafa"/></linearGradient>
+<linearGradient id="OR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".45" stop-color="#e3b04a"/><stop offset="1" stop-color="#9a6420"/></linearGradient>
+<radialGradient id="SAPHIR" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#7fa2ef"/><stop offset=".5" stop-color="#2d4fa8"/><stop offset="1" stop-color="#14235a"/></radialGradient>
+<linearGradient id="LIN" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9cbb0"/><stop offset=".55" stop-color="#f3eadb"/><stop offset="1" stop-color="#fffaf0"/></linearGradient>
+<linearGradient id="ROUGE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c62a26"/><stop offset="1" stop-color="#8b1416"/></linearGradient>
+<linearGradient id="POURPRE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d1416"/><stop offset="1" stop-color="#4b090c"/></linearGradient>
+<linearGradient id="INDIGO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b5cb8"/><stop offset="1" stop-color="#1b2c6c"/></linearGradient>
+<radialGradient id="JOUE" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e79a92" stop-opacity=".34"/><stop offset="1" stop-color="#e79a92" stop-opacity="0"/></radialGradient>`;
+
+// Ce qui change d'un jumeau à l'autre : la mâchoire, les paupières, les sourcils, la bouche.
+const TRAITS = {
+  io: {
+    visage: "752 392 758 436 750 474 752 512 761 552 757 602 743 658 727 710 708 756 686 792 658 810 622 811 580 796 512 752 446 702 408 652 390 592 380 520 376 440 396 330 500 240 650 230 730 300",
+    contour: "749 470 752 512 761 552 757 602 743 658 727 710 708 756 686 792 658 811 622 812 580 797 512 753 446 703 408 654 394 610",
+    haut: "454 492 474 475 506 466 542 467 572 481 593 508", bas: "593 508 570 520 528 524 488 514 454 492", hautLoin: "672 508 682 483 704 471 728 475 748 491", basLoin: "748 491 734 513 706 522 684 518 672 508",
+    iris: [544, 490, 29, 33], irisLoin: [713, 490, 19, 32],
+    sourcils: ["604 455 566 441 514 431 466 433 432 446", "664 455 694 438 728 431 758 441"], epaisseur: 13,
+  },
+  ia: {
+    visage: "752 392 757 436 749 474 751 512 759 550 753 598 736 652 715 706 690 754 665 787 643 799 620 798 584 780 522 734 460 682 420 634 398 584 384 520 378 440 396 330 500 240 650 230 730 300",
+    contour: "748 470 751 512 759 550 753 598 736 652 715 706 690 754 665 787 643 800 620 799 584 781 522 735 460 683 422 636 404 600",
+    haut: "450 487 470 467 506 453 546 455 577 474 596 508", bas: "596 508 572 525 528 531 483 518 450 486", hautLoin: "670 508 680 476 705 459 731 466 751 487", basLoin: "751 486 737 517 706 529 683 522 670 508",
+    iris: [544, 486, 34, 40], irisLoin: [713, 485, 22, 39],
+    sourcils: ["602 440 566 420 516 406 468 408 434 426", "668 441 694 420 728 411 758 421"], epaisseur: 8,
+  },
+};
+
+function oeil(t, qui, loin) {
+  const haut = loin ? t.hautLoin : t.haut, bas = loin ? t.basLoin : t.bas, [x, y, a, b] = loin ? t.irisLoin : t.iris, id = `oe-${qui}-${loin ? "l" : "p"}`;
+  const forme = courbe(pts(haut)) + courbe(pts(bas)).replace(/^M[^C]+/, "") + "z", dec = pts(haut).map(([u, v]) => [u, v]);
+  const ombreCil = brise(lisser(dec)) + brise(lisser(dec).map(([u, v], i, l) => [u, v + 15 * Math.sin((i / (l.length - 1)) * Math.PI)]).reverse()).replace("M", "L") + "z";
+  return `<clipPath id="${id}"><path d="${forme}"/></clipPath><path d="${forme}" fill="url(#BLANC)"/>
+  <g clip-path="url(#${id})"><ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="url(#IRIS)" stroke="#666b84" stroke-width="${loin ? 2.8 : 3.3}"/><ellipse cx="${x + 2}" cy="${y}" rx="${loin ? 4 : 5.4}" ry="${loin ? 5.4 : 6}" fill="${ENCRE}"/><path d="${ombreCil}" fill="#5a4358" opacity=".42"/></g>`;
 }
 
-/** Le dessin seul, dans le repère de la photo. */
-export const VISAGES = { io: io(), ia: ia() };
-// Ia est dessinée plus petite au tableau : chaque cadre ramène les deux têtes à la même taille.
-const CADRES = { io: [300, 165, 1400, 1625], ia: [1655, 470, 960, 1114] }, TONDO = { io: [1218, 690, 640], ia: [2098, 905, 455] };
+/** Raccourcit le bas du visage, sous les yeux : c'est là que se lit l'âge. */
+const rajeunir = (s, k) => s.replace(/(-?[\d.]+) (-?[\d.]+)(!?)/g, (_, x, y, a) => `${x} ${n1(y > 505 ? 505 + (y - 505) * k : +y)}${a}`);
+function visage(qui) {
+  const ia = qui === "ia", k = ia ? 0.915 : 0.955, brut = TRAITS[qui], t = { ...brut, visage: rajeunir(brut.visage, k), contour: rajeunir(brut.contour, k) };
+  const aplatV = (s, c, plus) => aplat(rajeunir(s, k), c, plus), encreV = (s, l, o, c, plus) => encre(rajeunir(s, k), l, o, c, plus);
+  const cou = ia
+    ? aplatV("440 640 446 730 440 800 418 862 372 905 300 935 420 1010 640 1010 760 950 700 925 640 905 622 868 618 790 560 740", "url(#PEAU)") + aplatV("440 640 446 730 443 790 470 822 520 846 566 850 604 832 620 812 618 790 560 740", "#cf9d98", op(0.62))
+    : aplatV("404 640 408 730 402 810 384 868 340 905 280 930 420 1010 660 1010 760 950 690 925 650 900 636 860 634 795 560 740", "url(#PEAU)") + aplatV("404 640 408 730 404 800 440 838 500 862 566 864 616 842 636 815 634 790 560 740", "#c99a93", op(0.66));
+  const ombres = // la lumière vient de l'autre jumeau : la joue proche est dans l'ombre
+    aplatV("376 440 380 520 392 592 412 648 452 694 516 742 578 786 590 790 530 744 470 690 430 626 416 560 420 500 420 440 400 380", "#d9a69e", op(0.42))
+    + aplatV("602 462 620 470 636 500 650 552 660 598 652 608 640 580 626 540 612 508 604 490", "#dfb0a6", op(0.42))
+    + aplatV("666 636 690 632 700 622 706 634 696 648 680 652", "#d29b93", op(0.55))
+    + aplatV("640 736 668 742 694 736 684 746 664 750 650 746", "#d29b93", op(0.6))
+    + aplatV("380 440 400 330 500 240 650 230 730 300 752 392 744 440 700 408 640 430 600 400 540 420 480 396 430 430", "#dcaea8", op(0.55));
+  const joue = `<g opacity="${ia ? 0.8 : 0.45}"><ellipse cx="520" cy="600" rx="86" ry="46" fill="url(#JOUE)"/><ellipse cx="726" cy="590" rx="36" ry="40" fill="url(#JOUE)"/><ellipse cx="700" cy="608" rx="20" ry="16" fill="url(#JOUE)"/></g>`;
+  const cernes = `<g opacity="${ia ? 0.82 : 1}"><path d="${courbe(pts(ia ? "440 496 484 517 528 530 572 524 606 508! 640 600 520 660 410 600!" : "444 500 488 514 528 523 570 519 604 508! 640 600 520 655 410 600!"), true)}" fill="url(#CERNE)"/><path d="${courbe(pts(ia ? "662 508 684 522 706 528 737 516 760 494! 780 590 710 630 650 590!" : "662 508 684 518 706 522 734 513 760 494! 780 590 710 625 650 590!"), true)}" fill="url(#CERNE)"/></g>`;
+  const paupiere = aplat("470 470 506 446 546 446 580 466 596 500 574 476 542 460 506 460 474 472", "#a8687c", op(ia ? 0.6 : 0.4)) + aplat("676 486 684 462 706 446 732 454 748 480 730 470 704 464 682 480", "#a8687c", op(ia ? 0.6 : 0.4));
+  const cils = encre(t.haut.replace(/^\S+ \S+/, ia ? "440 482" : "446 490"), ia ? 15 : 14, { debut: 0.1, plein: 0.42, fin: 0.3 }) + encre(t.hautLoin.replace(/\S+ \S+$/, ia ? "757 482" : "752 494"), ia ? 12 : 11, { debut: 0.3, plein: 0.6, fin: 0.1 })
+    + (ia ? encre("470 468 452 462 434 464|482 458 466 446 446 442|500 450 488 436 472 428", 5.5, { debut: 0.9, plein: 0.1 }) + encre("744 476 758 464 768 462|734 464 746 450 758 446", 4.6, { debut: 0.9, plein: 0.1 }) : encre("466 482 452 478 440 480", 5, { debut: 0.9, plein: 0.1 }))
+    + encre(ia ? "474 455 506 438 547 439 580 456" : "474 460 506 445 544 445 578 460", 3.4) + encre(ia ? "682 456 706 440 734 446" : "682 464 706 451 732 457", 3)
+    + encre("478 516 500 524 530 529 566 524", 3.6, {}, "#5d3a48") + encre("690 523 710 526 734 517", 3.2, {}, "#5d3a48");
+  const sourcils = encre(t.sourcils[0], t.epaisseur, { debut: 0.55, plein: 0.35, fin: 0.05 }, "#6f6474") + encre(t.sourcils[1], t.epaisseur * 0.85, { debut: 0.5, plein: 0.45, fin: 0.05 }, "#6f6474");
+  const nez = encreV("690 584 700 604 705 617 698 630 684 637", 4.4, { debut: 0, plein: 0.6, fin: 0.3 }) + encreV("667 520 672 546 682 572", 2, { debut: 0, fin: 0 }, "#a87a78") + encreV("646 628 656 634 668 632", 4.6, { debut: 0.3 }) + encreV("633 612 628 622 635 631", 2.2, {}, "#8d5a58");
+  const bouche = ia
+    ? aplatV("620 698 648 688 668 682 677 686 686 682 710 696 690 699 672 698 644 700", "#c4717a") + aplatV("620 698 644 700 672 698 690 699 710 696 698 712 676 719 650 714", "#e09a9c") + aplatV("656 708 676 706 692 707 678 713", "#fbd3cf", op(0.85)) + encreV("610 690 622 698 646 701 672 698 690 699 712 693", 4, { debut: 0.4, fin: 0.3 })
+    : aplatV("608 704 646 694 668 690 677 693 687 690 720 701 692 703 672 702 644 705", "#c28d88") + aplatV("608 704 644 705 672 702 692 703 720 701 702 713 676 718 646 715", "#e0afa6") + encreV("600 703 644 705 672 702 692 703 724 702", 4.6, { debut: 0.4, fin: 0.3 }) + encreV("654 730 676 733 698 729", 2.4);
+  // La cicatrice : elle coupe la lèvre et descend jusqu'au menton.
+  const cicatrice = ia ? "" : encreV("712 672 704 700 700 730 688 768 676 796", 5.5, { debut: 0, plein: 0.4, fin: 0 }, "#c07a74") + encreV("714 678 707 702 703 730 692 764", 2.2, { debut: 0, plein: 0.4, fin: 0 }, "#ffece4");
+  const gorge = ia ? encreV("627 806 624 842 632 872 660 898", 4.6, { debut: 0.1, fin: 0.2 }) : encreV("642 806 641 846 650 884 674 912", 5, { debut: 0.1, fin: 0.2 }) + encreV("409 700 408 780 393 850", 4, { debut: 0, fin: 0.1 }) + encreV("560 876 566 900 580 912", 3, { debut: 0, fin: 0 }, "#a86f6c");
+  return cou + gorge + aplat(t.visage, "url(#PEAU)") + ombres + joue + cernes + paupiere + `<g class="oeil">${oeil(t, qui, false)}${oeil(t, qui, true)}${cils}</g>` + sourcils + nez + bouche + cicatrice + encre(t.contour, 6, { debut: 0.3, plein: 0.55, fin: 0.1 });
+}
+function oreille() {
+  return aplat("384 500 372 472 346 458 318 470 306 508 314 556 332 602 352 632 374 630 390 596", "url(#PEAU)") + aplat("372 492 346 474 326 486 320 516 330 566 350 606 368 606 352 566 344 520 356 500", "#d29b93", op(0.7))
+    + encre("382 494 370 470 346 457 318 469 305 508 313 556 331 603 352 633 376 630", 5, { debut: 0.2, plein: 0.5, fin: 0.1 }) + encre("370 494 348 476 328 488 322 520 332 568 348 602", 3.2) + encre("378 540 362 530 350 542 356 566 350 584", 3);
+}
+
+
+const nuqueIo = () => cernee(() => masse("270 300 420 300 440 640 414 730 380 790 352 740 336 780 318 716 296 720 290 650 270 660 272 590 250 590 252 500", "#b1a9be")
+  + meches([["330 420 330 560 336 650 318 752", 66], ["372 440 372 580 380 690 366 800", 74], ["414 470 414 600 420 690 414 772", 56]], { ton: "#8f86a0", base: "#cbc4d4" }), 9);
+function cheveuxIo() {
+  const calotte = masse("764 440 786 350 772 246 716 160 622 108 504 92 388 104 292 152 232 238 212 350 222 440 262 500 330 470 400 470 430 380 520 330 640 330 730 370", "url(#CHV)");
+  const arriere = meches([["392 146 306 196 246 300 230 400 212 492", 78], ["400 160 312 236 262 356 250 470 218 582", 86], ["410 180 338 270 296 400 290 520 262 648", 90], ["424 200 366 300 332 420 328 530 306 632", 84]], { ombre: -1, fil: 1 });
+  const dessus = meches([["440 186 398 300 366 400 342 480 306 536", 78, { ombre: -1 }], ["456 192 424 300 402 410 388 500 356 572", 74, { ombre: -1 }]], { fil: 1 });
+  const loin = meches([["640 142 728 208 776 320 784 430 802 520", 60], ["622 142 712 212 754 330 768 460 756 592", 68]], { fil: 1 });
+  const frange = meches([
+    ["470 186 432 300 418 420 420 540 436 652", 62, { ombre: -1 }], ["600 146 700 220 736 310 744 400 730 470", 76], ["490 172 454 280 446 390 456 508", 78, { ombre: -1 }],
+    ["586 146 660 220 700 310 706 428", 82], ["512 164 488 262 484 372 500 462", 74, { ombre: -1 }], ["566 146 620 230 652 330 658 512", 80], ["526 154 520 250 530 344 562 470", 80, { ombre: -1 }], ["546 148 566 230 590 330 604 432", 70],
+    ["508 170 476 250 462 330 470 428", 24, { ombre: 0 }], ["580 150 640 240 676 330 680 462", 22, { ombre: 0 }], ["536 152 542 250 552 340 540 430", 20, { ombre: 0 }],
+  ], { fil: 1 });
+  const volume = aplat("236 240 292 156 388 108 440 104 370 150 310 226 280 330 262 440 226 440 214 350", "#d9d3e0", op(0.75));
+  const epi = encre("436 128 380 134 322 172 284 222|444 134 404 160 366 210 344 262|470 126 540 122 610 142 664 184|466 134 520 140 574 166 610 206|456 138 456 170 442 210|452 124 420 112 380 116|480 118 560 108 630 124", 3, { debut: 0, plein: 0.35, fin: 0 }, "#a59cb4");
+  return calotte + volume + arriere + loin + dessus + frange + epi;
+}
+
+const fondIa = () => cernee(() => masse("250 300 690 200 780 400 800 700 850 1000 880 1260 120 1260 180 900 220 600", "#aaa1b8")
+  + meches([["680 170 744 216 784 320 796 470 792 640 820 830 850 1010 860 1420", 104], ["660 160 730 240 762 360 772 500 768 640 784 820 806 1010 800 1420", 92]], { ton: "#8f86a0", base: "#d4cddb", fil: 1, plein: 0.6 }));
+function cheveuxIa() {
+  const calotte = masse("784 430 806 330 782 226 718 142 626 98 500 92 388 116 300 178 240 280 224 400 236 520 300 560 388 560 402 440 470 330 560 250 640 215 710 280 752 370", "url(#CHV)");
+  const pan = meches([
+    ["520 170 390 190 290 300 254 480 240 700 206 900 172 1060 190 1420", 128, { ombre: -1 }], ["570 170 430 210 338 330 312 500 304 720 288 900 250 1060 262 1420", 126, { ombre: -1 }],
+    ["600 170 474 226 390 340 366 500 362 720 366 900 334 1060 330 1420", 108, { ombre: -1 }], ["630 170 530 228 428 330 388 456 374 640 392 820 406 980 384 1100 392 1400", 80, { ombre: -1 }],
+    ["626 160 516 232 420 350 392 500 384 640 374 760", 20, { ombre: 0 }],
+  ], { fil: 2, plein: 0.6 });
+  const loin = meches([["656 166 720 226 756 324 770 440 764 560 780 690 772 780", 46]], { fil: 1 });
+  const frange = meches([["634 176 640 250 634 320 642 392", 11, { ombre: 0 }], ["642 172 664 236 682 300 688 372", 22], ["632 172 606 236 580 306 540 400", 24, { ombre: -1 }], ["646 170 692 222 728 296 744 424", 30], ["628 170 586 224 544 296 500 382", 34, { ombre: -1 }], ["650 170 712 214 750 290 762 380 764 470", 34], ["624 168 566 212 508 290 470 380 424 478", 44, { ombre: -1 }]], { fil: 1, trait: 2.8 });
+  const raie = encre("604 100 626 130 640 170", 4, { debut: 0.1, plein: 0.6 }, "#8f86a0") + encre("570 104 500 118 420 158 350 214|590 108 530 134 470 180|640 116 700 150 744 210", 3, { debut: 0, fin: 0 }, "#a59cb4");
+  return calotte + pan + loin + frange + raie + `<clipPath id="TETE"><path d="${courbe(pts("784 430 806 330 782 226 718 142 626 98 500 92 388 116 300 178 240 280 224 400 230 560 700 560"), true)}"/></clipPath><g clip-path="url(#TETE)">${tresse()}</g>` + bijou();
+}
+/** La tresse en couronne des statues grecques. */
+function tresse() {
+  const arc = lisser(pts("240 300 268 244 330 196 420 164 520 148 626 146 712 176 768 232 792 290"), 3), r = [];
+  let reste = 0, n = 0;
+  for (let i = 1; i < arc.length; i++) { reste += Math.hypot(arc[i][0] - arc[i - 1][0], arc[i][1] - arc[i - 1][1]); if (reste >= 10.5) { reste = 0; r.push([...arc[i], Math.atan2(arc[i][1] - arc[i - 1][1], arc[i][0] - arc[i - 1][0]) * 57.3, n++]); } }
+  const grain = (c) => `<path d="M-19 0C-15 -11 4 -12 19 1C8 9 -13 11 -19 0z" fill="${c}" stroke="${ENCRE}" stroke-width="2.5" stroke-linejoin="round"/><path d="M-12 -1C-5 -6 5 -5 12 0" fill="none" stroke="#b9b0c6" stroke-width="2" stroke-linecap="round"/>`;
+  return `<path d="${brise(arc.map(([x, y]) => [x + 2, y + 9]))}" fill="none" stroke="#8f86a0" stroke-opacity=".45" stroke-width="34" stroke-linecap="round"/>`
+    + r.map(([x, y, a, k]) => `<g transform="translate(${n1(x)} ${n1(y)}) rotate(${n1(a)}) translate(0 ${k % 2 ? 8 : -8}) rotate(${k % 2 ? -38 : 38})">${grain(k % 2 ? "#ece7f0" : "#ffffff")}</g>`).join("");
+}
+const OR = "url(#OR)", ORC = "#6b4310";
+function bijou() {
+  const arc = lisser(pts("236 338 330 300 430 270 540 246 650 232 726 250 790 296"), 5), pas = 21, r = [];
+  let reste = 0;
+  for (let i = 1; i < arc.length; i++) { reste += Math.hypot(arc[i][0] - arc[i - 1][0], arc[i][1] - arc[i - 1][1]); if (reste >= pas) { reste = 0; r.push([...arc[i], Math.atan2(arc[i][1] - arc[i - 1][1], arc[i][0] - arc[i - 1][0]) * 57.3]); } }
+  const chaine = r.map(([x, y, a], i) => `<ellipse cx="${n1(x)}" cy="${n1(y)}" rx="${i % 2 ? 8.5 : 12}" ry="${i % 2 ? 5 : 8.5}" transform="rotate(${n1(a)} ${n1(x)} ${n1(y)})" fill="${OR}" stroke="${ORC}" stroke-width="2.6"/>${i % 2 ? "" : `<circle cx="${n1(x)}" cy="${n1(y)}" r="3.4" fill="#2d4fa8"/>`}`).join("");
+  return `<path d="${brise(arc.map(([x, y]) => [x, y + 7]))}" fill="none" stroke="#5a4a70" stroke-opacity=".3" stroke-width="9"/>` + chaine
+    + `<g transform="translate(652 236)"><ellipse cy="6" rx="38" ry="44" fill="#5a4a70" opacity=".35"/><ellipse rx="36" ry="42" fill="${OR}" stroke="${ORC}" stroke-width="4"/><ellipse rx="27" ry="32" fill="#a8701f" stroke="${ORC}" stroke-width="2"/><ellipse rx="23" ry="28" fill="url(#SAPHIR)" stroke="${ORC}" stroke-width="2"/><path d="M-13 -9C-10 -18 -2 -22 6 -20C0 -15 -6 -9 -8 -2C-11 -3 -13 -6 -13 -9z" fill="#e8f0ff" opacity=".85"/><path d="M0 42L8 60L0 82L-8 60z" fill="url(#SAPHIR)" stroke="${ORC}" stroke-width="2.6"/></g>`;
+}
+const piece = (s, c, e = 5, plus = "") => `<path d="${courbe(pts(s), true)}" fill="${c}" stroke="${ENCRE}" stroke-width="${e}" stroke-linejoin="round"${plus}/>`;
+const fil = (s, e, c) => `<path d="${courbe(pts(s))}" fill="none" stroke="${c}" stroke-width="${e}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const galon = (s, e = 11) => fil(s, e + 6, ENCRE) + fil(s, e, OR) + fil(s, 1.8, "#7d4f16");
+const disque = (x, y, r) => `<g transform="translate(${x} ${y})"><ellipse cx="3" cy="6" rx="${r}" ry="${r}" fill="${ENCRE}" opacity=".35"/><circle r="${r}" fill="${OR}" stroke="${ENCRE}" stroke-width="4.5"/><circle r="${r * 0.74}" fill="#a8701f" stroke="${ORC}" stroke-width="2"/>${Array.from({ length: 10 }, (_, i) => `<path transform="rotate(${i * 36})" d="M0 ${n1(-r * 0.16)}C${n1(r * 0.17)} ${n1(-r * 0.34)} ${n1(r * 0.13)} ${n1(-r * 0.6)} 0 ${n1(-r * 0.68)}C${n1(-r * 0.13)} ${n1(-r * 0.6)} ${n1(-r * 0.17)} ${n1(-r * 0.34)} 0 ${n1(-r * 0.16)}z" fill="${OR}" stroke="${ORC}" stroke-width="1.6"/>`).join("")}<circle r="${n1(r * 0.17)}" fill="${OR}" stroke="${ORC}" stroke-width="2"/></g>`;
+
+function tenueIo() {
+  const cape = piece("300 850 190 890 80 980 -10 1110 -48 1290! 1042 1290! 1010 1100 930 975 800 896 690 866", "url(#POURPRE)") + encre("150 930 90 1020 60 1160|900 950 960 1050 985 1180|850 930 900 1020 920 1160", 7, {}, "#4e0a0c");
+  const tunique = piece("352 850 400 900 470 934 540 940 610 922 662 866 726 930 750 1080 420 1100 320 960", "url(#ROUGE)") + encre("470 960 500 1010 510 1060|560 962 566 1010 560 1050|640 940 660 990 664 1040", 6, {}, "#7a1012") + galon("350 848 398 899 468 933 540 940 612 921 664 864", 12);
+  const plastron = piece("280 1052 470 1058 610 1050 780 1024 880 1010 900 1290! 240 1290!", "url(#LIN)") + galon("440 1066 600 1060 720 1046", 9) + encre("540 1074 548 1160 544 1200", 4, {}, "#a8977c")
+    + `<g transform="translate(606 1188)">${Array.from({ length: 16 }, (_, i) => `<path transform="rotate(${i * 22.5})" d="M-9 -44L0 -${i % 2 ? 72 : 90}L9 -44z" fill="${OR}" stroke="${ORC}" stroke-width="2.6" stroke-linejoin="round"/>`).join("")}</g>` + disque(606, 1188, 48);
+  const lame = (x0, y0, x1, y1, x2, y2, x3, y3) => `<path d="M${x0} ${y0}L${x1} ${y1}L${x2} ${y2}L${x3} ${y3}z" fill="url(#ROUGE)" stroke="${ENCRE}" stroke-width="5" stroke-linejoin="round"/>` + fil(`${x0 + (x1 - x0) * 0.24} ${y0 + (y1 - y0) * 0.24} ${x3 + (x2 - x3) * 0.24} ${y3 + (y2 - y3) * 0.24}`, 2.6, "#e4685a") + fil(`${x0 + (x1 - x0) * 0.8} ${y0 + (y1 - y0) * 0.8} ${x3 + (x2 - x3) * 0.8} ${y3 + (y2 - y3) * 0.8}`, 3, "#6b0d10");
+  const bras = piece("180 950 104 1000 50 1090 16 1290! 350 1290! 330 1180 280 1080", "#6b0d10") + lame(290, 1100, 336, 1176, 350, 1290, 276, 1290) + lame(236, 1052, 296, 1112, 282, 1290, 200, 1290) + lame(180, 1010, 244, 1064, 208, 1290, 122, 1290) + lame(120, 1008, 190, 1020, 132, 1290, 40, 1290) + lame(120, 1004, 134, 1012, 52, 1290, -30, 1290);
+  const coiffeEpaule = piece("186 946 118 984 84 1040! 150 1052 226 1100 292 1170 322 1190! 300 1080 240 1000", "url(#LIN)") + fil("100 1034 160 1040 236 1088 300 1152", 7, "#b3201f");
+  const epomide = (d, cx, cy, e) => piece(d, "url(#LIN)", 6) + `<g transform="translate(${cx} ${cy}) scale(${e}) translate(${-cx} ${-cy})"><path d="${courbe(pts(d), true)}" fill="none" stroke="#b3201f" stroke-width="10" stroke-linejoin="round"/></g>`;
+  const proche = epomide("344 846 392 920 440 1004 476 1090 500 1186! 326 1206! 288 1112 238 1026 176 954! 230 896 296 858", 336, 1022, 0.83);
+  const loin = piece("810 916 884 962 934 1046 956 1160 962 1290! 850 1290! 850 1060", "url(#ROUGE)") + epomide("664 862 692 930 706 1006 708 1090 700 1178! 846 1150! 854 1056 844 976 808 914! 742 872", 772, 1022, 0.8);
+  const etoile = `<path transform="translate(306 986) rotate(-14) scale(.94)" d="${Array.from({ length: 16 }, (_, i) => { const a = (i * Math.PI) / 8, q = i % 2 ? 11 : 34; return `${i ? "L" : "M"}${n1(Math.cos(a) * q)} ${n1(Math.sin(a) * q)}`; }).join("")}z" fill="${OR}" stroke="${ORC}" stroke-width="3" stroke-linejoin="round"/>`;
+  return { cape, devant: tunique + plastron + loin + bras + coiffeEpaule + proche + etoile + disque(412, 1122, 42) + disque(776, 1086, 33) };
+}
+function tenueIa() {
+  const peau = aplat("400 846 360 876 300 896 300 960 560 1160 770 930 706 890 660 874 634 856 560 866 480 862", "url(#PEAU)") + aplat("300 896 360 876 404 846 426 852 410 900 372 940 340 990 300 960", "#d9a69e", op(0.45))
+    + encre("446 912 500 922 556 946|692 888 650 902 612 934", 4.4, { debut: 0, fin: 0.1 }, "#a86f6c") + encre("566 930 574 946 590 942", 3.4, {}, "#a86f6c") + encre("584 818 582 870 572 916", 3.4, { debut: 0, fin: 0 }, "#b98380");
+  const collier = fil("424 836 452 906 512 966 578 986 632 940 656 868", 6.5, ORC) + fil("424 836 452 906 512 966 578 986 632 940 656 868", 3.4, "#f3cf72") + `<path d="M572 984L586 1010L574 1040L561 1010z" fill="url(#SAPHIR)" stroke="${ORC}" stroke-width="3.4" stroke-linejoin="round"/>`;
+  const robe = piece("330 876 236 914 160 976 110 1080 84 1290! 930 1290! 902 1080 852 966 782 912 716 884 690 960 634 1056 566 1130 500 1090 410 1006 350 940", "url(#INDIGO)")
+    + encre("300 940 350 1040 440 1130 540 1190|262 960 300 1070 390 1180 470 1240|220 990 240 1100 290 1220|748 950 710 1050 640 1140 590 1190|792 970 770 1080 700 1190 640 1240|836 1000 834 1110 800 1230", 6.5, {}, "#111d4c") + encre("322 938 380 1038 470 1120|284 960 330 1080 420 1180|726 962 684 1056 620 1130|770 970 742 1080 670 1180", 3.6, {}, "#7e98de")
+    + galon("332 878 350 940 410 1006 500 1090 566 1130 634 1056 690 960 716 886", 12) + disque(330, 890, 26) + disque(724, 898, 23);
+  return peau + collier + robe;
+}
+const io = () => { const t = tenueIo(); return t.cape + nuqueIo() + visage("io") + `<g class="corps">${t.devant}</g>` + oreille() + `<g class="cheveux devant">${cernee(cheveuxIo)}</g>`; };
+const ia = () => fondIa() + visage("ia") + `<g class="corps">${tenueIa()}</g><g class="cheveux devant">${cernee(cheveuxIa)}</g>`;
+/** Le dessin seul, dans son repère. */
+export const VISAGES = { io: io(), ia: `<g transform="matrix(-1 0 0 1 1000 0)">${ia()}</g>` };
+const CADRES = { io: "-60 -8 1110 1288", ia: "-50 -8 1110 1288" }, TONDO = { io: [520, 486, 432], ia: [480, 486, 432] }, ARGILE = "#e07f45";
 // Une frise de grecques en rond, comme au fond d'une coupe.
 const FRISE = Array.from({ length: 36 }, (_, i) => `<path d="M-13 -196H13V-212H-7V-203H5" transform="translate(200 235) rotate(${i * 10})" fill="none" stroke="${ARGILE}" stroke-width="3.200"/>`).join("");
 
 let numero = 0;
 /**
  * Le portrait. `rond` : en médaillon, au fond d'une coupe. Io regarde à droite, Ia à gauche.
- * Chaque découpe a son numéro : deux du même nom, dont une dans un menu caché, et le visage disparaît.
+ * Chaque découpe et chaque dégradé a son numéro : deux du même nom, dont un dans un menu caché, et le visage disparaît.
  */
 export function svgPortrait(qui, { rond: enRond = true } = {}) {
-  if (!enRond) return `<svg class="portrait ${qui}" viewBox="${CADRES[qui].join(" ")}" aria-hidden="true">${VISAGES[qui]}</svg>`;
-  const id = `medaillon-${++numero}`, [x, y, r] = TONDO[qui], k = n1((188 / r) * 1000) / 1000;
-  return `<svg class="portrait ${qui}" viewBox="-20 15 440 440" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="200" cy="235" r="188"/></clipPath></defs><circle cx="200" cy="235" r="219" fill="${ENCRE}"/>${FRISE}<circle cx="200" cy="235" r="189" fill="#3a211a" stroke="${ARGILE}" stroke-width="4"/><g clip-path="url(#${id})"><g transform="translate(200 235) scale(${k}) translate(${-x} ${-y})">${VISAGES[qui]}</g></g></svg>`;
+  const n = ++numero, propre = (s) => s.replace(/(id="|url\(#)([A-Za-z][\w-]*)/g, `$1$2-${n}`), dessin = `<defs>${DEGRADES}</defs>${VISAGES[qui]}`;
+  if (!enRond) return propre(`<svg class="portrait ${qui}" viewBox="${CADRES[qui]}" aria-hidden="true">${dessin}</svg>`);
+  const [x, y, r] = TONDO[qui], k = n1((188 / r) * 1000) / 1000;
+  return propre(`<svg class="portrait ${qui}" viewBox="-20 15 440 440" aria-hidden="true"><defs><clipPath id="medaillon"><circle cx="200" cy="235" r="188"/></clipPath></defs><circle cx="200" cy="235" r="219" fill="${ENCRE}"/>${FRISE}<circle cx="200" cy="235" r="189" fill="#3a211a" stroke="${ARGILE}" stroke-width="4"/><g clip-path="url(#medaillon)"><g transform="translate(200 235) scale(${k}) translate(${-x} ${-y})">${dessin}</g></g></svg>`);
 }

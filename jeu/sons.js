@@ -1,7 +1,7 @@
 // Le son de la bataille : de vrais enregistrements (voir sons/LICENCE.md), placés dans
 // l'espace. On entend ce qui est près du regard ; de loin, une rumeur sourde.
 
-const BOUCLES = { melee: 22, rumeur: 18, massacre: 16, galop: 12, marche: 14, course: 10, plaine: 60, vent: 45 };
+const BOUCLES = { melee: 22, rumeur: 18, massacre: 16, galop: 12, marche: 14, course: 10, vent: 45 };
 const MARGE = 0.5; // les boucles ont une marge de chaque côté, voir outils/fabriquer-sons.py
 const MOMENTS = {
   "cri-grec": 1, "cri-rome": 1, "cri-perse": 1, "cri-carthage": 1, pierres: 2, victoire: 2, choc: 3, "choc-cavalerie": 2, javelots: 3, fleches: 3,
@@ -62,8 +62,15 @@ export class Sons {
     s.buffer = tampon; s.loop = true;
     s.loopStart = MARGE; s.loopEnd = Math.min(tampon.duration, MARGE + BOUCLES[nom]);
     g.gain.value = 0;
-    const fond = nom === "plaine" || nom === "vent";
-    s.connect(g).connect(p).connect(fond ? this.maitre : this.air);
+    const fond = nom === "vent";
+    s.connect(g).connect(p);
+    if (fond) {
+      // Le vent se lève et retombe, sans revenir au même rythme. Pas d'oiseaux : à la longue, on n'entend qu'eux.
+      const souffle = c.createGain();
+      souffle.gain.value = 0.62;
+      for (const [vitesse, ampleur] of [[0.041, 0.24], [0.107, 0.12]]) { const o = c.createOscillator(), k = c.createGain(); o.frequency.value = vitesse; k.gain.value = ampleur; o.connect(k).connect(souffle.gain); o.start(); }
+      p.connect(souffle).connect(this.maitre);
+    } else p.connect(this.air);
     s.start(0, MARGE + Math.random() * BOUCLES[nom] * 0.9);
     if (fond) g.gain.setTargetAtTime(0.7, c.currentTime, 1.5);
     this.boucles.set(nom, { gain: g.gain, pan: p.pan });
@@ -96,8 +103,7 @@ export class Sons {
     viser("marche", Math.sqrt(marche) * recul * 0.8, 0.5);
     viser("course", Math.sqrt(course) * recul * 0.9, 0.3);
     const bruit = Math.min(1, melee + massacre + galop + course * 0.6 + rumeur * 0.4);
-    viser("plaine", 0.75 * (1 - 0.85 * bruit), 1.2);
-    viser("vent", 0.6 * (1 - 0.4 * bruit), 1.2);
+    viser("vent", 0.75 * (1 - 0.4 * bruit), 1.2);
     this.air.frequency.setTargetAtTime(2600 + 13000 * pres * pres, t, 0.2);
   }
 

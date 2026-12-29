@@ -197,7 +197,7 @@ boucle("massacre", 16, massacre, -18)
 boucle("galop", 12, galop, -17)
 boucle("marche", 14, pas(marche, 12), -23)
 boucle("course", 10, pas(course, 16), -20)
-for nom, fichier, t0, duree, niveau in [("plaine", "ambient/dayscape/day_temperate_gen_01.ogg", 5, 60, -30), ("vent", "ambient/weather/wind_11.ogg", 10, 45, -30)]:
+for nom, fichier, t0, duree, niveau in [("vent", "ambient/weather/wind_11.ogg", 10, 45, -30)]:
     brut = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(t0), "-t", str(duree + 3), "-i", str(SRC / fichier), "-ac", "2", "-ar", str(HZ), "-f", "f32le", "-"], capture_output=True, check=True).stdout
     xy = np.frombuffer(brut, np.float32).reshape(-1, 2).T.astype(np.float64)
     n = int(duree * HZ); m = xy.shape[1] - n
