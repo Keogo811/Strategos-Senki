@@ -40,6 +40,9 @@ Format : choix, alternative, raison.
 | 29/12/2026 | Ia réfléchit pendant le film et la planification, sur ce qu'elle voit | attendre les ordres du joueur | aucune attente, et la preuve qu'elle ne triche pas | Claude |
 | 29/12/2026 | Un camp pris attire aussi le malheur sur les pillards : leurs rangs se défont | aucune contrepartie | sinon tout le monde enverrait sa cavalerie au camp | Claude, à valider par Keogo |
 | 29/12/2026 | La leçon dit « aucun autre ordre ne changeait les choses » quand c'est vrai | toujours donner un conseil | un conseil faux est pire que pas de conseil ; il faut un gain net dans 6 essais sur 8 | Claude |
+| 29/12/2026 | La nuit arrête la bataille après deux heures, sans vainqueur | jouer jusqu'à la fin | sinon deux armées prudentes s'attendent sans fin | Claude, à valider par Keogo |
+| 29/12/2026 | Garder la règle de la cohue même si elle ne change pas le résultat moyen de Cannes | la retirer | elle vient des sources et punit une armée entassée | Claude, à valider par Keogo |
+| 29/12/2026 | Batailles historiques : effectifs et niveaux retouchés pour que les deux camps aient une chance | garder les proportions des sources, ou forcer le vrai vainqueur | les jumeaux testent si l'histoire pouvait tourner autrement ; Platées et Trasimène restent très déséquilibrées | Claude, à valider par Keogo |
 
 Encore ouvert : un ou deux ordres normaux par unité et par tour (un seul noté pour
 l'instant), contenu du mode réaliste, façon de monter en grade.

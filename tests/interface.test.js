@@ -46,3 +46,9 @@ test("les consignes toutes prêtes existent dans le moteur, avec leurs icônes",
   for (const [, si, alors] of [...Object.values(MODELES_CONSIGNES).flat(), ...CONSIGNES_ROMAINES]) assert.ok(si in SITUATIONS && alors in ACTIONS, `${si} ${alors}`);
   for (const k of [...Object.keys(SITUATIONS), ...Object.keys(ACTIONS)]) assert.match(svgIcone(k), /<svg/);
 });
+
+test("deux portraits du même visage n'ont jamais la même découpe", async () => {
+  const { svgPortrait } = await import("../jeu/jumeaux.js");
+  const nom = (s) => s.match(/clipPath id="([^"]+)"/)[1];
+  assert.notEqual(nom(svgPortrait("io")), nom(svgPortrait("io")));
+});

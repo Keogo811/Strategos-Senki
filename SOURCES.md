@@ -102,7 +102,12 @@ Bibliographie de départ : `docs/contexte.md`, partie 8.
 ## Les sept batailles
 
 Chaque fiche de `batailles/index.js` cite sa source et dit ce qui est discuté ou simplifié. Les
-effectifs sont réduits, en gardant à peu près les proportions entre les camps.
+effectifs sont réduits, et **les proportions entre les camps ne sont pas celles de l'histoire**.
+Elles sont rapprochées pour que les deux côtés soient jouables (ÉQUILIBRAGE). Dans le jeu, le
+premier camp a, par rapport au second : Marathon 0,95 ; Platées 1,35 ; Délion 0,80 ; Mantinée 0,82 ;
+Leuctres 0,97 ; Trasimène 0,91 ; Cannes 1,53. Les sources et les historiens donnent les Perses plus
+nombreux à Marathon et à Platées, Sparte plus nombreuse à Leuctres et sans doute à Mantinée, et
+Hannibal bien plus nombreux à Trasimène.
 
 Ce que Claude a relu en ligne pour cet arc, en extraits : Hérodote 6.107-117 et 9.25-31, Thucydide
 4.93-96, Xénophon, Helléniques 4.3 et 6.4, Polybe 3.110-118 et 15.9-16, Tite-Live 22.44-52 et
@@ -135,7 +140,8 @@ moteur contre une ou deux réponses probables, note le résultat et garde le mei
 que ce que voient ses troupes. Un test vérifie que ses décisions sont les mêmes quels que soient les
 ordres d'Io. Contre l'adversaire d'essai des arcs précédents, à armées grecques égales et camps
 échangés : 13 victoires sur 20 pour la force « Adversaire », 9 sur 12 (une nulle) pour « Stratège ».
-Ce sont de petits échantillons.
+Ce sont de petits échantillons, mesurés avant les règles de l'arc 11. Avec les règles finales :
+10 victoires sur 12 pour « Adversaire ».
 
 ## Ajouts de l'arc 11
 
@@ -145,5 +151,7 @@ Ce sont de petits échantillons.
 | La cavalerie se déplace au trot, environ 3 m/s | HYPOTHÈSE | allure de manœuvre courante ; auparavant elle marchait au pas |
 | Des hommes dispersés sont balayés par une charge | HYPOTHÈSE | constante des récits ; chiffres de nous |
 | La nuit sépare les armées après deux heures | SOURCE | Végèce 3.9 : deux ou trois heures suffisent à décider ; la limite exacte est de nous |
+| Effectifs et niveaux des troupes à Marathon, Platées, Mantinée et Cannes | ÉQUILIBRAGE | le déploiement suit les sources, pas le nombre d'hommes de chaque troupe |
+| Troisième bande de Gaulois et troisième ligne de Libyens en duel | ÉQUILIBRAGE | Carthage perdait trop souvent |
 
 Mesures : `docs/equilibrage.md`.

@@ -2,7 +2,8 @@
 
 Un jeu de stratégie antique vu du haut, dans le navigateur. Deux généraux, Io et Ia,
 donnent leurs ordres pendant le même tour, puis regardent la bataille sans pouvoir
-intervenir. Io, c'est toi. Ia est une machine.
+intervenir. Ce sont des jumeaux, et la bataille se passe dans leur tête. Tu es l'un des deux ;
+l'autre est joué par la machine.
 
 Projet de [Keogo](https://github.com/Keogo811), développé avec Claude. Le partage du
 travail est noté dans [AI_USAGE.md](AI_USAGE.md).
@@ -20,14 +21,14 @@ Options dans l'adresse : `?graine=7` dessine une variante du même terrain, et
 
 ## Jouer
 
-0. Choisir son armée (Grecs, Rome, Perse), celle d'en face, et son grade.
-1. Déployer l'armée à gauche de la ligne, puis « Commencer la bataille ».
+0. Choisir une bataille historique, ou un duel libre : Grecs, Rome, Perse ou Carthage, et son grade.
+1. Déployer l'armée dans son cadre, puis « Commencer la bataille ».
 2. Donner les ordres au clic droit, puis « Lancer le tour ». Ia planifie en même temps.
 3. Regarder. On peut mettre en pause, ralentir, revenir en arrière et revoir le tour.
 
-Le bouton « Commandes » montre les gestes en images. A et E tournent la carte.
+Le bouton « Commandes » montre les gestes en images. A et E tournent la carte, ZQSD ou les flèches la déplacent.
 En mode normal, on ne voit que ce que voient ses troupes, et Ia suit la même règle.
-Ia est encore une adversaire provisoire : la vraie arrive à l'arc 9.
+L'adversaire suit des règles écrites, pas un réseau de neurones : c'est le sujet des arcs 12 à 14.
 
 ## Où on en est
 
@@ -48,12 +49,12 @@ Ia est encore une adversaire provisoire : la vraie arrive à l'arc 9.
 - [x] Arc 8.4 : l'expérience et le matériel des troupes
 - [x] Arc 9 : les camps, et une vraie Ia avec des règles
 - [x] Arc 10 : le journal et la leçon après la bataille
-- [x] Arc 11 : batailles automatiques, équilibrage, tests de bon sens
+- [x] Arc 11 : batailles automatiques, équilibrage, tests de bon sens ([mesures](docs/equilibrage.md))
 
 Le plan complet est dans [docs/contexte.md](docs/contexte.md).
 
 ## Licences
 
-Les sons viennent du jeu libre 0 A.D., © Wildfire Games, sous licence CC BY-SA 3.0 :
-voir [sons/LICENCE.md](sons/LICENCE.md). La police Cardo est sous licence OFL :
+Les sons et les musiques viennent du jeu libre 0 A.D., © Wildfire Games, sous licence
+CC BY-SA 3.0 : voir [sons/LICENCE.md](sons/LICENCE.md) et [musiques/LICENCE.md](musiques/LICENCE.md). La police Cardo est sous licence OFL :
 voir [polices/OFL-Cardo.txt](polices/OFL-Cardo.txt).

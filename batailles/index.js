@@ -1,5 +1,5 @@
 // Sept batailles réelles. Des données seulement : où sont les troupes au premier matin.
-// Les effectifs sont réduits, mais les proportions entre les camps sont gardées.
+// Les effectifs sont réduits, et les forces rapprochées pour que les deux camps soient jouables.
 // `recit` : ce qui s'est passé. `doute` : ce que les historiens discutent, ou ce qu'on a simplifié.
 // `camp` : où sont les tentes. `zone` : où l'on peut se déployer.
 // `droite` se lit depuis le général : un nombre négatif, c'est sa gauche.
@@ -37,7 +37,7 @@ export const BATAILLES = {
     recit: "Les Athéniens étirent leur ligne pour ne pas être débordés, quitte à n'avoir que peu de rangs au centre. Ils avancent au pas de course. Le centre cède, les Perses poursuivent. Mais les deux ailes gagnent, se referment et prennent les vainqueurs par-derrière. 192 morts athéniens, 6 400 chez les Perses d'après Hérodote.",
     lecon: "Un centre faible peut suffire, s'il tient assez longtemps pour que les ailes finissent.",
     source: "Hérodote, 6.111-117",
-    doute: "Hérodote ne parle pas de la cavalerie perse ce jour-là : nous l'avons laissée hors du champ. Il dit que le centre perse était le meilleur : nos ailes perses sont donc des recrues. Les huit stades au pas de course, avec des boucliers, sont très discutés.",
+    doute: "Hérodote ne parle pas de la cavalerie perse ce jour-là : nous l'avons laissée hors du champ. Il dit que le centre perse était le meilleur : nos ailes perses sont donc des recrues. Les huit stades au pas de course, avec des boucliers, sont très discutés. Les Perses étaient sans doute plus nombreux : nous avons rapproché les forces.",
   },
 
   platees: {
@@ -75,7 +75,7 @@ export const BATAILLES = {
     recit: "La cavalerie perse coupe l'eau des Grecs, qui reculent de nuit et en désordre. Au matin, Mardonios croit à une fuite et traverse le fleuve. Les Spartiates, isolés, attendent sous les flèches, puis chargent. On se bat au mur d'osier, puis au corps à corps. Mardonios tombe, et son armée avec lui.",
     lecon: "La patience est une arme. Le premier qui se croit vainqueur sort de sa position.",
     source: "Hérodote, 9.19-70",
-    doute: "Les effectifs d'Hérodote pour les Perses sont jugés impossibles. Notre carte montre la position au bord de l'Asopos, pas la retraite de nuit.",
+    doute: "Les effectifs d'Hérodote pour les Perses sont jugés impossibles, mais ils étaient sûrement plus nombreux que dans notre version. Notre carte montre la position au bord de l'Asopos, pas la retraite de nuit.",
   },
 
   delion: {
@@ -141,7 +141,7 @@ export const BATAILLES = {
     recit: "Chaque armée dérive vers sa droite. Agis voit sa gauche débordée et ordonne à deux compagnies de combler le vide : leurs officiers refusent, il est trop tard. Les Mantinéens et les mille d'Argos s'engouffrent dans le trou. Mais au centre, les Argiens lâchent pied avant même le choc, et Sparte se retourne contre les vainqueurs.",
     lecon: "Ce qu'on n'a pas prévu avant ne s'improvise pas sous les lances.",
     source: "Thucydide, 5.66-74",
-    doute: "Thucydide calcule les effectifs de Sparte lui-même et avoue son incertitude : la cité cachait ses nombres.",
+    doute: "Thucydide calcule les effectifs de Sparte lui-même et avoue son incertitude : la cité cachait ses nombres. Il trouve son armée plus grande que l'autre : ici, c'est l'inverse, pour équilibrer.",
   },
 
   leuctres: {
@@ -170,7 +170,7 @@ export const BATAILLES = {
     recit: "Épaminondas masse sa gauche sur cinquante rangs, face au roi, et laisse sa droite en arrière. La cavalerie spartiate, mauvaise, est rejetée dans sa propre ligne. Le bélier frappe. Cléombrote tombe. Sur sept cents Spartiates, quatre cents meurent. Les alliés, eux, n'ont presque pas combattu.",
     lecon: "On ne gagne pas partout. On gagne à un seul endroit, le bon, avant que le reste ait eu le temps de compter.",
     source: "Xénophon, Helléniques, 6.4.4-15 ; Plutarque, Pélopidas, 23",
-    doute: "Xénophon ne nomme même pas Épaminondas. La ligne « en oblique » vient d'auteurs plus tardifs, et son rôle exact est discuté.",
+    doute: "Xénophon ne nomme même pas Épaminondas. La ligne « en oblique » vient d'auteurs plus tardifs, et son rôle exact est discuté. Sparte avait plus d'hommes : nous avons rapproché les forces.",
   },
 
   trasimene: {
@@ -207,7 +207,7 @@ export const BATAILLES = {
     recit: "Hannibal a caché toute son armée dans les collines. Au signal, elle descend de partout à la fois. Les Romains entendent les cris avant de voir l'ennemi. Trois heures durant, ils se battent sans ligne et sans ordres. Flaminius est tué par un cavalier gaulois. Quinze mille morts, certains noyés dans le lac.",
     lecon: "La victoire était acquise avant le premier coup. Éclairer sa route n'est pas de la prudence, c'est de la survie.",
     source: "Polybe, 3.82-85 ; Tite-Live, 22.4-7",
-    doute: "L'endroit exact au bord du lac est discuté, et les deux récits ne s'accordent pas sur tout.",
+    doute: "L'endroit exact au bord du lac est discuté, et les deux récits ne s'accordent pas sur tout. Hannibal était bien plus nombreux : nous avons rapproché les forces.",
   },
 
   cannes: {

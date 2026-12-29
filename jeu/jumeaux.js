@@ -29,9 +29,11 @@ function profil(qui) {
 }
 const PROFILS = { io: profil("io"), ia: profil("ia") };
 
+let medaillons = 0;
 /** Le médaillon au fond d'une coupe. `gauche` : le visage regarde vers la gauche. */
 export function svgPortrait(qui, { gauche = qui === "ia", rond = true } = {}) {
-  const id = `m-${qui}-${gauche ? "g" : "d"}-${rond ? "r" : "p"}`;
+  // Un numéro par portrait : deux découpes du même nom, dont une dans un menu caché, et le visage disparaît.
+  const id = `medaillon-${++medaillons}`;
   const visage = `<g${gauche ? ' transform="translate(194 0) scale(-1 1)"' : ""}>${PROFILS[qui]}</g>`;
   if (!rond) return `<svg viewBox="0 14 194 200" aria-hidden="true">${visage}</svg>`;
   const dents = Array.from({ length: 48 }, (_, i) => `<rect x="-2.4" y="-96" width="4.8" height="6" transform="translate(97 114) rotate(${i * 7.5})" fill="${ARGILE}"/>`).join("");

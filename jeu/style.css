@@ -287,7 +287,7 @@ input[type="range"] { accent-color: var(--argile); cursor: pointer; }
 #fin .bilan { margin: 8px 0 18px; font-size: 21px; }
 #fin { width: min(800px, calc(100vw - 744px)); min-width: 620px; max-height: 92vh; overflow: auto; }
 #fin .paroles { margin: 0 0 20px; text-align: left; } #fin .paroles li { font-size: 21px; }
-#recommencer { position: sticky; bottom: 0; box-shadow: 0 0 0 12px var(--noir); }
+#fin .pied { position: sticky; bottom: -28px; margin: 0 -44px -28px; padding: 12px 44px 16px; background: var(--noir); border-top: 2px solid var(--argile-fonce); }
 #lecon { margin: 0 -44px 20px; padding: 16px 44px 18px; text-align: left; color: var(--noir); background: #f2c98f; }
 #lecon h3 { font-size: 26px; line-height: 1.1; } #lecon dl { margin-top: 8px; display: grid; gap: 7px; } #lecon dl div { display: grid; grid-template-columns: 96px 1fr; font-size: 19px; line-height: 1.3; } #lecon dt { font-weight: 700; }
 #lecon .voir { margin-top: 12px; display: flex; gap: 10px; } #lecon button { padding: 6px 15px 9px; font-size: 19px; font-weight: 700; color: var(--os); background: var(--noir); } #lecon button:hover { background: var(--argile-fonce); }
