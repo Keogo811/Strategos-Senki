@@ -145,8 +145,8 @@ body:not(.accueil) #accueil { transform: translateX(-102%); visibility: hidden; 
 #scene.bref { grid-template-columns: 62px auto 62px; width: auto; min-width: 0; padding: 4px 8px 5px; } #scene.bref p { min-height: 0; padding: 0 8px; } #scene.bref b { display: none; }
 
 #mains { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
-.main { position: absolute; left: 0; top: 0; filter: drop-shadow(16px 20px 9px rgb(18 13 10 / .5)); }
-.main svg { display: block; overflow: visible; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(var(--k)); }
+.main { position: absolute; left: 0; top: 0; }
+.main img { display: block; max-width: none; transform: translate(var(--x), var(--y)) rotate(var(--r)); }
 .main.entre { animation: main-entre .62s cubic-bezier(.2, .75, .25, 1) both; } .main.sort { animation: main-sort .55s ease-in both; }
 @keyframes main-entre { from { transform: translate(var(--dx), var(--dy)); } }
 @keyframes main-sort { to { transform: translate(var(--dx), var(--dy)); } }

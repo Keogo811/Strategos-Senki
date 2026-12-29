@@ -48,7 +48,7 @@ test("les consignes toutes prêtes existent dans le moteur, avec leurs icônes",
 });
 
 test("deux portraits du même visage n'ont jamais la même découpe", async () => {
-  const { svgPortrait } = await import("../jeu/jumeaux.js");
+  const { svgPortrait } = await import("../jeu/visages.js");
   const nom = (s) => s.match(/clipPath id="([^"]+)"/)[1];
   assert.notEqual(nom(svgPortrait("io")), nom(svgPortrait("io")));
 });

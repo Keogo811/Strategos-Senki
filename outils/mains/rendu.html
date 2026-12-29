@@ -1,0 +1,118 @@
+<!doctype html><body style="margin:0;background:transparent"><canvas id=c></canvas>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+<script type=module>
+import {THREE,mainPosee,POSES,DOIGTS} from "./main.js";
+const q=new URLSearchParams(location.search), nom=q.get("pose")??"plate", qui=q.get("qui")??"io", K=Number(q.get("k")??1), NIV=Number(q.get("niv")??3), NCLE=Number(q.get("cle")??40), NCIEL=Number(q.get("ciel")??90);
+const LARG=.34, HAUT=.46, CX=0, CY=-.075, PX=2600*K, W=Math.round(LARG*PX), H=Math.round(HAUT*PX);
+c.width=W;c.height=H;
+const r=new THREE.WebGLRenderer({canvas:c,alpha:true,premultipliedAlpha:false,preserveDrawingBuffer:true,antialias:false}); r.setSize(W,H,false); r.autoClear=false;
+const {geo,joints}=await mainPosee(POSES[nom],NIV);
+if(qui==="ia"){ for(const a of ["position","repos","normaleRepos","normal"]){const t=geo.attributes[a].array; if(a==="position"||a==="normal")for(let i=0;i<t.length;i+=3)t[i]=-t[i];} const t=geo.index.array; for(let i=0;i<t.length;i+=3){const x=t[i];t[i]=t[i+1];t[i+1]=x;} geo.computeVertexNormals(); }
+// Légère bascule : la main vient de plus haut que la table.
+const bascule={plate:-.02,pointe:-.10,poing:.03}[nom]; geo.rotateX(bascule); geo.computeBoundingBox();
+let zsol=Infinity; { const p=geo.attributes.position.array; for(let i=0;i<p.length;i+=3) if(p[i+1]>-.03) zsol=Math.min(zsol,p[i+2]); }
+const s=new THREE.Scene(), cam=new THREE.PerspectiveCamera(2*Math.atan(HAUT/2/1.15)*180/Math.PI,W/H,.2,3); cam.position.set(CX,CY,zsol+1.15+.03); cam.lookAt(CX,CY,0);
+
+const J=[]; for(const d of DOIGTS){ const l=joints[d]; for(let k=0;k<5;k++) J.push(l[Math.min(k,l.length-1)]); }
+const VERT=`in vec3 repos; in vec3 normaleRepos; out vec3 vP, vR, vN, vNR; uniform mat4 uOmbreM; out vec4 vO; invariant gl_Position;
+void main(){ vP=position; vR=repos; vN=normal; vNR=normaleRepos; vO=uOmbreM*vec4(position,1.); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
+const BRUIT=`
+float h3(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
+float bruit(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float fbm(vec3 p){ return .5*bruit(p)+.27*bruit(p*2.1+7.)+.14*bruit(p*4.3+3.)+.09*bruit(p*8.7); }
+vec2 cellules(vec2 p){ vec2 i=floor(p),f=fract(p); float a=9.,b=9.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 g=vec2(x,y); vec2 o=vec2(h3(vec3(i+g,1.)),h3(vec3(i+g,2.))); float d=length(g+o-f); if(d<a){b=a;a=d;}else if(d<b)b=d; } return vec2(a,b); }`;
+const PEAU=`
+uniform vec3 uJ[25]; uniform float uPlie[5];
+const vec3 DOS=vec3(0.,0.,1.); const vec3 DOSP=normalize(vec3(-.80,.12,.60));
+// Tout ce qui fait qu'une main est une main. Rend la hauteur (mètres), et la nature de la surface.
+float relief(vec3 p, vec3 n, out float ongle, out float lunule, out float rouge, out float bleu, out float libre){
+  ongle=0.; lunule=0.; rouge=0.; bleu=0.; libre=0.; float h=0.;
+  float dmin=1e9; 
+  for(int f=0;f<5;f++){ vec3 dos=f==0?DOSP:DOS; int fin=f==0?3:4, dep=f==0?1:2; float taille=f==0?1.22:f==4?.80:f==2?1.02:.96;
+    vec3 a=uJ[f*5+fin-1], b=uJ[f*5+fin], ax=normalize(b-a); vec3 dd=normalize(dos-ax*dot(dos,ax)), lat=cross(ax,dd); float L=length(b-a);
+    vec3 v=p-a; float s0=dot(v,ax), u=dot(v,lat), z=dot(v,dd); float pres=smoothstep(.013,.010,abs(u))*step(-.01,z);
+    // L'ongle.
+    float lc=L+.0022, hl=.0082*taille, lw=.0052*taille; float x=u/lw, y=(s0-lc)/hl; float e=pow(abs(x),2.6)+pow(abs(y),y>0.?3.2:2.6); float bordo=(1.-pow(max(e,1e-5),.36))*lw; // distance au bord, environ
+    if(z>.001&&abs(u)<.012&&abs(s0-lc)<.015){ float o=smoothstep(-.00012,.00022,bordo); ongle=max(ongle,o); lunule=max(lunule,o*smoothstep(.0002,-.0006,length(vec2(u*.8,s0-(lc-hl*1.06)))-.0030*taille)); libre=max(libre,o*smoothstep(.80,.93,y+.10*x*x));
+      h+=o*.00032-.00042*exp(-pow((bordo+.00025)/.00034,2.))*(y>.75?.25:1.); h+=.00022*exp(-pow((bordo+.0012)/.0008,2.))*(y>.6?0.:1.); rouge+=.35*exp(-pow((bordo+.0009)/.0011,2.)); }
+    // Les plis sur le dos des articulations.
+    for(int k=dep;k<fin;k++){ vec3 c=uJ[f*5+k], w=p-c; vec3 a2=normalize(uJ[f*5+k+1]-uJ[f*5+k-1]); float t=dot(w,a2), uu=dot(w,normalize(cross(a2,dos))), zz=dot(w,dos); float m=smoothstep(.0105,.0045,abs(uu))*smoothstep(-.001,.004,zz); float force=(1.-.72*uPlie[f])*(k==fin-1?.62:1.);
+      float onde=.0007*sin(uu*620.+float(f*3+k))+.0005*sin(uu*1500.+float(k)); float pl=0.; for(int i=-2;i<=2;i++){ float o=float(i)*.00215+onde*(1.+.3*float(i)); pl+=exp(-pow((t-o)/.00042,2.))*(1.-.18*abs(float(i))); } h-=.00036*pl*m*force; rouge+=.22*pl*m*force; h+=.00035*exp(-pow(t/.0055,2.))*m; rouge+=.62*exp(-pow(t/.0068,2.))*m; }
+    // Le bout du doigt est plus rouge.
+    rouge+=.42*smoothstep(L-.004,L+.010,s0)*smoothstep(.014,.008,length(vec2(u,z)));
+    if(f>0){ // Tendon et tête du métacarpe
+      vec3 m0=uJ[f*5]+vec3(0.,-.018,0.), m1=uJ[f*5+1]; vec3 ab=m1-m0; float t=clamp(dot(p-m0,ab)/dot(ab,ab),0.,1.); vec3 w=p-m0-ab*t; float dessus=smoothstep(.0,.55,n.z); h+=.00052*exp(-pow(w.x/.0030,2.))*smoothstep(.05,.45,t)*smoothstep(1.02,.86,t)*dessus; 
+      vec3 k=p-m1; rouge+=.75*exp(-dot(k.xy,k.xy)/.00007)*dessus; h+=.0012*exp(-dot(k.xy,k.xy)/.00004)*dessus; float pk=0.; for(int i=-2;i<=2;i++){ float o=float(i)*.0026+.0009*sin(k.x*430.+float(i)); pk+=exp(-pow((k.y-o)/.0005,2.)); } h-=.00011*pk*exp(-k.x*k.x/.00003)*dessus*(1.-.8*uPlie[f]); }
+  }
+  float dessus=smoothstep(.1,.6,n.z);
+  // Les veines : des crêtes sinueuses, seulement sur le dos de la main et l'avant-bras.
+  float zone=dessus*smoothstep(.040,.018,p.y)*smoothstep(-.30,-.02,p.y); vec3 g=vec3(p.x*46.+1.6*fbm(vec3(p.xy*24.,1.)),p.y*15.,2.); float ve=1.-abs(2.*bruit(g)-1.); ve=smoothstep(.86,.985,ve); h+=.00030*ve*zone; bleu+=.85*ve*zone;
+  // Le grain : de petites cellules, étirées en travers, et des pores.
+  vec2 g2=vec2(p.x,p.y*1.25)*1050.+.8*vec2(bruit(p*900.),bruit(p*900.+9.)); vec2 ce=cellules(g2); float grain=smoothstep(.0,.35,ce.y-ce.x); h+=(1.-ongle)*(.000030*grain+.000030*bruit(p*2600.)+.00010*fbm(p*330.));
+  return h; }`;
+const FRAG=`precision highp float; precision highp sampler2D; in vec3 vP,vR,vN,vNR; in vec4 vO; layout(location=0) out vec4 oD; layout(location=1) out vec4 oS;
+uniform vec3 uL, uI, uOeil; uniform sampler2D uOmbre; uniform float uSansOmbre, uGenre; ${BRUIT} ${PEAU}
+float ggx(float nh,float a){ float a2=a*a,d=nh*nh*(a2-1.)+1.; return a2/(3.14159*d*d); }
+float vis(float nl,float nv,float a){ float k=a*.5; return .25/((nl*(1.-k)+k)*(nv*(1.-k)+k)); }
+float ombre(vec3 n){ if(uSansOmbre>.5)return 1.; vec3 q=vO.xyz/vO.w*.5+.5; float b=.0016+.004*(1.-max(dot(n,uL),0.)), s=0.; vec2 e=vec2(1.3/1536.); for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++) s+=step(q.z-b,texture(uOmbre,q.xy+vec2(x,y)*e).r); return s/9.; }
+vec3 bosse(vec3 n,float h){ vec3 sx=dFdx(vP),sy=dFdy(vP); vec3 r1=cross(sy,n),r2=cross(n,sx); float d=dot(sx,r1); vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2); return normalize(abs(d)*n-g); }
+void main(){ vec3 ng=normalize(vN), v=normalize(uOeil-vP); float on=0.,lu,ro,bl,li,h=0.; if(uGenre<.5) h=relief(vR,normalize(vNR),on,lu,ro,bl,li);
+  if(uGenre>.5){ // Bracelet : une grecque gravée
+    float an=atan(vR.x,vR.z), y=vR.y; float cel=an*9.; vec2 m=vec2(fract(cel),y/.0125+.5); float e=.055; float tr=0.;
+    #define SEG(x0,y0,x1,y1) tr=max(tr,smoothstep(e+.05,e,max(max(x0-m.x,m.x-x1),max(y0-m.y,m.y-y1))));
+    SEG(.08,.14,.92,.14) SEG(.08,.14,.08,.86) SEG(.08,.86,.72,.86) SEG(.72,.38,.72,.86) SEG(.36,.38,.72,.38) SEG(.36,.38,.36,.62)
+    h=-.00035*tr+.00002*bruit(vP*4000.); on=tr; }
+  vec3 n=bosse(ng,h); float nl=dot(n,uL), o=ombre(ng), nv=max(dot(n,v),.03); vec3 hv=normalize(uL+v); float nh=max(dot(n,hv),0.), vh=max(dot(v,hv),0.);
+  if(uGenre<.5){ vec3 wr=mix(vec3(.34,.16,.10),vec3(.06),on); vec3 dif=clamp((vec3(nl)+wr)/((1.+wr)*(1.+wr)),0.,1.); float om=mix(o,1.,.0); vec3 E=uI*dif*vec3(mix(om,1.,.05),mix(om,1.,.015),om)/3.14159; oD=vec4(E,1.);
+    float a=mix(.42+.10*bruit(vR*700.),.20,on); float F=.034+.966*pow(1.-vh,5.); float sp=nl>0.? .72*ggx(nh,a*a*1.0+.02)*vis(nl,nv,a)*F*nl:0.; sp+=nl>0.? .28*ggx(nh,.16)*vis(nl,nv,.4)*F*nl*(1.-on*.3):0.; oS=vec4(uI*sp*o,1.); }
+  else { vec3 F0=uGenre<1.5?vec3(1.,.76,.36):vec3(.93,.94,.96); float a=mix(.09,.5,on); vec3 F=F0+(1.-F0)*pow(1.-vh,5.); vec3 sp=nl>0.?F*ggx(nh,a)*vis(nl,nv,sqrt(a))*nl:vec3(0.); oD=vec4(uI*max(nl,0.)*o/3.14159*on,1.); oS=vec4(uI*sp*o*mix(1.,.10,on),1.); } }`;
+// Les couleurs, une seule fois, à la fin.
+const ALBEDO=`precision highp float; in vec3 vP,vR,vN,vNR; in vec4 vO; out vec4 o; uniform float uGenre; ${BRUIT} ${PEAU}
+void main(){ if(uGenre>.5){o=vec4(uGenre<1.5?vec3(.62,.035,.02):vec3(.03,.10,.50),1.);return;} float on,lu,ro,bl,li; relief(vR,normalize(vNR),on,lu,ro,bl,li); vec3 p=vR; float ma=fbm(p*70.), mb=fbm(p*190.+5.);
+  vec3 a=vec3(.815,.590,.490); a=mix(a,vec3(.865,.665,.570),smoothstep(.35,.7,ma)); a=mix(a,vec3(.76,.475,.405),clamp(ro,0.,1.)*.62); a=mix(a,vec3(.80,.52,.44),.22*smoothstep(.45,.75,mb)); a=mix(a,vec3(.60,.545,.545),bl*.30); a*=1.-.05*bruit(p*1500.);
+  vec3 g=vec3(.82,.56,.50); g=mix(g,vec3(.86,.68,.62),lu*.7); g=mix(g,vec3(.90,.82,.74),li*.85); a=mix(a,g,on); o=vec4(a,1.); }`;
+const uni=()=>({uOmbreM:{value:new THREE.Matrix4()},uL:{value:new THREE.Vector3()},uI:{value:new THREE.Vector3()},uOeil:{value:cam.position},uOmbre:{value:null},uSansOmbre:{value:0},uGenre:{value:0},uJ:{value:J},uPlie:{value:DOIGTS.map(d=>Math.min(1,(POSES[nom][d].flex?.[1]??0)/90))}});
+const faire=(frag,plus={})=>new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:VERT,fragmentShader:frag,uniforms:uni(),side:THREE.FrontSide,...plus});
+const add={blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendEquation:THREE.AddEquation,transparent:true,depthWrite:false,depthFunc:THREE.LessEqualDepth};
+const matiere=faire(FRAG,add), metal=faire(FRAG,add); metal.uniforms.uGenre.value=qui==="io"?1:2;
+const main=new THREE.Mesh(geo,matiere); s.add(main);
+// Le bracelet : un anneau bombé autour de l'avant-bras, mesuré sur le bras lui-même.
+{ const yb=-.128, p=geo.attributes.position.array; let x0=9,x1=-9,z0=9,z1=-9; for(let i=0;i<p.length;i+=3) if(Math.abs(p[i+1]-yb)<.004){x0=Math.min(x0,p[i]);x1=Math.max(x1,p[i]);z0=Math.min(z0,p[i+2]);z1=Math.max(z1,p[i+2]);}
+  const cx=(x0+x1)/2,cz=(z0+z1)/2,rx=(x1-x0)/2+.0008,rz=(z1-z0)/2+.0008,NA=360,NB=28,pp=[],rr=[],ii=[]; for(let j=0;j<=NB;j++){ const t=j/NB*2-1, ep=.0022*Math.pow(1-Math.pow(Math.abs(t),6),.5), y=t*.0085; for(let i=0;i<=NA;i++){const a=i/NA*2*Math.PI; pp.push(cx+Math.sin(a)*(rx+ep),yb+y,cz+Math.cos(a)*(rz+ep)); rr.push(Math.sin(a),y,Math.cos(a));} }
+  for(let j=0;j<NB;j++)for(let i=0;i<NA;i++){const a=j*(NA+1)+i,b=a+NA+1; ii.push(a,a+1,b,a+1,b+1,b);} const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(pp,3)); g.setAttribute("repos",new THREE.Float32BufferAttribute(rr,3)); g.setIndex(ii); g.computeVertexNormals(); g.setAttribute("normaleRepos",g.attributes.normal); s.add(new THREE.Mesh(g,metal)); }
+
+// Le sol : il ne sert qu'à recevoir l'ombre.
+const sol=new THREE.Scene(), SOLF=`precision highp float; precision highp sampler2D; in vec3 vP; in vec4 vO; out vec4 o; uniform vec3 uI,uL; uniform sampler2D uOmbre; void main(){ vec3 q=vO.xyz/vO.w*.5+.5; float s=0.; vec2 e=vec2(1.5/1536.); for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++) s+=step(q.z-.002,texture(uOmbre,q.xy+vec2(x,y)*e).r); float k=max(uL.z,0.)*uI.g; o=vec4(k*s/9.,k,0.,1.); }`;
+const mSol=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:`out vec3 vP; uniform mat4 uOmbreM; out vec4 vO; void main(){vP=position;vO=uOmbreM*vec4(position,1.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:SOLF,uniforms:uni(),...add,depthTest:false});
+{ const g=new THREE.PlaneGeometry(1,1.2); g.translate(CX,CY,zsol-.0005); sol.add(new THREE.Mesh(g,mSol)); }
+
+const opt={type:THREE.FloatType,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:true};
+const acc=new THREE.WebGLRenderTarget(W,H,{...opt,count:2}), accSol=new THREE.WebGLRenderTarget(W,H,{...opt,depthBuffer:false}), alb=new THREE.WebGLRenderTarget(W,H,opt);
+const omb=new THREE.WebGLRenderTarget(1536,1536,{depthTexture:new THREE.DepthTexture(1536,1536,THREE.FloatType)}), lum=new THREE.OrthographicCamera(-.26,.26,.26,-.26,.1,1.6), mProf=new THREE.MeshBasicMaterial({colorWrite:false,side:THREE.DoubleSide});
+for(const t of [acc,accSol,alb]){ r.setRenderTarget(t); r.setClearColor(0,0); r.clear(); }
+const prof=()=>{ s.overrideMaterial=mProf; };
+// Même calcul de position que les passes de lumière, sinon les deux surfaces se battent.
+{ const m=faire(`precision highp float; in vec3 vP; out vec4 o; void main(){o=vec4(0.);}`,{colorWrite:false}); const l=s.children.map(x=>x.material); s.children.forEach(x=>x.material=m); r.setRenderTarget(acc); r.render(s,cam); s.children.forEach((x,i)=>x.material=l[i]); }
+let graine=7; const al=()=>{graine=(Math.imul(graine,1664525)+1013904223)>>>0;return graine/4294967296;};
+const retour=qui==="ia"?-1:1; // la main d'Ia sera tournée d'un demi-tour : sa lumière aussi
+function passe(L,I,ombre){ L.x*=retour;L.y*=retour; L.normalize(); if(ombre){ lum.position.set(CX,CY,0).addScaledVector(L,.8); lum.up.set(0,1,.01); lum.lookAt(CX,CY,0); lum.updateMatrixWorld(); lum.updateProjectionMatrix(); r.setRenderTarget(omb); r.clear(); prof(); r.render(s,lum); s.overrideMaterial=null; }
+  const M=new THREE.Matrix4().multiplyMatrices(lum.projectionMatrix,lum.matrixWorldInverse);
+  for(const m of [matiere,metal,mSol]){ const u=m.uniforms; u.uOmbreM.value.copy(M); u.uL.value.copy(L); u.uI.value.copy(I); u.uOmbre.value=omb.depthTexture; u.uSansOmbre.value=ombre?0:1; }
+  r.setRenderTarget(acc); r.render(s,cam); if(ombre){ r.setRenderTarget(accSol); r.render(sol,cam); } }
+const T=THREE.Vector3; const cle=new T(-.62,.66,.95).normalize(), tx=new T(0,0,1).cross(cle).normalize(), ty=cle.clone().cross(tx);
+for(let i=0;i<NCLE;i++){ const ra=.23*Math.sqrt((i+.5)/NCLE), a=i*2.39996; passe(cle.clone().addScaledVector(tx,ra*Math.cos(a)).addScaledVector(ty,ra*Math.sin(a)),new T(2.55,2.36,2.10).multiplyScalar(1/NCLE),true); }
+for(let i=0;i<NCIEL;i++){ const z=Math.sqrt(1-(i+.5)/NCIEL), rr=Math.sqrt(1-z*z), a=i*2.39996; passe(new T(rr*Math.cos(a),rr*Math.sin(a),z),new T(.62,.69,.80).multiplyScalar(1/NCIEL).multiplyScalar(1/Math.max(z,.2)*.9),true); }
+for(let i=0;i<6;i++){ const a=i*Math.PI/3; passe(new T(Math.cos(a),Math.sin(a),-.55),new T(.20,.17,.10).multiplyScalar(1/2),false); } // la table renvoie un peu de lumière
+{ const a1=matiere, m=faire(ALBEDO), m2=faire(ALBEDO); m2.uniforms.uGenre.value=1; main.material=m; const b=s.children[1], bm=b.material; m2.uniforms.uGenre.value=metal.uniforms.uGenre.value; b.material=m2; r.setRenderTarget(alb); r.render(s,cam); main.material=a1; b.material=bm; }
+
+// Sous la peau, la lumière se répand : le rouge va loin, le bleu presque pas.
+const plein=new THREE.Scene(), oc=new THREE.OrthographicCamera(-1,1,1,-1,0,1), qd=new THREE.Mesh(new THREE.PlaneGeometry(2,2)); plein.add(qd);
+const T1=new THREE.WebGLRenderTarget(W,H,{...opt,depthBuffer:false}), T2=T1.clone();
+const flou=(src,dst,dx,dy)=>{ qd.material=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,depthTest:false,vertexShader:`out vec2 u; void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`precision highp float; in vec2 u; out vec4 o; uniform sampler2D t; uniform vec2 d; void main(){ vec3 s=vec3(0.),w=vec3(0.); vec3 sg=vec3(1.9,.75,.38)*${(PX/1000).toFixed(3)}; for(int i=-24;i<=24;i++){ float x=float(i)*.32*${(PX/1000).toFixed(3)}; vec4 c=texture(t,u+d*x); vec3 g=.62*exp(-x*x/(2.*sg*sg))+.38*exp(-x*x/(2.*sg*sg*.09)); g*=step(.5,c.a); s+=g*c.rgb; w+=g; } vec4 c0=texture(t,u); o=vec4(c0.a>.5?s/max(w,vec3(1e-5)):vec3(0.),c0.a); }`,uniforms:{t:{value:src},d:{value:new THREE.Vector2(dx/W,dy/H)}}}); r.setRenderTarget(dst); r.render(plein,oc); };
+// Le canal alpha compte les passes : on le ramène à 0 ou 1 avant de flouter.
+qd.material=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,depthTest:false,vertexShader:`out vec2 u; void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`precision highp float; in vec2 u; out vec4 o; uniform sampler2D t; void main(){ vec4 c=texture(t,u); o=vec4(c.rgb,c.a>.5?1.:0.); }`,uniforms:{t:{value:acc.textures[0]}}}); r.setRenderTarget(T1); r.render(plein,oc);
+flou(T1.texture,T2,1,0); flou(T2.texture,T1,0,1);
+qd.material=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,depthTest:false,transparent:true,blending:THREE.NoBlending,vertexShader:`out vec2 u; void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`precision highp float; in vec2 u; out vec4 o; uniform sampler2D tD,tS,tA,tG; vec3 ton(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
+ void main(){ vec4 d=texture(tD,u), a=texture(tA,u); vec3 sp=texture(tS,u).rgb; vec4 g=texture(tG,u); float om=1.-g.r/max(g.g,1e-4); vec3 col=d.rgb*a.rgb*1.02+sp; col=pow(ton(col*.86),vec3(1./2.2)); if(d.a>.5) o=vec4(col,1.); else o=vec4(.055,.04,.035,clamp(om*.86,0.,1.)); }`,uniforms:{tD:{value:T1.texture},tS:{value:acc.textures[1]},tA:{value:alb.texture},tG:{value:accSol.texture}}});
+r.setRenderTarget(null); r.render(plein,oc); window.fini={W,H,zsol};
+</script>

@@ -22,12 +22,12 @@ export function dessinerUnite(ctx, vue, u, temps, densite = 1) {
   if (u.perdue) return;
   const camp = CAMPS[u.camp], cap = u.cap + vue.angle;
   // De loin, une teinte sous les hommes garde le camp lisible ; de près, elle s'efface.
-  const loin = Math.min(1, Math.max(0, (2.6 - vue.zoom) / 1.4));
+  const loin = Math.min(1, Math.max(0, (2.4 - vue.zoom) / 1.4));
   if (loin > 0 && !u.fuite) {
     ctx.save();
     ctx.translate(...vue.versEcran(u.x, u.y)); ctx.rotate(cap);
-    ctx.fillStyle = camp.manteau;
-    ctx.globalAlpha = (fiche(u).serree ? 0.6 : 0.3) * u.cohesion * loin;
+    ctx.fillStyle = camp.corps;
+    ctx.globalAlpha = (fiche(u).serree ? 0.7 : 0.34) * u.cohesion * loin;
     ctx.beginPath();
     ctx.roundRect(-u.profondeur / 2 * vue.zoom - 1, -u.front / 2 * vue.zoom - 1, u.profondeur * vue.zoom + 2, u.front * vue.zoom + 2, 3);
     ctx.fill();
@@ -40,9 +40,9 @@ export function dessinerUnite(ctx, vue, u, temps, densite = 1) {
 
 /** Le porte-enseigne, au milieu du premier rang. Il disparaît quand la troupe fuit : on a jeté l'étendard. */
 function dessinerDrapeau(ctx, vue, u, temps, camp) {
-  if (vue.zoom < 1.7 || u.fuite || !fiche(u).serree) return;
-  const c = Math.cos(u.cap), s = Math.sin(u.cap), d = u.profondeur / 2 - 2.5;
-  const [x, y] = vue.versEcran(u.x + c * d, u.y + s * d), k = vue.zoom;
+  if (vue.zoom < 2.2 || u.fuite || !fiche(u).serree) return;
+  const c = Math.cos(u.cap), s = Math.sin(u.cap), d = u.profondeur / 2 - 1.6;
+  const [x, y] = vue.versEcran(u.x + c * d, u.y + s * d), k = vue.zoom * 0.55;
   ctx.save();
   ctx.translate(x, y); ctx.scale(k, k); ctx.lineJoin = ctx.lineCap = "round";
   // La hampe monte vers le haut de l'écran : c'est ce que l'œil attend d'un étendard.
@@ -62,14 +62,14 @@ function dessinerDrapeau(ctx, vue, u, temps, camp) {
 /** Les grands boucliers d'osier, plantés devant les archers. Ils tombent quand les rangs cèdent. */
 function dessinerMur(ctx, vue, u, cap) {
   if (u.fuite || !fiche(u).mur) return;
-  const debout = mur(u), n = Math.max(3, Math.round(u.front / 4.5));
+  const debout = mur(u), n = Math.max(3, Math.round(u.front / Math.max(1.1, 3.5 / vue.zoom)));
   ctx.save();
   ctx.translate(...vue.versEcran(u.x, u.y)); ctx.rotate(cap);
-  ctx.fillStyle = "#d8b56c"; ctx.strokeStyle = "rgba(23,16,13,.85)"; ctx.lineWidth = 1;
-  const x = (u.profondeur / 2 + 0.6) * vue.zoom, pas = (u.front * vue.zoom) / n, e = Math.max(2, 1.6 * vue.zoom);
+  ctx.fillStyle = "#d8b56c"; ctx.strokeStyle = "rgba(23,16,13,.85)"; ctx.lineWidth = Math.min(1, 0.4 * vue.zoom * 0.4 + 0.4);
+  const x = (u.profondeur / 2 + 0.4) * vue.zoom, pas = (u.front * vue.zoom) / n, e = Math.max(2, 0.55 * vue.zoom);
   for (let i = 0; i < n; i++) {
     if (!debout && i % 2) continue;
-    ctx.beginPath(); ctx.rect(x - e / 2, -u.front * vue.zoom / 2 + i * pas + 0.5, debout ? e : e * 0.6, pas - 1); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.rect(x - e / 2, -u.front * vue.zoom / 2 + i * pas + 0.5, debout ? e : e * 0.6, pas * 0.9); ctx.fill(); ctx.stroke();
   }
   ctx.restore();
 }
@@ -257,19 +257,27 @@ export function fantomeEn(u, x, y, cap) {
   return f;
 }
 
-/** Un corps laissé au sol = 10 hommes tombés, avec le bouclier qu'ils ont lâché. */
+/** Un corps laissé au sol = 2 hommes tombés, avec le bouclier qu'ils ont lâché. */
 export function dessinerMorts(ctx, vue, morts, t) {
-  const r = Math.max(1.2, 1.35 * vue.zoom), pres = vue.zoom > 1.5;
+  const z = vue.zoom, r = Math.max(0.75, 0.62 * z), pres = z > 4;
   for (const camp of ["io", "ia"]) {
-    const visibles = morts.filter((m) => m.camp === camp && m.t <= t).map((m) => [...vue.versEcran(m.x, m.y), m.x * 7 + m.y + vue.angle]);
+    const visibles = [];
+    for (const m of morts) if (m.camp === camp && m.t <= t) { const [x, y] = vue.versEcran(m.x, m.y); if (x > -20 && y > -20 && x < vue.largeur + 20 && y < vue.hauteur + 20) visibles.push([x, y, m.x * 7 + m.y + vue.angle]); }
+    if (!pres) {
+      // De loin, de simples taches : il peut y en avoir des milliers.
+      ctx.fillStyle = "rgba(74,14,10,.3)"; for (const [x, y] of visibles) ctx.fillRect(x - r * 1.5, y - r * 1.1, r * 3, r * 2.2);
+      ctx.fillStyle = CAMPS[camp].corps; for (const [x, y, a] of visibles) Math.cos(a) > 0 ? ctx.fillRect(x - r * 1.2, y - r * 0.55, r * 2.4, r * 1.1) : ctx.fillRect(x - r * 0.55, y - r * 1.2, r * 1.1, r * 2.4);
+      if (z > 1.4) { ctx.fillStyle = CAMPS[camp].casque; for (const [x, y, a] of visibles) ctx.fillRect(x + Math.cos(a) * r - r * 0.3, y + Math.sin(a) * r - r * 0.3, r * 0.6, r * 0.6); }
+      continue;
+    }
     const lot = (couleur, dx, rx, ry) => {
       ctx.fillStyle = couleur; ctx.beginPath();
       for (const [x, y, a] of visibles) { const px = x + Math.cos(a) * dx, py = y + Math.sin(a) * dx; ctx.moveTo(px + Math.cos(a) * rx, py + Math.sin(a) * rx); ctx.ellipse(px, py, rx, ry, a, 0, 7); }
       ctx.fill();
     };
-    if (pres) lot("rgba(74,14,10,.34)", 0, r * 1.9, r * 1.2);
-    lot(CAMPS[camp].corps, 0, r * 1.25, r * 0.55);
-    if (pres) { lot("#a9764f", r * 1.35, r * 0.36, r * 0.36); lot(CAMPS[camp].casque, -r * 1.1, r * 0.72, r * 0.5); lot(CAMPS[camp].corps, -r * 1.1, r * 0.5, r * 0.32); }
+    lot("rgba(74,14,10,.34)", 0, r * 1.9, r * 1.2);
+    lot(CAMPS[camp].corps, 0, r * 1.25, r * 0.5); lot("#a9764f", r * 1.35, r * 0.34, r * 0.34);
+    lot(CAMPS[camp].casque, -r * 1.1, r * 0.8, r * 0.6); lot(CAMPS[camp].corps, -r * 1.1, r * 0.58, r * 0.4);
   }
 }
 
@@ -284,8 +292,8 @@ export function dessinerLancers(ctx, vue, lancers, poses, t) {
     const a = parId.get(l.de), b = parId.get(l.vers);
     if (!a || !b) continue;
     ctx.beginPath();
-    for (let i = 0; i < 18; i++) {
-      const e = (i / 17 - 0.5) * 0.8, d = ((i * 7) % 5) * 0.05;
+    for (let i = 0; i < 54; i++) {
+      const e = (i / 53 - 0.5) * 0.94, d = ((i * 7) % 11) * 0.028;
       const f = Math.min(1, Math.max(0, k * 1.2 - d)), f2 = Math.min(1, f + (fleches ? 0.045 : 0.13));
       if (f <= 0 || f >= 1) continue;
       const x0 = a.x - Math.sin(a.cap) * a.front * e, y0 = a.y + Math.cos(a.cap) * a.front * e;
@@ -293,8 +301,8 @@ export function dessinerLancers(ctx, vue, lancers, poses, t) {
       const point = (q) => { const [px, py] = vue.versEcran(x0 + (x1 - x0) * q, y0 + (y1 - y0) * q); return [px, py - Math.sin(q * Math.PI) * (fleches ? 20 : 7) * vue.zoom]; };
       ctx.moveTo(...point(f)); ctx.lineTo(...point(f2));
     }
-    ctx.strokeStyle = "rgba(23,16,13,.7)"; ctx.lineWidth = 3.4; ctx.stroke();
-    ctx.strokeStyle = OS; ctx.lineWidth = fleches ? 1.2 : 1.6; ctx.stroke();
+    ctx.strokeStyle = "rgba(23,16,13,.6)"; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.strokeStyle = OS; ctx.lineWidth = fleches ? 0.9 : 1.15; ctx.stroke();
   }
   ctx.restore();
 }
