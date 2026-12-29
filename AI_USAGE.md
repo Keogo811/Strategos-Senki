@@ -7,3 +7,4 @@
 | 2 | commandes voulues, un ordre par unité | tout le code : mouvement, dessin des hommes, souris, tests |
 | 3 | tours simultanés, refus expliqués au tour suivant, format à décider en jouant | tout le code : tour, film, déploiement, adversaire d'essai, tests |
 | 4 | pas de points de vie, pas de super-pouvoirs, peur comme moteur | tout le code : combat, chiffres d'équilibrage, tests, dessin du combat |
+| 5 | relief « plus réaliste, pas plus compliqué » | tout le code : pente, bois, gués, visibilité, tests |

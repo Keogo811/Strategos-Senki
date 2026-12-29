@@ -2,9 +2,10 @@
 // et chaque position est enregistrée : l'affichage ne fait que relire le film.
 
 import { bouger, separer } from "./mouvement.js";
-import { active, etats, melees, preparer, tirs } from "./combat.js";
+import { active, etats, melees, preparer, sujet, tirs } from "./combat.js";
 import { TYPES } from "./unites.js";
 import { LARGEUR, HAUTEUR } from "./relief.js";
+import { creerEffets } from "./terrain.js";
 
 export const PAS_TEMPS = 0.5;       // secondes
 export const DUREE_TOUR = 120;      // secondes simulées ; à fixer après l'arc 3
@@ -29,7 +30,7 @@ function part(etat, camp) {
 
 function creerMonde(etat) {
   const parId = new Map(etat.unites.map((u) => [u.id, u]));
-  return { relief: etat.relief, unites: etat.unites, trouver: (id) => parId.get(id) ?? null };
+  return { ...(etat.relief && creerEffets(etat.relief)), relief: etat.relief, unites: etat.unites, trouver: (id) => parId.get(id) ?? null };
 }
 
 export function copierOrdre(o) {
@@ -50,7 +51,7 @@ export function motifRefus(etat, u, o) {
   if (o.chemin) {
     const [x, y] = o.chemin[o.chemin.length - 1];
     if (x < 15 || y < 15 || x > LARGEUR - 15 || y > HAUTEUR - 15) return "ne peut pas quitter le champ de bataille";
-    if (etat.relief?.dansEau(x, y)) return "ne peut pas s'arrêter au milieu de la rivière";
+    if (etat.relief?.profondeurEau(x, y) > 0.8) return "ne peut pas s'arrêter au milieu de la rivière";
   }
   return null;
 }
@@ -63,7 +64,7 @@ export function jouerTour(etat, ordres = new Map()) {
   for (const u of etat.unites) {
     if (!ordres.has(u.id)) continue;
     const motif = motifRefus(etat, u, ordres.get(u.id));
-    if (motif) etat.rapports.push({ id: u.id, camp: u.camp, texte: `${u.nom} ${motif}.` });
+    if (motif) etat.rapports.push({ id: u.id, camp: u.camp, texte: `${sujet(u)} ${motif}.` });
     u.ordre = motif ? null : copierOrdre(ordres.get(u.id));
   }
   const images = [etat.unites.map(pose)];

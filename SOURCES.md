@@ -23,3 +23,9 @@ Bibliographie de départ : `docs/contexte.md`, partie 8.
 | La fuite d'une unité inquiète ses voisines à moins de 110 m | ÉQUILIBRAGE | la contagion de la peur est décrite, la distance est inventée |
 | Une ligne cède après 3 à 7 minutes de contact | ÉQUILIBRAGE | temps très raccourci : les sources parlent d'une à trois heures |
 | Une armée réduite à un tiers de ses forces quitte le champ | ÉQUILIBRAGE | évite de chasser les derniers fuyards pendant dix tours |
+| Allure en pente | SOURCE | formule de Tobler, 1993, pour un marcheur ; appliquée ici à une troupe, ce qui est une hypothèse |
+| Frapper vers le bas avantage, vers le haut gêne (40 % au plus) | HYPOTHÈSE | allonge et équilibre ; chiffre choisi par nous |
+| Un javelot lancé d'en haut gagne environ autant de mètres que la hauteur | HYPOTHÈSE | ordre de grandeur d'un lancer à 45 degrés |
+| Un sol cassé ou boisé défait les rangs serrés plus que les troupes dispersées | SOURCE | Polybe, 18.31, sur la phalange et le terrain ; étendu ici à toute ligne serrée |
+| Une rivière profonde se passe lentement et en désordre, un gué presque normalement | HYPOTHÈSE | vitesses choisies par nous |
+| Une crête ou 35 m de bois cachent ce qui est derrière | HYPOTHÈSE | ligne de vue à hauteur d'homme |

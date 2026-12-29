@@ -1,5 +1,6 @@
 // L'état de l'interface : ce qui est sélectionné, les ordres en préparation, le film en cours.
 import { jouerTour, projeter } from "../moteur/bataille.js";
+import { creerEffets } from "../moteur/terrain.js";
 import { ZONES } from "../moteur/armees.js";
 import { angleCourt, borner } from "../moteur/geometrie.js";
 
@@ -7,6 +8,7 @@ export class Partie {
   constructor(etat, planifierIa, camp = "io") {
     this.planifierIa = planifierIa;
     this.etat = etat;
+    this.effets = creerEffets(etat.relief);
     this.camp = camp;
     this.phase = "deploiement"; // puis "plan" et "film" à chaque tour
     this.type = "marcher";     // type d'ordre choisi en bas de l'écran
@@ -42,6 +44,19 @@ export class Partie {
       u.x = px; u.y = py;
     }
     if (ordre.cap != null) u.cap = ordre.cap;
+  }
+
+  /** Ce que voient mes hommes, en ce moment : une grille de 0 et de 1. */
+  regard(pas = 16) {
+    const { relief } = this.etat;
+    const mes = this.poses().filter((u) => this.mienne(u) && !u.fuite && !u.perdue);
+    const cols = Math.ceil(relief.largeur / pas), rangs = Math.ceil(relief.hauteur / pas);
+    const vu = new Uint8Array(cols * rangs);
+    for (let r = 0; r < rangs; r++) for (let c = 0; c < cols; c++) {
+      const x = (c + 0.5) * pas, y = (r + 0.5) * pas;
+      vu[r * cols + c] = mes.some((u) => this.effets.voitPoint(u.x, u.y, x, y, u.type === "cavalerie" ? 2.4 : 1.7)) ? 1 : 0;
+    }
+    return { vu, cols, rangs, pas, visible: (v) => mes.some((u) => this.effets.voit(u, v)) };
   }
 
   effacer() { for (const u of this.choisies) this.donner(u, null); }

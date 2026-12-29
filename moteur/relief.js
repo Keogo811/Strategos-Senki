@@ -185,6 +185,13 @@ function lire(grille, x, y) {
   return catmull(ligne(iy - 1), ligne(iy), ligne(iy + 1), ligne(iy + 2), v);
 }
 
+// Des bois : centre, demi-largeur, demi-hauteur, en mètres.
+const BOIS = [[170, 640, 130, 45], [770, 320, 70, 45], [1040, 915, 160, 60], [135, 130, 110, 80], [1450, 590, 95, 75]];
+// Deux gués, là où la rivière passe près de ces points.
+const GUES = [[330, 735], [815, 640]];
+const LARGEUR_GUE = 24;
+export const EAU_PROFONDE = 1.4, EAU_GUE = 0.45;
+
 export function creerRelief({ graine = 216, gouttes = 14000 } = {}) {
   const cours = tracerCours();
   let altitudes = new Float64Array(COLS * RANGS);
@@ -238,10 +245,30 @@ export function creerRelief({ graine = 216, gouttes = 14000 } = {}) {
     return Math.sqrt(gx * gx + gy * gy);
   };
   const distanceRiviere = (x, y) => lire(distances, x, y);
+  /** 1 au milieu d'un gué, 0 ailleurs. */
+  const gues = GUES.map(([x, y]) => cours.reduce((m, p) => ((p[0] - x) ** 2 + (p[1] - y) ** 2 < (m[0] - x) ** 2 + (m[1] - y) ** 2 ? p : m)));
+  const gue = (x, y) => {
+    let v = 0;
+    for (const [gx, gy] of gues) v = Math.max(v, 1 - passage(LARGEUR_GUE * 0.7, LARGEUR_GUE * 1.3, Math.sqrt((x - gx) ** 2 + (y - gy) ** 2)));
+    return v;
+  };
+  const profondeurEau = (x, y) => (dansEau(x, y) ? (gue(x, y) > 0.5 ? EAU_GUE : EAU_PROFONDE) : 0);
+  /** 1 sous les arbres, 0 à découvert, avec une lisière irrégulière. */
+  const foret = (x, y) => {
+    let v = 0;
+    for (const [bx, by, l, h] of BOIS) {
+      const dx = (x - bx) / l, dy = (y - by) / h, d = dx * dx + dy * dy;
+      if (d < 1.9) v = Math.max(v, 1 - passage(0.75, 1.05, Math.sqrt(d) + 0.45 * bruitCouches(x / 45, y / 45, graine + 131, 3)));
+    }
+    return v;
+  };
+  /** Altitude du point stocké le plus proche : moins fine, mais bien plus rapide. */
+  const hauteurRapide = (x, y) => altitudes[borner(Math.round(y / PAS), 0, RANGS - 1) * COLS + borner(Math.round(x / PAS), 0, COLS - 1)];
   const dansEau = (x, y) => Math.abs(distanceRiviere(x, y)) < DEMI_LIT;
 
   return {
     graine, largeur: LARGEUR, hauteur: HAUTEUR, pas: PAS, cols: COLS, rangs: RANGS,
     altitudes, distances, avances, cours, altitude, gradient, pente, distanceRiviere, dansEau,
+    gues, gue, profondeurEau, foret, hauteurRapide,
   };
 }

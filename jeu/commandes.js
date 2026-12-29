@@ -38,7 +38,7 @@ export class Commandes {
       this.changer();
     }, { passive: false });
     addEventListener("keydown", (e) => this.clavier(e));
-    addEventListener("keyup", (e) => { this.touches.delete(e.key); this.changer(); });
+    addEventListener("keyup", (e) => { this.touches.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key); this.changer(); });
     addEventListener("blur", () => this.touches.clear());
   }
 
@@ -147,18 +147,30 @@ export class Commandes {
     const dx = bx - ax, dy = by - ay;
     const triees = [...unites].sort((a, b) => (a.x - b.x) * dx + (a.y - b.y) * dy);
 
-    const ecart = 9, rangees = [[]];
-    let place = 0;
-    for (const u of triees) {
-      if (place && place + u.front > total + 12) { rangees.push([]); place = 0; }
-      rangees[rangees.length - 1].push(u);
-      place += u.front + ecart;
-    }
+    // Les légers devant, les lourds en ligne, la cavalerie aux deux bouts.
+    const ecart = 9;
+    const enRangees = (liste) => {
+      const r = [[]];
+      let place = 0;
+      for (const u of liste) {
+        if (place && place + u.front > total + 12) { r.push([]); place = 0; }
+        r[r.length - 1].push(u);
+        place += u.front + ecart;
+      }
+      return r.filter((x) => x.length);
+    };
+    const de = (type) => triees.filter((u) => u.type === type);
+    const legeres = de("legere"), lourdes = de("lourde"), cavaliers = de("cavalerie");
+    const ligne = lourdes.length ? enRangees(lourdes) : [[]];
+    cavaliers.forEach((u, i) => (i < cavaliers.length / 2 ? ligne[0].unshift(u) : ligne[0].push(u)));
+    const rangees = [];
+    if (ligne[0].length) ligne.forEach((r, i) => rangees.push([r, -28 * i]));
+    enRangees(legeres).forEach((r, i) => rangees.push([r, ligne[0].length ? 34 + 20 * i : -20 * i]));
     const mx = unites.reduce((s, u) => s + Math.cos(u.cap), 0), my = unites.reduce((s, u) => s + Math.sin(u.cap), 0);
     const sur = (d) => {
       let i = 1;
       while (i < trace.length - 1 && longueurs[i] < d) i++;
-      const f = (d - longueurs[i - 1]) / (longueurs[i] - longueurs[i - 1] || 1);
+      const f = (d - longueurs[i - 1]) / (longueurs[i] - longueurs[i - 1] || 1); // peut déborder des deux bouts
       const tx = trace[i][0] - trace[i - 1][0], ty = trace[i][1] - trace[i - 1][1];
       // Des deux côtés possibles, on garde celui que les unités regardent déjà.
       let cap = Math.atan2(-tx, ty);
@@ -166,16 +178,16 @@ export class Commandes {
       return { x: trace[i - 1][0] + tx * f, y: trace[i - 1][1] + ty * f, cap };
     };
     const sortie = [];
-    rangees.forEach((rangee, k) => {
+    for (const [rangee, avance] of rangees) {
       const somme = rangee.reduce((s, u) => s + u.front, 0);
-      const vide = Math.max(ecart, (total - somme) / Math.max(1, rangee.length - 1));
-      let d = Math.min(0, (total - somme - ecart * (rangee.length - 1)) / 2);
+      const vide = Math.max(ecart, Math.min(60, (total - somme) / Math.max(1, rangee.length - 1)));
+      let d = (total - somme - vide * (rangee.length - 1)) / 2;
       for (const u of rangee) {
         const p = sur(rangee.length === 1 ? total / 2 : d + u.front / 2);
-        sortie.push({ u, x: p.x - Math.cos(p.cap) * 28 * k, y: p.y - Math.sin(p.cap) * 28 * k, cap: p.cap });
+        sortie.push({ u, x: p.x + Math.cos(p.cap) * avance, y: p.y + Math.sin(p.cap) * avance, cap: p.cap });
         d += u.front + vide;
       }
-    });
+    }
     return sortie;
   }
 
@@ -188,6 +200,7 @@ export class Commandes {
     // Position de la touche, pour que les chiffres marchent sans Maj sur un clavier AZERTY.
     else if (/^Digit[1-5]$/.test(e.code) || /^Numpad[1-5]$/.test(e.code)) partie.choisirType(TOUCHES[e.code.slice(-1)]);
     else if (e.key.toLowerCase() === "y") partie.effacer();
+    else if (e.key.toLowerCase() === "v") this.touches.add("v");
     else if (e.key === "Escape") partie.selection.clear();
     else if (!this.raccourci?.(e)) return;
     this.changer();

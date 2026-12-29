@@ -19,6 +19,9 @@ export const REGLES = {
   calmePourRallier: 45,
 };
 
+/** « Première ligne lourde » devient « La première ligne lourde ». */
+export const sujet = (u) => `La ${u.nom.charAt(0).toLowerCase()}${u.nom.slice(1)}`;
+
 export const active = (u) => !u.perdue && !u.fuite;
 
 export function preparer(u, etat) {
@@ -204,7 +207,7 @@ export function tirs(etat, dt, monde, tour) {
       baisser(cible, "moral", 0.008 * decouvert * abri);
     });
     tour.lancers.push({ t: tour.t, de: u.id, vers: cible.id });
-    if (!u.javelots) tour.evenements.push({ t: tour.t, camp: u.camp, id: u.id, type: "javelots", texte: `${u.nom} n'a plus de javelots` });
+    if (!u.javelots) tour.evenements.push({ t: tour.t, camp: u.camp, id: u.id, type: "javelots", texte: `${sujet(u)} n'a plus de javelots` });
   }
   for (const effet of effets) effet();
 }
@@ -218,7 +221,9 @@ export function etats(etat, dt, tour) {
     const ennemi = etat.unites.reduce((m, v) => (v.camp !== u.camp && active(v) ? Math.min(m, distance(u, v)) : m), Infinity);
     if (!u.engage && !u.fuite) {
       const court = u.vitesse > t.marche * 1.2;
-      baisser(u, "fatigue", (u.vitesse < 0.1 ? 0.001 : court ? -t.essoufflement : -0.00035) * (u.effort ?? 1) * dt);
+      // `effort` et `derange` viennent du terrain traversé (terrain.js).
+      baisser(u, "fatigue", (u.vitesse < 0.1 ? 0.001 : (court ? -t.essoufflement : -0.00035) * (u.effort ?? 1)) * dt);
+      if (u.vitesse >= 0.1) baisser(u, "cohesion", (u.derange ?? 0) * dt);
       baisser(u, "cohesion", (u.vitesse < 0.1 ? -0.009 : court ? (t.serree ? 0.006 : 0.002) : u.cohesion < 0.8 ? -0.001 : 0.0002) * dt);
       const plafond = 1 - 1.2 * (1 - u.effectif / u.initial);
       if (ennemi > 60 && u.moral < plafond) u.moral = Math.min(plafond, u.moral + 0.0013 * dt);
@@ -231,10 +236,10 @@ export function etats(etat, dt, tour) {
       u.calme = ennemi > 170 ? u.calme + dt : 0;
       if (sorti) {
         u.perdue = true;
-        tour.evenements.push({ t: tour.t, camp: u.camp, id: u.id, type: "perdue", texte: `${u.nom} quitte le champ de bataille` });
+        tour.evenements.push({ t: tour.t, camp: u.camp, id: u.id, type: "perdue", texte: `${sujet(u)} quitte le champ de bataille` });
       } else if (u.calme > REGLES.calmePourRallier && u.rallie < 1 && tirer(etat) < 0.02 * dt * (u.effectif / u.initial)) {
         Object.assign(u, { fuite: false, moral: 0.45, cohesion: 0.35, rallie: u.rallie + 1, ordre: null });
-        tour.evenements.push({ t: tour.t, camp: u.camp, id: u.id, type: "rallie", texte: `${u.nom} se reforme` });
+        tour.evenements.push({ t: tour.t, camp: u.camp, id: u.id, type: "rallie", texte: `${sujet(u)} se reforme` });
       }
       continue;
     }
@@ -247,7 +252,7 @@ export function etats(etat, dt, tour) {
   for (const u of paniques) {
     const cause = u.engage?.cote === "dos" ? ", prise à revers" : u.engage?.cote === "flanc" ? ", prise de flanc" : "";
     Object.assign(u, { fuite: true, ordre: null, calme: 0, demiTour: 0 });
-    tour.evenements.push({ t: tour.t, camp: u.camp, id: u.id, type: "fuite", texte: `${u.nom} s'enfuit${cause}` });
+    tour.evenements.push({ t: tour.t, camp: u.camp, id: u.id, type: "fuite", texte: `${sujet(u)} s'enfuit${cause}` });
     for (const v of etat.unites) {
       if (v === u || !active(v)) continue;
       if (v.camp === u.camp && distance(u, v) < REGLES.rayonContagion) baisser(v, "moral", REGLES.contagion * TYPES[u.type].poids);

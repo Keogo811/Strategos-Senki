@@ -139,6 +139,10 @@ export function peindreRelief(relief) {
     let clair = 0.2 + 0.56 * direct * (1 - 0.5 * ombre) + 0.24 * doux;
     clair *= 1 + 0.13 * bosse + herbe + trait * 0.34;
 
+    // Le sol d'un bois est sombre, même entre les arbres.
+    const bois = relief.foret(mx, my);
+    if (bois) { teinter(c, [58, 66, 38], 0.55 * bois); clair *= 1 - 0.2 * bois; }
+
     // L'eau, avec sa berge et quelques reflets dans le sens du courant.
     const bord = eau + bruit(mx / 7, my / 7, graine + 81) * 1.5 + bruit(mx / 70, my / 70, graine + 83) * 2.2;
     teinter(c, BERGE, 0.75 * (1 - passage(DEMI_LIT, DEMI_LIT + 7, bord)));
@@ -147,6 +151,9 @@ export function peindreRelief(relief) {
       const profond = 1 - passage(1, DEMI_LIT, bord);
       const e = [0, 1, 2].map((k) => EAU_BORD[k] + (EAU_FOND[k] - EAU_BORD[k]) * profond);
       teinter(c, e, dedans);
+      // Au gué, on voit les galets sous l'eau.
+      const gue = relief.gue(mx, my);
+      if (gue) teinter(c, bruit(mx / 1.6, my / 1.6, graine + 95) > 0.1 ? [186, 176, 144] : [128, 134, 116], 0.72 * gue * dedans);
       const signe = lireGrille(relief.distances, cols, rangs, cg, rg);
       const fil = bruit(signe / 1.5, lireGrille(relief.avances, cols, rangs, cg, rg) * 95, graine + 91);
       clair += (1.0 + 0.2 * passage(0.35, 0.8, fil) - clair) * dedans;
@@ -177,5 +184,28 @@ export function peindreRelief(relief) {
     px[o + 3] = 255 * passage(-1.5, 2, dechire);
   }
   ctx.putImageData(image, 0, 0);
+  planterArbres(ctx, relief);
   return toile;
+}
+
+/** Des arbres vus d'en haut : une ombre, un houppier, une touche de lumière. */
+function planterArbres(ctx, relief) {
+  const ecart = 9, arbres = [];
+  for (let r = 0; r * ecart < relief.hauteur; r++) for (let c = 0; c * ecart < relief.largeur; c++) {
+    const a = hasardCase(c, r, relief.graine + 141), b = hasardCase(c, r, relief.graine + 142), k = hasardCase(c, r, relief.graine + 143);
+    const x = (c + 0.1 + a * 0.8) * ecart, y = (r + 0.1 + b * 0.8) * ecart;
+    if (relief.foret(x, y) > 0.35 + k * 0.4) arbres.push([x * FINESSE, y * FINESSE, (3.6 + k * 2.6) * FINESSE, k]);
+  }
+  const teintes = ["#47532b", "#3d4a28", "#535c30", "#4a4f2a"];
+  ctx.fillStyle = "rgba(20,18,16,.38)";
+  for (const [x, y, t] of arbres) { ctx.beginPath(); ctx.arc(x + t * 0.75, y + t * 0.65, t, 0, 7); ctx.fill(); }
+  for (const [x, y, t, k] of arbres) {
+    ctx.fillStyle = teintes[Math.floor(k * 4)];
+    ctx.beginPath(); ctx.arc(x, y, t, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(156,156,86,.42)";
+    for (let i = 0; i < 4; i++) {
+      const a = 3.4 + i * 0.55 + k, d = t * (0.3 + 0.12 * i);
+      ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, t * 0.3, 0, 7); ctx.fill();
+    }
+  }
 }

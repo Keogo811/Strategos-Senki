@@ -17,6 +17,8 @@ Format : choix, alternative, raison.
 | 29/12/2026 | Un tour est calculé d'un bloc, puis relu comme un film | calculer pendant l'affichage | on peut revoir, ralentir, et l'IA rejouera sans écran | Claude |
 | 29/12/2026 | Tour d'essai : 120 s de bataille, vues en 20 s | plus court ou plus long | à trancher par Keogo après avoir joué ; `?duree=` pour essayer | Claude |
 | 29/12/2026 | Un ordre inachevé continue au tour suivant | un ordre par tour, comme le modèle | évite de retracer chaque chemin | Claude |
+| 29/12/2026 | Tous les ennemis restent affichés ; V montre ce que mes hommes voient | brouillard de guerre | la règle reste à choisir par Keogo, le calcul est prêt | Claude |
+| 29/12/2026 | Petit bois placé pour équilibrer la carte | milieu de la vallée | deux Ia d'essai : 76 victoires d'Io et 41 d'Ia sur 120 ; très sensible à quelques mètres | Claude |
 
 Encore ouvert : un ou deux ordres normaux par unité et par tour (un seul noté pour
 l'instant), nombre et durée des tours, brouillard de guerre.

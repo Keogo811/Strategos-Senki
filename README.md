@@ -18,12 +18,23 @@ Puis ouvrir http://localhost:8080. Tests : `npm test`.
 Options dans l'adresse : `?graine=7` dessine une variante du même terrain,
 `?duree=180` essaie des tours de 180 secondes au lieu de 120.
 
+## Jouer
+
+1. Déployer l'armée à gauche de la ligne, puis « Commencer la bataille ».
+2. Donner les ordres au clic droit, puis « Lancer le tour ». Ia planifie en même temps.
+3. Regarder. On peut mettre en pause, ralentir, revenir en arrière et revoir le tour.
+
+Toutes les commandes sont dans le jeu, en haut à droite. V maintenu montre ce que voient
+tes hommes. Les deux armées sont encore des armées d'essai, identiques, et Ia est une
+adversaire provisoire qui avance tout droit.
+
 ## Où on en est
 
 - [x] Arc 1 : une carte continue, avec un relief qu'on lit d'un coup d'œil
 - [x] Arc 2 : les unités, leurs chemins, leur orientation
 - [x] Arc 3 : deux camps, un tour simultané, le film du combat
 - [x] Arc 4 : choc, cohésion, fatigue, moral et fuite
-- [ ] Arc 5 : relief réel, gués, bois et visibilité
+- [x] Arc 5 : relief réel, gués, bois et visibilité
+- [ ] Arc 6 : les Grecs et les ordres conditionnels
 
 Le plan complet est dans [docs/contexte.md](docs/contexte.md).

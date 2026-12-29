@@ -43,10 +43,11 @@ function dessiner(maintenant) {
   // Les fuyards d'abord : ils passent sous ceux qui tiennent.
   for (const u of [...poses].sort((a, b) => b.fuite - a.fuite)) dessinerUnite(ctx, vue, u, temps);
   if (enFilm) dessinerLancers(ctx, vue, partie.film.lancers, poses, temps);
+  if (commandes.touches.has("v")) dessinerRegard();
   if (partie.phase === "deploiement") dessinerZone();
   if (partie.phase !== "film") {
     if (partie.phase === "plan") for (const u of poses) {
-      const projection = partie.mienne(u) && partie.projection(u);
+      const projection = !partie.etat.fin && partie.mienne(u) && partie.projection(u);
       if (projection) dessinerOrdre(ctx, vue, partie.ordreDe(u), projection, partie.selection.has(u.id));
     }
     for (const u of partie.choisies) dessinerSelection(ctx, vue, u);
@@ -54,7 +55,19 @@ function dessiner(maintenant) {
   commandes.dessiner(ctx);
   relever();
   interfaceAJour();
-  if ((film && !partie.pause) || t.size) redessiner(); else avant = 0;
+  if ((film && !partie.pause) || [...t].some((k) => k.startsWith("Arrow"))) redessiner(); else avant = 0;
+}
+
+/** Touche V : l'ombre couvre ce qu'aucune de mes troupes ne voit. */
+function dessinerRegard() {
+  const { vu, cols, rangs, pas } = partie.regard();
+  const voile = document.createElement("canvas");
+  voile.width = cols; voile.height = rangs;
+  const c = voile.getContext("2d"), image = c.createImageData(cols, rangs);
+  for (let i = 0; i < vu.length; i++) { image.data[i * 4] = 28; image.data[i * 4 + 1] = 20; image.data[i * 4 + 2] = 20; image.data[i * 4 + 3] = vu[i] ? 0 : 165; }
+  c.putImageData(image, 0, 0);
+  const [x, y] = vue.versEcran(0, 0);
+  ctx.drawImage(voile, x, y, cols * pas * vue.zoom, rangs * pas * vue.zoom);
 }
 
 /** La limite du déploiement, tracée sur le sol. */
@@ -79,7 +92,8 @@ function relever() {
   if (dedans) {
     const [x, y] = point, pente = relief.pente(x, y), eau = relief.dansEau(x, y);
     $("releve").querySelector(".altitude").textContent = `${Math.round(relief.altitude(x, y))} m`;
-    $("releve").querySelector(".pente").textContent = eau ? "la rivière"
+    $("releve").querySelector(".pente").textContent = eau ? (relief.gue(x, y) > 0.5 ? "un gué, on passe" : "la rivière, profonde")
+      : relief.foret(x, y) > 0.5 ? `un bois, ${Math.round(pente * 100)} %`
       : `${NOMS_PENTE.find(([max]) => pente < max)[1]}, ${Math.round(pente * 100)} %`;
     if (!eau && pente >= 0.02) {
       const [gx, gy] = relief.gradient(x, y);
