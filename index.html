@@ -13,25 +13,29 @@
 <canvas id="carte" aria-label="Champ de bataille vu du ciel"></canvas>
 
 <main id="accueil">
-  <h1>Strategos<br>Senki</h1>
+  <h1>Strategos Senki</h1>
   <p class="promesse">Tu donnes tes ordres. Puis tu regardes, sans pouvoir rien changer.</p>
   <form id="choix">
-    <fieldset class="camp">
-      <legend>Qui es-tu ?</legend>
-      <label><input type="radio" name="joueur" value="Io" checked><span class="ecu io">ΙΩ</span><b>Io</b></label>
-      <label><input type="radio" name="joueur" value="Ia"><span class="ecu ia">ΙΑ</span><b>Ia</b></label>
-    </fieldset>
-    <fieldset class="difficulte">
-      <legend>Ce que tu vois</legend>
-      <label><input type="radio" name="difficulte" value="facile"><b>Facile</b><span>Toute la carte, tous les ennemis.</span></label>
-      <label><input type="radio" name="difficulte" value="normal" checked><b>Normal</b><span>Seulement ce que voient tes troupes.</span></label>
-      <label class="absent"><input type="radio" name="difficulte" value="realiste" disabled><b>Réaliste</b><span>Pas encore ouvert.</span></label>
-    </fieldset>
-    <fieldset class="grade">
-      <legend>Ton grade</legend>
-      <div id="grades"></div>
-      <p id="sens-grade"></p>
-    </fieldset>
+    <div class="colonnes">
+      <div>
+        <fieldset class="camp">
+          <legend>Qui es-tu ?</legend>
+          <label><input type="radio" name="joueur" value="Io" checked><span class="ecu io">ΙΩ</span><b>Io</b></label>
+          <label><input type="radio" name="joueur" value="Ia"><span class="ecu ia">ΙΑ</span><b>Ia</b></label>
+        </fieldset>
+        <fieldset class="difficulte">
+          <legend>Ce que tu vois</legend>
+          <label><input type="radio" name="difficulte" value="facile"><b>Facile</b><span>Tous les ennemis.</span></label>
+          <label><input type="radio" name="difficulte" value="normal" checked><b>Normal</b><span>Ce que voient tes troupes.</span></label>
+          <label class="absent"><input type="radio" name="difficulte" value="realiste" disabled><b>Réaliste</b><span>Pas encore ouvert.</span></label>
+        </fieldset>
+      </div>
+      <div>
+        <fieldset class="rangee"><legend>Ton armée</legend><div id="mon-armee"></div><p id="devise"></p></fieldset>
+        <fieldset class="rangee"><legend>En face</legend><div id="leur-armee"></div></fieldset>
+        <fieldset class="rangee"><legend>Ton grade</legend><div id="grades"></div><p id="sens-grade"></p></fieldset>
+      </div>
+    </div>
     <div class="actions">
       <button id="jouer" class="majeur" disabled>On dresse la carte…</button>
       <button id="apprendre" type="button">Apprendre les commandes</button>
@@ -52,6 +56,7 @@
         <div><dt>Rangs</dt><dd><i></i><span></span></dd></div>
         <div><dt>Souffle</dt><dd><i></i><span></span></dd></div>
       </dl>
+      <div id="consignes" hidden><h4>Consignes données d'avance</h4><ol></ol></div>
     </section>
   </aside>
 

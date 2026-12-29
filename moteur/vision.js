@@ -1,5 +1,5 @@
 // Ce que chaque camp voit. La même règle vaut pour Io et pour Ia.
-import { TYPES } from "./unites.js";
+import { fiche } from "./unites.js";
 
 /** Les identifiants ennemis visibles par `camp`. Sans brouillard, on voit tout. */
 export function ennemisVisibles(unites, camp, effets, brouillard = true) {
@@ -25,7 +25,7 @@ export function grilleVisible(unites, camp, effets, relief, pas = 20) {
   const vu = new Uint8Array(cols * rangs);
   for (let r = 0; r < rangs; r++) for (let c = 0; c < cols; c++) {
     const x = (c + 0.5) * pas, y = (r + 0.5) * pas;
-    if (mes.some((u) => effets.voitPoint(u.x, u.y, x, y, TYPES[u.type].montee ? 2.4 : 1.7))) vu[r * cols + c] = 1;
+    if (mes.some((u) => effets.voitPoint(u.x, u.y, x, y, fiche(u).montee ? 2.4 : 1.7))) vu[r * cols + c] = 1;
   }
   return { vu, cols, rangs, pas };
 }

@@ -2,10 +2,11 @@
 // et chaque position est enregistrée : l'affichage ne fait que relire le film.
 
 import { bouger, separer } from "./mouvement.js";
-import { active, etats, melees, preparer, sujet, tirs } from "./combat.js";
-import { TYPES } from "./unites.js";
+import { active, etats, melees, noter, preparer, sujet, tirs } from "./combat.js";
+import { fiche } from "./unites.js";
 import { LARGEUR, HAUTEUR } from "./relief.js";
 import { ennemisVisibles } from "./vision.js";
+import { ACTIONS, consigneDeclenchee, DELAI_OFFICIERS } from "./consignes.js";
 import { delaiOrdre, grade } from "./grades.js";
 import { creerEffets } from "./terrain.js";
 
@@ -23,14 +24,29 @@ function part(etat, camp) {
   let total = 0, reste = 0;
   for (const u of etat.unites) {
     if (u.camp !== camp) continue;
-    total += TYPES[u.type].poids;
-    if (active(u)) reste += TYPES[u.type].poids;
+    total += fiche(u).poids;
+    if (active(u)) reste += fiche(u).poids;
   }
   return total ? reste / total : 0;
 }
 
+/** Les officiers appliquent ce qui était prévu, sans attendre le général. */
+function appliquerConsignes(etat, monde, tour, t) {
+  for (const u of etat.unites) {
+    if (!active(u) || u.reflexe) continue;
+    const d = consigneDeclenchee(u, monde);
+    if (!d) continue;
+    u.reflexe = { ordre: copierOrdre(d.ordre), a: t + DELAI_OFFICIERS };
+    noter(tour, u, d.ordre.releve ? "releve" : "consigne", `${sujet(u)} applique sa consigne : ${ACTIONS[d.consigne.alors].nom}`);
+  }
+}
+
 /** Le messager arrive : l'ordre remplace le précédent. */
 function recevoirOrdre(u, t) {
+  if (u.reflexe && t >= u.reflexe.a) {
+    if (!u.fuite && !u.perdue) u.ordre = u.reflexe.ordre;
+    u.reflexe = null;
+  }
   if (!u.attente || t < u.attente.a) return;
   if (!u.fuite && !u.perdue) u.ordre = u.attente.ordre;
   u.attente = null;
@@ -68,7 +84,7 @@ export function motifRefus(etat, u, o) {
   if (u.fuite || u.perdue) return "est en fuite et n'a pas entendu l'ordre";
   if (u.engage && u.engage.cote !== "front") return "est prise de côté et ne peut plus manœuvrer";
   if (u.engage && o.type !== "replier" && o.type !== "tenir" && o.cible !== u.engage.contre) return "est au corps à corps et ne peut plus manœuvrer, sauf reculer";
-  if (o.type === "harceler" && !TYPES[u.type].javelots) return "n'a rien à lancer et ne peut pas harceler";
+  if (o.type === "harceler" && !fiche(u).tir) return "n'a rien à lancer et ne peut pas harceler";
   if (o.cible != null && !etat.unites.some((v) => v.id === o.cible && !v.perdue)) return "ne trouve plus sa cible";
   if (o.chemin) {
     const [x, y] = o.chemin[o.chemin.length - 1];
@@ -79,10 +95,11 @@ export function motifRefus(etat, u, o) {
 }
 
 /** Joue un tour entier. `ordres` : Map identifiant -> ordre. Sans nouvel ordre, l'ancien continue. */
-export function jouerTour(etat, ordres = new Map()) {
+export function jouerTour(etat, ordres = new Map(), consignes = new Map()) {
   const monde = creerMonde(etat);
   // Les refus ne sont pas annoncés pendant la planification : ils remontent au tour suivant.
   etat.rapports = [];
+  for (const u of etat.unites) if (consignes.has(u.id)) u.consignes = consignes.get(u.id).map((c) => ({ ...c }));
   for (const u of etat.unites) {
     if (!ordres.has(u.id)) continue;
     const motif = motifRefus(etat, u, ordres.get(u.id));
@@ -100,7 +117,7 @@ export function jouerTour(etat, ordres = new Map()) {
   const tour = { t: 0, evenements: [], morts: [], lancers: [] };
   for (let t = 0; t < etat.dureeTour; t += PAS_TEMPS) {
     for (const u of etat.unites) recevoirOrdre(u, t);
-    if (t % 4 === 0) suivreCibles(etat, monde);
+    if (t % 4 === 0) { suivreCibles(etat, monde); appliquerConsignes(etat, monde, tour, t); }
     for (const u of etat.unites) { u.px = u.x; u.py = u.y; }
     for (const u of etat.unites) bouger(u, PAS_TEMPS, monde);
     tour.t = t + PAS_TEMPS;
@@ -119,7 +136,7 @@ export function jouerTour(etat, ordres = new Map()) {
 
 /** Où sera cette unité à la fin du tour, si rien ne la gêne ? Sert au fantôme de l'interface. */
 export function projeter(etat, unite, ordre) {
-  const copie = { ...unite, ordre: copierOrdre(unite.ordre), engage: null };
+  const copie = { ...unite, ordre: copierOrdre(unite.ordre), engage: null, reflexe: null };
   const delai = ordre === unite.ordre ? 0 : delaiOrdre(etat, unite);
   const monde = { ...creerMonde(etat), unites: [] };
   const trace = [[copie.x, copie.y]];

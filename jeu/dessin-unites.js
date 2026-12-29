@@ -1,6 +1,7 @@
 // Les hommes vus du ciel, leurs enseignes et leurs ordres. Un point = 10 hommes.
 import { hasardCase } from "../moteur/bruit.js";
-import { mesurer } from "../moteur/unites.js";
+import { mur } from "../moteur/combat.js";
+import { fiche, mesurer } from "../moteur/unites.js";
 import { dessinerIcone } from "./icones.js";
 import { ORDRES, resume, teinte } from "./textes.js";
 
@@ -18,6 +19,7 @@ export function choisirPalettes(joueur) {
 
 const FORMES = {
   lourde: { rangs: 4, rayon: 1.85 },
+  archers: { rangs: 5, rayon: 1.45 },
   legere: { rangs: 3, rayon: 1.15 },
   cavalerie: { rangs: 2, rayon: 1.75 },
 };
@@ -86,7 +88,7 @@ export function dessinerUnite(ctx, vue, u, temps) {
     ctx.save();
     ctx.translate(...vue.versEcran(u.x, u.y)); ctx.rotate(cap);
     ctx.fillStyle = camp.manteau;
-    ctx.globalAlpha = (u.type === "lourde" ? 0.6 : 0.3) * u.cohesion;
+    ctx.globalAlpha = (u.type === "lourde" || u.type === "archers" ? 0.6 : 0.3) * u.cohesion;
     ctx.beginPath();
     ctx.roundRect(-u.profondeur / 2 * vue.zoom - 1, -u.front / 2 * vue.zoom - 1, u.profondeur * vue.zoom + 2, u.front * vue.zoom + 2, 3);
     ctx.fill();
@@ -104,6 +106,18 @@ export function dessinerUnite(ctx, vue, u, temps) {
     if (pres) traits("#e9d6a6", Math.max(0.8, r * 0.22), -1.2, 2.4, 0.9);
     lot(camp.clair, r * 1.1, 0, 0);
     lot("#5b3a22", r * 0.55, 0, 0);
+  } else if (u.type === "archers") {
+    lot("rgba(18,13,10,.5)", r * 1.1, r * 0.7, r * 0.6);
+    if (pres) traits("#5b3a22", Math.max(0.8, r * 0.2), -0.6, 0.9, 1.1);
+    lot(camp.clair, r, 0, 0);
+    lot("#f0d9a0", r * 0.52, 0, 0);
+    dessinerMur(ctx, vue, u, cap);
+  } else if (fiche(u).bouclier === "scutum") {
+    // Le grand bouclier long des Romains : une barre devant chaque homme.
+    lot("rgba(18,13,10,.5)", r * 1.1, r * 0.7, r * 0.6);
+    lot("#8d8577", r * 0.85, 0, 0);
+    lot(camp.casque, r * 1.2, c * r * 0.55, s * r * 0.55, 0.42, 1);
+    lot(camp.manteau, r * 1.02, c * r * 0.6, s * r * 0.6, 0.34, 1);
   } else {
     lot("rgba(18,13,10,.5)", r * 1.15, r * 0.7, r * 0.6);
     if (pres) traits("#ecdcae", Math.max(0.8, r * 0.18), 0.2, 2.5, 0.8);
@@ -112,6 +126,21 @@ export function dessinerUnite(ctx, vue, u, temps) {
     lot(camp.manteau, r * 0.86, 0, 0);
     lot(camp.casque, r * 0.34, 0, 0);
   }
+}
+
+/** Les grands boucliers d'osier, plantés devant les archers. Ils tombent quand les rangs cèdent. */
+function dessinerMur(ctx, vue, u, cap) {
+  if (u.fuite || !fiche(u).mur) return;
+  const debout = mur(u), n = Math.max(3, Math.round(u.front / 4.5));
+  ctx.save();
+  ctx.translate(...vue.versEcran(u.x, u.y)); ctx.rotate(cap);
+  ctx.fillStyle = "#d8b56c"; ctx.strokeStyle = "rgba(23,16,13,.85)"; ctx.lineWidth = 1;
+  const x = (u.profondeur / 2 + 0.6) * vue.zoom, pas = (u.front * vue.zoom) / n, e = Math.max(2, 1.6 * vue.zoom);
+  for (let i = 0; i < n; i++) {
+    if (!debout && i % 2) continue;
+    ctx.beginPath(); ctx.rect(x - e / 2, -u.front * vue.zoom / 2 + i * pas + 0.5, debout ? e : e * 0.6, pas - 1); ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
 }
 
 /** Où planter l'enseigne : derrière la troupe, pour ne pas cacher le front. */
@@ -123,7 +152,7 @@ export function placeEnseigne(vue, u) {
 
 /**
  * L'enseigne : sa forme dit le type de troupe, sa couleur le camp, sa barre le courage.
- * Rond = lourde, losange = légère, fanion = cavalerie.
+ * Rond = lourde, carré = archers, losange = légère, fanion = cavalerie.
  */
 export function dessinerEnseigne(ctx, vue, u, { choisie, survolee, etat, nom, temps }) {
   if (u.perdue) return;
@@ -133,6 +162,7 @@ export function dessinerEnseigne(ctx, vue, u, { choisie, survolee, etat, nom, te
   if (u.fuite) ctx.globalAlpha = 0.85;
   ctx.beginPath();
   if (u.type === "lourde") ctx.arc(x, y, r, 0, 7);
+  else if (u.type === "archers") ctx.rect(x - r * 0.92, y - r * 0.92, r * 1.84, r * 1.84);
   else if (u.type === "legere") { const d = r * 1.28; ctx.moveTo(x, y - d); ctx.lineTo(x + d, y); ctx.lineTo(x, y + d); ctx.lineTo(x - d, y); ctx.closePath(); }
   else { const l = r * 1.25, h = r * 0.95; ctx.moveTo(x - l, y - h); ctx.lineTo(x + l, y - h); ctx.lineTo(x + l * 0.62, y); ctx.lineTo(x + l, y + h); ctx.lineTo(x - l, y + h); ctx.closePath(); }
   ctx.lineJoin = "round";
@@ -276,22 +306,22 @@ export function dessinerLancers(ctx, vue, lancers, poses, t) {
   ctx.save();
   ctx.lineCap = "round";
   for (const l of lancers) {
-    const k = (t - l.t) / 2.6;
+    const fleches = l.arme === "fleches", k = (t - l.t) / (fleches ? 5 : 2.6);
     if (k < 0 || k > 1) continue;
     const a = parId.get(l.de), b = parId.get(l.vers);
     if (!a || !b) continue;
     ctx.beginPath();
     for (let i = 0; i < 18; i++) {
       const e = (i / 17 - 0.5) * 0.8, d = ((i * 7) % 5) * 0.05;
-      const f = Math.min(1, Math.max(0, k * 1.2 - d)), f2 = Math.min(1, f + 0.13);
+      const f = Math.min(1, Math.max(0, k * 1.2 - d)), f2 = Math.min(1, f + (fleches ? 0.045 : 0.13));
       if (f <= 0 || f >= 1) continue;
       const x0 = a.x - Math.sin(a.cap) * a.front * e, y0 = a.y + Math.cos(a.cap) * a.front * e;
       const x1 = b.x - Math.sin(a.cap) * b.front * e * 0.8, y1 = b.y + Math.cos(a.cap) * b.front * e * 0.8;
-      const point = (q) => { const [px, py] = vue.versEcran(x0 + (x1 - x0) * q, y0 + (y1 - y0) * q); return [px, py - Math.sin(q * Math.PI) * 7 * vue.zoom]; };
+      const point = (q) => { const [px, py] = vue.versEcran(x0 + (x1 - x0) * q, y0 + (y1 - y0) * q); return [px, py - Math.sin(q * Math.PI) * (fleches ? 20 : 7) * vue.zoom]; };
       ctx.moveTo(...point(f)); ctx.lineTo(...point(f2));
     }
     ctx.strokeStyle = "rgba(23,16,13,.7)"; ctx.lineWidth = 3.4; ctx.stroke();
-    ctx.strokeStyle = OS; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.strokeStyle = OS; ctx.lineWidth = fleches ? 1.2 : 1.6; ctx.stroke();
   }
   ctx.restore();
 }

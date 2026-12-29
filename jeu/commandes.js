@@ -169,8 +169,8 @@ export class Commandes {
       }
       return r.filter((x) => x.length);
     };
-    const de = (type) => triees.filter((u) => u.type === type);
-    const legeres = de("legere"), lourdes = de("lourde"), cavaliers = de("cavalerie");
+    const de = (...types) => triees.filter((u) => types.includes(u.type));
+    const legeres = de("legere"), lourdes = de("lourde", "archers"), cavaliers = de("cavalerie");
     const ligne = lourdes.length ? enRangees(lourdes) : [[]];
     cavaliers.forEach((u, i) => (i < cavaliers.length / 2 ? ligne[0].unshift(u) : ligne[0].push(u)));
     const rangees = [];
@@ -250,7 +250,7 @@ export class Commandes {
     const choix = partie.selection.size > 0, plan = partie.phase === "plan";
     const type = ORDRES[this.typeAvecChemin];
     if (u && partie.mienne(u)) return { sur: u, texte: partie.selection.has(u.id) ? (plan ? "Clic droit glissé : la tourner" : null) : choix && plan ? "Clic droit : la suivre" : null };
-    if (u) return { sur: u, texte: choix && plan ? `Clic droit : ${{ marcher: "avancer sur lui", charger: "l'attaquer", harceler: "le cribler de javelots", replier: "reculer devant lui" }[this.typeAvecChemin]}` : null, couleur: type.couleur };
+    if (u) return { sur: u, texte: choix && plan ? `Clic droit : ${{ marcher: "avancer sur lui", charger: "l'attaquer", harceler: "le harceler de loin", replier: "reculer devant lui" }[this.typeAvecChemin]}` : null, couleur: type.couleur };
     if (!choix) return { sol: true };
     return { sol: true, texte: plan ? `Clic droit : ${type.nom.toLowerCase()} ici` : "Clic droit : placer ici", couleur: plan ? type.couleur : null };
   }

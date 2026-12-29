@@ -36,3 +36,14 @@ Bibliographie de départ : `docs/contexte.md`, partie 8.
 | Le cri de charge encourage les siens et effraie l'ennemi | SOURCE | César, Guerre civile 3.92 ; chiffres de nous |
 | Percer rend courage à la troupe et à ses voisines | ÉQUILIBRAGE | demande de Keogo |
 | Un choc de face dure de dix à quarante minutes | HYPOTHÈSE | Sabin parle d'une heure ou plus, Végèce de deux à trois heures pour une bataille ; encore raccourci pour le jeu |
+
+## Les Grecs, vers 420
+
+| Règle | Étiquette | Référence ou raison |
+|---|---|---|
+| Hoplites sur 8 rangs | HYPOTHÈSE | Thucydide 5.68 donne 8 en moyenne pour les Spartiates à Mantinée ; Konijnendijk montre que la profondeur variait beaucoup |
+| La ligne dérive vers la droite en avançant (3,5 m pour 100 m) | SOURCE | Thucydide 5.71 ; le chiffre est de nous |
+| Une troupe d'élite de 300 hommes, à droite | HYPOTHÈSE | des corps d'élite de cette taille existent ; Konijnendijk montre que la droite n'était pas toujours la place d'honneur |
+| Peltastes et psiloi lancent puis s'esquivent | SOURCE | rôle des troupes légères : Konijnendijk 2018 |
+| Cavalerie grecque peu nombreuse, sans choc décisif de face | HYPOTHÈSE | rôle secondaire dans la plupart des récits, discuté par Konijnendijk 2021 |
+| Une troupe applique une consigne en 8 secondes, et une seule fois | ÉQUILIBRAGE | le temps que les officiers crient |

@@ -3,7 +3,7 @@
 // dans SOURCES.md. Aucun bonus caché : tout vient d'une cause visible.
 
 import { angleCourt, borner, distance } from "./geometrie.js";
-import { TYPES, mesurer } from "./unites.js";
+import { fiche, mesurer } from "./unites.js";
 import { LARGEUR, HAUTEUR } from "./relief.js";
 
 export const REGLES = {
@@ -24,7 +24,7 @@ export const REGLES = {
 export const sujet = (u) => `La ${u.nom.charAt(0).toLowerCase()}${u.nom.slice(1)}`;
 
 /** Un fait marquant : quand, où, à qui. L'affichage en fait un signe, un son et une nouvelle. */
-const noter = (tour, u, type, texte) => tour.evenements.push({ t: tour.t, camp: u.camp, id: u.id, type, texte, x: u.x, y: u.y });
+export const noter = (tour, u, type, texte) => tour.evenements.push({ t: tour.t, camp: u.camp, id: u.id, type, texte, x: u.x, y: u.y });
 
 export const active = (u) => !u.perdue && !u.fuite;
 
@@ -33,7 +33,7 @@ export function preparer(u, etat) {
     attente: null,
     cohesion: 1, fatigue: 0, moral: 1, fuite: false, perdue: false, engage: null,
     initial: u.effectif, blesses: 0, chocs: 0, calme: 0, rallie: 0, recharge: 0,
-    javelots: TYPES[u.type].javelots ?? 0,
+    coups: fiche(u).tir?.coups ?? 0, plante: 0, reflexe: null,
     // Toutes les troupes n'ont pas le même courage : le point de rupture est tiré au sort.
     rupture: 0.2 + 0.1 * tirer(etat),
   });
@@ -50,7 +50,13 @@ export function tirer(etat) {
 }
 const entre = (etat, [min, max]) => min + (max - min) * tirer(etat);
 
-const baisser = (u, cle, v) => { u[cle] = borner(u[cle] - v, 0, 1); };
+/** v > 0 fait baisser, v < 0 fait remonter. Une troupe aguerrie perd courage moins vite. */
+const baisser = (u, cle, v) => { u[cle] = borner(u[cle] - (cle === "moral" && v > 0 ? v * fiche(u).trempe : v), 0, 1); };
+
+/** Le mur de boucliers d'osier : planté en une minute, utile de face tant que les rangs tiennent. */
+const MUR = 60;
+export const mur = (u) => fiche(u).mur && u.plante >= MUR && u.cohesion > 0.5;
+const protection = (u, cote) => fiche(u).protection * (cote === "front" && mur(u) ? 1.5 : 1);
 
 /** De quel côté de l'unité vient cette direction ? */
 export function secteur(u, dx, dy) {
@@ -89,7 +95,7 @@ function largeurContact(touches, dx, dy) {
 
 /** Combien d'hommes se battent vraiment, et dans quel état. */
 export function force(u, largeur, cote, monde, contre) {
-  const t = TYPES[u.type];
+  const t = fiche(u);
   const hommes = Math.min((largeur / t.ecartFile) * REGLES.rangsAuContact, u.effectif) * REGLES.faceTournee[cote];
   const pente = monde.avantageHauteur ? monde.avantageHauteur(u, contre) : 1;
   return hommes * t.corps * (0.35 + 0.65 * u.cohesion) * (1 - 0.5 * u.fatigue) * pente;
@@ -100,12 +106,13 @@ function choquer(attaquant, defenseur, dx, dy, cote) {
   const elan = attaquant.vitesse * Math.cos(Math.atan2(dy, dx) - attaquant.cap);
   if (elan < 1.5) return null;
   let brise = false;
-  let impact = Math.min(1.5, elan / 2.3) * TYPES[attaquant.type].masse * attaquant.cohesion;
-  if (TYPES[attaquant.type].montee && defenseur.type === "lourde" && cote === "front" && defenseur.cohesion > 0.5) {
+  let impact = Math.min(1.5, elan / 2.3) * fiche(attaquant).masse * attaquant.cohesion;
+  if (fiche(attaquant).montee && fiche(defenseur).serree && !fiche(defenseur).montee && cote === "front" && defenseur.cohesion > 0.5) {
     // Un cheval ne se jette pas sur une haie de lances en ordre : la charge se brise.
     impact *= 0.2;
     brise = true;
   }
+  if (cote === "front" && mur(defenseur)) impact *= 0.6;
   const surprise = { front: 1, flanc: 1.8, dos: 2.6 }[cote];
   const effet = () => {
     baisser(defenseur, "cohesion", 0.11 * impact * surprise);
@@ -116,8 +123,8 @@ function choquer(attaquant, defenseur, dx, dy, cote) {
 }
 
 function poursuivre(etat, chasseur, fuyard, dx, dy, dt, tour) {
-  const files = chasseur.front / TYPES[chasseur.type].ecartFile;
-  blesser(etat, fuyard, files * TYPES[chasseur.type].poursuite * dt, [-dx, -dy], tour);
+  const files = chasseur.front / fiche(chasseur).ecartFile;
+  blesser(etat, fuyard, files * fiche(chasseur).poursuite * dt, [-dx, -dy], tour);
 }
 
 /** Tous les corps à corps, pendant dt secondes. */
@@ -179,8 +186,8 @@ export function melees(etat, contacts, dt, monde, tour) {
     const l = largeurContact(touches, dx, dy);
     const fa = force(a, l, ca, monde, b) * p.ea, fb = force(b, l, cb, monde, a) * p.eb;
     const pa = fa / (fa + fb || 1);
-    blesser(etat, b, (fa * REGLES.taux * dt) / TYPES[b.type].protection, [-dx, -dy], tour);
-    blesser(etat, a, (fb * REGLES.taux * dt) / TYPES[a.type].protection, [dx, dy], tour);
+    blesser(etat, b, (fa * REGLES.taux * dt) / protection(b, cb), [-dx, -dy], tour);
+    blesser(etat, a, (fb * REGLES.taux * dt) / protection(a, ca), [dx, dy], tour);
     for (const [u, part] of [[a, pa], [b, 1 - pa]]) {
       const domine = Math.max(0, 0.5 - part) * 2; // 0 à égalité, 1 si l'on est submergé
       baisser(u, "moral", (REGLES.usureMelee + 0.0055 * domine) * dt);
@@ -196,34 +203,37 @@ export function melees(etat, contacts, dt, monde, tour) {
   for (const cle of etat.pouls.keys()) if (!vus.has(cle)) etat.pouls.delete(cle);
 }
 
-/** Les javelots : peu de morts, surtout du désordre et de l'inquiétude. */
+/** Javelots et flèches : peu de morts, surtout du désordre et de l'inquiétude. */
 export function tirs(etat, dt, monde, tour) {
-  const effets = []; // tous les javelots partent, puis tous arrivent
+  const effets = []; // tout part en même temps, puis tout arrive
   for (const u of etat.unites) {
     if (!active(u)) continue;
     u.recharge = Math.max(0, u.recharge - dt);
-    if (!u.javelots || u.recharge || u.engage || u.vitesse > 2) continue;
+    const { tir } = fiche(u);
+    // On lance un javelot en marchant ; pour tirer à l'arc en rangs, il faut s'arrêter.
+    if (!u.coups || u.recharge || u.engage || u.vitesse > (tir.arme === "fleches" && !fiche(u).montee ? 0.2 : 2.5)) continue;
     let cible = null, min = Infinity;
     for (const v of etat.unites) {
       if (v.camp === u.camp || !active(v)) continue;
       const d = distance(u, v) - (u.profondeur + v.profondeur) / 2;
       if (d < min) { min = d; cible = v; }
     }
-    const portee = TYPES[u.type].portee * (monde.avantagePortee ? monde.avantagePortee(u, cible) : 1);
-    if (!cible || min > portee || (monde.voit && !monde.voit(u, cible))) continue;
-    u.javelots--;
-    u.recharge = 13 + 5 * tirer(etat);
+    if (!cible) continue;
+    const portee = tir.portee * (monde.avantagePortee ? monde.avantagePortee(u, cible) : 1);
+    if (min > portee || (tir.arme === "fleches" && secteur(u, cible.x - u.x, cible.y - u.y) !== "front") || (monde.voit && !monde.voit(u, cible))) continue;
+    u.coups--;
+    u.recharge = tir.cadence * (0.85 + 0.35 * tirer(etat));
     const dx = (u.x - cible.x) / (distance(u, cible) || 1), dy = (u.y - cible.y) / (distance(u, cible) || 1);
     const decouvert = { front: 1, flanc: 2, dos: 2.6 }[secteur(cible, dx, dy)]; // le bouclier ne couvre que devant
     const abri = monde.abri ? monde.abri(cible) : 1;
-    const touches = (u.effectif * 0.013 * decouvert * abri * (0.6 + 0.8 * tirer(etat))) / TYPES[cible.type].protection;
+    const touches = (u.effectif * tir.touche * decouvert * abri * (0.6 + 0.8 * tirer(etat))) / protection(cible, secteur(cible, dx, dy));
     effets.push(() => {
       blesser(etat, cible, touches, [dx, dy], tour);
-      baisser(cible, "cohesion", 0.014 * decouvert * abri);
-      baisser(cible, "moral", 0.008 * decouvert * abri);
+      baisser(cible, "cohesion", tir.trouble * decouvert * abri);
+      baisser(cible, "moral", tir.trouble * 0.55 * decouvert * abri);
     });
-    tour.lancers.push({ t: tour.t, de: u.id, vers: cible.id });
-    if (!u.javelots) noter(tour, u, "javelots", `${sujet(u)} n'a plus de javelots`);
+    tour.lancers.push({ t: tour.t, de: u.id, vers: cible.id, arme: tir.arme });
+    if (!u.coups) noter(tour, u, "javelots", `${sujet(u)} n'a plus de ${tir.arme === "fleches" ? "flèches" : "javelots"}`);
   }
   for (const effet of effets) effet();
 }
@@ -233,8 +243,9 @@ export function etats(etat, dt, tour) {
   const paniques = [], cris = [];
   for (const u of etat.unites) {
     if (u.perdue) continue;
-    const t = TYPES[u.type];
+    const t = fiche(u);
     const ennemi = etat.unites.reduce((m, v) => (v.camp !== u.camp && active(v) ? Math.min(m, distance(u, v)) : m), Infinity);
+    if (fiche(u).mur) u.plante = u.vitesse > 0.1 || u.fuite ? 0 : u.plante + dt;
     if (!u.engage && !u.fuite) {
       const court = u.vitesse > t.marche * 1.2;
       if (court && !u.crie && u.ordre?.type === "charger" && ennemi < 110) {
@@ -286,7 +297,7 @@ export function etats(etat, dt, tour) {
     }
     for (const v of etat.unites) {
       if (v === u || !active(v)) continue;
-      if (v.camp === u.camp && distance(u, v) < REGLES.rayonContagion) baisser(v, "moral", REGLES.contagion * TYPES[u.type].poids);
+      if (v.camp === u.camp && distance(u, v) < REGLES.rayonContagion) baisser(v, "moral", REGLES.contagion * fiche(u).poids);
       if (v.engage?.contre !== u.id) continue;
       // Le cri de victoire : ceux qui ont percé reprennent courage, et leurs voisins aussi.
       baisser(v, "moral", -0.15);

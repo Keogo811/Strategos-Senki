@@ -20,10 +20,10 @@ export const ORDRES = {
     prix: "laisse l'initiative à l'autre.",
   },
   harceler: {
-    nom: "Harceler", resume: "les javelots", couleur: "#d58cff",
-    effet: "La troupe s'approche à portée, lance ses javelots, puis s'écarte quand une ligne arrive.",
+    nom: "Harceler", resume: "tir et esquive", couleur: "#d58cff",
+    effet: "La troupe s'approche à portée, tire, puis s'écarte quand une ligne arrive.",
     pour: "désordonner une ligne avant le choc.",
-    prix: "réservé aux troupes légères, et les javelots s'épuisent.",
+    prix: "il faut des javelots ou des flèches, et ils s'épuisent.",
   },
   replier: {
     nom: "Se replier", resume: "la retraite", couleur: "#4fd6ff",

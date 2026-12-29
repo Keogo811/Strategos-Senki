@@ -2,7 +2,7 @@
 // doit marcher tout l'arc, donc une ligne longue tourne lentement.
 
 import { angleCourt, borner, distance } from "./geometrie.js";
-import { TYPES, disques } from "./unites.js";
+import { fiche, disques } from "./unites.js";
 import { LARGEUR, HAUTEUR } from "./relief.js";
 
 const DUREE_DEMI_TOUR = 6; // chaque homme se retourne sur place
@@ -34,11 +34,13 @@ function objectif(u, monde) {
     o.etape++;
   }
   const [x, y] = o.chemin[o.etape];
-  return { x, y, dernier: o.etape === o.chemin.length - 1 };
+  // La dérive des hoplites déplace peu à peu tout leur chemin vers leur droite.
+  const d = o.decale ?? 0;
+  return { x: x - Math.sin(u.cap) * d, y: y + Math.cos(u.cap) * d, dernier: o.etape === o.chemin.length - 1 };
 }
 
 function allure(u, o, restant) {
-  const t = TYPES[u.type];
+  const t = fiche(u);
   if (o.type === "esquiver") return t.course;
   if (o.type === "replier") return t.marche * 0.65;
   if (o.type !== "charger") return t.marche;
@@ -49,7 +51,7 @@ function allure(u, o, restant) {
 
 /** Tourne vers un cap. Renvoie l'écart qui reste. */
 function pivoter(u, cap, dt) {
-  const t = TYPES[u.type];
+  const t = fiche(u);
   const ecart = angleCourt(cap - u.cap);
   if (Math.abs(ecart) > 2.3) {
     u.demiTour += dt;
@@ -73,7 +75,7 @@ function fuir(u, dt, monde) {
   }
   const direction = Math.atan2(dy, dx);
   u.cap = angleCourt(u.cap + borner(angleCourt(direction - u.cap), -1.2 * dt, 1.2 * dt));
-  const voulue = TYPES[u.type].course * 0.95 * (1 - 0.4 * u.fatigue) * (monde.freinSol ? monde.freinSol(u, direction) : 1);
+  const voulue = fiche(u).course * 0.95 * (1 - 0.4 * u.fatigue) * (monde.freinSol ? monde.freinSol(u, direction) : 1);
   u.vitesse += borner(voulue - u.vitesse, -2 * dt, 1.2 * dt);
   u.x = borner(u.x + Math.cos(direction) * u.vitesse * dt, 15, LARGEUR - 15);
   u.y = borner(u.y + Math.sin(direction) * u.vitesse * dt, 15, HAUTEUR - 15);
@@ -81,7 +83,7 @@ function fuir(u, dt, monde) {
 
 /** Harceler : rester à portée de javelot, et s'esquiver quand une ligne approche. */
 function harceler(u, monde) {
-  const portee = TYPES[u.type].portee ?? 0;
+  const portee = fiche(u).tir?.portee ?? 0;
   let menace = null, min = Infinity;
   for (const v of monde.unites) {
     if (v.camp === u.camp || v.fuite || v.perdue) continue;
@@ -93,14 +95,14 @@ function harceler(u, monde) {
     const n = distance(u, menace) || 1;
     return { x: borner(u.x + ((u.x - menace.x) / n) * d, 20, LARGEUR - 20), y: borner(u.y + ((u.y - menace.y) / n) * d, 20, HAUTEUR - 20), dernier: false };
   };
-  if (min < 15 || (!u.javelots && min < 70)) return { but: fuiteDe(60), type: "esquiver" };
-  if (min < portee * 0.85 && u.javelots) return { but: null };
+  if (min < 15 || (!u.coups && min < 70)) return { but: fuiteDe(60), type: "esquiver" };
+  if (min < portee * 0.85 && u.coups) return { but: null };
   return null;
 }
 
 /** Fait avancer une unité pendant dt secondes, selon son ordre. */
 export function bouger(u, dt, monde) {
-  const t = TYPES[u.type];
+  const t = fiche(u);
   if (u.perdue) return;
   if (u.fuite) return fuir(u, dt, monde);
   if (u.engage && !(u.ordre?.type === "replier" && u.engage.cote === "front")) {
@@ -147,6 +149,7 @@ export function bouger(u, dt, monde) {
   const elan = t.elan * dt;
   u.vitesse += borner(voulue - u.vitesse, -elan * 3, elan);
   const pas = Math.min(u.vitesse * dt, restant);
+  if (t.derive && !petitPas && u.ordre?.chemin && o.type !== "replier") u.ordre.decale = (u.ordre.decale ?? 0) + t.derive * pas;
   u.x = borner(u.x + Math.cos(direction) * pas, 15, LARGEUR - 15);
   u.y = borner(u.y + Math.sin(direction) * pas, 15, HAUTEUR - 15);
 }
@@ -156,13 +159,15 @@ export function bouger(u, dt, monde) {
  * dispersées laissent passer. Entre ennemis, on bloque, et on renvoie les contacts.
  */
 export function separer(unites, dt) {
-  const corps = unites.filter((u) => !u.perdue).map((u) => ({ u, d: disques(u), serree: TYPES[u.type].serree }));
+  const corps = unites.filter((u) => !u.perdue).map((u) => ({ u, d: disques(u), serree: fiche(u).serree, ouvre: fiche(u).intervalles, passe: Boolean(u.ordre?.releve) }));
   const contacts = [];
   for (let i = 0; i < corps.length; i++) for (let j = i + 1; j < corps.length; j++) {
     const a = corps[i], b = corps[j];
     const ennemis = a.u.camp !== b.u.camp;
     const fuite = a.u.fuite || b.u.fuite;
     if (!ennemis && (fuite || !(a.serree && b.serree))) continue;
+    // La relève romaine : une ligne se retire par les intervalles de la suivante.
+    if (!ennemis && a.ouvre && b.ouvre && (a.passe || b.passe)) continue;
     const portee = (a.u.front + b.u.front) / 2 + 14;
     if (Math.abs(a.u.x - b.u.x) > portee || Math.abs(a.u.y - b.u.y) > portee) continue;
     let px = 0, py = 0, pire = 0;

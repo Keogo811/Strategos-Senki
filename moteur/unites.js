@@ -1,33 +1,49 @@
-// Des unités d'essai, les mêmes pour les deux camps. Les vraies armées viendront aux arcs 6 à 8.
-// Distances en mètres, vitesses en mètres par seconde.
+// Les troupes. Leurs caractéristiques viennent des fiches d'armée (dossier armees/).
+// Distances en mètres, vitesses en mètres par seconde. Aucun bonus caché : chaque
+// nombre décrit une arme, un équipement, un espacement ou un entraînement.
 
-export const TYPES = {
+import { NATIONS } from "../armees/index.js";
+
+// corps : aptitude au corps à corps, d'après l'arme et l'entraînement
+// protection : bouclier et armure          masse : poids du choc
+// trempe : 1 pour un homme ordinaire ; plus bas, il s'effraie moins vite
+// serree : rangs serrés, qui ne laissent passer personne
+const BASE = { nation: "grec", trempe: 1, tir: null, derive: 0, intervalles: false, mur: false, bouclier: "rond", montee: false };
+
+/** Des troupes neutres, pour les tests et les essais. */
+const ESSAI = {
   lourde: {
-    nom: "Infanterie lourde", hommes: 480, rangs: 8, ecartFile: 0.95, ecartRang: 1.25,
-    marche: 1.25, course: 2.3, elan: 0.35, serree: true, montee: false,
-    // corps : aptitude au corps à corps, d'après l'arme et l'entraînement. protection : bouclier et armure.
+    type: "lourde", nom: "Infanterie lourde", hommes: 480, rangs: 8, ecartFile: 0.95, ecartRang: 1.25,
+    marche: 1.25, course: 2.3, elan: 0.35, serree: true,
     corps: 1, protection: 1, masse: 1, poids: 1, essoufflement: 0.003, poursuite: 0.018,
   },
   legere: {
-    nom: "Infanterie légère", hommes: 240, rangs: 6, ecartFile: 1.8, ecartRang: 2,
-    marche: 1.4, course: 3, elan: 0.7, serree: false, montee: false,
+    type: "legere", nom: "Infanterie légère", hommes: 240, rangs: 6, ecartFile: 1.8, ecartRang: 2,
+    marche: 1.4, course: 3, elan: 0.7, serree: false,
     corps: 0.45, protection: 0.55, masse: 0.35, poids: 0.3, essoufflement: 0.0018, poursuite: 0.03,
-    javelots: 5, portee: 32,
+    tir: { arme: "javelots", coups: 5, portee: 32, touche: 0.013, trouble: 0.014, cadence: 15 },
   },
   cavalerie: {
-    nom: "Cavalerie", hommes: 200, rangs: 5, ecartFile: 1.6, ecartRang: 3.2,
+    type: "cavalerie", nom: "Cavalerie", hommes: 200, rangs: 5, ecartFile: 1.6, ecartRang: 3.2,
     marche: 1.8, course: 6.5, elan: 0.8, serree: true, montee: true,
     corps: 0.9, protection: 0.8, masse: 1.3, poids: 0.7, essoufflement: 0.0016, poursuite: 0.065,
   },
 };
 
-/** Les caractéristiques d'une troupe. */
-export const fiche = (u) => TYPES[u.type];
+export const MODELES = {};
+for (const [cle, m] of Object.entries(ESSAI)) MODELES[cle] = { ...BASE, ...m };
+for (const [nation, n] of Object.entries(NATIONS)) {
+  for (const [cle, m] of Object.entries(n.modeles)) MODELES[cle] = { ...BASE, ...m, nation };
+}
 
-export function creerUnite(id, camp, type, x, y, cap, nom) {
+/** Les caractéristiques d'une troupe. */
+export const fiche = (u) => MODELES[u.modele];
+
+export function creerUnite(id, camp, modele, x, y, cap, nom) {
+  const m = MODELES[modele];
   const u = {
-    id, camp, type, nom: nom ?? TYPES[type].nom, x, y, cap,
-    effectif: TYPES[type].hommes, vitesse: 0, demiTour: 0, ordre: null, front: 0, profondeur: 0,
+    id, camp, modele, type: m.type, nation: m.nation, nom: nom ?? m.nom, x, y, cap,
+    effectif: m.hommes, vitesse: 0, demiTour: 0, ordre: null, consignes: [], front: 0, profondeur: 0,
   };
   mesurer(u);
   return u;
@@ -35,7 +51,7 @@ export function creerUnite(id, camp, type, x, y, cap, nom) {
 
 /** Le front dépend du nombre d'hommes : une unité qui perd du monde rétrécit. */
 export function mesurer(u) {
-  const t = TYPES[u.type];
+  const t = fiche(u);
   u.front = Math.max(4, Math.ceil(u.effectif / t.rangs) * t.ecartFile);
   u.profondeur = t.rangs * t.ecartRang;
 }

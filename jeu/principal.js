@@ -1,6 +1,7 @@
 import { creerRelief } from "../moteur/relief.js";
 import { creerBataille } from "../moteur/bataille.js";
-import { armeesEssai, ZONES } from "../moteur/armees.js";
+import { NATIONS } from "../armees/index.js";
+import { armees, ZONES } from "../moteur/armees.js";
 import { creerEffets } from "../moteur/terrain.js";
 import { etatConnu } from "../moteur/vision.js";
 import { fiche } from "../moteur/unites.js";
@@ -38,11 +39,11 @@ const fond = new Fond(relief, Number.isFinite(graine) ? graine : null, {
   pret: () => { if ($("jouer").disabled) { $("jouer").disabled = false; $("jouer").textContent = "Livrer bataille"; } redessiner(); },
 });
 
-function nouvellePartie({ difficulte, grade = 4 }) {
+function nouvellePartie({ difficulte, grade = 4, mienne = "grec", leur = "grec" }) {
   // ?duree=180 essaie des tours plus longs, sans toucher au code.
   const duree = Number(options.get("duree"));
   const etat = creerBataille({
-    relief, unites: armeesEssai(), grade, brouillard: difficulte !== "facile", graine: (Math.random() * 4294967296) >>> 0,
+    relief, unites: armees({ io: mienne, ia: leur }), grade, brouillard: difficulte !== "facile", graine: (Math.random() * 4294967296) >>> 0,
     ...(duree >= 20 && duree <= 600 && { dureeTour: duree }),
   });
   return new Partie(etat, (e) => planifierEssai(etatConnu(e, "ia", effets), "ia"));
@@ -262,7 +263,7 @@ function commencer() {
   // Pour l'instant, ce choix ne change que le nom et la couleur.
   noms = { io: joueur, ia: autre };
   choisirPalettes(joueur);
-  partie = commandes.partie = nouvellePartie({ difficulte: choix.get("difficulte"), grade: Number(choix.get("grade")) });
+  partie = commandes.partie = nouvellePartie({ difficulte: choix.get("difficulte"), grade: Number(choix.get("grade")), mienne: choix.get("mienne"), leur: choix.get("leur") });
   partie.anecdote = choisirAnecdote(["deploiement"], partie.armees, partie.anecdotesVues);
   construire(partie, noms, {
     choisir: (u, ajouter) => {
@@ -274,6 +275,7 @@ function commencer() {
     ordonner: (type) => { partie.choisirType(type); sons.jouer("choisir"); redessiner(); },
     montrer: montrerOrdre,
     centrer,
+    changer: redessiner,
   });
   accueil = false;
   commandes.actif = true;
@@ -326,20 +328,28 @@ function brancher() {
   toile.addEventListener("contextrestored", () => { fond.demander(vue.angle); redessiner(); });
 }
 
-/** Les quatre grades, et ce qu'ils changent. */
-function remplirGrades() {
-  const ancien = Number(new FormData($("choix")).get("grade")) || 4;
-  $("grades").innerHTML = GRADES.map((g) => `<label><input type="radio" name="grade" value="${g.cle}"${g.cle === ancien ? " checked" : ""}><span>${g.noms.grec}</span></label>`).join("");
-  direGrade();
+const bouton = (nom, valeur, texte, coche) => `<label><input type="radio" name="${nom}" value="${valeur}"${coche ? " checked" : ""}><span>${texte}</span></label>`;
+
+function remplirAccueil() {
+  const cles = Object.keys(NATIONS);
+  $("mon-armee").innerHTML = cles.map((n, i) => bouton("mienne", n, NATIONS[n].nom, i === 0)).join("");
+  $("leur-armee").innerHTML = cles.map((n, i) => bouton("leur", n, NATIONS[n].nom, i === cles.length - 1)).join("");
+  $("grades").innerHTML = GRADES.map((g) => bouton("grade", g.cle, "", g.cle === 3)).join("");
+  raconterChoix();
 }
-function direGrade() {
-  const g = GRADES[Number(new FormData($("choix")).get("grade")) - 1];
-  $("sens-grade").textContent = `${g.sens.grec[0].toUpperCase()}${g.sens.grec.slice(1)}. Tu peux changer tes ordres toutes les ${g.duree / 60} minutes de bataille.`;
+
+/** Les grades portent le nom de l'armée choisie, et on dit ce que le choix change. */
+function raconterChoix() {
+  const choix = new FormData($("choix")), n = choix.get("mienne"), g = GRADES[Number(choix.get("grade")) - 1];
+  document.querySelectorAll("#grades span").forEach((s, i) => { s.textContent = GRADES[i].noms[n]; });
+  $("devise").textContent = `${NATIONS[n].epoque[0].toUpperCase()}${NATIONS[n].epoque.slice(1)} ${NATIONS[n].devise}`;
+  const sens = g.sens[n];
+  $("sens-grade").textContent = `${sens[0].toUpperCase()}${sens.slice(1)}. Tu peux changer tes ordres toutes les ${g.duree / 60} minutes de bataille.`;
 }
 
 remplirManuel();
-remplirGrades();
-$("choix").addEventListener("change", direGrade);
+remplirAccueil();
+$("choix").addEventListener("change", raconterChoix);
 brancher();
 dimensionner();
 vue.zoom = Math.max(1.25, vue.zoomMin * 1.3);

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { creerUnite, disques, TYPES } from "../moteur/unites.js";
+import { creerUnite, disques, MODELES } from "../moteur/unites.js";
 import { creerBataille, jouerTour, projeter } from "../moteur/bataille.js";
 import { angleCourt } from "../moteur/geometrie.js";
 
@@ -11,7 +11,7 @@ test("une ligne marche à son allure : environ 150 m en deux minutes", () => {
   const u = creerUnite("a", "io", "lourde", 400, 500, 0);
   jouerTour(bataille(u), new Map([["a", aller([900, 500])]]));
   const fait = u.x - 400;
-  assert.ok(fait > 135 && fait <= 120 * TYPES.lourde.marche, `${fait} m`);
+  assert.ok(fait > 135 && fait <= 120 * MODELES.lourde.marche, `${fait} m`);
 });
 
 test("l'ordre trop long continue au tour suivant", () => {

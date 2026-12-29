@@ -25,8 +25,8 @@ Options dans l'adresse : `?graine=7` dessine une variante du même terrain, et
 3. Regarder. On peut mettre en pause, ralentir, revenir en arrière et revoir le tour.
 
 Le bouton « Commandes » montre les gestes en images. A et E tournent la carte.
-En mode normal, on ne voit que ce que voient ses troupes, et Ia suit la même règle. Les deux armées sont encore des armées d'essai, identiques, et Ia est une
-adversaire provisoire qui avance tout droit.
+En mode normal, on ne voit que ce que voient ses troupes, et Ia suit la même règle.
+Ia est encore une adversaire provisoire : la vraie arrive à l'arc 9.
 
 ## Où on en est
 
@@ -38,7 +38,8 @@ adversaire provisoire qui avance tout droit.
 - [x] Arc 5.1 : menu d'accueil, poste de commandement, sons, signes, rotation, brouillard
 - [x] Arc 5.2 : sons réels, cris de victoire
 - [x] Arc 5.3 : grades, messagers, endurance, anecdotes sourcées
-- [ ] Arc 6 : les Grecs et les ordres conditionnels
+- [x] Arc 6 : les Grecs et les ordres conditionnels
+- [ ] Arc 7 : Rome et la relève des lignes
 
 Le plan complet est dans [docs/contexte.md](docs/contexte.md).
 

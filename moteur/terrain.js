@@ -2,14 +2,14 @@
 // fatigue, désaligne et donne ou retire de l'allonge.
 
 import { borner, distance } from "./geometrie.js";
-import { TYPES } from "./unites.js";
+import { fiche } from "./unites.js";
 
 const EAU_FORTE = 0.8; // au-delà, on ne passe plus en ordre
 
 /** Allure en pente d'après la formule de Tobler (1993), ramenée à 1 sur le plat. */
 export const allurePente = (s) => Math.exp(-3.5 * Math.abs(s + 0.05) + 0.175);
 
-const BOIS = { lourde: 0.55, legere: 0.85, cavalerie: 0.4 }; // part de l'allure gardée sous les arbres
+const BOIS = { lourde: 0.55, archers: 0.6, legere: 0.85, cavalerie: 0.4 }; // part de l'allure gardée sous les arbres
 
 export function creerEffets(relief) {
   /** Trois points de la ligne : la gauche, le centre, la droite. */
@@ -17,7 +17,7 @@ export function creerEffets(relief) {
 
   /** La ligne avance au pas de son aile la plus gênée. */
   function freinSol(u, direction) {
-    const c = Math.cos(direction), s = Math.sin(direction), t = TYPES[u.type];
+    const c = Math.cos(direction), s = Math.sin(direction), t = fiche(u);
     let pire = 1, montee = 0, travers = 0, bois = 0, eau = 0;
     for (const [x, y] of points(u)) {
       const [gx, gy] = relief.gradient(x, y);
@@ -47,7 +47,7 @@ export function creerEffets(relief) {
   /** Un javelot lancé d'en haut va plus loin, d'environ autant de mètres que la hauteur. */
   function avantagePortee(u, cible) {
     if (!cible) return 1;
-    const portee = TYPES[u.type].portee;
+    const { portee } = fiche(u).tir;
     return borner((portee + relief.altitude(u.x, u.y) - relief.altitude(cible.x, cible.y)) / portee, 0.6, 1.5);
   }
 
@@ -67,7 +67,7 @@ export function creerEffets(relief) {
     }
     return true;
   }
-  const voit = (u, v) => voitPoint(u.x, u.y, v.x, v.y, TYPES[u.type].montee ? 2.4 : 1.7);
+  const voit = (u, v) => voitPoint(u.x, u.y, v.x, v.y, fiche(u).montee ? 2.4 : 1.7);
 
   return { freinSol, avantageHauteur, avantagePortee, abri, voitPoint, voit };
 }

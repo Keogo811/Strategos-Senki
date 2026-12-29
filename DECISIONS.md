@@ -30,6 +30,8 @@ Format : choix, alternative, raison.
 | 29/12/2026 | Mettre l'ennemi en fuite rend 15 points de courage, et 4 aux voisines | aucun effet | demande de Keogo | Keogo, chiffres de Claude |
 | 29/12/2026 | La durée d'un tour dépend du grade : 5, 4, 3 ou 2 minutes de bataille | durée unique | un général expérimenté fait passer ses ordres plus vite | Keogo |
 | 29/12/2026 | Un messager met du temps à porter chaque ordre, sauf au premier tour | ordre immédiat | « ils n'ont pas de talkie-walkie » : le plan d'avant la bataille vaut plus que les ordres pendant | Claude, d'après Keogo |
+| 29/12/2026 | Les caractéristiques sont dans des fiches (`armees/`), le moteur ne connaît aucune nation | règles par nation dans le moteur | ajouter une armée = ajouter un fichier | Claude |
+| 29/12/2026 | Une consigne ne sert qu'une fois | elle se redéclenche | sinon une troupe ferait des allers-retours sans fin | Claude |
 
 Encore ouvert : un ou deux ordres normaux par unité et par tour (un seul noté pour
 l'instant), contenu du mode réaliste, façon de monter en grade.

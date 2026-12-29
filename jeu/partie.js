@@ -17,6 +17,7 @@ export class Partie {
     this.type = "marcher";     // type d'ordre choisi en bas de l'écran
     this.selection = new Set();
     this.brouillons = new Map(); // ordres donnés pendant ce tour ; null = ordre effacé
+    this.consignes = new Map();  // consignes changées pendant ce tour
     this.projections = new Map();
     this.film = null;
     // Secondes de bataille par seconde réelle : un tour se regarde en une demi-minute environ.
@@ -82,6 +83,17 @@ export class Partie {
 
   effacer() { for (const u of this.choisies) this.donner(u, null); }
 
+  consignesDe(u) { return this.consignes.get(u.id) ?? u.consignes; }
+
+  /** Pose, remplace ou retire la consigne numéro `i` de toutes les troupes choisies. */
+  donnerConsigne(i, paire) {
+    for (const u of this.choisies) {
+      const l = this.consignesDe(u).map((c) => ({ ...c }));
+      if (paire) l[Math.min(i, l.length)] = { ...paire, faite: false }; else l.splice(i, 1);
+      this.consignes.set(u.id, l);
+    }
+  }
+
   /** Change le type des chemins déjà tracés, sans perdre le tracé. */
   choisirType(type) {
     this.type = type;
@@ -105,13 +117,14 @@ export class Partie {
     if (this.film) this.morts.push(...this.film.morts);
     // Ia décide sans voir les ordres d'Io : elle ne reçoit que l'état du terrain.
     const ordres = new Map([...this.planifierIa(this.etat), ...this.brouillons]);
-    this.film = { ...jouerTour(this.etat, ordres), t: 0, vus: new Map(), ombres: new Map() };
+    this.film = { ...jouerTour(this.etat, ordres, this.consignes), t: 0, vus: new Map(), ombres: new Map() };
     this.oublierVue();
     // On n'apprend que ce qui arrive à ses troupes, ou à des ennemis en vue.
     for (const m of this.film.morts) m.vu = m.camp === this.camp || this.vusA(m.t).has(m.id);
     this.film.nouvelles = this.film.evenements.filter((e) => e.camp === this.camp || this.vusA(e.t).has(e.id));
     this.anecdote = null;
     this.brouillons.clear();
+    this.consignes.clear();
     this.projections.clear();
     this.pause = false;
     this.phase = "film";

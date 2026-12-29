@@ -87,7 +87,7 @@ test("les légers gardent leurs distances et s'esquivent devant une ligne", () =
   const r = duel(v, b, 3, { v: { type: "harceler", cible: "b" }, b: { type: "marcher", cible: "v" } }, 1);
   assert.ok(b.effectif < 480, "les javelots touchent");
   assert.ok(v.effectif > 230, "les légers ne sont pas rattrapés");
-  assert.ok(r.a.javelots < 5);
+  assert.ok(r.a.coups < 5);
 });
 
 test("une unité en fuite n'entend pas l'ordre, et le rapport le dit", () => {

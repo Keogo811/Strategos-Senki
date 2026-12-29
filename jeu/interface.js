@@ -1,5 +1,8 @@
 // Le poste de commandement : tout ce qui est écrit autour de la carte. Lit la partie, ne la change pas.
-import { TYPES } from "../moteur/unites.js";
+import { fiche as caracteristiques } from "../moteur/unites.js";
+import { mur } from "../moteur/combat.js";
+import { ACTIONS, MAX_CONSIGNES, possibles, SITUATIONS } from "../moteur/consignes.js";
+import { NATIONS } from "../armees/index.js";
 import { CAMPS } from "./dessin-unites.js";
 import { svgIcone } from "./icones.js";
 import { BON, COURAGE, ORDRES, RANGS, SOUFFLE, resume, teinte } from "./textes.js";
@@ -8,9 +11,22 @@ const $ = (id) => document.getElementById(id);
 const ecrire = (el, texte) => { if (el.textContent !== texte) el.textContent = texte; };
 const style = (el, cle, v) => { if (el.style.getPropertyValue(cle) !== v) el.style.setProperty(cle, v); };
 
-export function construire(partie, noms, { choisir, ordonner, montrer, centrer }) {
+export function construire(partie, noms, { choisir, ordonner, montrer, centrer, changer }) {
   $("armee").style.setProperty("--couleur-camp", CAMPS[partie.camp].plaque);
-  $("titre-armee").textContent = `L'armée d'${noms[partie.camp]}`;
+  $("titre-armee").textContent = `${noms[partie.camp]}, ${NATIONS[partie.unite(partie.etat.unites.find((u) => partie.mienne(u)).id).nation].nom}`;
+  $("consignes").onchange = (e) => {
+    const { i, quoi } = e.target.dataset, ligne = e.target.closest("li");
+    const paire = { si: ligne.querySelector('[data-quoi="si"]').value, alors: ligne.querySelector('[data-quoi="alors"]').value };
+    if (!quoi) return;
+    const vide = !paire.si || !paire.alors;
+    // À moitié remplie, une consigne n'est pas encore un ordre : on attend l'autre moitié.
+    if (vide && e.target.value) return;
+    partie.donnerConsigne(Number(i), vide ? null : paire);
+    e.target.blur();
+    $("consignes").dataset.cle = "";
+    changer();
+  };
+  $("troupes").style.setProperty("--nombre", partie.etat.unites.filter((u) => partie.mienne(u)).length);
   $("troupes").replaceChildren(...partie.etat.unites.filter((u) => partie.mienne(u)).map((u) => {
     const li = document.createElement("li"), b = document.createElement("button");
     b.className = `troupe ${u.type}`;
@@ -46,13 +62,36 @@ export function montrerOrdre(type) {
   f.querySelector(".prix").innerHTML = `<b>Mais</b> ${o.prix}`;
 }
 
+/** Les ordres donnés d'avance, pour les troupes choisies. */
+function consignes(partie) {
+  const b = $("consignes"), choisies = partie.choisies.filter((u) => !u.fuite);
+  b.hidden = partie.phase === "film" || !choisies.length;
+  if (b.hidden) { b.dataset.cle = ""; return; }
+  const modele = choisies[0], listes = choisies.map((u) => partie.consignesDe(u));
+  const cle = JSON.stringify([choisies.map((u) => u.id), listes, partie.phase]);
+  if (b.dataset.cle === cle || b.contains(document.activeElement)) return;
+  b.dataset.cle = cle;
+  const options = (table, choix) => [["", "—"], ...possibles(table, modele).map(([k, v]) => [k, v.nom])]
+    .map(([k, nom]) => `<option value="${k}"${k === choix ? " selected" : ""}>${nom}</option>`).join("");
+  b.querySelector("ol").innerHTML = Array.from({ length: MAX_CONSIGNES }, (_, i) => {
+    // Plusieurs troupes : on n'affiche une consigne que si elles ont toutes la même.
+    const c = listes.every((l) => l[i]?.si === listes[0][i]?.si && l[i]?.alors === listes[0][i]?.alors) ? listes[0][i] : null;
+    return `<li class="${c?.faite ? "faite" : ""}"><label>Si <select data-i="${i}" data-quoi="si">${options(SITUATIONS, c?.si)}</select></label>
+      <label>alors <select data-i="${i}" data-quoi="alors">${options(ACTIONS, c?.alors)}</select></label>${c?.faite ? "<small>déjà appliquée</small>" : ""}</li>`;
+  }).join("");
+}
+
 function troupes(partie, poses) {
   for (const b of $("troupes").querySelectorAll(".troupe")) {
     const u = poses.find((v) => v.id === b.dataset.id);
     const r = u.perdue ? { texte: "a quitté la bataille", valeur: 0 } : resume(u);
     b.classList.toggle("fuite", Boolean(u.fuite));
     b.classList.toggle("perdue", Boolean(u.perdue));
-    b.setAttribute("aria-pressed", String(partie.selection.has(u.id)));
+    const choisie = String(partie.selection.has(u.id));
+    if (b.getAttribute("aria-pressed") !== choisie) {
+      b.setAttribute("aria-pressed", choisie);
+      if (choisie === "true") requestAnimationFrame(() => b.scrollIntoView({ block: "nearest" }));
+    }
     ecrire(b.querySelector(".mot"), r.texte);
     style(b, "--teinte", teinte(r.valeur));
     style(b, "--valeur", `${Math.round((u.fuite || u.perdue ? 0 : u.moral) * 100)}%`);
@@ -77,8 +116,10 @@ function fiche(partie, poses) {
   const somme = (cle) => choisies.reduce((s, u) => s + u[cle], 0);
   const seul = choisies.length === 1 ? choisies[0] : null;
   ecrire(f.querySelector("h3"), seul ? seul.nom : `${choisies.length} troupes`);
-  const javelots = seul && TYPES[seul.type].javelots ? `, ${seul.javelots ? `${seul.javelots} volées de javelots` : "plus de javelots"}` : "";
-  ecrire(f.querySelector(".effectif"), `${somme("effectif")} hommes sur ${somme("initial")}${javelots}`);
+  const tir = seul && caracteristiques(seul).tir;
+  const munitions = !tir ? "" : `, ${seul.coups ? `${seul.coups} volées de ${tir.arme === "fleches" ? "flèches" : "javelots"}` : `plus de ${tir.arme === "fleches" ? "flèches" : "javelots"}`}`;
+  const osier = seul && mur(seul) ? ", derrière le mur d'osier" : "";
+  ecrire(f.querySelector(".effectif"), `${somme("effectif")} hommes sur ${somme("initial")}${munitions}${osier}`);
   const delais = choisies.map((u) => partie.delai(partie.unite(u.id))), pire = Math.max(...delais);
   const m = f.querySelector(".messager");
   m.hidden = partie.phase !== "plan" || seul?.fuite;
@@ -103,7 +144,7 @@ function conseil(partie) {
     return libres ? `<b>${libres} troupe${libres > 1 ? "s" : ""} sans ordre.</b> Clique sur une troupe pour la commander.` : "Tous tes ordres sont donnés. <b>Lance le tour.</b>";
   }
   if (partie.type === "charger") return "<b>Clic droit sur un ennemi</b> pour l'attaquer.";
-  if (partie.type === "harceler") return "<b>Clic droit sur un ennemi</b> pour le cribler de javelots.";
+  if (partie.type === "harceler") return "<b>Clic droit sur un ennemi</b> pour le harceler de loin.";
   if (partie.type === "tenir") return "La troupe tient sa position.";
   return "<b>Clic droit</b> : y aller. <b>Clic droit glissé</b> : dessiner le chemin.";
 }
@@ -165,6 +206,7 @@ export function mettreAJour(partie, noms, poses, { vue, sons, centrer }) {
   const finie = fin(partie, noms);
   troupes(partie, poses);
   fiche(partie, poses);
+  consignes(partie);
   nouvelles(partie, noms, centrer);
   anecdote(partie);
   const c = conseil(partie);
