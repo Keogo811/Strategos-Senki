@@ -41,6 +41,14 @@ ce qui nous distingue. Ce qui nous distingue :
 Ses auteurs annoncent aussi une époque romaine pour plus tard.
 
 
+L'HISTOIRE. Io et Ia sont des jumeaux. Ils s'entraînent sans fin à la stratégie, par des
+batailles imaginées ensemble. C'est si intense qu'on s'y croirait. Le jeu, c'est cette
+simulation. Deux généraux loin l'un de l'autre, mais c'est tout comme un duel. Le ton :
+immersif, stylé, intimidant. Pendant la planification, leurs mains passent parfois sur la
+carte et ils se parlent. Ils décortiquent aussi de vraies batailles (« Reproduisons Cannes »).
+Inspiration : les Total War, pour les troupes qui gagnent de l'expérience.
+
+
 ## 2. DÉCIDÉ, PROPOSÉ, OUVERT
 
 Décidé par moi :
@@ -72,10 +80,13 @@ Proposé par Claude, à confirmer ou à changer :
 - Moteur en JavaScript sans bibliothèque, dessin en Canvas 2D, GitHub Pages.
 
 Encore ouvert (me poser la question le moment venu, pas tout d'un coup) :
-- Le format : nombre de tours et durée d'un tour. On joue d'abord UN tour, puis
-  je décide.
+- Comment on monte en grade. Le grade fixe déjà la durée d'un tour : plus il est
+  haut, plus le tour est court (5, 4, 3 ou 2 minutes de bataille).
 - Le style visuel précis.
-- Ce qu'on voit de l'ennemi : tout, ou seulement ce que mes hommes peuvent voir.
+- Ce que change le mode réaliste (facile : on voit tout ; normal : on voit ce que
+  voient mes troupes).
+- Ce que change le choix entre Io et Ia dans le menu. Pour l'instant : rien, à part
+  le nom et la couleur.
 
 
 ## 3. LES COMMANDES (modèle : Lines of Battle)

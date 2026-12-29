@@ -1,0 +1,206 @@
+// L'état de l'interface : ce qui est sélectionné, les ordres en préparation, le film en cours.
+import { jouerTour, photographier, projeter } from "../moteur/bataille.js";
+import { creerEffets } from "../moteur/terrain.js";
+import { ennemisVisibles, grilleVisible } from "../moteur/vision.js";
+import { delaiOrdre } from "../moteur/grades.js";
+import { choisirAnecdote, situationsDu } from "./anecdotes.js";
+import { angleCourt, borner } from "../moteur/geometrie.js";
+
+export class Partie {
+  /** `ia` : { penser(etat) } rend une promesse de { ordres, consignes, plan }. Voir jeu/adversaire.js. */
+  constructor(etat, ia, camp = "io") {
+    this.ia = ia;
+    this.pensee = null;         // ce qu'Ia prépare pour le prochain tour, sans voir mes ordres
+    this.enAttente = false;
+    this.etat = etat;
+    this.effets = creerEffets(etat.relief);
+    this.camp = camp;
+    this.phase = "deploiement"; // puis "plan" et "film" à chaque tour
+    this.type = "marcher";     // type d'ordre choisi en bas de l'écran
+    this.selection = new Set();
+    this.brouillons = new Map(); // ordres donnés pendant ce tour ; null = ordre effacé
+    this.consignes = new Map();  // consignes changées pendant ce tour
+    this.projections = new Map();
+    this.film = null;
+    // Secondes de bataille par seconde réelle : un tour se regarde en une demi-minute environ.
+    this.rythmes = [2, 5, 10, 20, 40];
+    this.rythme = etat.dureeTour > 200 ? 10 : 5;
+    this.anecdote = null;
+    this.anecdotesVues = new Set();
+    this.pause = false;
+    this.morts = [];           // les corps des tours précédents
+    this.journal = [];         // une photo avant et après chaque tour, pour la leçon
+  }
+
+  get armees() { return [...new Set(this.etat.unites.map((u) => u.nation ?? "grec"))]; }
+  get zone() { return this.etat.places[this.camp].zone; }
+  unite(id) { return this.etat.unites.find((u) => u.id === id); }
+  mienne(u) { return u.camp === this.camp; }
+  get choisies() { return this.etat.unites.filter((u) => this.selection.has(u.id) && !u.perdue); }
+
+  ordreDe(u) { return this.brouillons.has(u.id) ? this.brouillons.get(u.id) : u.ordre; }
+
+  donner(u, ordre) {
+    if (this.phase === "deploiement") return this.placer(u, ordre);
+    const cible = ordre?.cible != null && this.unite(ordre.cible);
+    this.brouillons.set(u.id, ordre && { etape: 0, ...ordre, ...(cible && !ordre.vue && { vue: [cible.x, cible.y] }) });
+    this.projections.delete(u.id);
+  }
+
+  /** Avant la bataille, un ordre place l'unité tout de suite, dans sa zone. */
+  placer(u, ordre) {
+    if (!ordre) return;
+    const [x0, y0, x1, y1] = this.zone;
+    if (ordre.chemin) {
+      const [x, y] = ordre.chemin[ordre.chemin.length - 1];
+      const px = borner(x, x0 + 10, x1 - 10), py = borner(y, y0, y1);
+      if (this.etat.relief.bordEau(px, py) < 13) return;
+      u.x = u.px = px; u.y = u.py = py;
+    }
+    if (ordre.cap != null) u.cap = ordre.cap;
+    this.oublierVue();
+  }
+
+  /** Ce que voient mes troupes maintenant : les ennemis, et l'ombre du terrain. */
+  vus() {
+    if (this.phase !== "film") return (this.vusPlan ??= ennemisVisibles(this.etat.unites, this.camp, this.effets, this.etat.brouillard));
+    return this.vusA(this.film.t);
+  }
+
+  /** Pendant le film, la vue est refaite toutes les deux secondes de bataille. */
+  vusA(t) {
+    const k = Math.min(this.film.images.length - 1, Math.floor(t / 2) * Math.round(2 / this.film.pas));
+    if (!this.film.vus.has(k)) this.film.vus.set(k, ennemisVisibles(this.imageComplete(k), this.camp, this.effets, this.etat.brouillard));
+    return this.film.vus.get(k);
+  }
+
+  ombre() {
+    if (this.phase !== "film") return (this.ombrePlan ??= grilleVisible(this.etat.unites, this.camp, this.effets, this.etat.relief));
+    const k = Math.min(this.film.images.length - 1, Math.floor(this.film.t / 4) * Math.round(4 / this.film.pas));
+    if (!this.film.ombres.has(k)) this.film.ombres.set(k, grilleVisible(this.imageComplete(k), this.camp, this.effets, this.etat.relief));
+    return this.film.ombres.get(k);
+  }
+
+  imageComplete(k) { return this.etat.unites.map((u, n) => ({ ...u, ...this.film.images[k][n] })); }
+  visible(u) { return this.mienne(u) || this.vus().has(u.id); }
+  oublierVue() { this.vusPlan = this.ombrePlan = null; }
+
+  effacer() { for (const u of this.choisies) this.donner(u, null); }
+
+  consignesDe(u) { return this.consignes.get(u.id) ?? u.consignes; }
+
+  /** Pose, remplace ou retire la consigne numéro `i` de toutes les troupes choisies. */
+  donnerConsigne(i, paire) {
+    for (const u of this.choisies) {
+      const l = this.consignesDe(u).map((c) => ({ ...c }));
+      if (paire) l[Math.min(i, l.length)] = { ...paire, faite: false }; else l.splice(i, 1);
+      this.consignes.set(u.id, l);
+    }
+  }
+
+  /** Change le type des chemins déjà tracés, sans perdre le tracé. */
+  choisirType(type) {
+    this.type = type;
+    for (const u of this.choisies) {
+      const o = this.ordreDe(u);
+      if (type === "tenir") this.donner(u, { type });
+      else if (o && (o.chemin || o.cible != null) && o.type !== type) this.donner(u, { ...o, type });
+    }
+  }
+
+  projection(u) {
+    const o = this.ordreDe(u);
+    if (!o || o.type === "tenir" || u.fuite || u.perdue || (u.engage && o.type !== "replier")) return null;
+    if (!this.projections.has(u.id)) this.projections.set(u.id, projeter(this.etat, u, o));
+    return this.projections.get(u.id);
+  }
+
+  /** Ia commence à réfléchir dès que le terrain est connu : elle n'attend pas mes ordres. */
+  penser() { this.pensee = this.etat.fin ? null : Promise.resolve(this.ia.penser(this.etat)); }
+
+  /** Rend vrai quand il s'est passé quelque chose. */
+  async lancer() {
+    if (this.phase === "deploiement") { this.phase = "plan"; this.penser(); return true; }
+    if (this.phase !== "plan" || this.etat.fin || this.enAttente) return false;
+    this.enAttente = true;
+    const sienne = await this.pensee;
+    this.enAttente = false;
+    if (this.film) this.morts.push(...this.film.morts);
+    this.planAdverse = sienne.plan ?? null; // gardé pour la leçon d'après-bataille
+    const avant = photographier(this.etat), ordres = new Map([...sienne.ordres, ...this.brouillons]), consignes = new Map([...(sienne.consignes ?? []), ...this.consignes]);
+    this.film = { ...jouerTour(this.etat, ordres, consignes), t: 0, vus: new Map(), ombres: new Map() };
+    this.oublierVue();
+    this.journal.push({ avant, ordres, consignes, evenements: this.film.evenements, lancers: this.film.lancers, apres: photographier(this.etat) });
+    // On n'apprend que ce qui arrive à ses troupes, ou à des ennemis en vue.
+    for (const m of this.film.morts) m.vu = m.camp === this.camp || this.vusA(m.t).has(m.id);
+    this.film.nouvelles = this.film.evenements.filter((e) => e.camp === this.camp || e.type === "camp" || e.type !== "consigne" && e.type !== "nouvelle" && this.vusA(e.t).has(e.id));
+    this.anecdote = null;
+    this.brouillons.clear();
+    this.consignes.clear();
+    this.projections.clear();
+    this.pause = false;
+    this.phase = "film";
+    this.penser();
+    return true;
+  }
+
+  /** L'état des deux camps à cet instant : { io: { x, y, prise, pris }, ia: … }. */
+  camps() {
+    const { camps } = this.etat;
+    if (this.phase !== "film" || !this.film.prises.length) return camps;
+    const p = this.film.prises[Math.min(this.film.prises.length - 1, Math.floor(this.film.t / this.film.pas))];
+    return Object.fromEntries(["io", "ia"].filter((c) => camps[c]).map((c, i) => [c, { ...camps[c], prise: p[i], pris: p[i] >= 1 }]));
+  }
+
+  /** Avance le film. Renvoie vrai tant qu'il reste des images à montrer. */
+  avancer(dtReel) {
+    if (this.phase !== "film") return false;
+    if (!this.pause) this.film.t += dtReel * this.rythme;
+    if (this.film.t >= this.dureeFilm) {
+      this.phase = "plan";
+      if (!this.film.raconte) { this.film.raconte = true; this.anecdote = choisirAnecdote(situationsDu(this.film, this.etat, this.camp), this.armees, this.anecdotesVues); }
+    }
+    return true;
+  }
+
+  /** Projette un autre film : le tour décisif, ou ce qu'il aurait pu être. */
+  projeterFilm(film, titre) {
+    this.film = { ...film, t: 0, vus: new Map(), ombres: new Map(), nouvelles: film.evenements, raconte: true, titre };
+    for (const m of film.morts) m.vu = true;
+    this.morts = [];
+    this.pause = false;
+    this.phase = "film";
+  }
+
+  accelerer() { this.rythme = this.rythmes[(this.rythmes.indexOf(this.rythme) + 1) % this.rythmes.length]; }
+
+  /** Combien de temps mettra l'ordre à atteindre cette troupe. */
+  delai(u) { return this.phase === "deploiement" ? 0 : delaiOrdre(this.etat, u); }
+
+  revoir() {
+    if (this.phase !== "plan" || !this.film) return;
+    this.film.t = 0;
+    this.pause = false;
+    this.phase = "film";
+  }
+
+  get dureeFilm() { return (this.film.images.length - 1) * this.film.pas; }
+
+  /** Les unités telles qu'on doit les dessiner maintenant. */
+  poses() {
+    if (this.phase !== "film") return this.etat.unites;
+    const k = Math.min(this.film.t / this.film.pas, this.film.images.length - 1.001);
+    const i = Math.floor(k), f = k - i;
+    const avant = this.film.images[i], apres = this.film.images[i + 1];
+    return this.etat.unites.map((u, n) => {
+      const a = avant[n], b = apres[n];
+      const p = { ...u, ...a };
+      p.x += (b.x - a.x) * f;
+      p.y += (b.y - a.y) * f;
+      const tour = angleCourt(b.cap - a.cap);
+      // Un demi-tour est instantané : les hommes se retournent, la ligne ne tourne pas.
+      p.cap = Math.abs(tour) > 2 ? a.cap : a.cap + tour * f;
+      return p;
+    });
+  }
+}

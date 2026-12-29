@@ -1,0 +1,198 @@
+// Déplacer et tourner des formations. Une ligne d'hommes pivote : l'aile extérieure
+// doit marcher tout l'arc, donc une ligne longue tourne lentement.
+
+import { angleCourt, borner, distance } from "./geometrie.js";
+import { fiche, disques } from "./unites.js";
+import { LARGEUR, HAUTEUR } from "./relief.js";
+
+const DUREE_DEMI_TOUR = 6; // chaque homme se retourne sur place
+const MARGE_CONTACT = 1.5; // à cette distance, les lances se touchent
+
+/** Où était l'autre au début de cet instant : sinon, qui bouge en premier voit l'autre plus loin. */
+const place = (v) => ({ x: v.px ?? v.x, y: v.py ?? v.y });
+
+/** Point que l'unité cherche à rejoindre, ou null. */
+function objectif(u, monde) {
+  const o = u.ordre;
+  if (o.cible != null) {
+    const c = monde.trouver(o.cible);
+    // Cible cachée : on marche vers l'endroit où on l'a vue pour la dernière fois.
+    if (o.perdue && o.vue) return { x: o.vue[0], y: o.vue[1], dernier: true };
+    // On ne court pas après des fuyards, sauf si l'ordre était de charger.
+    return c && !c.perdue && (!c.fuite || o.type === "charger") ? { ...place(c), dernier: false } : null;
+  }
+  if (o.suivre != null) {
+    const c = monde.trouver(o.suivre);
+    if (!c || c.fuite || c.perdue) return null;
+    const recul = (c.profondeur + u.profondeur) / 2 + 10;
+    return { x: place(c).x - Math.cos(c.cap) * recul, y: place(c).y - Math.sin(c.cap) * recul, dernier: true, cap: c.cap };
+  }
+  if (!o.chemin) return null;
+  while (o.etape < o.chemin.length - 1) {
+    const [x, y] = o.chemin[o.etape];
+    if (distance(u, { x, y }) > 7) break;
+    o.etape++;
+  }
+  const [x, y] = o.chemin[o.etape];
+  // La dérive des hoplites déplace peu à peu tout leur chemin vers leur droite.
+  const d = o.decale ?? 0;
+  return { x: x - Math.sin(u.cap) * d, y: y + Math.cos(u.cap) * d, dernier: o.etape === o.chemin.length - 1 };
+}
+
+function allure(u, o, restant) {
+  const t = fiche(u);
+  if (o.type === "esquiver") return t.course;
+  if (o.type === "replier") return t.marche * 0.65;
+  if (o.type !== "charger") return t.marche;
+  // Contre une cible, on ne court qu'à la fin : courir trop tôt épuise et désordonne.
+  if (o.cible != null && restant > (t.montee ? 170 : 70)) return t.marche;
+  return t.course;
+}
+
+/** Tourne vers un cap. Renvoie l'écart qui reste. */
+function pivoter(u, cap, dt) {
+  const t = fiche(u);
+  const ecart = angleCourt(cap - u.cap);
+  if (Math.abs(ecart) > 2.3) {
+    u.demiTour += dt;
+    if (u.demiTour >= DUREE_DEMI_TOUR) { u.cap = angleCourt(u.cap + Math.PI); u.demiTour = 0; }
+    return ecart;
+  }
+  u.demiTour = 0;
+  const vitesse = (t.serree ? 1 : 1.8) * (t.marche * 1.15) / Math.max(u.front / 2, 6);
+  u.cap = angleCourt(u.cap + borner(ecart, -vitesse * dt, vitesse * dt));
+  return ecart;
+}
+
+/** En fuite, on court loin de l'ennemi et vers son propre bord de carte. */
+function fuir(u, dt, monde) {
+  const [fx, fy] = monde.places?.[u.camp].fuite ?? [u.camp === "io" ? -1 : 1, 0];
+  let dx = 0.6 * fx, dy = 0.6 * fy;
+  for (const v of monde.unites) {
+    if (v.camp === u.camp || v.fuite || v.perdue) continue;
+    const p = place(v), d = Math.max(distance(u, p), 15);
+    if (d > 260) continue;
+    dx += ((u.x - p.x) / d) * (45 / d); dy += ((u.y - p.y) / d) * (45 / d);
+  }
+  // Un camp debout attire les fuyards : c'est là qu'on se retrouve. Sauf si l'ennemi y est déjà.
+  const camp = monde.camps?.[u.camp];
+  if (camp && !camp.pris && !monde.unites.some((v) => v.camp !== u.camp && !v.fuite && !v.perdue && distance(camp, place(v)) < 190)) {
+    const d = distance(u, camp);
+    if (d < 45) { u.vitesse = Math.max(0, u.vitesse - 1.5 * dt); return; }
+    dx += (1.1 * (camp.x - u.x)) / d; dy += (1.1 * (camp.y - u.y)) / d;
+  }
+  const direction = Math.atan2(dy, dx);
+  u.cap = angleCourt(u.cap + borner(angleCourt(direction - u.cap), -1.2 * dt, 1.2 * dt));
+  const voulue = fiche(u).course * 0.95 * (1 - 0.4 * u.fatigue) * (monde.freinSol ? monde.freinSol(u, direction) : 1);
+  u.vitesse += borner(voulue - u.vitesse, -2 * dt, 1.2 * dt);
+  u.x = borner(u.x + Math.cos(direction) * u.vitesse * dt, 15, LARGEUR - 15);
+  u.y = borner(u.y + Math.sin(direction) * u.vitesse * dt, 15, HAUTEUR - 15);
+}
+
+/** Harceler : rester à portée de javelot, et s'esquiver quand une ligne approche. */
+function harceler(u, monde) {
+  const portee = fiche(u).tir?.portee ?? 0;
+  let menace = null, min = Infinity;
+  for (const v of monde.unites) {
+    if (v.camp === u.camp || v.fuite || v.perdue) continue;
+    const p = place(v), d = distance(u, p) - (u.profondeur + v.profondeur) / 2;
+    if (d < min) { min = d; menace = p; }
+  }
+  if (!menace) return null;
+  const fuiteDe = (d) => {
+    const n = distance(u, menace) || 1;
+    return { x: borner(u.x + ((u.x - menace.x) / n) * d, 20, LARGEUR - 20), y: borner(u.y + ((u.y - menace.y) / n) * d, 20, HAUTEUR - 20), dernier: false };
+  };
+  if (min < 15 || (!u.coups && min < 70)) return { but: fuiteDe(60), type: "esquiver" };
+  if (min < portee * 0.85 && u.coups) return { but: null };
+  return null;
+}
+
+/** Fait avancer une unité pendant dt secondes, selon son ordre. */
+export function bouger(u, dt, monde) {
+  const t = fiche(u);
+  if (u.perdue) return;
+  if (u.fuite) return fuir(u, dt, monde);
+  if (u.engage && !(u.ordre?.type === "replier" && u.engage.cote === "front")) {
+    // Au contact, on ne manœuvre plus. Une ligne peut seulement s'aligner sur celui d'en face.
+    if (u.engage.cote === "front") pivoter(u, Math.atan2(u.engage.dy, u.engage.dx), dt * 0.35);
+    return;
+  }
+  let o = u.ordre;
+  let but = o && !o.fini && o.type !== "tenir" ? objectif(u, monde) : null;
+  if (o?.type === "harceler" && !o.fini) {
+    const h = harceler(u, monde);
+    if (h) { but = h.but; o = { ...o, type: h.type ?? o.type, chemin: null, cap: null }; }
+  }
+  if (!but) {
+    u.vitesse = Math.max(0, u.vitesse - t.elan * dt * 2);
+    if (o && !o.fini && o.cap != null) {
+      if (Math.abs(pivoter(u, o.cap, dt)) < 0.01) o.fini = true;
+    }
+    return;
+  }
+
+  const restant = distance(u, but);
+  const arrive = but.dernier && restant < 1.5;
+  if (arrive) {
+    u.vitesse = 0;
+    if (o.suivre != null) pivoter(u, but.cap, dt);
+    else if (o.cap == null || Math.abs(pivoter(u, o.cap, dt)) < 0.01) o.fini = true;
+    return;
+  }
+
+  const direction = Math.atan2(but.y - u.y, but.x - u.x);
+  let voulue = allure(u, o, restant), avance = 1;
+  const petitPas = but.dernier && restant < 14;
+  if (petitPas) {
+    // Un ajustement de quelques mètres se fait en pas chassés, sans tourner la ligne.
+    voulue = t.marche * 0.45;
+  } else {
+    const face = o.type === "replier" ? direction + Math.PI : direction;
+    const ecart = pivoter(u, face, dt);
+    avance = Math.max(0, Math.cos(ecart));
+    avance *= avance;
+  }
+  voulue *= avance * (1 - 0.4 * (u.fatigue ?? 0)) * (monde.freinSol ? monde.freinSol(u, direction) : 1);
+  const elan = t.elan * dt;
+  u.vitesse += borner(voulue - u.vitesse, -elan * 3, elan);
+  const pas = Math.min(u.vitesse * dt, restant);
+  if (t.derive && !petitPas && u.ordre?.chemin && o.type !== "replier") u.ordre.decale = (u.ordre.decale ?? 0) + t.derive * pas;
+  u.x = borner(u.x + Math.cos(direction) * pas, 15, LARGEUR - 15);
+  u.y = borner(u.y + Math.sin(direction) * pas, 15, HAUTEUR - 15);
+}
+
+/**
+ * Les corps ne se chevauchent pas. Entre alliés serrés, on s'écarte ; les troupes
+ * dispersées laissent passer. Entre ennemis, on bloque, et on renvoie les contacts.
+ */
+export function separer(unites, dt) {
+  const corps = unites.filter((u) => !u.perdue).map((u) => ({ u, d: disques(u), serree: fiche(u).serree, ouvre: fiche(u).intervalles, passe: Boolean(u.ordre?.releve) }));
+  const contacts = [];
+  for (let i = 0; i < corps.length; i++) for (let j = i + 1; j < corps.length; j++) {
+    const a = corps[i], b = corps[j];
+    const ennemis = a.u.camp !== b.u.camp;
+    const fuite = a.u.fuite || b.u.fuite;
+    if (!ennemis && (fuite || !(a.serree && b.serree))) continue;
+    // La relève romaine : une ligne se retire par les intervalles de la suivante.
+    if (!ennemis && a.ouvre && b.ouvre && (a.passe || b.passe)) continue;
+    const portee = (Math.max(a.u.front, a.u.profondeur) + Math.max(b.u.front, b.u.profondeur)) / 2 + 14;
+    if (Math.abs(a.u.x - b.u.x) > portee || Math.abs(a.u.y - b.u.y) > portee) continue;
+    let px = 0, py = 0, pire = 0;
+    const touches = [];
+    for (const p of a.d) for (const q of b.d) {
+      const dx = q.x - p.x, dy = q.y - p.y, n = Math.sqrt(dx * dx + dy * dy) || 0.001;
+      const trop = p.r + q.r - n;
+      if (ennemis && trop > -MARGE_CONTACT) touches.push({ dx: dx / n, dy: dy / n, x: p.x + dx / 2, y: p.y + dy / 2, trop });
+      if (trop > pire) { pire = trop; px = dx / n; py = dy / n; }
+    }
+    if (touches.length) contacts.push({ a: a.u, b: b.u, touches });
+    if (pire <= 0.05 || fuite) continue;
+    // Celle qui bouge cède plus que celle qui tient sa place.
+    const wa = a.u.vitesse > 0.1 ? 3 : 1, wb = b.u.vitesse > 0.1 ? 3 : 1;
+    const pousse = Math.min(pire, (ennemis ? 8 : 1.6) * dt);
+    a.u.x -= px * pousse * wa / (wa + wb); a.u.y -= py * pousse * wa / (wa + wb);
+    b.u.x += px * pousse * wb / (wa + wb); b.u.y += py * pousse * wb / (wa + wb);
+  }
+  return contacts;
+}

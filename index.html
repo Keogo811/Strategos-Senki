@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strategos Senki</title>
+<meta name="description" content="Jeu de stratégie antique vu du haut. Deux généraux planifient, puis regardent.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="jeu/style.css">
+<script type="module" src="jeu/principal.js"></script>
+</head>
+<body class="accueil">
+<canvas id="carte" aria-label="Champ de bataille vu du ciel"></canvas>
+
+<div id="mains" aria-hidden="true"></div>
+
+<main id="accueil">
+  <form id="choix">
+    <section class="page" data-page="titre">
+      <h1>Strategos Senki</h1>
+      <p class="promesse">Tu donnes tes ordres. Puis tu regardes, sans pouvoir rien changer.</p>
+      <nav id="entrees">
+        <button type="button" data-aller="histoire"><b>Batailles historiques</b><span>Marathon, Leuctres, Cannes… et si tu avais commandé ?</span></button>
+        <button type="button" data-aller="duel"><b>Duel libre</b><span>Une carte, deux armées, ton plan.</span></button>
+        <button type="button" data-aller="bibliotheque"><b>Bibliothèque</b><span>Les troupes, et ce que racontent les anciens.</span></button>
+        <button type="button" data-aller="reglages"><b>Réglages</b><span>Sons, enseignes, commandes.</span></button>
+        <button type="button" id="origine"><b>Les jumeaux</b><span>Pourquoi Io et Ia se battent depuis toujours.</span></button>
+        <button type="button" disabled><b>Campagne</b><span>En préparation.</span></button>
+      </nav>
+      <fieldset class="camp">
+        <legend>Qui es-tu ?</legend>
+        <label><input type="radio" name="joueur" value="Io" checked><span class="ecu io"></span><b>Io</b></label>
+        <label><input type="radio" name="joueur" value="Ia"><span class="ecu ia"></span><b>Ia</b></label>
+      </fieldset>
+    </section>
+
+    <section class="page large" data-page="histoire" hidden>
+      <header><button type="button" class="retour" data-aller="titre" aria-label="Revenir au menu"></button><h2>Batailles historiques</h2></header>
+      <div class="deux">
+        <div id="liste-batailles"></div>
+        <div id="bataille">
+          <img alt="" width="400" height="250">
+          <h3></h3><p class="quand"></p>
+          <p class="contexte"></p>
+          <div id="cotes"></div>
+          <p class="doute"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="page large" data-page="duel" hidden>
+      <header><button type="button" class="retour" data-aller="titre" aria-label="Revenir au menu"></button><h2>Duel libre</h2></header>
+      <div class="deux">
+        <fieldset class="terrain"><legend>Le terrain</legend><p id="sens-terrain"></p><div id="terrains"></div></fieldset>
+        <div>
+          <fieldset class="rangee"><legend>Ton armée</legend><div id="mon-armee"></div><p id="devise"></p></fieldset>
+          <fieldset class="rangee petite"><legend>Expérience</legend><div data-niveau="mienne"></div></fieldset>
+          <fieldset class="rangee petite"><legend>Matériel</legend><div data-materiel="mienne"></div></fieldset>
+          <fieldset class="rangee"><legend>En face</legend><div id="leur-armee"></div></fieldset>
+          <fieldset class="rangee petite"><legend>Expérience</legend><div data-niveau="leur"></div></fieldset>
+          <fieldset class="rangee petite"><legend>Matériel</legend><div data-materiel="leur"></div></fieldset>
+        </div>
+      </div>
+    </section>
+
+    <section class="page large" data-page="bibliotheque" hidden>
+      <header><button type="button" class="retour" data-aller="titre" aria-label="Revenir au menu"></button><h2>Bibliothèque</h2><nav id="rayons"></nav></header>
+      <div id="rayon"></div>
+    </section>
+
+    <section class="page" data-page="reglages" hidden>
+      <header><button type="button" class="retour" data-aller="titre" aria-label="Revenir au menu"></button><h2>Réglages</h2></header>
+      <div id="reglages"></div>
+      <button id="apprendre" type="button">Apprendre les commandes</button>
+    </section>
+
+    <footer id="depart" hidden>
+      <fieldset class="rangee"><legend>Ton grade</legend><div id="grades"></div></fieldset>
+      <fieldset class="rangee"><legend>Tu vois</legend>
+        <div><label><input type="radio" name="difficulte" value="facile"><span>Tout</span></label><label title="Le reste du terrain est dans l'ombre"><input type="radio" name="difficulte" value="normal" checked><span>Ce que voient tes troupes</span></label></div>
+      </fieldset>
+      <fieldset class="rangee"><legend>En face</legend><div id="forces"></div></fieldset>
+      <button id="jouer" class="majeur">Livrer bataille</button>
+      <p><span id="sens-grade"></span> <span id="sens-force"></span></p>
+    </footer>
+  </form>
+</main>
+
+<section id="prologue" hidden aria-live="polite">
+  <span class="grand io"></span>
+  <div class="milieu"><h2></h2><p class="lieu"></p><ol></ol><button class="majeur"></button></div>
+  <span class="grand ia"></span>
+</section>
+
+<div id="poste" hidden>
+  <div id="scene" hidden title="Cliquer pour passer"></div>
+  <aside id="armee">
+    <h2 id="titre-armee"></h2>
+    <ol id="troupes"></ol>
+    <section id="fiche" aria-live="polite" hidden>
+      <h3></h3>
+      <p class="effectif"></p>
+      <p class="qualite"></p>
+      <p class="messager"></p>
+      <dl>
+        <div><dt>Courage</dt><dd><i></i><span></span></dd></div>
+        <div><dt>Rangs</dt><dd><i></i><span></span></dd></div>
+        <div><dt>Souffle</dt><dd><i></i><span></span></dd></div>
+      </dl>
+      <button id="consignes" hidden><b>Consignes d'avance</b><span></span></button>
+    </section>
+  </aside>
+
+  <aside id="droite">
+    <div id="outils">
+      <button id="tourner-gauche" title="Tourner la carte (A)" aria-label="Tourner la carte vers la gauche"></button>
+      <button id="boussole" title="Remettre le nord en haut" aria-label="Remettre le nord en haut"><span>N</span></button>
+      <button id="tourner-droite" title="Tourner la carte (E)" aria-label="Tourner la carte vers la droite"></button>
+      <button id="enseignes" title="Enseignes : entières, petites ou cachées (F)" aria-label="Changer la taille des enseignes"></button>
+      <button id="musique" title="Couper ou remettre la musique (B)" aria-label="Couper ou remettre la musique"></button>
+      <button id="son" title="Couper ou remettre le son (M)" aria-label="Couper ou remettre le son"></button>
+      <button id="aide">Menu</button>
+    </div>
+    <section id="nouvelles" hidden><button id="replier-nouvelles" aria-expanded="true" title="Replier ou déplier la liste (N)"><h2></h2><i></i></button><ol></ol></section>
+    <section id="histoire" hidden>
+      <button id="fermer-histoire" aria-label="Fermer l'anecdote">×</button>
+      <h2></h2><p class="recit"></p><p class="source"></p>
+    </section>
+  </aside>
+
+  <div id="bas">
+    <section id="panneau-consignes" hidden aria-label="Consignes données d'avance">
+      <button id="fermer-consignes" aria-label="Fermer les consignes">×</button>
+      <h2></h2>
+      <p>Aucun messager à attendre : ses officiers décident sur place.</p>
+      <div id="places"></div>
+      <div class="phrases"><div><h3>Si…</h3><div id="si"></div></div><div><h3>alors…</h3><div id="alors"></div></div></div>
+      <div class="pretes"><h3>Toutes prêtes</h3><div id="pretes"></div></div>
+    </section>
+    <p id="conseil"></p>
+    <nav id="ordres" aria-label="Type d'ordre"></nav>
+    <section id="film" hidden aria-label="Film du tour">
+      <button id="pause">Pause</button>
+      <input id="moment" type="range" min="0" max="1" step="0.001" value="0" aria-label="Moment du tour">
+      <button id="vitesse"></button>
+      <button id="passer">Passer</button>
+    </section>
+  </div>
+  <div id="decision">
+    <button id="revoir" hidden>Revoir le tour</button>
+    <button id="lancer" class="majeur"></button>
+  </div>
+  <section id="fiche-ordre" hidden><h3></h3><p class="effet"></p><p class="pour"></p><p class="prix"></p></section>
+  <p id="bulle" hidden></p>
+  <section id="fin" hidden><h2></h2><p class="bilan"></p><ol class="paroles"></ol><section id="lecon" hidden></section><div class="vrai" hidden><h3>Ce qui s'est vraiment passé</h3><p class="recit"></p><p class="lecon"></p><p class="source"></p></div><div id="bilan-troupes"></div><div class="pied"><button id="recommencer" class="majeur">Revenir au menu</button></div></section>
+</div>
+
+<dialog id="manuel">
+  <h2>Commander</h2>
+  <ol id="gestes"></ol>
+  <div id="cinq-ordres"></div>
+  <p class="touches"><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches : déplacer la carte <kbd>A</kbd><kbd>E</kbd> la tourner <kbd>6</kbd> consignes <kbd>F</kbd> enseignes <kbd>N</kbd> nouvelles <kbd>Entrée</kbd> lancer le tour <kbd>Espace</kbd> pause <kbd>Y</kbd> effacer un ordre <kbd>V</kbd> voir ce que voient tes troupes <kbd>M</kbd> son <kbd>B</kbd> musique</p>
+  <footer>
+    <button id="quitter" type="button">Revenir à l'accueil</button>
+    <button id="fermer" type="button" class="majeur">Compris</button>
+  </footer>
+</dialog>
+</body>
+</html>

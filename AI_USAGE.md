@@ -3,3 +3,21 @@
 | Arc | Keogo | Claude |
 |---|---|---|
 | 0 | idée retenue, règles du jeu, armées, titre, choix à trancher | recherche des sources, rédaction du contexte, propositions |
+| 1 | relief continu et réaliste, sans cases ; test de lisibilité à faire | tout le code : terrain, peinture, tests |
+| 2 | commandes voulues, un ordre par unité | tout le code : mouvement, dessin des hommes, souris, tests |
+| 3 | tours simultanés, refus expliqués au tour suivant, format à décider en jouant | tout le code : tour, film, déploiement, adversaire d'essai, tests |
+| 4 | pas de points de vie, pas de super-pouvoirs, peur comme moteur | tout le code : combat, chiffres d'équilibrage, tests, dessin du combat |
+| 5 | relief « plus réaliste, pas plus compliqué » | tout le code : pente, bois, gués, visibilité, tests |
+| 5.1 | retours de jeu : lisibilité, couleurs, sons, rotation, brouillard, menu Io ou Ia, modes de difficulté | tout le code : interface, icônes, sons fabriqués, vision, tests |
+| 5.2 | sons trop ridicules : demande de sons réalistes et violents, cri de victoire qui remonte le moral | choix d'une source libre (0 A.D.), mélange, moteur sonore, tests |
+| 5.3 | durée du tour selon le grade du général, troupes plus endurantes, planification comme clé, anecdotes | recherche des sources, tout le code, chiffres, tests |
+| 6 | armées historiques, deux ordres conditionnels par troupe | sources, fiche des Grecs, consignes, tests |
+| 7 | Rome, unités historiques | sources, fiche de la légion, relève, équilibrage, tests |
+| 8 | la Perse, pas seulement les Grecs | sources, fiche des Perses, tir à l'arc, mur d'osier, équilibrage, tests |
+| 8.1 | noms des cavaliers, icônes par troupe, consignes plus accessibles, historique refermable, dessin des troupes, QZSD, sons d'alerte | emblèmes, figurines, panneau des consignes, placement des enseignes, tambours, tests |
+| 8.2 | des cartes, dont des batailles historiques, un menu plus riche | relief en données, seize cartes, sept batailles, armée de Carthage, menu, bibliothèque, tests |
+| 8.3 | l'histoire des jumeaux, l'échange avant Cannes, les mains sur la carte, les musiques | portraits et mains dessinés en code, dialogues, prologue, lecteur de musique, 87 nouvelles anecdotes, tests |
+| 8.4 | un système d'expérience et de matériel, pour la future campagne | niveaux, effets, gains, bilan des troupes, tests, propositions pour la campagne |
+| 9 | les camps à protéger, leur malus au tour suivant, une vraie Ia | camps, douze plans, simulation des réponses, fil séparé, tests d'honnêteté |
+| 10 | la leçon après la partie : fait, cause, essai, histoire | journal, recherche du tour décisif, essais rejoués huit fois, films comparés, tests |
+| 11 | équilibrage, Cannes possible | outil de batailles automatiques, règle de la cohue, cavalerie au trot, nuit, tests de bon sens |

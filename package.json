@@ -1,0 +1,11 @@
+{
+  "name": "strategos-senki",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Jeu de stratégie antique vu du haut : deux généraux planifient, puis regardent.",
+  "type": "module",
+  "scripts": {
+    "start": "node outils/serveur.js",
+    "test": "node --test"
+  }
+}

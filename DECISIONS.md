@@ -11,6 +11,39 @@ Format : choix, alternative, raison.
 | 29/12/2026 | Camp pris : gros malus dès le tour suivant | effet immédiat | l'attrition demande du temps | Keogo |
 | 29/12/2026 | Solo contre Ia | multijoueur | pas de serveur ; à revoir bien plus tard | Keogo |
 | 29/12/2026 | Aucun bonus chiffré « magique » | bonus par type d'unité | tout effet vient d'une cause visible | Claude, à partir d'une règle de Keogo |
+| 29/12/2026 | Carte de 1600 m sur 1000 m, une altitude tous les 4 m, interpolée | carte plus grande | assez pour une légion (environ 400 m de front) et ses ailes ; à revoir à l'arc 3 | Claude |
+| 29/12/2026 | Lumière du nord-ouest | lumière du sud, plus réelle | avec une lumière du sud, l'œil inverse creux et bosses | Claude |
+| 29/12/2026 | Déplacer la carte : molette enfoncée ou flèches | clic gauche glissé | gauche et droit servent à sélectionner et ordonner | Claude |
+| 29/12/2026 | Un tour est calculé d'un bloc, puis relu comme un film | calculer pendant l'affichage | on peut revoir, ralentir, et l'IA rejouera sans écran | Claude |
+| 29/12/2026 | Tour d'essai : 120 s de bataille, vues en 20 s | plus court ou plus long | à trancher par Keogo après avoir joué ; `?duree=` pour essayer | Claude |
+| 29/12/2026 | Un ordre inachevé continue au tour suivant | un ordre par tour, comme le modèle | évite de retracer chaque chemin | Claude |
+| 29/12/2026 | Tous les ennemis restent affichés ; V montre ce que mes hommes voient | brouillard de guerre | la règle reste à choisir par Keogo, le calcul est prêt | Claude |
+| 29/12/2026 | Petit bois placé pour équilibrer la carte | milieu de la vallée | deux Ia d'essai : 76 victoires d'Io et 41 d'Ia sur 120 ; très sensible à quelques mètres | Claude |
+| 29/12/2026 | Trois modes : facile voit tout, normal voit ce que voient ses troupes, réaliste à définir | un seul mode | remplace la décision précédente sur le brouillard | Keogo |
+| 29/12/2026 | Menu d'accueil avec un choix entre Io et Ia, sans effet pour l'instant | pas de menu | voulu ainsi, à développer | Keogo |
+| 29/12/2026 | Ia subit le même brouillard que le joueur | Ia voit tout | une adversaire qui triche ne s'apprend pas | Claude |
+| 29/12/2026 | Une cible perdue de vue est cherchée à sa dernière position connue | la suivre quand même | sinon l'ordre trahirait ce que le joueur ne voit pas | Claude |
+| 29/12/2026 | « Marcher » s'affiche « Avancer » ; « Charger » porte la mention « l'attaque » | renommer Charger en Attaquer | Keogo ne savait pas quel ordre attaquait | Claude |
+| 29/12/2026 | Quand la carte tourne, elle est repeinte pour garder la lumière en haut à gauche | lumière fixe au sol | éclairé par en bas, l'œil inverse creux et bosses | Claude |
+| 29/12/2026 | Sons fabriqués dans le navigateur | fichiers audio | aucun droit à gérer, rien à télécharger | Claude |
+| 29/12/2026 | Enregistrements du jeu libre 0 A.D., mélangés en foules | sons fabriqués | jugés ridicules par Keogo ; remplace la décision précédente. Condition : citer Wildfire Games et garder CC BY-SA pour les sons | Keogo et Claude |
+| 29/12/2026 | Mettre l'ennemi en fuite rend 15 points de courage, et 4 aux voisines | aucun effet | demande de Keogo | Keogo, chiffres de Claude |
+| 29/12/2026 | La durée d'un tour dépend du grade : 5, 4, 3 ou 2 minutes de bataille | durée unique | un général expérimenté fait passer ses ordres plus vite | Keogo |
+| 29/12/2026 | Un messager met du temps à porter chaque ordre, sauf au premier tour | ordre immédiat | « ils n'ont pas de talkie-walkie » : le plan d'avant la bataille vaut plus que les ordres pendant | Claude, d'après Keogo |
+| 29/12/2026 | Les caractéristiques sont dans des fiches (`armees/`), le moteur ne connaît aucune nation | règles par nation dans le moteur | ajouter une armée = ajouter un fichier | Claude |
+| 29/12/2026 | Une consigne ne sert qu'une fois | elle se redéclenche | sinon une troupe ferait des allers-retours sans fin | Claude |
+| 29/12/2026 | La Perse perd le plus souvent un choc de face contre des hoplites | armées de même force | c'est ce que racontent les sources ; elle doit gagner par le tir, l'espace et la cavalerie | Claude, à valider par Keogo |
+| 29/12/2026 | Le jeu raconte deux jumeaux, Io et Ia, qui simulent des batailles dans leur tête | aucune histoire | idée de Keogo : un duel de généraux qui ne se touchent jamais | Keogo |
+| 29/12/2026 | Choisir Io ou Ia change qui parle, la couleur et la main, pas la force | un vrai effet en jeu | le duel doit rester égal | Claude, à valider par Keogo |
+| 29/12/2026 | Aucune phrase ne dit si celui qui parle est un homme ou une femme | accorder chaque phrase | les jumeaux échangent leurs rôles d'une partie à l'autre | Claude, à valider par Keogo |
+| 29/12/2026 | Musiques du jeu libre 0 A.D., 26 Mo dans le dépôt | aucune musique, ou de la musique synthétique | vraies compositions, gratuites, licence claire | Claude, à valider par Keogo |
+| 29/12/2026 | Ia réfléchit pendant le film et la planification, sur ce qu'elle voit | attendre les ordres du joueur | aucune attente, et la preuve qu'elle ne triche pas | Claude |
+| 29/12/2026 | Un camp pris attire aussi le malheur sur les pillards : leurs rangs se défont | aucune contrepartie | sinon tout le monde enverrait sa cavalerie au camp | Claude, à valider par Keogo |
+| 29/12/2026 | La leçon dit « aucun autre ordre ne changeait les choses » quand c'est vrai | toujours donner un conseil | un conseil faux est pire que pas de conseil ; il faut un gain net dans 6 essais sur 8 | Claude |
+| 29/12/2026 | La nuit arrête la bataille après deux heures, sans vainqueur | jouer jusqu'à la fin | sinon deux armées prudentes s'attendent sans fin | Claude, à valider par Keogo |
+| 29/12/2026 | Garder la règle de la cohue même si elle ne change pas le résultat moyen de Cannes | la retirer | elle vient des sources et punit une armée entassée | Claude, à valider par Keogo |
+| 29/12/2026 | Batailles historiques : effectifs et niveaux retouchés pour que les deux camps aient une chance | garder les proportions des sources, ou forcer le vrai vainqueur | les jumeaux testent si l'histoire pouvait tourner autrement ; Platées et Trasimène restent très déséquilibrées | Claude, à valider par Keogo |
+| 29/12/2026 | Un seul cerveau pour Ia ; les niveaux plus faibles hésitent et oublient des troupes | plus de calcul pour le niveau le plus fort | mesuré : plus de plans ne gagnait pas plus | Claude, à valider par Keogo |
 
 Encore ouvert : un ou deux ordres normaux par unité et par tour (un seul noté pour
-l'instant), nombre et durée des tours, brouillard de guerre.
+l'instant), contenu du mode réaliste, façon de monter en grade.
