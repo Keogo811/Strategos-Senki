@@ -9,13 +9,13 @@ import { consignesOuvertes, mettreAJourConsignes, phrase } from "./consignes.js"
 import { EMBLEMES, svgEmbleme } from "./emblemes.js";
 import { svgIcone } from "./icones.js";
 import { reglages } from "./reglages.js";
-import { BON, COURAGE, ORDRES, RANGS, SOUFFLE, resume, teinte } from "./textes.js";
+import { BON, COURAGE, hommes, ORDRES, RANGS, SOUFFLE, resume, teinte } from "./textes.js";
 
 const $ = (id) => document.getElementById(id);
 const ecrire = (el, texte) => { if (el.textContent !== texte) el.textContent = texte; };
 const style = (el, cle, v) => { if (el.style.getPropertyValue(cle) !== v) el.style.setProperty(cle, v); };
 
-export function construire(partie, noms, { choisir, ordonner, montrer, centrer, consigner }) {
+export function construire(partie, noms, { choisir, ordonner, montrer, centrer, consigner, commander }) {
   $("armee").style.setProperty("--couleur-camp", CAMPS[partie.camp].plaque);
   $("titre-armee").textContent = `${noms[partie.camp]}, ${partie.etat.places[partie.camp].nom ?? NATIONS[partie.etat.unites.find((u) => partie.mienne(u)).nation].nom}`;
   $("troupes").style.setProperty("--nombre", partie.etat.unites.filter((u) => partie.mienne(u)).length);
@@ -24,14 +24,15 @@ export function construire(partie, noms, { choisir, ordonner, montrer, centrer, 
     b.className = `troupe ${u.type}`;
     b.dataset.id = u.id;
     b.innerHTML = `<span class="jauge"><i></i></span><span class="blason">${u.modele in EMBLEMES ? svgEmbleme(u.modele) : svgIcone(u.type)}</span><span><b></b><span class="mot"></span></span><span class="prevues" title="Consignes données d'avance"></span><span class="consigne vide"></span>`;
-    b.querySelector("b").textContent = u.general ? `${u.nom} ★` : u.nom;
-    b.title = `${NIVEAUX[u.niveau].nom}, matériel ${MATERIELS[u.materiel].nom.toLowerCase()}${u.general ? ". Le général est avec cette troupe." : ""}`;
+    b.querySelector("b").textContent = u.nom;
+    b.title = `${NIVEAUX[u.niveau].nom}, matériel ${MATERIELS[u.materiel].nom.toLowerCase()}`;
     if (u.niveau !== 1) b.querySelector(".blason").insertAdjacentHTML("beforeend", `<em class="galons${u.niveau ? "" : " neuf"}">${"<i></i>".repeat(Math.max(1, u.niveau - 1))}</em>`);
     b.addEventListener("click", (e) => { b.blur(); choisir(u, e.shiftKey); });
     b.addEventListener("dblclick", () => centrer(u.x, u.y));
     li.append(b);
     return li;
   }));
+  $("commander").onclick = () => { $("commander").blur(); commander(); };
   $("ordres").replaceChildren(...Object.entries(ORDRES).map(([type, o], i) => {
     const b = document.createElement("button");
     b.dataset.type = type;
@@ -70,6 +71,16 @@ function consignes(partie) {
   ecrire(b.querySelector("span"), texte);
 }
 
+/** Le général : où il est, ce que ça change, et le bouton pour le déplacer avant la bataille. */
+function general(partie, noms) {
+  const b = $("commander"), [u] = partie.choisies, moi = noms[partie.camp];
+  b.hidden = partie.choisies.length !== 1 || partie.phase === "film" || (partie.phase === "plan" && !u.general);
+  if (b.hidden) return;
+  b.disabled = u.general || partie.phase !== "deploiement";
+  ecrire(b.querySelector("b"), u.general ? `${moi} commande d'ici` : `Mettre ${moi} avec cette troupe`);
+  ecrire(b.querySelector("span"), u.general ? "Elle garde courage bien plus longtemps et se reforme vite. Les ordres partent d'ici. Si le général meurt, toute l'armée le paie." : "Elle tiendra bien mieux. Mais les ordres partiront d'ici, et un général peut mourir.");
+}
+
 function troupes(partie, poses) {
   for (const b of $("troupes").querySelectorAll(".troupe")) {
     const u = poses.find((v) => v.id === b.dataset.id);
@@ -82,6 +93,7 @@ function troupes(partie, poses) {
       if (choisie === "true") requestAnimationFrame(() => b.scrollIntoView({ block: "nearest" }));
     }
     ecrire(b.querySelector(".mot"), r.texte);
+    b.classList.toggle("chef", Boolean(u.general));
     style(b, "--teinte", teinte(r.valeur));
     style(b, "--valeur", `${Math.round((u.fuite || u.perdue ? 0 : u.moral) * 100)}%`);
     const o = !u.fuite && !u.perdue && partie.phase === "plan" ? partie.ordreDe(partie.unite(u.id)) : null;
@@ -112,7 +124,7 @@ function fiche(partie, poses) {
   const tir = seul && caracteristiques(seul).tir;
   const munitions = !tir ? "" : `, ${seul.coups ? `${seul.coups} volée${seul.coups > 1 ? "s" : ""} de ${MUNITIONS[tir.arme]}` : `plus de ${MUNITIONS[tir.arme]}`}`;
   const osier = seul && mur(seul) ? ", derrière le mur d'osier" : "";
-  ecrire(f.querySelector(".effectif"), `${somme("effectif")} hommes sur ${somme("initial")}${munitions}${osier}`);
+  ecrire(f.querySelector(".effectif"), `${hommes(somme("effectif"), partie.etat.echelle)} hommes sur ${hommes(somme("initial"), partie.etat.echelle)}${munitions}${osier}`);
   const q = f.querySelector(".qualite");
   q.hidden = !seul;
   if (seul) ecrire(q, `${NIVEAUX[seul.niveau].nom}, matériel ${MATERIELS[seul.materiel].nom.toLowerCase()}${seul.rangs !== caracteristiques(seul).rangs ? `, ${seul.rangs} rangs` : ""}`);
@@ -133,7 +145,7 @@ function fiche(partie, poses) {
 function conseil(partie) {
   const n = partie.selection.size;
   if (partie.etat.fin && partie.phase === "plan") return "";
-  if (partie.phase === "deploiement") return n ? "<b>Clic droit</b> : placer ici. <b>Clic droit glissé</b> : aligner." : "Place ton armée. <b>Clique</b> sur une troupe, ou entoure-en plusieurs.";
+  if (partie.phase === "deploiement") return n ? "<b>Clic droit</b> : placer ici. <b>Clic droit glissé</b> : aligner. <b>G</b> : y mettre le général." : "Place ton armée. <b>Clique</b> sur une troupe, ou entoure-en plusieurs.";
   if (partie.phase === "film") return "";
   const reste = Math.round((JOUR - partie.etat.temps) / 60);
   if (!n && reste <= 24) return `<b>Le jour baisse.</b> Il reste ${reste} minutes avant la nuit.`;
@@ -191,7 +203,7 @@ function fin(partie, noms) {
   const v = $("fin").querySelector(".vrai"), b = partie.bataille;
   v.hidden = !b;
   if (b) { ecrire(v.querySelector(".recit"), b.recit); ecrire(v.querySelector(".lecon"), b.lecon); ecrire(v.querySelector(".source"), b.source); }
-  ecrire($("fin").querySelector(".bilan"), `En ${etat.fin.tour} tours, tu as perdu ${pertes(partie.camp)} hommes, et ${noms[autre]} ${pertes(autre)}.`);
+  ecrire($("fin").querySelector(".bilan"), `En ${etat.fin.tour} tours, tu as perdu ${hommes(pertes(partie.camp), etat.echelle)} hommes, et ${noms[autre]} ${hommes(pertes(autre), etat.echelle)}.`);
   if ($("bilan-troupes").dataset.cle !== String(etat.grain)) { $("bilan-troupes").dataset.cle = etat.grain; bilanTroupes(partie); }
   montrerLecon(partie);
   return true;
@@ -224,7 +236,7 @@ function bilanTroupes(partie) {
   const minutes = (s) => (s >= 60 ? `${Math.round(s / 60)} min` : s ? "moins d'1 min" : "—");
   $("bilan-troupes").innerHTML = `<h3>Tes troupes</h3><table><thead><tr><th></th><th>Restent</th><th>Ennemis tués</th><th>Au combat</th><th>Sous pression</th><th>Expérience</th></tr></thead><tbody>${l.map(({ u, gain }, i) => {
     const monte = niveauDe(u.experience + gain.total) > u.niveau;
-    return `<tr class="${i < 3 && gain.total ? "cite" : ""}"><td><i style="--fond-embleme:var(--noir)">${u.modele in EMBLEMES ? svgEmbleme(u.modele) : ""}</i>${u.nom}</td><td>${u.effectif} / ${u.initial}</td><td>${u.faits.tues}</td><td>${minutes(u.faits.combat)}</td><td>${minutes(u.faits.tenu)}</td><td>+${gain.total}${monte ? ` <b>${NIVEAUX[niveauDe(u.experience + gain.total)].nom}</b>` : ""}</td></tr>`;
+    return `<tr class="${i < 3 && gain.total ? "cite" : ""}"><td><i style="--fond-embleme:var(--noir)">${u.modele in EMBLEMES ? svgEmbleme(u.modele) : ""}</i>${u.nom}</td><td>${hommes(u.effectif, partie.etat.echelle)} / ${hommes(u.initial, partie.etat.echelle)}</td><td>${hommes(u.faits.tues, partie.etat.echelle)}</td><td>${minutes(u.faits.combat)}</td><td>${minutes(u.faits.tenu)}</td><td>+${gain.total}${monte ? ` <b>${NIVEAUX[niveauDe(u.experience + gain.total)].nom}</b>` : ""}</td></tr>`;
   }).join("")}</tbody></table>`;
 }
 
@@ -243,6 +255,7 @@ export function mettreAJour(partie, noms, poses, { vue, sons, centrer }) {
   const finie = fin(partie, noms);
   troupes(partie, poses);
   fiche(partie, poses);
+  general(partie, noms);
   consignes(partie);
   mettreAJourConsignes(partie);
   nouvelles(partie, noms, centrer);

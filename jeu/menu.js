@@ -4,6 +4,7 @@ import { NATIONS } from "../armees/index.js";
 import { BATAILLES } from "../batailles/index.js";
 import { carteAuHasard, CARTES, LIBRES } from "../cartes/index.js";
 import { FORCES } from "../ia/regles.js";
+import { effectifReel, profil } from "../moteur/armees.js";
 import { GRADES } from "../moteur/grades.js";
 import { creerUnite, fiche } from "../moteur/unites.js";
 import { MUNITIONS } from "../moteur/combat.js";
@@ -15,6 +16,7 @@ import { dessinerHommes } from "./figurines.js";
 import { svgIcone } from "./icones.js";
 import { svgPortrait } from "./jumeaux.js";
 import { regler, reglages } from "./reglages.js";
+import { hommes } from "./textes.js";
 
 const $ = (id) => document.getElementById(id);
 const majuscule = (t) => t[0].toUpperCase() + t.slice(1);
@@ -71,7 +73,7 @@ export function choixDuJoueur() {
   const commun = { joueur: f.get("joueur"), grade: Number(f.get("grade")), difficulte: f.get("difficulte"), force: f.get("force") };
   if (etat.page === "histoire") return { ...commun, bataille: etat.bataille, cote: etat.cote };
   return { ...commun, carte: f.get("carte") === "hasard" ? carteAuHasard(etat.hasard) : CARTES[f.get("carte")], mienne: f.get("mienne"), leur: f.get("leur"),
-    qualite: Object.fromEntries([["io", "mienne"], ["ia", "leur"]].map(([c, q]) => [c, { niveau: Number(f.get(`niveau-${q}`)), materiel: Number(f.get(`materiel-${q}`)) }])) };
+    qualite: Object.fromEntries([["io", "mienne"], ["ia", "leur"]].map(([c, q]) => [c, profil(f.get(q), { experience: Number(f.get(`niveau-${q}`)) - 1, materiel: Number(f.get(`materiel-${q}`)) - 1 })])) };
 }
 
 function montrer() {
@@ -99,7 +101,7 @@ function montrerBataille() {
   p.querySelector("h3").textContent = b.nom;
   p.querySelector(".quand").textContent = `${majuscule(b.date)}, ${b.lieu}`;
   p.querySelector(".contexte").textContent = b.contexte;
-  $("cotes").innerHTML = b.camps.map((c, i) => `<button type="button" data-cote="${i}" aria-pressed="${i === etat.cote}"><b>${c.nom}</b><i>${c.chef}</i><span>${c.defi}</span></button>`).join("");
+  $("cotes").innerHTML = b.camps.map((c, i) => `<button type="button" data-cote="${i}" aria-pressed="${i === etat.cote}"><b>${c.nom}</b><i>${c.chef}</i><em>${hommes(effectifReel(c))} hommes</em><span>${c.defi}</span></button>`).join("");
   p.querySelector(".doute").innerHTML = `<b>Source</b> ${b.source}. <b>Prudence</b> ${b.doute}`;
 }
 

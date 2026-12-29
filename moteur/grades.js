@@ -3,6 +3,7 @@
 // de l'équilibrage ; les noms viennent des sources (voir SOURCES.md).
 
 import { fiche } from "./unites.js";
+import { GENERAL, generalDe, generalMort } from "./general.js";
 
 export const GRADES = [
   { cle: 1, duree: 300, reaction: 45, noms: { grec: "Lochagos", rome: "Centurion", perse: "Dathapati", carthage: "Chef de bande" }, sens: { grec: "chef de compagnie", rome: "chef de centurie", perse: "chef de dix", carthage: "chef d'une troupe de son peuple" } },
@@ -20,9 +21,8 @@ export function delaiOrdre(etat, u) {
   // Avant le premier tour, les ordres font partie du plan : tout le monde les connaît.
   if (etat.tour === 0) return 0;
   const g = grade(etat.grade);
-  const chef = etat.unites.find((v) => v.camp === u.camp && v.general);
-  if (!chef) return 0;
-  const comprendre = g.reaction * fiche(u).reaction; // des vétérans se mettent en marche plus vite
+  const chef = generalDe(etat, u.camp), comprendre = g.reaction * fiche(u).reaction; // des vétérans se mettent en marche plus vite
+  if (!chef) return generalMort(etat, u.camp) ? comprendre + GENERAL.lieutenant : 0;
   if (chef === u && !u.fuite) return comprendre / 3;
   if (chef.fuite || chef.perdue) return comprendre + SANS_GENERAL;
   const dx = chef.x - u.x, dy = chef.y - u.y;

@@ -19,6 +19,7 @@ const ICONES = {
   choc: { plein: "M1.5 4.5L11 12l-9.5 7.5zM22.5 4.5L13 12l9.5 7.5z", trait: "" },
   rallie: { plein: "M7.5 2.5H21l-3.5 5 3.5 5H7.5z", trait: "M6 1.5v21" },
   general: { plein: "M12 1.5l3.2 6.7 7.3 1-5.3 5.1 1.3 7.3-6.5-3.5-6.5 3.5 1.3-7.3L1.5 9.2l7.3-1z", trait: "" },
+  chefmort: { plein: "M12 1.5l3.2 6.7 7.3 1-5.3 5.1.2 1.1L6.700 5.800l2.100-.4zM4.900 8.700L1.5 9.200l5.300 5.100-1.300 7.300L12 18.100l6.500 3.500-.5-2.900z", trait: "M2 2.5L22 22" },
   releve: { plein: "M1.5 7l6-4.5v9zM22.5 17l-6-4.5v9z", trait: "M7 7h13.5M17 17H3.5" },
   consigne: { plein: "", trait: "M5 3h14v18H5zM8.5 12.5l2.5 2.5 4.5-6" },
   camp: { plein: "M12 2.5L22.5 21h-7L12 13.5 8.5 21h-7z", trait: "" },

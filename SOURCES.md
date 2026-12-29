@@ -102,12 +102,28 @@ Bibliographie de départ : `docs/contexte.md`, partie 8.
 ## Les sept batailles
 
 Chaque fiche de `batailles/index.js` cite sa source et dit ce qui est discuté ou simplifié. Les
-effectifs sont réduits, et **les proportions entre les camps ne sont pas celles de l'histoire**.
-Elles sont rapprochées pour que les deux côtés soient jouables (ÉQUILIBRAGE). Dans le jeu, le
-premier camp a, par rapport au second : Marathon 0,95 ; Platées 1,35 ; Délion 0,80 ; Mantinée 0,82 ;
-Leuctres 0,97 ; Trasimène 0,91 ; Cannes 1,53. Les sources et les historiens donnent les Perses plus
-nombreux à Marathon et à Platées, Sparte plus nombreuse à Leuctres et sans doute à Mantinée, et
-Hannibal bien plus nombreux à Trasimène.
+**effectifs sont ceux de l'histoire** (décision de Keogo). Chaque soldat du simulateur en représente
+plusieurs : c'est l'« échelle ». Quand une source ancienne donne un nombre impossible, nous prenons
+celui des historiens, et nous le disons dans le jeu.
+
+| Bataille | Forces dans le jeu | Échelle | D'où vient le nombre |
+|---|---|---|---|
+| Marathon | 10 000 Grecs contre 25 000 Perses | 3 | Grecs : 9 000 Athéniens et 1 000 Platéens (Népos, Miltiade 5). Perses : estimation moderne ; Népos dit 200 000 |
+| Platées | 108 200 Grecs contre 100 000 | 10 | Grecs : Hérodote 9.28-30, cité par cité, 38 700 hoplites et 69 500 hommes légers. Perses : haut de la fourchette moderne (40 000 à 120 000) ; Hérodote dit 300 000 |
+| Délion | 7 600 Athéniens contre 18 500 Béotiens | 2 | Thucydide 4.93-94 : 7 000 hoplites de chaque côté, plus de 10 000 hommes légers, 1 000 cavaliers et 500 peltastes béotiens. Cavaliers athéniens : 600, choix de nous |
+| Mantinée | 9 584 contre 8 800 | 2 | Thucydide 5.66-68 calcule 3 584 Lacédémoniens et 600 Skirites et dit l'armée de Sparte plus grande. Le reste est reconstitué |
+| Leuctres | 6 700 Thébains contre 11 400 | 2 | Diodore 15.52 : 6 000 hoplites. Plutarque, Pélopidas 20 : 10 000 et 1 000 cavaliers. 700 cavaliers thébains : estimation moderne. 400 mercenaires : choix de nous |
+| Trasimène | 30 000 Romains contre 50 000 | 5 | Polybe 3.84-85 : 15 000 morts et autant de prisonniers. Des historiens préfèrent 25 000 |
+| Cannes | 76 000 Romains contre 50 000 | 10 | Polybe 3.113-117 : 80 000 fantassins, dont 10 000 restés au camp, et 6 000 cavaliers ; 40 000 fantassins et 10 000 cavaliers pour Hannibal. Le détail par peuple est une estimation moderne |
+
+La carte ne grandit pas avec l'armée : les fronts sont plus courts que dans la réalité.
+
+**L'histoire peut se répéter.** Quand chaque camp suit le plan de son vrai général, le vrai vainqueur
+gagne : Marathon 23 fois sur 32, Leuctres 19, Mantinée 26, Cannes 17, Délion et Trasimène 32, Platées
+6. Aucune règle n'est écrite pour une bataille en particulier. Platées reste une surprise, comme en 479.
+
+Relu en ligne pour les effectifs : Thucydide 4.93-94, Hérodote 9.29-30, Polybe 3.113-114, et des
+résumés modernes pour les autres.
 
 Ce que Claude a relu en ligne pour cet arc, en extraits : Hérodote 6.107-117 et 9.25-31, Thucydide
 4.93-96, Xénophon, Helléniques 4.3 et 6.4, Polybe 3.110-118 et 15.9-16, Tite-Live 22.44-52 et
@@ -148,7 +164,33 @@ que soient les ordres d'Io. Ses résultats sont dans `docs/equilibrage.md`.
 | La cavalerie se déplace au trot, environ 3 m/s | HYPOTHÈSE | allure de manœuvre courante ; auparavant elle marchait au pas |
 | Des hommes dispersés sont balayés par une charge | HYPOTHÈSE | constante des récits ; chiffres de nous |
 | La nuit sépare les armées après deux heures | SOURCE | Végèce 3.9 : deux ou trois heures suffisent à décider ; la limite exacte est de nous |
-| Effectifs et niveaux des troupes à Marathon, Platées, Mantinée et Cannes | ÉQUILIBRAGE | le déploiement suit les sources, pas le nombre d'hommes de chaque troupe |
 | Troisième bande de Gaulois et troisième ligne de Libyens en duel | ÉQUILIBRAGE | Carthage perdait trop souvent |
 
 Mesures : `docs/equilibrage.md`.
+
+## Le général
+
+Dans la tête des jumeaux, le général, c'est l'un d'eux. Il se place avec n'importe quelle troupe.
+
+| Règle | Étiquette | Référence ou raison |
+|---|---|---|
+| Sa troupe perd courage deux fois moins vite, et craque plus tard | ÉQUILIBRAGE | décision de Keogo ; la présence du chef est un thème constant (César, Guerre des Gaules 2.25) |
+| Il arrête ses hommes en fuite bien avant les autres | ÉQUILIBRAGE | décision de Keogo |
+| Il peut mourir, au premier rang | SOURCE | un chef meurt dans chacune de nos sept batailles : Callimaque, Mardonios, Hippocrate, Lachès et Nicostratos, Cléombrote, Flaminius, Paul-Émile. Passages cités de mémoire, à vérifier : Hérodote 6.114 et 9.63, Thucydide 4.101 et 5.74, Xénophon, Helléniques 6.4.13, Polybe 3.84 et 3.116 |
+| S'il meurt, toute l'armée perd courage et les ordres mettent 75 s de plus | HYPOTHÈSE | à Platées, la mort de Mardonios décide de la bataille ; chiffres de nous |
+
+En duel, le chef vaincu meurt environ une fois sur deux, le chef vainqueur une fois sur dix.
+
+## Combat, ajouts de l'arc 11.1
+
+| Règle | Étiquette | Référence ou raison |
+|---|---|---|
+| Frapper des fuyards tue 40 % de plus qu'avant | ÉQUILIBRAGE | décision de Keogo |
+| Une foule en fuite se gêne et court d'abord moins vite | SOURCE | Thucydide 5.72 : des hommes piétinés dans la hâte ; chiffres de nous |
+| Des fuyards bousculent la ligne amie qu'ils traversent | SOURCE | Xénophon, Helléniques 6.4.13, la cavalerie spartiate à Leuctres |
+| Un grand bouclier arrête de face la plupart des flèches et des pierres | HYPOTHÈSE | peu de morts par flèches chez les hoplites dans les récits ; chiffres de nous |
+| Les fantassins perses, sans armure, sont inférieurs au corps à corps | SOURCE | Hérodote 9.62-63 : égaux par le courage et la force, mais mal protégés et moins exercés |
+| Une masse très profonde pousse plus fort et craint moins ses flancs | HYPOTHÈSE | Leuctres et Délion ; chiffres de nous |
+| Derrière dix rangs, on ne tire plus ; derrière un mur d'osier, la profondeur rassure peu | HYPOTHÈSE | bon sens ; chiffres de nous |
+| Se reformer après une déroute est rare, sauf pour le général | HYPOTHÈSE | les récits parlent peu de troupes revenues au combat |
+| Dans une armée, chaque troupe a son expérience et son matériel | SOURCE | Rome : lignes rangées par âge et par fortune, Polybe 6.21-23. Ailleurs, estimation de nous |

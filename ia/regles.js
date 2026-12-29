@@ -68,14 +68,15 @@ export function appliquerPlan(etat, camp, plan) {
     return true;
   };
   // La tête de ligne ne court pas seule : on avance à peu près de front.
-  const avance = premieres.map(devant).sort((a, b) => a - b), mediane = avance[avance.length >> 1] ?? 0;
+  // Quand une aile attaque, elle ne compte que les siens : le bélier n'attend pas ceux qui restent.
+  const avance = premieres.filter(attaque).map(devant).sort((a, b) => a - b), mediane = avance[avance.length >> 1] ?? 0;
 
   const prises = new Map(); // combien des miens visent déjà cette troupe
   const viser = (u, liste) => {
     let choix = null, min = Infinity;
     for (const e of liste) {
       const vuDe = Math.abs(angleCourt(Math.atan2(u.y - e.y, u.x - e.x) - e.cap));
-      const cout = distance(u, e) + 75 * (prises.get(e.id) ?? 0) + 0.5 * Math.abs(droite(e) - droite(u)) - (vuDe > 1.1 ? 70 : 0) - (e.engage ? 25 : 0) - (e.general ? 15 : 0);
+      const cout = distance(u, e) + 75 * (prises.get(e.id) ?? 0) + 0.5 * Math.abs(droite(e) - droite(u)) - (vuDe > 1.1 ? 70 : 0) - (e.engage ? 25 : 0) - (e.general ? 45 : 0);
       if (cout < min) { min = cout; choix = e; }
     }
     if (choix) prises.set(choix.id, (prises.get(choix.id) ?? 0) + 1);
@@ -160,7 +161,9 @@ export function appliquerPlan(etat, camp, plan) {
       const pillard = proche(campAdverse, miennes.filter((v) => v.type === "cavalerie"));
       if (pillard === u) return { type: "marcher", chemin: contourner(u, campAdverse) };
     }
-    if (c && distance(u, c) < (plan.cavalerie === "garde" ? 210 : 430)) return tireur && !f.serree ? { type: "harceler", cible: c.id } : { type: distance(u, c) < 300 ? "charger" : "marcher", cible: c.id };
+    // On n'attaque pas des cavaliers collés à leur infanterie : c'est elle qu'on aurait sur le côté.
+    const couverts = c && !c.engage && distance(u, c) > 70 && ennemis.some((e) => e.type === "lourde" && !e.engage && distance(e, c) < 85);
+    if (c && !couverts && distance(u, c) < (plan.cavalerie === "garde" ? 210 : 430)) return tireur && !f.serree ? { type: "harceler", cible: c.id } : { type: distance(u, c) < 300 ? "charger" : "marcher", cible: c.id };
     const offerts = ennemis.filter((e) => e.engage && Math.abs(angleCourt(Math.atan2(u.y - e.y, u.x - e.x) - e.cap)) > 1.15 && distance(u, e) < 420);
     if (offerts.length) return { type: "charger", cible: proche(u, offerts).id };
     if (tireur && proche(u, cibles) && plan.cavalerie !== "garde") return { type: "harceler", cible: proche(u, cibles).id };
@@ -200,6 +203,20 @@ function rever(etat, camp, dureeTour, graine) {
   };
 }
 
+/**
+ * Où met-elle son général ? Trois idées qui se défendent : derrière, au centre, pour que les ordres
+ * arrivent vite ; avec l'élite, là où ça se décide ; ou avec la meilleure cavalerie, comme Pélopidas.
+ */
+export function choisirGeneral(etat, camp, hasard = 0) {
+  const miennes = etat.unites.filter((u) => u.camp === camp), cx = moyenne(miennes, (u) => u.x), cy = moyenne(miennes, (u) => u.y);
+  const lourdes = miennes.filter(pieton), meilleur = (l, note) => l.reduce((m, u) => (!m || note(u) > note(m) ? u : m), null);
+  const recul = (u) => (camp === "io" ? -1 : 1) * (u.x - cx); // plus grand : plus loin de l'ennemi
+  const centre = meilleur(lourdes, (u) => recul(u) * 0.8 - distance(u, { x: cx, y: cy }));
+  const elite = meilleur(lourdes, (u) => (2 - fiche(u).trempe) * fiche(u).corps * 100 - distance(u, { x: cx, y: cy }) * 0.05);
+  const cavaliers = meilleur(miennes.filter((u) => u.type === "cavalerie"), (u) => fiche(u).corps + fiche(u).masse);
+  return hasard < 0.5 ? centre : hasard < 0.88 ? elite : cavaliers ?? centre;
+}
+
 /** Avant la bataille : glisser toute l'armée vers le meilleur sol de sa zone. */
 export function seDeployer(etat, camp) {
   const { relief, places } = etat, miennes = etat.unites.filter((u) => u.camp === camp);
@@ -225,7 +242,7 @@ export function evaluer(etat, camp, avecFin = true) {
   for (const u of etat.unites) {
     if (u.perdue) continue;
     const vie = 0.45 + 0.55 * (u.effectif / u.initial), etatHommes = (0.25 + 0.75 * u.moral) * (0.8 + 0.2 * u.cohesion) * (0.85 + 0.15 * (1 - u.fatigue));
-    let v = fiche(u).poids * vie * (u.fuite ? 0.12 : etatHommes);
+    let v = fiche(u).poids * (u.initial / fiche(u).hommes) * vie * (u.fuite ? 0.12 : etatHommes);
     if (u.engage?.cote === "flanc") v *= 0.85;
     if (u.engage?.cote === "dos") v *= 0.7;
     s[u.camp] += v;
@@ -267,7 +284,8 @@ export function creerIa({ camp = "ia", force = "rivale", graine = 1 } = {}) {
     // Novice : un plan au hasard, et une fois sur trois il en change.
     if (!plans) return rendre(etat, dernier && hasard() < 0.65 ? dernier : PLANS[Math.floor(hasard() * PLANS.length)], null);
     // On essaie toujours le plan en cours : changer d'avis à chaque tour épuise une armée.
-    const candidats = [...new Set([dernier, PLANS[0], PLANS[2], PLANS[3], PLANS[1], PLANS[6], PLANS[4], PLANS[5]])].filter(Boolean).slice(0, plans);
+    // Dans une vraie bataille, le plan du vrai général est toujours sur la table.
+    const candidats = [...new Set([dernier, connu.places?.[camp]?.plan, PLANS[0], PLANS[2], PLANS[3], PLANS[1], PLANS[6], PLANS[4], PLANS[5]])].filter(Boolean).slice(0, plans);
     const autre = camp === "io" ? "ia" : "io", duree = connu.tour === 0 ? 1200 : 480; // la première décision se rêve jusqu'au bout
     const noter = (p) => {
       const vues = REPONSES.map((reponse, r) => {

@@ -14,8 +14,8 @@ import { creerCamps, payerCamps, vivreCamps } from "./camps.js";
 
 export const PAS_TEMPS = 0.5;       // secondes
 
-export function creerBataille({ relief, unites, dureeTour, grade: cle = 4, graine = 1, brouillard = false, places = PLACES }) {
-  const etat = { relief, unites, grade: cle, dureeTour: dureeTour ?? grade(cle).duree, brouillard, places, tour: 0, temps: 0, rapports: [], grain: graine >>> 0, pouls: new Map(), contacts: new Map(), fin: null, camps: creerCamps(places) };
+export function creerBataille({ relief, unites, dureeTour, grade: cle = 4, graine = 1, brouillard = false, places = PLACES, echelle = 1 }) {
+  const etat = { relief, unites, grade: cle, dureeTour: dureeTour ?? grade(cle).duree, brouillard, places, echelle, tour: 0, temps: 0, rapports: [], grain: graine >>> 0, pouls: new Map(), contacts: new Map(), fin: null, camps: creerCamps(places) };
   for (const u of unites) preparer(u, etat);
   return etat;
 }
@@ -26,8 +26,10 @@ function part(etat, camp) {
   let total = 0, reste = 0;
   for (const u of etat.unites) {
     if (u.camp !== camp) continue;
-    total += fiche(u).poids;
-    if (active(u)) reste += fiche(u).poids;
+    // Une troupe de mille hommes compte plus qu'une troupe de trois cents.
+    const poids = fiche(u).poids * (u.initial / fiche(u).hommes);
+    total += poids;
+    if (active(u)) reste += poids;
   }
   return total ? reste / total : 0;
 }
@@ -95,7 +97,7 @@ export function photographier(etat) {
 
 const pose = (u) => ({
   id: u.id, x: u.x, y: u.y, cap: u.cap, vitesse: u.vitesse, effectif: u.effectif,
-  front: u.front, cohesion: u.cohesion, fatigue: u.fatigue, moral: u.moral, fuite: u.fuite, perdue: u.perdue, engage: u.engage, serre: u.serre ?? 0,
+  front: u.front, cohesion: u.cohesion, fatigue: u.fatigue, moral: u.moral, fuite: u.fuite, perdue: u.perdue, engage: u.engage, serre: u.serre ?? 0, general: Boolean(u.general),
 });
 
 /** Pourquoi cet ordre est impossible, ou null s'il peut être exécuté. */

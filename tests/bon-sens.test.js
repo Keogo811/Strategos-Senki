@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { BATAILLES } from "../batailles/index.js";
 import { CARTES } from "../cartes/index.js";
 import { PLANS } from "../ia/regles.js";
-import { armees, armeesBataille, planterCamps } from "../moteur/armees.js";
+import { armees, armeesBataille, effectifReel, planterCamps } from "../moteur/armees.js";
 import { creerBataille, jouerTour } from "../moteur/bataille.js";
 import { pression } from "../moteur/combat.js";
 import { creerRelief } from "../moteur/relief.js";
@@ -29,16 +29,28 @@ test("trop serrés : des amis devant et derrière, et l'ennemi sur le côté", (
   assert.equal(pression(a, [a, devant, derriere]), 1);
 });
 
-test("Cannes : l'encerclement est possible, sans règle spéciale pour Cannes", () => {
-  const b = BATAILLES.cannes, relief = creerRelief({ ...CARTES.cannes, gouttes: 1500 }), effets = creerEffets(relief);
-  let hannibal = 0, meilleure = 0;
-  for (let g = 0; g < 10; g++) {
-    const { places, unites } = armeesBataille(b), e = jouer({ relief, effets, unites, places: planterCamps(relief, places), graine: g * 53 + 1, pareils: PLANS[0] });
-    if (e.fin?.vainqueur !== "ia") continue;
-    hannibal++; meilleure = Math.max(meilleure, pertes(e, "io") - pertes(e, "ia"));
+test("l'histoire peut se répéter : avec les plans de l'époque, le vrai vainqueur gagne", () => {
+  const vainqueurs = { marathon: "io", platees: "io", delion: "ia", mantinee: "io", leuctres: "io", trasimene: "ia", cannes: "ia" };
+  for (const [cle, vrai] of Object.entries(vainqueurs)) {
+    const b = BATAILLES[cle], relief = creerRelief({ ...CARTES[b.carte], gouttes: 1500 }), effets = creerEffets(relief);
+    let fois = 0;
+    for (let g = 0; g < 9; g++) {
+      const { places, unites } = armeesBataille(b);
+      if (jouer({ relief, effets, unites, places: planterCamps(relief, places), graine: g * 53 + 1, plans: { io: b.camps[0].plan, ia: b.camps[1].plan } }).fin?.vainqueur === vrai) fois++;
+    }
+    // Platées a surpris tout le monde : une seule fois suffit. Les autres doivent se répéter.
+    assert.ok(fois >= (cle === "platees" ? 1 : 2), `${b.nom} : le vrai vainqueur gagne ${fois} fois sur 9`);
   }
-  assert.ok(hannibal >= 2, `Hannibal gagne ${hannibal} fois sur 10`);
-  assert.ok(meilleure > 0.05, `écart de pertes ${meilleure.toFixed(2)}`);
+});
+
+test("les vrais effectifs sont ceux des sources", () => {
+  const total = (cle) => BATAILLES[cle].camps.map(effectifReel);
+  assert.deepEqual(total("cannes"), [76000, 50000]);
+  assert.deepEqual(total("marathon"), [10000, 25000]);
+  assert.deepEqual(total("platees"), [108200, 100000]);
+  assert.deepEqual(total("leuctres")[0], 6700);
+  const hoplites = BATAILLES.platees.camps[0].bataille[0].ligne.reduce((s, t) => s + t.hommes, 0);
+  assert.equal(hoplites, 38700); // Hérodote 9.28-29, cité par cité
 });
 
 test("la nuit arrête une bataille où personne n'attaque", () => {

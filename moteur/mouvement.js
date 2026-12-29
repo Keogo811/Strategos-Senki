@@ -2,7 +2,7 @@
 // doit marcher tout l'arc, donc une ligne longue tourne lentement.
 
 import { angleCourt, borner, distance } from "./geometrie.js";
-import { fiche, disques } from "./unites.js";
+import { fiche, disques, epaisseur } from "./unites.js";
 import { LARGEUR, HAUTEUR } from "./relief.js";
 
 const DUREE_DEMI_TOUR = 6; // chaque homme se retourne sur place
@@ -83,7 +83,11 @@ function fuir(u, dt, monde) {
   }
   const direction = Math.atan2(dy, dx);
   u.cap = angleCourt(u.cap + borner(angleCourt(direction - u.cap), -1.2 * dt, 1.2 * dt));
-  const voulue = fiche(u).course * 0.95 * (1 - 0.4 * u.fatigue) * (monde.freinSol ? monde.freinSol(u, direction) : 1);
+  // Au début, la foule se gêne : il faut se retourner et pousser ceux de derrière. Plus elle est
+  // profonde, plus c'est long. C'est là que les poursuivants font le plus de morts.
+  u.depuisFuite = (u.depuisFuite ?? 0) + dt;
+  const cohue = u.type === "legere" || u.type === "cavalerie" ? 1 : u.depuisFuite < 10 + 20 * epaisseur(u) ? 0.72 : 1;
+  const voulue = fiche(u).course * 0.95 * cohue * (1 - 0.4 * u.fatigue) * (monde.freinSol ? monde.freinSol(u, direction) : 1);
   u.vitesse += borner(voulue - u.vitesse, -2 * dt, 1.2 * dt);
   u.x = borner(u.x + Math.cos(direction) * u.vitesse * dt, 15, LARGEUR - 15);
   u.y = borner(u.y + Math.sin(direction) * u.vitesse * dt, 15, HAUTEUR - 15);

@@ -5,7 +5,8 @@
 // Aucune phrase ne dit si celui qui parle est un homme ou une femme : chacun peut être l'un ou l'autre.
 
 export const COMMENCEMENT = [
-  ["", "Ils ont le même visage. Ils ont lu les mêmes livres. Depuis l'enfance, ils jouent à la même chose."],
+  ["", "Ils ont le même visage, les mêmes cheveux blancs. Sparte les appelait ses démons."],
+  ["", "Quand il n'y a plus de guerre, ils s'assoient face à face, et ils en inventent une."],
   ["ia", "Ferme les yeux. Une plaine. Le vent vient de l'ouest."],
   ["io", "Je la vois. Combien d'hommes ?"],
   ["ia", "Assez pour que ça compte."],
@@ -202,6 +203,17 @@ export const BATAILLE = [
   { quand: "mongeneral", main: "plate", texte: [["autre", "À partir de maintenant, tes ordres arrivent d'un homme qui court."]] },
   { quand: "songeneral", main: "poing", film: true, texte: [["moi", "Ton général est tombé dans la foule."]] },
   { quand: "songeneral", main: "poing", texte: [["autre", "Une armée n'est pas un homme."], ["moi", "Regarde-les. Ils pensent le contraire."]] },
+  // L'un d'eux est tombé dans la mêlée
+  { quand: "mamort", main: "pointe", film: true, texte: [["autre", "Tu viens de mourir."]] },
+  { quand: "mamort", main: "plate", film: true, texte: [["moi", "J'ai senti la lance."]] },
+  { quand: "mamort", main: "plate", texte: [["autre", "Tu étais là, au premier rang. Je t'ai vu tomber."], ["moi", "Je suis toujours assis en face de toi."], ["autre", "Eux ne le savent pas."]] },
+  { quand: "mamort", main: "poing", texte: [["moi", "Un lieutenant prend ma place."], ["autre", "Il a ta voix, mais il est loin. Tes ordres vont traîner."]] },
+  { quand: "samort", main: "pointe", film: true, texte: [["moi", "Là. C'était toi."]] },
+  { quand: "samort", main: "plate", texte: [["autre", "Ça fait quoi, de me tuer ?"], ["moi", "La même chose que la dernière fois."]] },
+  { quand: "samort", main: "poing", texte: [["autre", "Je respirais mal, de toute façon."], ["moi", "Tu ne respires jamais."]] },
+  // Où est l'autre ?
+  { quand: "deploiement", main: "pointe", texte: [["autre", "Et toi, tu te mets où ?"], ["moi", "Là où ça cassera."]] },
+  { quand: "deploiement", main: "plate", texte: [["autre", "Si tu te mets devant, tu tiendras mieux. Et tu mourras plus tôt."]] },
   // Les camps
   { quand: "moncamp", main: "pointe", film: true, texte: [["autre", "Ton camp brûle. Ils ne le savent pas encore."]] },
   { quand: "moncamp", main: "pointe", texte: [["autre", "Tes tentes, ton eau, tes blessés. Tout est à moi."], ["moi", "Ils se battront sans dormir."], ["autre", "Un tour. Peut-être deux."]] },
