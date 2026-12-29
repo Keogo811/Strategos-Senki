@@ -75,7 +75,7 @@ export class Commandes {
     if (!g || e.button !== g.bouton) return;
     this.geste = null;
     this.toile.classList.remove("tire");
-    if (this.partie.phase === "plan") {
+    if (this.partie.phase !== "film") {
       if (g.nom === "cadre") this.choisir(g);
       if (g.nom === "tourner" && g.bouge) this.tourner(g);
       if (g.nom === "tracer") this.ordonner(g);

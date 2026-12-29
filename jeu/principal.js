@@ -1,6 +1,7 @@
 import { creerRelief } from "../moteur/relief.js";
 import { creerBataille } from "../moteur/bataille.js";
-import { creerUnite } from "../moteur/unites.js";
+import { armeesEssai, ZONES } from "../moteur/armees.js";
+import { planifierEssai } from "../ia/essai.js";
 import { peindreRelief } from "./peinture.js";
 import { Vue } from "./vue.js";
 import { Partie } from "./partie.js";
@@ -36,8 +37,9 @@ function dessiner(maintenant) {
   const poses = partie.poses();
   const temps = partie.phase === "film" ? partie.film.t : 0;
   for (const u of poses) dessinerUnite(ctx, vue, u, temps);
-  if (partie.phase === "plan") {
-    for (const u of poses) {
+  if (partie.phase === "deploiement") dessinerZone();
+  if (partie.phase !== "film") {
+    if (partie.phase === "plan") for (const u of poses) {
       const projection = partie.mienne(u) && partie.projection(u);
       if (projection) dessinerOrdre(ctx, vue, partie.ordreDe(u), projection, partie.selection.has(u.id));
     }
@@ -46,7 +48,16 @@ function dessiner(maintenant) {
   commandes.dessiner(ctx);
   relever();
   interfaceAJour();
-  if (film || t.size) redessiner(); else avant = 0;
+  if ((film && !partie.pause) || t.size) redessiner(); else avant = 0;
+}
+
+/** La limite du déploiement, tracée sur le sol. */
+function dessinerZone() {
+  const x = ZONES[partie.camp][1];
+  ctx.save();
+  ctx.strokeStyle = "#f4e6c4"; ctx.globalAlpha = 0.75; ctx.lineWidth = 1.6; ctx.setLineDash([10, 7]);
+  ctx.beginPath(); ctx.moveTo(...vue.versEcran(x, 18)); ctx.lineTo(...vue.versEcran(x, relief.hauteur - 18)); ctx.stroke();
+  ctx.restore();
 }
 
 /** Sous la souris : altitude, pente, et une flèche vers le bas de la pente. */
@@ -85,14 +96,30 @@ function relever() {
 }
 
 function interfaceAJour() {
-  const plan = partie.phase === "plan";
+  const { phase, etat } = partie, plan = phase === "plan", film = phase === "film";
   for (const b of document.querySelectorAll("#ordres button")) {
     b.setAttribute("aria-pressed", String(b.dataset.type === partie.type));
-    b.disabled = !plan;
   }
-  $("lancer").disabled = !plan;
+  $("ordres").hidden = !plan;
+  $("lancer").hidden = film;
+  $("lancer").textContent = plan ? `Lancer le tour ${etat.tour + 1}` : "Commencer la bataille";
+  $("consigne").hidden = phase !== "deploiement";
+  $("film").hidden = !film;
+  $("revoir").hidden = !plan || !partie.film;
+  if (film) {
+    $("pause").textContent = partie.pause ? "Reprendre" : "Pause";
+    $("vitesse").textContent = `Vitesse × ${partie.rythme}`;
+    $("moment").value = partie.film.t / partie.dureeFilm;
+  }
+  const rapports = plan ? etat.rapports.filter((r) => r.camp === partie.camp) : [];
+  $("rapport").hidden = !rapports.length;
+  const texte = rapports.map((r) => r.texte).join("\n");
+  if ($("rapport").dataset.texte !== texte) {
+    $("rapport").dataset.texte = texte;
+    $("rapport").querySelector("ul").replaceChildren(...rapports.map((r) => Object.assign(document.createElement("li"), { textContent: r.texte })));
+  }
   const choisies = partie.choisies;
-  $("unite").hidden = !plan || !choisies.length;
+  $("unite").hidden = film || !choisies.length;
   if (choisies.length === 1) {
     $("unite").querySelector("b").textContent = choisies[0].nom;
     $("unite").querySelector("span").textContent = `${choisies[0].effectif} hommes`;
@@ -110,29 +137,43 @@ function dimensionner() {
   redessiner();
 }
 
-function armeeEssai() {
-  const l = [];
-  for (let i = 0; i < 6; i++) l.push(creerUnite(`io-l${i + 1}`, "io", "lourde", 430, 205 + i * 66, 0));
-  for (let i = 0; i < 3; i++) l.push(creerUnite(`io-v${i + 1}`, "io", "legere", 480, 240 + i * 130, 0));
-  l.push(creerUnite("io-c1", "io", "cavalerie", 420, 125, 0), creerUnite("io-c2", "io", "cavalerie", 420, 610, 0));
-  return l;
-}
-
 function demarrer() {
   const graine = Number.parseInt(new URLSearchParams(location.search).get("graine"), 10);
   relief = creerRelief(Number.isFinite(graine) ? { graine } : {});
   image = peindreRelief(relief);
   vue = new Vue(relief);
-  partie = new Partie(creerBataille({ relief, unites: armeeEssai() }));
+  // ?duree=180 essaie des tours plus longs, sans toucher au code.
+  const duree = Number(new URLSearchParams(location.search).get("duree"));
+  const etat = creerBataille({ relief, unites: armeesEssai(), ...(duree >= 20 && duree <= 600 && { dureeTour: duree }) });
+  partie = new Partie(etat, (e) => planifierEssai(e, "ia"));
   commandes = new Commandes(toile, vue, partie, { changer: redessiner });
   const lancer = () => { partie.lancer(); redessiner(); };
-  commandes.raccourci = (e) => { if (e.key !== "Enter") return false; e.preventDefault(); lancer(); return true; };
+  commandes.raccourci = (e) => {
+    if (e.key === "Enter") lancer();
+    else if (e.key === " ") partie.pause = !partie.pause;
+    else return false;
+    e.preventDefault();
+    return true;
+  };
+  $("pause").addEventListener("click", (e) => { e.currentTarget.blur(); partie.pause = !partie.pause; redessiner(); });
+  $("vitesse").addEventListener("click", (e) => {
+    e.currentTarget.blur();
+    partie.rythme = { 3: 6, 6: 12, 12: 24, 24: 3 }[partie.rythme];
+    redessiner();
+  });
+  $("moment").addEventListener("input", (e) => { partie.film.t = Number(e.target.value) * partie.dureeFilm * 0.999; partie.pause = true; redessiner(); });
+  $("moment").addEventListener("change", (e) => e.target.blur());
+  $("passer").addEventListener("click", (e) => { e.currentTarget.blur(); partie.film.t = partie.dureeFilm; partie.pause = false; redessiner(); });
+  $("revoir").addEventListener("click", (e) => { e.currentTarget.blur(); partie.revoir(); redessiner(); });
   $("lancer").addEventListener("click", (e) => { e.currentTarget.blur(); lancer(); });
   for (const b of document.querySelectorAll("#ordres button")) {
     b.addEventListener("click", () => { b.blur(); partie.choisirType(b.dataset.type); redessiner(); });
   }
   addEventListener("resize", dimensionner);
   dimensionner();
+  // On commence cadré sur les deux armées plutôt que sur toute la carte.
+  vue.zoomer(1.32);
+  vue.x = 790; vue.y = 470; vue.limiter();
   if (new URLSearchParams(location.search).has("test")) window.jeu = { partie, vue, redessiner };
   $("attente").classList.add("parti");
 }

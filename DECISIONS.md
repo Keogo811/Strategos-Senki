@@ -14,6 +14,9 @@ Format : choix, alternative, raison.
 | 29/12/2026 | Carte de 1600 m sur 1000 m, une altitude tous les 4 m, interpolée | carte plus grande | assez pour une légion (environ 400 m de front) et ses ailes ; à revoir à l'arc 3 | Claude |
 | 29/12/2026 | Lumière du nord-ouest | lumière du sud, plus réelle | avec une lumière du sud, l'œil inverse creux et bosses | Claude |
 | 29/12/2026 | Déplacer la carte : molette enfoncée ou flèches | clic gauche glissé | gauche et droit servent à sélectionner et ordonner | Claude |
+| 29/12/2026 | Un tour est calculé d'un bloc, puis relu comme un film | calculer pendant l'affichage | on peut revoir, ralentir, et l'IA rejouera sans écran | Claude |
+| 29/12/2026 | Tour d'essai : 120 s de bataille, vues en 20 s | plus court ou plus long | à trancher par Keogo après avoir joué ; `?duree=` pour essayer | Claude |
+| 29/12/2026 | Un ordre inachevé continue au tour suivant | un ordre par tour, comme le modèle | évite de retracer chaque chemin | Claude |
 
 Encore ouvert : un ou deux ordres normaux par unité et par tour (un seul noté pour
 l'instant), nombre et durée des tours, brouillard de guerre.

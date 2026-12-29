@@ -6,6 +6,7 @@ import { TYPES, disques } from "./unites.js";
 import { LARGEUR, HAUTEUR } from "./relief.js";
 
 const DUREE_DEMI_TOUR = 6; // chaque homme se retourne sur place
+const MARGE_CONTACT = 1.5; // à cette distance, les lances se touchent
 
 /** Point que l'unité cherche à rejoindre, ou null. */
 function objectif(u, monde) {
@@ -96,24 +97,34 @@ export function bouger(u, dt, monde) {
   u.y = borner(u.y + Math.sin(direction) * pas, 15, HAUTEUR - 15);
 }
 
-/** Les alliés ne se chevauchent pas. Les troupes dispersées laissent passer les autres. */
-export function ecarterAllies(unites, dt) {
-  const corps = unites.map((u) => ({ u, d: disques(u) }));
+/**
+ * Les corps ne se chevauchent pas. Entre alliés serrés, on s'écarte ; les troupes
+ * dispersées laissent passer. Entre ennemis, on bloque, et on renvoie les contacts.
+ */
+export function separer(unites, dt) {
+  const corps = unites.map((u) => ({ u, d: disques(u), serree: TYPES[u.type].serree }));
+  const contacts = [];
   for (let i = 0; i < corps.length; i++) for (let j = i + 1; j < corps.length; j++) {
     const a = corps[i], b = corps[j];
-    if (a.u.camp !== b.u.camp || !TYPES[a.u.type].serree || !TYPES[b.u.type].serree) continue;
-    if (distance(a.u, b.u) > (a.u.front + b.u.front) / 2 + 12) continue;
+    const ennemis = a.u.camp !== b.u.camp;
+    if (!ennemis && !(a.serree && b.serree)) continue;
+    const portee = (a.u.front + b.u.front) / 2 + 14;
+    if (Math.abs(a.u.x - b.u.x) > portee || Math.abs(a.u.y - b.u.y) > portee) continue;
     let px = 0, py = 0, pire = 0;
+    const touches = [];
     for (const p of a.d) for (const q of b.d) {
       const dx = q.x - p.x, dy = q.y - p.y, n = Math.sqrt(dx * dx + dy * dy) || 0.001;
       const trop = p.r + q.r - n;
+      if (ennemis && trop > -MARGE_CONTACT) touches.push({ dx: dx / n, dy: dy / n, x: p.x + dx / 2, y: p.y + dy / 2, trop });
       if (trop > pire) { pire = trop; px = dx / n; py = dy / n; }
     }
+    if (touches.length) contacts.push({ a: a.u, b: b.u, touches });
     if (pire <= 0.05) continue;
     // Celle qui bouge cède plus que celle qui tient sa place.
     const wa = a.u.vitesse > 0.1 ? 3 : 1, wb = b.u.vitesse > 0.1 ? 3 : 1;
-    const pousse = Math.min(pire, 1.6 * dt);
+    const pousse = Math.min(pire, (ennemis ? 8 : 1.6) * dt);
     a.u.x -= px * pousse * wa / (wa + wb); a.u.y -= py * pousse * wa / (wa + wb);
     b.u.x += px * pousse * wb / (wa + wb); b.u.y += py * pousse * wb / (wa + wb);
   }
+  return contacts;
 }

@@ -21,7 +21,16 @@
   <button data-type="harceler"><kbd>4</kbd>Harceler</button>
   <button data-type="replier"><kbd>5</kbd>Se replier</button>
 </nav>
-<button id="lancer">Lancer le tour</button>
+<p id="consigne">Déploie ton armée à gauche de la ligne : choisis des unités, puis clic droit pour les placer.</p>
+<section id="film" hidden aria-label="Film du tour">
+  <button id="pause">Pause</button>
+  <input id="moment" type="range" min="0" max="1" step="0.001" value="0" aria-label="Moment du tour">
+  <button id="vitesse">Vitesse × 6</button>
+  <button id="passer">Passer</button>
+</section>
+<section id="rapport" hidden><h2>Rapport du terrain</h2><ul></ul></section>
+<button id="revoir" hidden>Revoir le tour</button>
+<button id="lancer">Commencer la bataille</button>
 <details id="aide">
   <summary>Commandes</summary>
   <dl>
@@ -34,6 +43,7 @@
     <dt>1 à 5</dt><dd>type d'ordre</dd>
     <dt>Y</dt><dd>effacer les ordres</dd>
     <dt>Entrée</dt><dd>lancer le tour</dd>
+    <dt>Espace</dt><dd>pause pendant la bataille</dd>
     <dt>Molette, molette enfoncée, flèches</dt><dd>zoom et déplacement</dd>
   </dl>
 </details>

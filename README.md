@@ -15,12 +15,14 @@ Il faut [Node](https://nodejs.org) 22 ou plus. Rien à installer d'autre.
 
 Puis ouvrir http://localhost:8080. Tests : `npm test`.
 
-Ajouter `?graine=7` à l'adresse dessine une variante du même terrain.
+Options dans l'adresse : `?graine=7` dessine une variante du même terrain,
+`?duree=180` essaie des tours de 180 secondes au lieu de 120.
 
 ## Où on en est
 
 - [x] Arc 1 : une carte continue, avec un relief qu'on lit d'un coup d'œil
 - [x] Arc 2 : les unités, leurs chemins, leur orientation
-- [ ] Arc 3 : deux camps, un tour simultané, le film du combat
+- [x] Arc 3 : deux camps, un tour simultané, le film du combat
+- [ ] Arc 4 : choc, cohésion, fatigue, moral et fuite
 
 Le plan complet est dans [docs/contexte.md](docs/contexte.md).

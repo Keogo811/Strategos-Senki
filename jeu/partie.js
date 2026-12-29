@@ -1,12 +1,14 @@
 // L'état de l'interface : ce qui est sélectionné, les ordres en préparation, le film en cours.
 import { jouerTour, projeter } from "../moteur/bataille.js";
-import { angleCourt } from "../moteur/geometrie.js";
+import { ZONES } from "../moteur/armees.js";
+import { angleCourt, borner } from "../moteur/geometrie.js";
 
 export class Partie {
-  constructor(etat, camp = "io") {
+  constructor(etat, planifierIa, camp = "io") {
+    this.planifierIa = planifierIa;
     this.etat = etat;
     this.camp = camp;
-    this.phase = "plan";       // "plan" ou "film"
+    this.phase = "deploiement"; // puis "plan" et "film" à chaque tour
     this.type = "marcher";     // type d'ordre choisi en bas de l'écran
     this.selection = new Set();
     this.brouillons = new Map(); // ordres donnés pendant ce tour ; null = ordre effacé
@@ -23,8 +25,22 @@ export class Partie {
   ordreDe(u) { return this.brouillons.has(u.id) ? this.brouillons.get(u.id) : u.ordre; }
 
   donner(u, ordre) {
+    if (this.phase === "deploiement") return this.placer(u, ordre);
     this.brouillons.set(u.id, ordre && { etape: 0, ...ordre });
     this.projections.delete(u.id);
+  }
+
+  /** Avant la bataille, un ordre place l'unité tout de suite, dans sa zone. */
+  placer(u, ordre) {
+    if (!ordre) return;
+    const [min, max] = ZONES[this.camp];
+    if (ordre.chemin) {
+      const [x, y] = ordre.chemin[ordre.chemin.length - 1];
+      const px = borner(x, min + 10, max - 10), py = borner(y, 40, this.etat.relief.hauteur - 40);
+      if (Math.abs(this.etat.relief.distanceRiviere(px, py)) < 22) return;
+      u.x = px; u.y = py;
+    }
+    if (ordre.cap != null) u.cap = ordre.cap;
   }
 
   effacer() { for (const u of this.choisies) this.donner(u, null); }
@@ -47,8 +63,11 @@ export class Partie {
   }
 
   lancer() {
+    if (this.phase === "deploiement") { this.phase = "plan"; return; }
     if (this.phase !== "plan") return;
-    this.film = { ...jouerTour(this.etat, this.brouillons), t: 0 };
+    // Ia décide sans voir les ordres d'Io : elle ne reçoit que l'état du terrain.
+    const ordres = new Map([...this.planifierIa(this.etat), ...this.brouillons]);
+    this.film = { ...jouerTour(this.etat, ordres), t: 0 };
     this.brouillons.clear();
     this.projections.clear();
     this.pause = false;
@@ -61,6 +80,13 @@ export class Partie {
     if (!this.pause) this.film.t += dtReel * this.rythme;
     if (this.film.t >= this.dureeFilm) this.phase = "plan";
     return true;
+  }
+
+  revoir() {
+    if (this.phase !== "plan" || !this.film) return;
+    this.film.t = 0;
+    this.pause = false;
+    this.phase = "film";
   }
 
   get dureeFilm() { return (this.film.images.length - 1) * this.film.pas; }

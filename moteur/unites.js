@@ -8,7 +8,7 @@ export const TYPES = {
   },
   legere: {
     nom: "Infanterie légère", hommes: 240, rangs: 6, ecartFile: 1.8, ecartRang: 2,
-    marche: 1.4, course: 3, elan: 0.7, serree: false, montee: false,
+    marche: 1.4, course: 3, elan: 0.7, javelots: 5, serree: false, montee: false,
   },
   cavalerie: {
     nom: "Cavalerie", hommes: 200, rangs: 5, ecartFile: 1.6, ecartRang: 3.2,
