@@ -2,7 +2,7 @@
 import { hasardCase } from "../moteur/bruit.js";
 import { mur } from "../moteur/combat.js";
 import { fiche, mesurer } from "../moteur/unites.js";
-import { dessinerEmbleme, EMBLEMES } from "./emblemes.js";
+import { dessinerEnseigneDe, EMBLEMES } from "./emblemes.js";
 import { dessinerHommes, numero } from "./figurines.js";
 import { dessinerIcone } from "./icones.js";
 import { ORDRES, resume, teinte } from "./textes.js";
@@ -81,7 +81,7 @@ function ecartTroupe(vue, u, x, y) {
   return Math.max(Math.abs(dx * c + dy * s) - (u.profondeur / 2) * vue.zoom, Math.abs(-dx * s + dy * c) - (u.front / 2) * vue.zoom);
 }
 
-export const RAYON_ENSEIGNE = 13;
+export const RAYON_ENSEIGNE = 16;
 const POSES = [[Math.PI, 0], [Math.PI, 22], [2.5, 0], [-2.5, 0], [Math.PI, 46], [1.571, 0], [-1.571, 0], [2.2, 30], [-2.2, 30], [0, 0]];
 /**
  * Où planter chaque enseigne : à côté de la troupe, jamais sur des hommes, jamais l'une sur
@@ -107,8 +107,8 @@ export function placerEnseignes(vue, unites, avant) {
 }
 
 /**
- * L'enseigne : sa forme dit le type de troupe, son emblème la troupe exacte, sa couleur le
- * camp, sa barre le courage. Rond = lourde, carré = archers, losange = légère, fanion = cavalerie.
+ * L'enseigne : sa forme est celle du bouclier de la troupe, son blason la troupe exacte, sa couleur
+ * le camp, sa barre le courage. Losange ou croissant : troupe légère ; carré : archers ; fanion : cavalerie.
  */
 export function dessinerEnseigne(ctx, vue, u, place, { choisie, survolee, etat, nom, temps, discrete }) {
   if (u.perdue || !place) return;
@@ -124,22 +124,14 @@ export function dessinerEnseigne(ctx, vue, u, place, { choisie, survolee, etat, 
     return;
   }
   if (u.fuite) ctx.globalAlpha = 0.85;
-  ctx.beginPath();
-  if (u.type === "lourde") ctx.arc(x, y, r, 0, 7);
-  else if (u.type === "archers") ctx.rect(x - r * 0.92, y - r * 0.92, r * 1.84, r * 1.84);
-  else if (u.type === "legere") { const d = r * 1.28; ctx.moveTo(x, y - d); ctx.lineTo(x + d, y); ctx.lineTo(x, y + d); ctx.lineTo(x - d, y); ctx.closePath(); }
-  else { const l = r * 1.25, h = r * 0.95; ctx.moveTo(x - l, y - h); ctx.lineTo(x + l, y - h); ctx.lineTo(x + l * 0.62, y); ctx.lineTo(x + l, y + h); ctx.lineTo(x - l, y + h); ctx.closePath(); }
-  ctx.lineJoin = "round";
-  ctx.strokeStyle = NOIR; ctx.lineWidth = choisie ? 7 : 4.6; ctx.stroke();
-  ctx.fillStyle = u.fuite ? "#e9e2d0" : camp.plaque; ctx.fill();
-  ctx.strokeStyle = choisie ? "#ffffff" : u.fuite ? camp.plaque : camp.casque; ctx.lineWidth = choisie ? 3 : 1.6; ctx.stroke();
-  const ix = u.type === "cavalerie" ? x - 2 : x;
-  if (u.fuite || !(u.modele in EMBLEMES)) dessinerIcone(ctx, u.fuite ? "fuite" : u.type, ix, y, r * 1.2, u.fuite ? camp.plaque : OS);
-  else dessinerEmbleme(ctx, u.modele, ix, y, r * (u.type === "legere" ? 1.22 : 1.4), OS, camp.plaque);
+  dessinerEnseigneDe(ctx, u, x, y, r * 2.2, camp, {
+    bord: choisie ? "#ffffff" : u.fuite ? camp.plaque : camp.casque, epais: choisie ? 4.5 : 3, noir: choisie ? 8 : 5.5, fond: u.fuite ? "#e9e2d0" : camp.plaque, blason: !u.fuite,
+  });
+  if (u.fuite || !(u.modele in EMBLEMES)) dessinerIcone(ctx, u.fuite ? "fuite" : u.type, x, y, r * 1.15, u.fuite ? camp.plaque : OS);
 
   // Les galons : une barre d'or par niveau gagné au-dessus de l'ordinaire.
   if (u.niveau > 1 && !u.fuite) for (let i = 0; i < u.niveau - 1; i++) {
-    const gx = x - (u.niveau - 2) * 3.5 + i * 7, gy = y - r * (u.type === "legere" ? 1.28 : 1) - 5.5;
+    const gx = x - (u.niveau - 2) * 3.5 + i * 7, gy = y - r - 6.5;
     ctx.fillStyle = NOIR; ctx.fillRect(gx - 3.8, gy - 3.4, 7.6, 6.8); ctx.fillStyle = "#ffc81f"; ctx.fillRect(gx - 2, gy - 1.9, 4, 3.8);
   }
 
@@ -149,7 +141,7 @@ export function dessinerEnseigne(ctx, vue, u, place, { choisie, survolee, etat, 
     dessinerIcone(ctx, "general", x + r * 0.95, y - r * 0.95, 12, "#ffc81f");
   }
   if (etat && !u.fuite) {
-    const v = u.moral, l = 26, bx = x - l / 2, by = y + r * (u.type === "legere" ? 1.28 : 1) + 4;
+    const v = u.moral, l = 28, bx = x - l / 2, by = y + r + 5;
     // Une troupe prête à fuir clignote pendant le film.
     const alerte = v < 0.4 && temps != null && Math.sin(temps * 1.6) > 0.2;
     ctx.fillStyle = NOIR; ctx.fillRect(bx - 1.5, by - 1.5, l + 3, 6.5);

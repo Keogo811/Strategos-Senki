@@ -22,3 +22,4 @@
 | 10 | la leçon après la partie : fait, cause, essai, histoire | journal, recherche du tour décisif, essais rejoués huit fois, films comparés, tests |
 | 11 | équilibrage, Cannes possible | outil de batailles automatiques, règle de la cohue, cavalerie au trot, nuit, tests de bon sens |
 | 11.1 | général au choix, plus de morts en poursuite, vrais effectifs, niveaux par troupe | règles, recherche des effectifs, test « l'histoire peut se répéter » |
+| 11.2 | portraits, mains réalistes, icônes plus distinctes, soldats plus petits et bien plus nombreux | dessin des visages, rendu des mains en trois dimensions, enseignes, calques des troupes, tests |

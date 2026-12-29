@@ -75,7 +75,7 @@ Décidé par moi :
 
 Proposé par Claude, à confirmer ou à changer :
 - Un ordre principal par unité et par tour, plus deux conditionnels au maximum.
-- 10 à 14 unités par camp. Un point dessiné = 10 hommes.
+- 10 à 14 unités par camp. Un point dessiné = un homme calculé (dans les batailles historiques, 2 à 10 vrais hommes).
 - Époques : Perse vers 480, Grecs vers 420, Rome vers 216 av. J.-C.
 - Moteur en JavaScript sans bibliothèque, dessin en Canvas 2D, GitHub Pages.
 

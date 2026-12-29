@@ -50,6 +50,8 @@ L'adversaire suit des règles écrites, pas un réseau de neurones : c'est le su
 - [x] Arc 9 : les camps, et une vraie Ia avec des règles
 - [x] Arc 10 : le journal et la leçon après la bataille
 - [x] Arc 11 : batailles automatiques, équilibrage, tests de bon sens ([mesures](docs/equilibrage.md))
+- [x] Arc 11.1 : le général où l'on veut, vrais effectifs des batailles historiques
+- [x] Arc 11.2 : un homme dessiné pour un homme, nouveaux portraits, mains en relief, enseignes en forme de bouclier
 
 Le plan complet est dans [docs/contexte.md](docs/contexte.md).
 
@@ -58,3 +60,5 @@ Le plan complet est dans [docs/contexte.md](docs/contexte.md).
 Les sons et les musiques viennent du jeu libre 0 A.D., © Wildfire Games, sous licence
 CC BY-SA 3.0 : voir [sons/LICENCE.md](sons/LICENCE.md) et [musiques/LICENCE.md](musiques/LICENCE.md). La police Cardo est sous licence OFL :
 voir [polices/OFL-Cardo.txt](polices/OFL-Cardo.txt).
+Les mains des jumeaux sont calculées à partir d'un modèle sous licence MIT, © 2019 Amazon : voir
+[jeu/mains/LISEZMOI.md](jeu/mains/LISEZMOI.md).

@@ -105,7 +105,7 @@ svg { display: block; width: 100%; height: 100%; }
 #rayon .devise { margin-bottom: 18px; color: var(--sable); }
 .fiches { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 30px 32px; }
 .fiches canvas { display: block; width: 100%; height: auto; background: #8a8c4e; }
-.fiches h3 { display: flex; align-items: center; gap: 11px; margin: 10px 0 4px; font-size: 25px; line-height: 1.1; } .fiches h3 i { width: 32px; height: 32px; flex: none; color: var(--argile); }
+.fiches h3 { display: flex; align-items: center; gap: 11px; margin: 10px 0 4px; font-size: 25px; line-height: 1.1; } .fiches h3 i { width: 42px; height: 42px; flex: none; color: var(--argile); }
 .fiches p { font-size: 18px; line-height: 1.3; }
 .fiches dl { margin: 9px 0 5px; } .fiches dl div { display: grid; grid-template-columns: 116px 1fr; align-items: center; font-size: 17px; line-height: 1.35; } .fiches dt { color: var(--sable); }
 .fiches dd { height: 8px; background: linear-gradient(90deg, var(--argile) var(--v), rgb(255 255 255 / .16) var(--v)); }
@@ -158,15 +158,12 @@ body:not(.accueil) #accueil { transform: translateX(-102%); visibility: hidden; 
 #armee::after { content: ""; position: absolute; left: 100%; top: 0; bottom: 0; width: 3px; background: var(--argile); }
 #armee h2 { padding: 14px 18px 10px; font-size: 25px; font-weight: 700; line-height: 1.1; }
 #troupes { flex: 1; min-height: 0; overflow: auto; }
-.troupe { position: relative; width: 100%; height: min(46px, calc((100vh - 60px) / var(--nombre))); min-height: 40px; padding: 0 12px 0 16px; display: grid; grid-template-columns: 30px minmax(0, 1fr) 6px 24px; align-items: center; gap: 10px; text-align: left; }
+.troupe { position: relative; width: 100%; height: min(46px, calc((100vh - 60px) / var(--nombre))); min-height: 40px; padding: 0 12px 0 16px; display: grid; grid-template-columns: 36px minmax(0, 1fr) 6px 24px; align-items: center; gap: 9px; text-align: left; }
 .troupe:hover { background: rgb(224 127 69 / .22); }
 .troupe[aria-pressed="true"] { background: var(--os); color: var(--noir); }
-.troupe .blason { --fond-embleme: var(--couleur-camp); width: 32px; height: 32px; padding: 5px; color: var(--os); background: var(--couleur-camp); border-radius: 50%; }
+.troupe .blason { width: 36px; height: 36px; color: var(--os); } .troupe .blason svg { display: block; width: 100%; height: 100%; }
 .troupe .prevues { display: grid; gap: 3px; } .troupe .prevues i { width: 6px; height: 6px; background: var(--argile); transform: rotate(45deg); }
 .troupe .blason { position: relative; } .galons { position: absolute; left: -5px; bottom: -3px; display: flex; gap: 2px; padding: 2px; background: var(--noir); transform: none; } .galons i { width: 4px; height: 7px; background: #ffc81f; } .galons.neuf i { background: var(--sable); height: 3px; width: 7px; }
-.troupe.legere .galons { transform: rotate(-45deg); left: -11px; bottom: 5px; }
-.troupe.legere .blason { border-radius: 4px; transform: rotate(45deg) scale(.8); } .troupe.legere .blason svg { transform: rotate(-45deg) scale(1.15); }
-.troupe.cavalerie .blason, .troupe.archers .blason { border-radius: 2px; }
 .troupe b { display: block; font-size: 18px; line-height: 1.05; white-space: nowrap; }
 .troupe .mot { display: block; font-size: 16px; line-height: 1.15; color: var(--teinte); white-space: nowrap; }
 .troupe[aria-pressed="true"] .mot { color: var(--noir); }
@@ -298,7 +295,7 @@ input[type="range"] { accent-color: var(--argile); cursor: pointer; }
 #bilan-troupes { margin: 0 0 20px; text-align: left; } #bilan-troupes h3 { font-size: 24px; }
 #bilan-troupes table { width: 100%; border-collapse: collapse; font-size: 17px; line-height: 1.2; } #bilan-troupes th { padding: 4px 8px; font-weight: 400; text-align: right; color: var(--sable); }
 #bilan-troupes td { padding: 4px 8px 5px; text-align: right; border-top: 1px solid var(--argile-fonce); white-space: nowrap; } #bilan-troupes :is(th, td):first-child { text-align: left; padding-left: 0; }
-#bilan-troupes td i { display: inline-block; width: 19px; height: 19px; margin-right: 9px; vertical-align: -3px; color: var(--argile); } #bilan-troupes .cite td { color: #ffd977; } #bilan-troupes b { color: #ffc81f; }
+#bilan-troupes td i { display: inline-block; width: 26px; height: 26px; margin-right: 9px; vertical-align: -7px; color: var(--argile); } #bilan-troupes .cite td { color: #ffd977; } #bilan-troupes b { color: #ffc81f; }
 #fin .vrai { margin: 0 -44px 20px; padding: 16px 44px 18px; text-align: left; color: var(--noir); background: var(--os); }
 #fin .vrai h3 { font-size: 24px; } #fin .recit { margin-top: 5px; font-size: 19px; line-height: 1.34; } #fin .lecon { margin-top: 9px; font-size: 21px; font-weight: 700; line-height: 1.25; } #fin .source { margin-top: 6px; font-size: 17px; font-style: italic; }
 
