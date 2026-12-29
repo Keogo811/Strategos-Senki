@@ -2,14 +2,29 @@
 // et chaque position est enregistrée : l'affichage ne fait que relire le film.
 
 import { bouger, separer } from "./mouvement.js";
+import { active, etats, melees, preparer, tirs } from "./combat.js";
 import { TYPES } from "./unites.js";
 import { LARGEUR, HAUTEUR } from "./relief.js";
 
 export const PAS_TEMPS = 0.5;       // secondes
 export const DUREE_TOUR = 120;      // secondes simulées ; à fixer après l'arc 3
 
-export function creerBataille({ relief, unites, dureeTour = DUREE_TOUR }) {
-  return { relief, unites, dureeTour, tour: 0, temps: 0, rapports: [] };
+export function creerBataille({ relief, unites, dureeTour = DUREE_TOUR, graine = 1 }) {
+  const etat = { relief, unites, dureeTour, tour: 0, temps: 0, rapports: [], grain: graine >>> 0, pouls: new Map(), fin: null };
+  for (const u of unites) preparer(u, etat);
+  return etat;
+}
+
+/** Quand il ne reste qu'un tiers de l'armée en ligne, le reste s'en va : la bataille est perdue. */
+const SEUIL_ARMEE = 0.35;
+function part(etat, camp) {
+  let total = 0, reste = 0;
+  for (const u of etat.unites) {
+    if (u.camp !== camp) continue;
+    total += TYPES[u.type].poids;
+    if (active(u)) reste += TYPES[u.type].poids;
+  }
+  return total ? reste / total : 0;
 }
 
 function creerMonde(etat) {
@@ -21,13 +36,17 @@ export function copierOrdre(o) {
   return o && { ...o, chemin: o.chemin?.map((p) => [...p]), etape: o.etape ?? 0, fini: Boolean(o.fini) };
 }
 
-const pose = (u) => ({ id: u.id, x: u.x, y: u.y, cap: u.cap, vitesse: u.vitesse, effectif: u.effectif });
+const pose = (u) => ({
+  id: u.id, x: u.x, y: u.y, cap: u.cap, vitesse: u.vitesse, effectif: u.effectif,
+  front: u.front, cohesion: u.cohesion, fatigue: u.fatigue, moral: u.moral, fuite: u.fuite, perdue: u.perdue, engage: u.engage,
+});
 
 /** Pourquoi cet ordre est impossible, ou null s'il peut être exécuté. */
 export function motifRefus(etat, u, o) {
   if (!o) return null;
+  if (u.fuite || u.perdue) return "est en fuite et n'a pas entendu l'ordre";
   if (o.type === "harceler" && !TYPES[u.type].javelots) return "n'a rien à lancer et ne peut pas harceler";
-  if (o.cible != null && !etat.unites.some((v) => v.id === o.cible)) return "ne trouve plus sa cible";
+  if (o.cible != null && !etat.unites.some((v) => v.id === o.cible && !v.perdue)) return "ne trouve plus sa cible";
   if (o.chemin) {
     const [x, y] = o.chemin[o.chemin.length - 1];
     if (x < 15 || y < 15 || x > LARGEUR - 15 || y > HAUTEUR - 15) return "ne peut pas quitter le champ de bataille";
@@ -48,24 +67,27 @@ export function jouerTour(etat, ordres = new Map()) {
     u.ordre = motif ? null : copierOrdre(ordres.get(u.id));
   }
   const images = [etat.unites.map(pose)];
+  const tour = { t: 0, evenements: [], morts: [], lancers: [] };
   for (let t = 0; t < etat.dureeTour; t += PAS_TEMPS) {
     for (const u of etat.unites) bouger(u, PAS_TEMPS, monde);
-    for (const { a, b } of separer(etat.unites, PAS_TEMPS)) {
-      // En attendant le combat (arc 4), deux ennemis qui se touchent s'arrêtent.
-      a.vitesse = b.vitesse = 0;
-    }
+    tour.t = t + PAS_TEMPS;
+    melees(etat, separer(etat.unites, PAS_TEMPS), PAS_TEMPS, monde, tour);
+    tirs(etat, PAS_TEMPS, monde, tour);
+    etats(etat, PAS_TEMPS, tour);
     images.push(etat.unites.map(pose));
   }
   etat.tour++;
   etat.temps += etat.dureeTour;
   for (const u of etat.unites) { u.vitesse = 0; if (u.ordre?.fini) u.ordre = null; }
-  return { images, pas: PAS_TEMPS };
+  const debout = ["io", "ia"].filter((c) => part(etat, c) > SEUIL_ARMEE);
+  if (debout.length < 2) etat.fin ??= { vainqueur: debout[0] ?? null, tour: etat.tour };
+  return { images, pas: PAS_TEMPS, evenements: tour.evenements, morts: tour.morts, lancers: tour.lancers };
 }
 
 /** Où sera cette unité à la fin du tour, si rien ne la gêne ? Sert au fantôme de l'interface. */
 export function projeter(etat, unite, ordre) {
-  const copie = { ...unite, ordre: copierOrdre(ordre) };
-  const monde = creerMonde(etat);
+  const copie = { ...unite, ordre: copierOrdre(ordre), engage: null };
+  const monde = { ...creerMonde(etat), unites: [] };
   const trace = [[copie.x, copie.y]];
   for (let t = 0; t < etat.dureeTour; t++) {
     bouger(copie, 1, monde);

@@ -16,11 +16,12 @@ export class Partie {
     this.film = null;
     this.rythme = 6;           // secondes de bataille par seconde réelle
     this.pause = false;
+    this.morts = [];           // les corps des tours précédents
   }
 
   unite(id) { return this.etat.unites.find((u) => u.id === id); }
   mienne(u) { return u.camp === this.camp; }
-  get choisies() { return this.etat.unites.filter((u) => this.selection.has(u.id)); }
+  get choisies() { return this.etat.unites.filter((u) => this.selection.has(u.id) && !u.perdue); }
 
   ordreDe(u) { return this.brouillons.has(u.id) ? this.brouillons.get(u.id) : u.ordre; }
 
@@ -57,14 +58,15 @@ export class Partie {
 
   projection(u) {
     const o = this.ordreDe(u);
-    if (!o || o.type === "tenir") return null;
+    if (!o || o.type === "tenir" || u.fuite || u.perdue || (u.engage && o.type !== "replier")) return null;
     if (!this.projections.has(u.id)) this.projections.set(u.id, projeter(this.etat, u, o));
     return this.projections.get(u.id);
   }
 
   lancer() {
     if (this.phase === "deploiement") { this.phase = "plan"; return; }
-    if (this.phase !== "plan") return;
+    if (this.phase !== "plan" || this.etat.fin) return;
+    if (this.film) this.morts.push(...this.film.morts);
     // Ia décide sans voir les ordres d'Io : elle ne reçoit que l'état du terrain.
     const ordres = new Map([...this.planifierIa(this.etat), ...this.brouillons]);
     this.film = { ...jouerTour(this.etat, ordres), t: 0 };

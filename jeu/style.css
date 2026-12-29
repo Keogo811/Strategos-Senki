@@ -13,7 +13,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #carte { position: fixed; inset: 0; width: 100%; height: 100%; cursor: none; touch-action: none; }
 #carte.tire { cursor: grabbing; }
 
-h1, #unite, #releve, #ordres, #lancer, #revoir, #film, #rapport, #consigne, #aide { position: fixed; margin: 0; background: var(--voile); }
+h1, #unite, #releve, #ordres, #lancer, #revoir, #film, #rapport, #consigne, #annonce, #fin, #aide { position: fixed; margin: 0; background: var(--voile); }
 h1 { top: 0; left: 28px; padding: 14px 18px 12px; font-size: 25px; font-weight: 400; line-height: 1; border-bottom: 2px solid var(--ocre); pointer-events: none; }
 
 #releve { left: 28px; bottom: 0; width: 260px; padding: 8px 18px 10px; display: flex; align-items: baseline; gap: 12px; border-top: 2px solid var(--ocre); opacity: 0; pointer-events: none; }
@@ -23,7 +23,7 @@ h1 { top: 0; left: 28px; padding: 14px 18px 12px; font-size: 25px; font-weight: 
 
 #unite { left: 28px; bottom: 58px; width: 260px; padding: 10px 18px 12px; pointer-events: none; }
 #unite b { display: block; font-weight: 400; font-size: 21px; }
-#unite span { color: var(--sourd); }
+#unite span { color: var(--sourd); white-space: pre-line; }
 
 #ordres { bottom: 0; left: 50%; transform: translateX(-50%); display: flex; border-top: 2px solid var(--ocre); }
 #ordres button { padding: 11px 15px 13px; white-space: nowrap; color: var(--sourd); }
@@ -47,6 +47,12 @@ h1 { top: 0; left: 28px; padding: 14px 18px 12px; font-size: 25px; font-weight: 
 #pause { width: 112px; }
 #vitesse { width: 132px; }
 #moment { width: min(360px, 26vw); accent-color: var(--ocre); }
+
+#annonce { bottom: 62px; left: 50%; transform: translateX(-50%); padding: 7px 20px 9px; font-size: 20px; white-space: nowrap; pointer-events: none; }
+#fin { top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 28px 40px 32px; text-align: center; border-top: 2px solid var(--ocre); }
+#fin h2 { margin: 0 0 8px; font-size: 34px; font-weight: 400; line-height: 1.1; }
+#fin p { margin: 0 0 20px; color: var(--sourd); }
+#fin button { padding: 10px 22px 12px; background: var(--rouge); font-size: 20px; }
 
 #rapport { top: 66px; left: 28px; width: 330px; padding: 10px 18px 12px; }
 #rapport h2 { margin: 0 0 4px; font-size: 20px; font-weight: 400; font-style: italic; }

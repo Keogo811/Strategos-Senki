@@ -19,7 +19,7 @@ export class Commandes {
     const [x, y] = this.vue.versCarte(ex, ey);
     const marge = 5 / this.vue.zoom;
     return this.partie.etat.unites
-      .filter((u) => toucheUnite(u, x, y, marge) && this.partie.visible?.(u) !== false)
+      .filter((u) => !u.perdue && toucheUnite(u, x, y, marge) && this.partie.visible?.(u) !== false)
       .sort((a, b) => (a.x - x) ** 2 + (a.y - y) ** 2 - (b.x - x) ** 2 - (b.y - y) ** 2)[0] ?? null;
   }
 
@@ -96,7 +96,7 @@ export class Commandes {
     const [y0, y1] = [g.debut[1], g.fin[1]].sort((a, b) => a - b);
     for (const u of partie.etat.unites) {
       const [x, y] = vue.versEcran(u.x, u.y);
-      if (partie.mienne(u) && x >= x0 && x <= x1 && y >= y0 && y <= y1) partie.selection.add(u.id);
+      if (partie.mienne(u) && !u.perdue && x >= x0 && x <= x1 && y >= y0 && y <= y1) partie.selection.add(u.id);
     }
   }
 
@@ -122,7 +122,7 @@ export class Commandes {
       return;
     }
     const [x, y] = g.points[0];
-    if (g.sur && !partie.mienne(g.sur)) {
+    if (g.sur && !partie.mienne(g.sur) && partie.phase !== "deploiement") {
       for (const u of unites) partie.donner(u, { type, cible: g.sur.id });
     } else if (g.sur && !partie.selection.has(g.sur.id)) {
       // En colonne : chacune suit la précédente.

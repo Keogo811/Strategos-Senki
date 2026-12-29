@@ -13,11 +13,12 @@ function objectif(u, monde) {
   const o = u.ordre;
   if (o.cible != null) {
     const c = monde.trouver(o.cible);
-    return c ? { x: c.x, y: c.y, dernier: false } : null;
+    // On ne court pas après des fuyards, sauf si l'ordre était de charger.
+    return c && !c.perdue && (!c.fuite || o.type === "charger") ? { x: c.x, y: c.y, dernier: false } : null;
   }
   if (o.suivre != null) {
     const c = monde.trouver(o.suivre);
-    if (!c) return null;
+    if (!c || c.fuite || c.perdue) return null;
     const recul = (c.profondeur + u.profondeur) / 2 + 10;
     return { x: c.x - Math.cos(c.cap) * recul, y: c.y - Math.sin(c.cap) * recul, dernier: true, cap: c.cap };
   }
@@ -33,6 +34,7 @@ function objectif(u, monde) {
 
 function allure(u, o, restant) {
   const t = TYPES[u.type];
+  if (o.type === "esquiver") return t.course;
   if (o.type === "replier") return t.marche * 0.65;
   if (o.type !== "charger") return t.marche;
   // Contre une cible, on ne court qu'à la fin : courir trop tôt épuise et désordonne.
@@ -55,11 +57,58 @@ function pivoter(u, cap, dt) {
   return ecart;
 }
 
+/** En fuite, on court loin de l'ennemi et vers son propre bord de carte. */
+function fuir(u, dt, monde) {
+  let dx = u.camp === "io" ? -0.6 : 0.6, dy = 0;
+  for (const v of monde.unites) {
+    if (v.camp === u.camp || v.fuite || v.perdue) continue;
+    const d = Math.max(distance(u, v), 15);
+    if (d > 260) continue;
+    dx += ((u.x - v.x) / d) * (45 / d); dy += ((u.y - v.y) / d) * (45 / d);
+  }
+  const direction = Math.atan2(dy, dx);
+  u.cap = angleCourt(u.cap + borner(angleCourt(direction - u.cap), -1.2 * dt, 1.2 * dt));
+  const voulue = TYPES[u.type].course * 0.95 * (1 - 0.4 * u.fatigue) * (monde.freinSol ? monde.freinSol(u, direction) : 1);
+  u.vitesse += borner(voulue - u.vitesse, -2 * dt, 1.2 * dt);
+  u.x = borner(u.x + Math.cos(direction) * u.vitesse * dt, 15, LARGEUR - 15);
+  u.y = borner(u.y + Math.sin(direction) * u.vitesse * dt, 15, HAUTEUR - 15);
+}
+
+/** Harceler : rester à portée de javelot, et s'esquiver quand une ligne approche. */
+function harceler(u, monde) {
+  const portee = TYPES[u.type].portee ?? 0;
+  let menace = null, min = Infinity;
+  for (const v of monde.unites) {
+    if (v.camp === u.camp || v.fuite || v.perdue) continue;
+    const d = distance(u, v) - (u.profondeur + v.profondeur) / 2;
+    if (d < min) { min = d; menace = v; }
+  }
+  if (!menace) return null;
+  const fuiteDe = (d) => {
+    const n = distance(u, menace) || 1;
+    return { x: borner(u.x + ((u.x - menace.x) / n) * d, 20, LARGEUR - 20), y: borner(u.y + ((u.y - menace.y) / n) * d, 20, HAUTEUR - 20), dernier: false };
+  };
+  if (min < 15 || (!u.javelots && min < 70)) return { but: fuiteDe(60), type: "esquiver" };
+  if (min < portee * 0.85 && u.javelots) return { but: null };
+  return null;
+}
+
 /** Fait avancer une unité pendant dt secondes, selon son ordre. */
 export function bouger(u, dt, monde) {
   const t = TYPES[u.type];
-  const o = u.ordre;
-  const but = o && !o.fini && o.type !== "tenir" ? objectif(u, monde) : null;
+  if (u.perdue) return;
+  if (u.fuite) return fuir(u, dt, monde);
+  if (u.engage && !(u.ordre?.type === "replier" && u.engage.cote === "front")) {
+    // Au contact, on ne manœuvre plus. Une ligne peut seulement s'aligner sur celui d'en face.
+    if (u.engage.cote === "front") pivoter(u, Math.atan2(u.engage.dy, u.engage.dx), dt * 0.35);
+    return;
+  }
+  let o = u.ordre;
+  let but = o && !o.fini && o.type !== "tenir" ? objectif(u, monde) : null;
+  if (o?.type === "harceler" && !o.fini) {
+    const h = harceler(u, monde);
+    if (h) { but = h.but; o = { ...o, type: h.type ?? o.type, chemin: null, cap: null }; }
+  }
   if (!but) {
     u.vitesse = Math.max(0, u.vitesse - t.elan * dt * 2);
     if (o && !o.fini && o.cap != null) {
@@ -89,7 +138,7 @@ export function bouger(u, dt, monde) {
     avance = Math.max(0, Math.cos(ecart));
     avance *= avance;
   }
-  voulue *= avance * (monde.freinSol ? monde.freinSol(u, direction) : 1);
+  voulue *= avance * (1 - 0.4 * (u.fatigue ?? 0)) * (monde.freinSol ? monde.freinSol(u, direction) : 1);
   const elan = t.elan * dt;
   u.vitesse += borner(voulue - u.vitesse, -elan * 3, elan);
   const pas = Math.min(u.vitesse * dt, restant);
@@ -102,12 +151,13 @@ export function bouger(u, dt, monde) {
  * dispersées laissent passer. Entre ennemis, on bloque, et on renvoie les contacts.
  */
 export function separer(unites, dt) {
-  const corps = unites.map((u) => ({ u, d: disques(u), serree: TYPES[u.type].serree }));
+  const corps = unites.filter((u) => !u.perdue).map((u) => ({ u, d: disques(u), serree: TYPES[u.type].serree }));
   const contacts = [];
   for (let i = 0; i < corps.length; i++) for (let j = i + 1; j < corps.length; j++) {
     const a = corps[i], b = corps[j];
     const ennemis = a.u.camp !== b.u.camp;
-    if (!ennemis && !(a.serree && b.serree)) continue;
+    const fuite = a.u.fuite || b.u.fuite;
+    if (!ennemis && (fuite || !(a.serree && b.serree))) continue;
     const portee = (a.u.front + b.u.front) / 2 + 14;
     if (Math.abs(a.u.x - b.u.x) > portee || Math.abs(a.u.y - b.u.y) > portee) continue;
     let px = 0, py = 0, pire = 0;
@@ -119,7 +169,7 @@ export function separer(unites, dt) {
       if (trop > pire) { pire = trop; px = dx / n; py = dy / n; }
     }
     if (touches.length) contacts.push({ a: a.u, b: b.u, touches });
-    if (pire <= 0.05) continue;
+    if (pire <= 0.05 || fuite) continue;
     // Celle qui bouge cède plus que celle qui tient sa place.
     const wa = a.u.vitesse > 0.1 ? 3 : 1, wb = b.u.vitesse > 0.1 ? 3 : 1;
     const pousse = Math.min(pire, (ennemis ? 8 : 1.6) * dt);
