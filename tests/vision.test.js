@@ -33,6 +33,6 @@ test("les faits marquants disent où ils se passent", () => {
   const a = creerUnite("a", "io", "lourde", 780, 480, 0), b = creerUnite("b", "ia", "lourde", 830, 480, 0);
   const etat = creerBataille({ relief: null, unites: [a, b] });
   const faits = jouerTour(etat, new Map([["a", { type: "charger", cible: "b" }]])).evenements;
-  assert.deepEqual(faits.slice(0, 3).map((e) => e.type), ["flanc", "fuite", "percee"]);
+  assert.deepEqual(faits.map((e) => e.type).filter((t) => t !== "assaut").slice(0, 3), ["flanc", "fuite", "percee"]);
   assert.ok(faits.every((e) => Number.isFinite(e.x) && Number.isFinite(e.y)));
 });

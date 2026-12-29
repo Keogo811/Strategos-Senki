@@ -3,7 +3,7 @@ import { creerBataille } from "../moteur/bataille.js";
 import { armeesEssai, ZONES } from "../moteur/armees.js";
 import { creerEffets } from "../moteur/terrain.js";
 import { etatConnu } from "../moteur/vision.js";
-import { TYPES } from "../moteur/unites.js";
+import { fiche } from "../moteur/unites.js";
 import { planifierEssai } from "../ia/essai.js";
 import { Vue } from "./vue.js";
 import { Fond } from "./fond.js";
@@ -14,7 +14,7 @@ import { svgIcone } from "./icones.js";
 import { remplirManuel } from "./manuel.js";
 import { dessinerSignes } from "./signes.js";
 import { construire, mettreAJour, montrerOrdre } from "./interface.js";
-import { decrireSol, EVENEMENTS } from "./textes.js";
+import { decrireSol } from "./textes.js";
 import {
   choisirPalettes, dessinerEnseigne, dessinerLancers, dessinerMorts, dessinerOrdre, dessinerPoussiere, dessinerSelection, dessinerUnite,
 } from "./dessin-unites.js";
@@ -113,7 +113,7 @@ function dessiner(dt, maintenant) {
       etat: mienne || !partie.etat.brouillard, temps: enFilm ? temps : null,
     });
   }
-  if (enFilm) { dessinerSignes(ctx, vue, partie.film.nouvelles, temps, partie.rythme, partie.camp); sonoriser(dt, poses, temps); }
+  if (enFilm) { dessinerSignes(ctx, vue, partie.film.nouvelles, temps, partie.rythme, partie.camp); sonoriser(poses, temps); }
   commandes.dessiner(ctx);
   bulle(apercu);
   mettreAJour(partie, noms, poses, { vue, sons, centrer });
@@ -169,30 +169,68 @@ function bulle(apercu) {
   b.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
 }
 
+/** Ce qu'on entend d'un point de la carte : plus fort au centre du regard, plus faible au loin. */
+function ecoute(x, y) {
+  const [ex, ey] = vue.versEcran(x, y);
+  const pan = (ex - vue.largeur / 2) / (vue.largeur / 2), haut = (ey - vue.hauteur / 2) / (vue.hauteur / 2);
+  return { pan: pan * 0.8, force: 1 / (1 + 0.9 * (pan * pan + haut * haut)) };
+}
+const presence = () => Math.max(0, Math.min(1, (vue.zoom - 0.7) / 2.1));
+
 /** On n'entend que ce qu'on voit. */
-function sonoriser(dt, poses, t) {
-  const pause = partie.pause;
-  const n = { marche: 0, course: 0, chevaux: 0, melee: 0, fuite: 0 };
-  if (!pause) for (const u of poses) {
+function sonoriser(poses, t) {
+  if (partie.pause) { sons.ambiance({ pres: presence() }); dernierT = t; return; }
+  const n = { marche: 0, course: 0, galop: 0, melee: 0, rumeur: 0, massacre: 0 }, cote = {};
+  const ajouter = (nom, v, { pan, force }) => { n[nom] += v * force; cote[nom] = (cote[nom] ?? 0) + v * force * pan; };
+  for (const u of poses) {
     if (u.perdue || !partie.visible(u)) continue;
-    if (u.engage?.melee) n.melee += 0.5;
-    else if (u.fuite) n.fuite++;
-    if (u.vitesse > 0.3) u.type === "cavalerie" ? n.chevaux++ : u.vitesse > TYPES[u.type].marche * 1.2 ? n.course++ : n.marche++;
+    const e = ecoute(u.x, u.y);
+    if (u.engage) ajouter(u.engage.melee ? "melee" : "rumeur", 0.13, e);
+    else if (u.vitesse > 0.3) ajouter(u.type === "cavalerie" ? "galop" : u.vitesse > fiche(u).marche * 1.2 ? "course" : "marche", u.type === "cavalerie" ? 0.12 + 0.05 * u.vitesse : 0.09, e);
   }
-  sons.ambiance({ dt: pause ? 0 : dt, ...n });
-  if (!pause && t > dernierT && t - dernierT < 6) {
-    const passe = (e) => e.t > dernierT && e.t <= t;
-    // Un seul son par sorte à la fois : dix fuites ensemble ne font pas dix trompes.
-    for (const nom of new Set(partie.film.nouvelles.filter(passe).map((e) => EVENEMENTS[e.type]?.son).filter(Boolean))) sons.jouer(nom);
-    if (partie.film.lancers.some((l) => passe(l) && poses.some((u) => u.id === l.de && partie.visible(u)))) sons.jouer("javelots");
+  const passe = (e) => e.t > dernierT && e.t <= t;
+  // Les tués des derniers instants : c'est eux qu'on entend, pas une ambiance au hasard.
+  for (const m of partie.film.morts) {
+    if (m.t <= t - 6 || m.t > t || !m.vu) continue;
+    const e = ecoute(m.x, m.y);
+    if (m.fuite) ajouter("massacre", 0.12, e);
+    if (passe(m) && Math.random() < 0.5) sons.jouer("blesse", { pan: e.pan, force: e.force * (0.35 + 0.65 * presence()), dans: Math.random() * 0.4 });
+  }
+  const pans = Object.fromEntries(Object.entries(cote).map(([k, v]) => [k, v / n[k]]));
+  sons.ambiance({ ...n, pans, pres: presence() });
+  if (t > dernierT && t - dernierT < 8) {
+    const force = 0.55 + 0.45 * presence();
+    for (const e of partie.film.nouvelles.filter(passe)) {
+      const ou = ecoute(e.x, e.y);
+      for (const [nom, dans] of sonsDe(e)) sons.jouer(nom, { pan: ou.pan, force: ou.force * force, dans });
+    }
+    for (const l of partie.film.lancers.filter(passe)) {
+      const u = poses.find((v) => v.id === l.de);
+      if (u && partie.visible(u)) { const ou = ecoute(u.x, u.y); sons.jouer(l.arme ?? "javelots", { pan: ou.pan, force: ou.force * force }); }
+    }
   }
   dernierT = t;
 }
 
+/** Quel fait s'entend, et comment. */
+function sonsDe(e) {
+  const u = partie.unite(e.id), cavalier = u?.type === "cavalerie";
+  switch (e.type) {
+    case "assaut": return cavalier ? [["cheval", 0]] : [[`cri-${u?.nation ?? "grec"}`, 0]];
+    case "choc": return [[cavalier ? "choc-cavalerie" : "choc", 0]];
+    case "flanc": return [["choc", 0]];
+    case "brisee": return [["choc-cavalerie", 0], ["cheval", 0.7]];
+    case "fuite": return [["deroute", 0]];
+    case "percee": return [["victoire", 0.8]];
+    case "rallie": return [["ordre", 0]];
+    default: return [];
+  }
+}
+
 function finDuFilm() {
   dernierT = 0;
-  sons.ambiance({ dt: 0 });
-  if (partie.etat.fin) sons.jouer(partie.etat.fin.vainqueur === partie.camp ? "victoire" : "defaite");
+  sons.ambiance({ pres: presence() });
+  if (partie.etat.fin?.vainqueur) sons.jouer(partie.etat.fin.vainqueur === partie.camp ? "victoire" : "deroute", { force: 0.9 });
 }
 
 function centrer(x, y) { vue.x = x; vue.y = y; vue.zoom = Math.max(vue.zoom, 1.5); vue.limiter(); redessiner(); }
@@ -212,7 +250,7 @@ function lancer() {
   dernierT = 0;
   partie.lancer();
   if (deploiement) partie.selection.clear();
-  sons.jouer(deploiement ? "rallie" : "tour");
+  sons.jouer("tour");
   redessiner();
 }
 
@@ -230,7 +268,7 @@ function commencer() {
       partie.selection.add(u.id);
       sons.jouer("choisir"); redessiner();
     },
-    ordonner: (type) => { partie.choisirType(type); sons.jouer("clic"); redessiner(); },
+    ordonner: (type) => { partie.choisirType(type); sons.jouer("choisir"); redessiner(); },
     montrer: montrerOrdre,
     centrer,
   });
@@ -239,7 +277,6 @@ function commencer() {
   document.body.classList.remove("accueil");
   $("poste").hidden = false;
   vue.zoom = vue.largeur / 1240; vue.x = 730; vue.y = 485; vue.limiter();
-  sons.jouer("rallie");
   if (options.has("test")) window.jeu = { get partie() { return partie; }, vue, sons, fond, commandes, redessiner };
   redessiner();
 }
@@ -276,10 +313,11 @@ function brancher() {
   $("volume").value = sons.volume;
   $("volume").addEventListener("input", (e) => sons.regler(Number(e.target.value)));
   $("volume").addEventListener("change", () => sons.jouer("choisir"));
+  $("choix").addEventListener("pointerdown", () => sons.demarrer(), { once: true });
   $("choix").addEventListener("submit", (e) => { e.preventDefault(); sons.demarrer(); commencer(); });
   addEventListener("resize", dimensionner);
   addEventListener("focus", redessiner);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) sons.ambiance({ dt: 0 }); else redessiner(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) sons.ambiance(); else redessiner(); });
   // Si la carte graphique perd son contenu, on redemande la peinture.
   toile.addEventListener("contextrestored", () => { fond.demander(vue.angle); redessiner(); });
 }

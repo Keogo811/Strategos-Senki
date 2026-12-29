@@ -34,14 +34,15 @@ export const ORDRES = {
 };
 
 export const EVENEMENTS = {
-  fuite: { titre: "Fuite !", son: "fuite" },
-  percee: { titre: "Percée !", son: "percee" },
-  flanc: { titre: "Pris de côté !", son: "flanc" },
-  brisee: { titre: "Charge brisée", son: "brisee" },
-  choc: { titre: "", son: "choc" },
-  rallie: { titre: "Se reforme", son: "rallie" },
-  perdue: { titre: "Perdue", son: null },
-  javelots: { titre: "", son: null },
+  fuite: { titre: "Fuite !" },
+  percee: { titre: "Percée !" },
+  flanc: { titre: "Pris de côté !" },
+  brisee: { titre: "Charge brisée" },
+  choc: { titre: "" },
+  rallie: { titre: "Se reforme" },
+  perdue: { titre: "Perdue" },
+  javelots: { titre: "" },
+  assaut: { titre: "" },
 };
 /** Un bon ou un mauvais fait, pour celui à qui il arrive. */
 export const BON = new Set(["percee", "rallie", "choc"]);

@@ -69,7 +69,7 @@ function blesser(etat, u, nombre, vers, tour) {
     const lateral = (tirer(etat) - 0.5) * u.front * 0.8;
     const recul = (tirer(etat) - 0.2) * 5;
     const [dx, dy] = vers;
-    tour.morts.push({ t: tour.t, camp: u.camp, x: u.x + dx * (u.profondeur / 2 - recul) - dy * lateral, y: u.y + dy * (u.profondeur / 2 - recul) + dx * lateral });
+    tour.morts.push({ t: tour.t, camp: u.camp, id: u.id, fuite: u.fuite, x: u.x + dx * (u.profondeur / 2 - recul) - dy * lateral, y: u.y + dy * (u.profondeur / 2 - recul) + dx * lateral });
   }
   mesurer(u);
 }
@@ -235,6 +235,10 @@ export function etats(etat, dt, tour) {
     const ennemi = etat.unites.reduce((m, v) => (v.camp !== u.camp && active(v) ? Math.min(m, distance(u, v)) : m), Infinity);
     if (!u.engage && !u.fuite) {
       const court = u.vitesse > t.marche * 1.2;
+      if (court && !u.crie && u.ordre?.type === "charger" && ennemi < 110) {
+        u.crie = true;
+        noter(tour, u, "assaut", `${sujet(u)} s'élance en criant`);
+      } else if (!court) u.crie = false;
       // `effort` et `derange` viennent du terrain traversé (terrain.js).
       baisser(u, "fatigue", (u.vitesse < 0.1 ? 0.001 : (court ? -t.essoufflement : -0.00035) * (u.effort ?? 1)) * dt);
       if (u.vitesse >= 0.1) baisser(u, "cohesion", (u.derange ?? 0) * dt);
@@ -271,8 +275,10 @@ export function etats(etat, dt, tour) {
       if (v === u || !active(v)) continue;
       if (v.camp === u.camp && distance(u, v) < REGLES.rayonContagion) baisser(v, "moral", REGLES.contagion * TYPES[u.type].poids);
       if (v.engage?.contre !== u.id) continue;
-      baisser(v, "moral", -0.06);
-      noter(tour, v, "percee", `${sujet(v)} enfonce l'ennemi`);
+      // Le cri de victoire : ceux qui ont percé reprennent courage, et leurs voisins aussi.
+      baisser(v, "moral", -0.15);
+      for (const w of etat.unites) if (w !== v && w.camp === v.camp && active(w) && distance(v, w) < REGLES.rayonContagion) baisser(w, "moral", -0.04);
+      noter(tour, v, "percee", `${sujet(v)} enfonce l'ennemi et pousse un cri de victoire`);
     }
   }
 }

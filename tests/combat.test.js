@@ -118,3 +118,15 @@ test("deux armées identiques : le premier de la liste n'a aucun avantage", asyn
   assert.ok(premier > finies * 0.27 && premier < finies * 0.73, `le premier gagne ${premier} fois sur ${finies}`);
   assert.ok(pertes / finies < 0.12, `le vainqueur perd ${((pertes / finies) * 100).toFixed(1)} %`);
 });
+
+test("mettre l'ennemi en fuite rend courage à la troupe et à ses voisines", () => {
+  const a = creerUnite("a", "io", "lourde", 700, 500, 0), b = creerUnite("b", "ia", "lourde", 711, 500, Math.PI);
+  const v = creerUnite("v", "io", "lourde", 700, 570, 0);
+  const etat = creerBataille({ relief: null, unites: [a, b, v] });
+  a.moral = v.moral = 0.6; b.moral = 0.01;
+  const film = jouerTour(etat);
+  const i = film.images.findIndex((p) => p[1].fuite);
+  assert.ok(film.images[i][0].moral > 0.72, "la troupe victorieuse");
+  assert.ok(film.images[i][2].moral > 0.62, "sa voisine");
+  assert.match(film.evenements.find((e) => e.type === "percee").texte, /cri de victoire/);
+});

@@ -36,6 +36,13 @@ adversaire provisoire qui avance tout droit.
 - [x] Arc 4 : choc, cohésion, fatigue, moral et fuite
 - [x] Arc 5 : relief réel, gués, bois et visibilité
 - [x] Arc 5.1 : menu d'accueil, poste de commandement, sons, signes, rotation, brouillard
+- [x] Arc 5.2 : sons réels, cris de victoire
 - [ ] Arc 6 : les Grecs et les ordres conditionnels
 
 Le plan complet est dans [docs/contexte.md](docs/contexte.md).
+
+## Licences
+
+Les sons viennent du jeu libre 0 A.D., © Wildfire Games, sous licence CC BY-SA 3.0 :
+voir [sons/LICENCE.md](sons/LICENCE.md). La police Cardo est sous licence OFL :
+voir [polices/OFL-Cardo.txt](polices/OFL-Cardo.txt).

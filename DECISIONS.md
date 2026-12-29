@@ -26,6 +26,8 @@ Format : choix, alternative, raison.
 | 29/12/2026 | « Marcher » s'affiche « Avancer » ; « Charger » porte la mention « l'attaque » | renommer Charger en Attaquer | Keogo ne savait pas quel ordre attaquait | Claude |
 | 29/12/2026 | Quand la carte tourne, elle est repeinte pour garder la lumière en haut à gauche | lumière fixe au sol | éclairé par en bas, l'œil inverse creux et bosses | Claude |
 | 29/12/2026 | Sons fabriqués dans le navigateur | fichiers audio | aucun droit à gérer, rien à télécharger | Claude |
+| 29/12/2026 | Enregistrements du jeu libre 0 A.D., mélangés en foules | sons fabriqués | jugés ridicules par Keogo ; remplace la décision précédente. Condition : citer Wildfire Games et garder CC BY-SA pour les sons | Keogo et Claude |
+| 29/12/2026 | Mettre l'ennemi en fuite rend 15 points de courage, et 4 aux voisines | aucun effet | demande de Keogo | Keogo, chiffres de Claude |
 
 Encore ouvert : un ou deux ordres normaux par unité et par tour (un seul noté pour
 l'instant), nombre et durée des tours (à redemander), contenu du mode réaliste.

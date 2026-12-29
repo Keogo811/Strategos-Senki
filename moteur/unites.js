@@ -21,6 +21,9 @@ export const TYPES = {
   },
 };
 
+/** Les caractéristiques d'une troupe. */
+export const fiche = (u) => TYPES[u.type];
+
 export function creerUnite(id, camp, type, x, y, cap, nom) {
   const u = {
     id, camp, type, nom: nom ?? TYPES[type].nom, x, y, cap,

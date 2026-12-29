@@ -9,7 +9,7 @@ export function dessinerSignes(ctx, vue, nouvelles, t, rythme, camp) {
   const places = [];
   for (const e of nouvelles) {
     const age = (t - e.t) / rythme;
-    if (age < 0 || age > DUREE || !(e.type in EVENEMENTS) || e.type === "javelots") continue;
+    if (age < 0 || age > DUREE || !(e.type in EVENEMENTS) || e.type === "javelots" || e.type === "assaut") continue;
     let [x, y] = vue.versEcran(e.x, e.y);
     // Hors de l'écran, le signe reste au bord : on sait de quel côté regarder.
     x = Math.max(345, Math.min(vue.largeur - 60, x));

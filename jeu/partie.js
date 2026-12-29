@@ -101,6 +101,7 @@ export class Partie {
     this.film = { ...jouerTour(this.etat, ordres), t: 0, vus: new Map(), ombres: new Map() };
     this.oublierVue();
     // On n'apprend que ce qui arrive à ses troupes, ou à des ennemis en vue.
+    for (const m of this.film.morts) m.vu = m.camp === this.camp || this.vusA(m.t).has(m.id);
     this.film.nouvelles = this.film.evenements.filter((e) => e.camp === this.camp || this.vusA(e.t).has(e.id));
     this.brouillons.clear();
     this.projections.clear();

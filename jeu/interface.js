@@ -105,7 +105,7 @@ function conseil(partie) {
 
 function nouvelles(partie, noms, centrer) {
   const { film, etat, phase, camp } = partie, boite = $("nouvelles");
-  const faits = !film || phase === "deploiement" ? [] : film.nouvelles.filter((e) => e.type !== "choc" && (phase === "plan" || e.t <= film.t));
+  const faits = !film || phase === "deploiement" ? [] : film.nouvelles.filter((e) => e.type !== "choc" && e.type !== "assaut" && (phase === "plan" || e.t <= film.t));
   const rapports = phase === "plan" ? etat.rapports.filter((r) => r.camp === camp) : [];
   const liste = phase === "film" ? faits.slice(-5) : faits;
   boite.hidden = !liste.length && !rapports.length;
