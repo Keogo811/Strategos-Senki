@@ -22,8 +22,8 @@ export const REGLES = {
   peurPertes: 2.4,            // moral perdu par fraction de l'effectif tombée
   contagion: 0.1, rayonContagion: 110,
   peurGeneral: 0.12,
-  poursuite: 2.8,             // frapper un homme qui a tourné le dos et jeté son bouclier
-  massacre: 1.3,              // et quand il n'a nulle part où courir
+  poursuite: 6,               // frapper un homme qui a tourné le dos et jeté son bouclier
+  massacre: 0.62,             // enfermés, ils meurent moins vite que s'ils couraient, mais personne n'en sort
   peurPoche: 0.0045,          // moral perdu par seconde quand on se bat sans aucune issue
   elan: { lourde: 30, archers: 0, legere: 60, cavalerie: 75 }, // secondes passées à poursuivre, sans ordre. Les archers restent et tirent
   calmePourRallier: 60,
@@ -177,9 +177,9 @@ function choquer(attaquant, defenseur, dx, dy, cote) {
   return { effet, brise };
 }
 
-/** Des cavaliers entrent dans la foule ; des fantassins ne frappent que là où ils la touchent. */
+/** On ne frappe que là où l'on touche la foule. Des cavaliers, plus rapides, la débordent un peu. */
 function poursuivre(etat, chasseur, fuyard, touches, dx, dy, dt, tour) {
-  const large = fiche(chasseur).montee ? chasseur.front : Math.min(chasseur.front, largeurContact(touches, dx, dy) + 14), files = large / fiche(chasseur).ecartFile;
+  const large = Math.min(chasseur.front, (largeurContact(touches, dx, dy) + 14) * (fiche(chasseur).montee ? 1.6 : 1)), files = large / fiche(chasseur).ecartFile;
   // Si la foule court, seuls les derniers sont à portée : un deuxième poursuivant n'ajoute que la moitié.
   // Enfermée, elle est frappée de tous les côtés à la fois.
   const rang = fuyard.frappes = (fuyard.frappes ?? 0) + 1, place = fuyard.cerne ? 1 : 1 / 2 ** (rang - 1);
@@ -359,6 +359,7 @@ export function etats(etat, dt, tour, monde) {
         noter(tour, u, "aneantie", `${sujet(u)} est anéantie`);
         continue;
       }
+      if (u.cerne && tour.t - (u.pocheVue ?? -Infinity) > 60) { u.pocheVue = tour.t; noter(tour, u, "poche", `${sujet(u)} n'a plus d'issue`); }
       baisser(u, "cohesion", 0.05 * dt);
       baisser(u, "fatigue", -0.0015 * dt);
       const sorti = u.x < 18 || u.y < 18 || u.x > LARGEUR - 18 || u.y > HAUTEUR - 18;

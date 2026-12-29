@@ -65,7 +65,9 @@ function pivoter(u, cap, dt) {
 }
 
 const DIRECTIONS = 24;
-export const ISSUE = { vue: 150, passage: 8 }; // mètres : jusqu'où l'on cherche une sortie, et la demi-largeur d'une foule qui passe
+// Mètres : jusqu'où l'on cherche une sortie, la demi-largeur d'une foule qui passe, et de combien
+// un poursuivant entre dans la foule.
+export const ISSUE = { vue: 150, passage: 10, bord: 2 };
 
 /** Les ennemis debout autour de cette troupe, en disques. Personne ne traverse leur ligne. */
 function mur(u, monde) {
@@ -120,11 +122,13 @@ function fuir(u, dt, monde) {
     if (d < 45) { u.vitesse = Math.max(0, u.vitesse - 1.5 * dt); return; }
     dx += (1.1 * (camp.x - u.x)) / d; dy += (1.1 * (camp.y - u.y)) / d;
   }
+  // Chacun se retourne sur place : la ligne ne pivote pas d'un bloc, elle se défait là où elle est.
+  if (!u.depuisFuite) u.axe = u.cap;
   const obstacles = mur(u, monde);
-  let direction = Math.atan2(dy, dx), porte = DIRECTIONS;
+  let direction = Math.atan2(dy, dx), porte = DIRECTIONS, large = ISSUE.vue;
   u.cerne = false;
   if (obstacles.length) {
-    const libres = degagements(obstacles, eauDe(u, monde)), max = Math.max(...libres);
+    const libres = degagements(obstacles, eauDe(u, monde)), max = large = Math.max(...libres);
     porte = libres.filter((d) => d >= ISSUE.vue).length;
     u.cerne = porte === 0;
     // Une sortie en vue : la plus proche de l'envie de rentrer. Sinon, l'endroit le plus loin des lances.
@@ -142,8 +146,9 @@ function fuir(u, dt, monde) {
   u.depuisFuite = (u.depuisFuite ?? 0) + dt;
   // Ensuite, sans bouclier, on court plus vite que des hommes en armes : seuls les chevaux et les légers rattrapent.
   const leger = u.type === "legere" || u.type === "cavalerie", cohue = leger ? 1 : u.depuisFuite < 10 + 20 * epaisseur(u) ? 0.72 : 1.2;
-  // Une porte étroite, et tout le monde pousse : on n'avance presque plus.
-  const goulot = u.cerne ? 0.35 : porte <= 3 ? 0.55 : porte <= 6 ? 0.8 : Infinity;
+  // Une porte étroite, et tout le monde pousse : on n'avance presque plus. Sans porte, on se serre
+  // les uns contre les autres : moins il reste de place, moins on bouge.
+  const goulot = u.cerne ? borner(large / 150, 0.02, 0.35) : porte <= 3 ? 0.55 : porte <= 6 ? 0.8 : Infinity;
   const voulue = fiche(u).course * 0.95 * Math.min(cohue, goulot) * (1 - 0.4 * u.fatigue) * (monde.freinSol ? monde.freinSol(u, direction) : 1);
   u.vitesse += borner(voulue - u.vitesse, -2 * dt, 1.2 * dt);
   let px = Math.cos(direction) * u.vitesse * dt, py = Math.sin(direction) * u.vitesse * dt;
@@ -236,13 +241,16 @@ export function bouger(u, dt, monde) {
  * dispersées laissent passer. Entre ennemis, on bloque, et on renvoie les contacts.
  */
 export function separer(unites, dt) {
-  const corps = unites.filter((u) => !u.perdue).map((u) => ({ u, d: disques(u), serree: fiche(u).serree, ouvre: fiche(u).intervalles, passe: Boolean(u.ordre?.releve) }));
+  const chassee = (o) => (o?.type === "charger" && !o.fini && unites.some((v) => v.id === o.cible && v.fuite) ? o.cible : null);
+  const corps = unites.filter((u) => !u.perdue).map((u) => ({ u, d: disques(u), serree: fiche(u).serree, ouvre: fiche(u).intervalles, passe: Boolean(u.ordre?.releve), proie: chassee(u.ordre) }));
   const contacts = [];
   for (let i = 0; i < corps.length; i++) for (let j = i + 1; j < corps.length; j++) {
     const a = corps[i], b = corps[j];
     const ennemis = a.u.camp !== b.u.camp;
     const fuite = a.u.fuite || b.u.fuite;
     if (!ennemis && (fuite || !(a.serree && b.serree))) continue;
+    // Autour de la même proie, on serre le cercle : les bouts de lignes se mêlent au lieu de s'écarter.
+    if (!ennemis && a.proie != null && a.proie === b.proie) continue;
     // La relève romaine : une ligne se retire par les intervalles de la suivante.
     if (!ennemis && a.ouvre && b.ouvre && (a.passe || b.passe)) continue;
     const portee = (Math.max(a.u.front, a.u.profondeur) + Math.max(b.u.front, b.u.profondeur)) / 2 + 14;
@@ -256,6 +264,16 @@ export function separer(unites, dt) {
       if (trop > pire) { pire = trop; px = dx / n; py = dy / n; }
     }
     if (touches.length) contacts.push({ a: a.u, b: b.u, touches });
+    if (ennemis && fuite) {
+      // On taille dans le bord de la foule, on ne se tient pas en son milieu : le poursuivant
+      // reste du côté d'où il vient, et l'ouverture, s'il y en a une, reste une ouverture.
+      const [foule, chasseur] = a.u.fuite ? [a.u, b.u] : [b.u, a.u], trop = Math.min(pire - ISSUE.bord, 12 * dt);
+      if (trop > 0 && !chasseur.fuite && chasseur.ordre?.type === "charger") {
+        const n = distance(foule, chasseur) || 1, rx = (chasseur.x - foule.x) / n - 0.5 * Math.cos(chasseur.cap), ry = (chasseur.y - foule.y) / n - 0.5 * Math.sin(chasseur.cap), m = Math.sqrt(rx * rx + ry * ry) || 1;
+        chasseur.x += (rx / m) * trop; chasseur.y += (ry / m) * trop;
+      }
+      continue;
+    }
     if (pire <= 0.05 || fuite) continue;
     // Celle qui bouge cède plus que celle qui tient sa place.
     const wa = a.u.vitesse > 0.1 ? 3 : 1, wb = b.u.vitesse > 0.1 ? 3 : 1;

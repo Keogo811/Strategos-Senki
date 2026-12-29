@@ -33,7 +33,19 @@ test("s'il reste une ouverture, on fuit par là, et une partie s'en sort", () =>
     if (cible.effectif > 0) sortis++;
   }
   assert.ok(est >= n * 0.8, `vers l'ouverture ${est} fois sur ${n}`);
-  assert.ok(sortis >= 5, `${sortis} fois sur 10, il y a des survivants`);
+  assert.ok(sortis >= 8, `${sortis} fois sur 10, il y a des survivants`);
+});
+
+test("deux poursuivants ne ferment pas une poche à eux seuls", () => {
+  for (let g = 1; g <= 6; g++) {
+    const { e, cible, ordres } = piege(["est", "nord"], g * 17);
+    let fuites = 0, cernes = 0;
+    for (let t = 0; t < 8 && !cible.perdue && fuites < 60; t++) for (const p of jouerTour(e, t ? undefined : ordres).images) {
+      const u = p.find((x) => x.id === "c");
+      if (u.fuite && u.effectif > 0) { fuites++; if (u.cerne) cernes++; }
+    }
+    assert.ok(fuites > 0 && cernes < fuites * 0.1, `graine ${g} : enfermée ${cernes} instants sur ${fuites}`);
+  }
 });
 
 test("un lac ferme la poche comme une ligne d'hommes", () => {

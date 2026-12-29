@@ -200,12 +200,13 @@ En duel, le chef vaincu meurt environ une fois sur deux, le chef vainqueur une f
 | Règle | Étiquette | Référence ou raison |
 |---|---|---|
 | Des fuyards ne traversent pas une ligne ennemie debout | HYPOTHÈSE | bon sens ; demande de Keogo |
+| Les poursuivants taillent dans le bord de la foule, chacun du côté d'où il vient. Ils ne ferment donc pas l'ouverture en courant | HYPOTHÈSE | bon sens ; il faut 20 m entre deux lignes pour qu'une foule passe, chiffre de nous |
 | Ils courent vers l'ouverture la plus proche de leur camp. Sans ouverture, ils sont tués sur place | ÉQUILIBRAGE | décision de Keogo. À Cannes, les Romains entourés meurent presque tous (Polybe 3.116-117) |
 | Un lac ou la mer ferme la poche | SOURCE | Trasimène : Polybe 3.84, Tite-Live 22.6 |
 | Se battre sans aucune issue use vite le courage | ÉQUILIBRAGE | choix de jeu. Végèce (3.21) et Frontin (2.6) disent le contraire : des hommes enfermés se battent avec désespoir, mieux vaut leur laisser une sortie |
 | Une porte étroite ralentit la foule | HYPOTHÈSE | bon sens ; chiffres de nous |
 | Une ligne qui fuit devient une foule en vingt secondes | HYPOTHÈSE | chiffres de nous |
-| Frapper des fuyards tue deux fois plus qu'à l'arc 11.1 | ÉQUILIBRAGE | décision de Keogo |
+| Une ligne qui frappe des fuyards en tue quatre fois plus, à contact égal, qu'à l'arc 11.1. La cavalerie déborde un peu la foule. Dans une poche fermée, on meurt moins vite, mais jusqu'au dernier | ÉQUILIBRAGE | décision de Keogo |
 | Sans ordre, les vainqueurs poursuivent : 30 s pour les lignes, 60 s pour les légers, 75 s pour les cavaliers | HYPOTHÈSE | les Spartiates poursuivaient peu et peu longtemps (Thucydide 5.73) ; la cavalerie, longtemps. Chiffres de nous |
 | Passé la cohue, un homme sans bouclier court plus vite qu'un homme en armes | HYPOTHÈSE | jeter son bouclier pour courir est un reproche courant chez les Grecs ; chiffres de nous |
 | Quand une armée s'effondre, le film continue deux minutes et demie : c'est la poursuite | ÉQUILIBRAGE | les vaincus meurent surtout à ce moment-là ; durée de nous |

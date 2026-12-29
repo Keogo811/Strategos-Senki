@@ -45,20 +45,25 @@ Ces trois lignes datent d'avant l'arc 11.1 (général mobile, poursuite plus mor
 règles actuelles, sur dix batailles seulement (Grecs contre Grecs, plaine) : Stratège bat Adversaire
 6 à 4, Adversaire bat Novice 8 à 2.
 
-Depuis l'arc 11.4, le vainqueur d'un duel perd environ 13 % de son armée, et le vaincu 46 % (32 batailles,
-plans tirés au sort). Avec les plans de l'époque, le vrai vainqueur gagne, sur 24 batailles : Marathon 15,
-Platées 3, Délion 24, Mantinée 18, Leuctres 17, Trasimène 24, Cannes 16.
+Depuis l'arc 11.4, le vainqueur d'un duel perd environ 12 % de son armée, et le vaincu 43 %, contre 30 %
+avant (64 batailles, plans tirés au sort). Une troupe enfermée est anéantie 12 fois sur 12 ; attaquée de
+trois côtés, elle s'échappe 12 fois sur 12, en laissant plus d'un tiers des siens. Avec les plans de
+l'époque, le vrai vainqueur gagne, sur 24 batailles : Marathon 14, Platées 4, Délion 24, Mantinée 18,
+Leuctres 17, Trasimène 24, Cannes 16. À Platées, les Perses restent trop forts.
 
 L'ordre est bon, l'écart entre deux niveaux voisins reste à confirmer : vingt batailles ne suffisent
 pas pour en être sûr.
 
-Trois erreurs trouvées en mesurant :
+Quatre erreurs trouvées en mesurant :
 
 - « Novice » battait « Adversaire » 12 à 8. Dans ses rêves, Ia n'imaginait qu'une réponse, l'assaut.
   Elle attendait donc presque toujours, et perdait contre quiconque avançait sans charger. Elle
   imagine maintenant l'assaut, l'approche et l'attente.
 - « Novice » suivait surtout l'assaut, un des plans les plus forts. Il tire maintenant un plan au
   hasard, en change, et oublie une troupe sur cinq.
+- Deux poursuivants suffisaient à « fermer » une poche : ils couraient jusqu'au milieu de la foule,
+  et le calcul les prenait pour un mur tout autour. Une troupe poursuivie de deux côtés mourait donc
+  jusqu'au dernier, même avec un champ libre devant elle. Chacun reste maintenant de son côté.
 - Imaginer douze plans au lieu de six n'apportait rien : 6 - 8, puis 14 - 11, puis 9 - 11 selon la
   version, pour bien plus de calcul. Cette version est retirée.
 
