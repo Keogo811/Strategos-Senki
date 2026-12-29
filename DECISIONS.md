@@ -48,6 +48,11 @@ Format : choix, alternative, raison.
 | 29/12/2026 | Plus de morts pendant la poursuite | garder l'ancien taux | décision de Keogo | Keogo |
 | 29/12/2026 | Ia connaît le plan du vrai général, sans être obligée de le suivre | l'ignorer | les jumeaux ont lu les mêmes livres que le joueur | Claude, à valider par Keogo |
 | 29/12/2026 | Un seul cerveau pour Ia ; les niveaux plus faibles hésitent et oublient des troupes | plus de calcul pour le niveau le plus fort | mesuré : plus de plans ne gagnait pas plus | Claude, à valider par Keogo |
+| 29/12/2026 | Un homme dessiné pour un homme calculé, à sa vraie place dans le rang | une figurine pour dix hommes | « c'est marqué des centaines, on en voit des dizaines » ; dans les batailles historiques, un point vaut 2 à 10 hommes, comme dans le calcul | Keogo |
+| 29/12/2026 | Chaque troupe garde son image et la repeint huit fois par seconde | tout repeindre soixante fois par seconde | dix mille hommes à l'écran sans ralentir | Claude |
+| 29/12/2026 | Mains calculées en trois dimensions hors du jeu, puis affichées en images | mains dessinées en code | « réalistes, pas stylisées » ; le jeu reste sans bibliothèque | Keogo, moyen choisi par Claude |
+| 29/12/2026 | Io et Ia : cheveux blancs et yeux blancs, même visage, coiffure différente | portraits d'avant | d'après « Krieg Senki », les livres de Keogo ; le style des vases grecs reste | Keogo, dessin de Claude |
+| 29/12/2026 | L'enseigne a la forme du bouclier de la troupe | rond, carré, losange ou fanion pour tout le monde | on reconnaît une troupe à sa silhouette, avant même le blason | Claude, à valider par Keogo |
 
 Encore ouvert : un ou deux ordres normaux par unité et par tour (un seul noté pour
 l'instant), contenu du mode réaliste, façon de monter en grade.

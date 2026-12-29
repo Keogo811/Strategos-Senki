@@ -31,6 +31,7 @@ import { BON, decrireSol } from "./textes.js";
 import {
   choisirPalettes, dessinerEnseigne, dessinerLancers, dessinerMorts, dessinerOrdre, dessinerPoussiere, dessinerSelection, dessinerUnite, placerEnseignes,
 } from "./dessin-unites.js";
+import { commencerImage } from "./figurines.js";
 
 const $ = (id) => document.getElementById(id);
 const toile = $("carte"), ctx = toile.getContext("2d");
@@ -99,7 +100,7 @@ function dessiner(dt, maintenant) {
   ctx.globalAlpha = 1;
   ctx.fillStyle = "#17100d";
   ctx.fillRect(0, 0, vue.largeur, vue.hauteur);
-  const fondu = fond.dessiner(ctx, vue, densite);
+  const fondu = fond.dessiner(ctx, vue, densite) | commencerImage();
 
   const poses = partie.poses(), temps = enFilm ? partie.film.t : 0;
   const montrees = poses.filter((u) => accueil || partie.visible(u));

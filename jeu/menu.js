@@ -14,7 +14,7 @@ import { CAMPS } from "./dessin-unites.js";
 import { svgEmbleme } from "./emblemes.js";
 import { dessinerHommes } from "./figurines.js";
 import { svgIcone } from "./icones.js";
-import { svgPortrait } from "./jumeaux.js";
+import { svgPortrait } from "./visages.js";
 import { regler, reglages } from "./reglages.js";
 import { hommes } from "./textes.js";
 
@@ -129,7 +129,7 @@ function montrerTroupes() {
     const m = NATIONS[etat.nation].modeles[t.dataset.modele], u = creerUnite(`fiche-${t.dataset.modele}`, "io", t.dataset.modele, 0, 0, -Math.PI / 2 + 0.12, null, { hommes: m.type === "cavalerie" ? 100 : m.type === "legere" ? 150 : 270 });
     Object.assign(u, { cohesion: 1, vitesse: 0 });
     const zoom = Math.min(16, 470 / u.front, 190 / (u.profondeur + 4));
-    dessinerHommes(t.getContext("2d"), { zoom, angle: 0, versEcran: () => [255, 118] }, u, 2, CAMPS.io, 1);
+    dessinerHommes(t.getContext("2d"), { zoom, angle: 0, versEcran: () => [255, 118] }, u, 2, CAMPS.io, 1, true);
   }
 }
 

@@ -16,7 +16,8 @@ const ecrire = (el, texte) => { if (el.textContent !== texte) el.textContent = t
 const style = (el, cle, v) => { if (el.style.getPropertyValue(cle) !== v) el.style.setProperty(cle, v); };
 
 export function construire(partie, noms, { choisir, ordonner, montrer, centrer, consigner, commander }) {
-  $("armee").style.setProperty("--couleur-camp", CAMPS[partie.camp].plaque);
+  const c = CAMPS[partie.camp];
+  for (const [k, v] of [["--couleur-camp", c.plaque], ["--plaque", c.plaque], ["--sombre", c.cimier], ["--bord", c.casque]]) document.documentElement.style.setProperty(k, v);
   $("titre-armee").textContent = `${noms[partie.camp]}, ${partie.etat.places[partie.camp].nom ?? NATIONS[partie.etat.unites.find((u) => partie.mienne(u)).nation].nom}`;
   $("troupes").style.setProperty("--nombre", partie.etat.unites.filter((u) => partie.mienne(u)).length);
   $("troupes").replaceChildren(...partie.etat.unites.filter((u) => partie.mienne(u)).map((u) => {
@@ -236,7 +237,7 @@ function bilanTroupes(partie) {
   const minutes = (s) => (s >= 60 ? `${Math.round(s / 60)} min` : s ? "moins d'1 min" : "—");
   $("bilan-troupes").innerHTML = `<h3>Tes troupes</h3><table><thead><tr><th></th><th>Restent</th><th>Ennemis tués</th><th>Au combat</th><th>Sous pression</th><th>Expérience</th></tr></thead><tbody>${l.map(({ u, gain }, i) => {
     const monte = niveauDe(u.experience + gain.total) > u.niveau;
-    return `<tr class="${i < 3 && gain.total ? "cite" : ""}"><td><i style="--fond-embleme:var(--noir)">${u.modele in EMBLEMES ? svgEmbleme(u.modele) : ""}</i>${u.nom}</td><td>${hommes(u.effectif, partie.etat.echelle)} / ${hommes(u.initial, partie.etat.echelle)}</td><td>${hommes(u.faits.tues, partie.etat.echelle)}</td><td>${minutes(u.faits.combat)}</td><td>${minutes(u.faits.tenu)}</td><td>+${gain.total}${monte ? ` <b>${NIVEAUX[niveauDe(u.experience + gain.total)].nom}</b>` : ""}</td></tr>`;
+    return `<tr class="${i < 3 && gain.total ? "cite" : ""}"><td><i>${u.modele in EMBLEMES ? svgEmbleme(u.modele) : ""}</i>${u.nom}</td><td>${hommes(u.effectif, partie.etat.echelle)} / ${hommes(u.initial, partie.etat.echelle)}</td><td>${hommes(u.faits.tues, partie.etat.echelle)}</td><td>${minutes(u.faits.combat)}</td><td>${minutes(u.faits.tenu)}</td><td>+${gain.total}${monte ? ` <b>${NIVEAUX[niveauDe(u.experience + gain.total)].nom}</b>` : ""}</td></tr>`;
   }).join("")}</tbody></table>`;
 }
 

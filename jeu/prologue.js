@@ -1,5 +1,5 @@
 // L'écran d'avant : deux visages face à face, et ce qu'ils se disent pendant qu'on peint la carte.
-import { svgPortrait } from "./jumeaux.js";
+import { svgPortrait } from "./visages.js";
 
 const $ = (id) => document.getElementById(id);
 let courant = null;

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { svgIcone } from "../jeu/icones.js";
 import { EVENEMENTS, ORDRES } from "../jeu/textes.js";
 import { ANECDOTES } from "../jeu/anecdotes.js";
-import { MODELES } from "../moteur/unites.js";
+import { creerUnite, mesurer, MODELES } from "../moteur/unites.js";
 import { NATIONS } from "../armees/index.js";
 import { EMBLEMES, svgEmbleme } from "../jeu/emblemes.js";
 import { CONSIGNES_ROMAINES, MODELES_CONSIGNES } from "../jeu/textes.js";
@@ -48,7 +48,7 @@ test("les consignes toutes prêtes existent dans le moteur, avec leurs icônes",
 });
 
 test("deux portraits du même visage n'ont jamais la même découpe", async () => {
-  const { svgPortrait } = await import("../jeu/jumeaux.js");
+  const { svgPortrait } = await import("../jeu/visages.js");
   const nom = (s) => s.match(/clipPath id="([^"]+)"/)[1];
   assert.notEqual(nom(svgPortrait("io")), nom(svgPortrait("io")));
 });
@@ -60,4 +60,17 @@ test("dessiner un ordre abandonné en route ne casse pas l'affichage", async () 
   const ctx = new Proxy({}, { get: (o, k) => o[k] ?? (() => ({ addColorStop() {} })), set: (o, k, v) => { o[k] = v; return true; } });
   const u = creerUnite("a", "io", "hastati", 300, 300, 0), vue = { versEcran: (x, y) => [x, y], zoom: 1, angle: 0 };
   assert.doesNotThrow(() => dessinerOrdre(ctx, vue, u, { type: "marcher", chemin: [[400, 300]] }, { unite: { ...u, ordre: null }, trace: [[300, 300], [310, 300]], fini: false }, false));
+});
+
+test("un homme du moteur, un homme dessiné, à la même place quand la troupe rétrécit", async () => {
+  const { placerHommes } = await import("../jeu/figurines.js");
+  const u = creerUnite("a", "io", "hoplites", 0, 0, 0);
+  Object.assign(u, { cohesion: 1, vitesse: 0 });
+  const avant = placerHommes(u, 0);
+  assert.equal(avant.length, u.effectif);
+  // Ils tiennent dans le rectangle de la troupe, à un pas près.
+  for (const [x, y] of avant) assert.ok(Math.abs(x) < u.profondeur / 2 + 1 && Math.abs(y) < u.front / 2 + 1);
+  const place = new Map(avant.map(([x, y, r, f]) => [`${r}/${f}`, [x, y]]));
+  u.effectif -= 3 * u.rangs; mesurer(u);
+  for (const [x, y, r, f] of placerHommes(u, 0)) if (r < u.rangs - 1) { const p = place.get(`${r}/${f}`); assert.ok(p && Math.hypot(p[0] - x, p[1] - y) < 0.6, `rang ${r}, file ${f}`); }
 });
