@@ -12,3 +12,4 @@
 | 5.2 | sons trop ridicules : demande de sons réalistes et violents, cri de victoire qui remonte le moral | choix d'une source libre (0 A.D.), mélange, moteur sonore, tests |
 | 5.3 | durée du tour selon le grade du général, troupes plus endurantes, planification comme clé, anecdotes | recherche des sources, tout le code, chiffres, tests |
 | 6 | armées historiques, deux ordres conditionnels par troupe | sources, fiche des Grecs, consignes, tests |
+| 7 | Rome, unités historiques | sources, fiche de la légion, relève, équilibrage, tests |

@@ -14,14 +14,16 @@ export function planifierEssai(etat, camp) {
     for (const u of miennes) ordres.set(u.id, { type: "marcher", chemin: [[u.x + Math.cos(u.cap) * 140, u.y + Math.sin(u.cap) * 140]] });
     return ordres;
   }
-  const devant = (u) => Math.cos(u.cap) * u.x + Math.sin(u.cap) * u.y;
+  /** De combien de mètres v est devant u, dans la direction où regarde u. */
+  const devance = (v, u) => Math.cos(u.cap) * (v.x - u.x) + Math.sin(u.cap) * (v.y - u.y);
   const pietons = ennemis.filter((e) => e.type === "lourde" || e.type === "archers");
   for (const u of miennes) {
     if (u.engage) continue;
     const { tir, intervalles } = fiche(u);
     if (u.type === "archers") {
       const c = proche(u, pietons.length ? pietons : ennemis), d = distance(u, c);
-      if (!u.coups || d < 45) ordres.set(u.id, { type: "charger", cible: c.id });
+      // On ne quitte pas un mur de boucliers planté pour courir vers des lances.
+      if (!u.coups || (d < 60 && c.engage)) ordres.set(u.id, { type: "charger", cible: c.id });
       else if (d > tir.portee * 0.8) ordres.set(u.id, { type: "marcher", chemin: [[u.x + ((c.x - u.x) / d) * (d - tir.portee * 0.75), u.y + ((c.y - u.y) / d) * (d - tir.portee * 0.75)]], cap: Math.atan2(c.y - u.y, c.x - u.x) });
       else ordres.set(u.id, { type: "tenir" });
     } else if (u.type === "legere" || (u.type === "cavalerie" && u.coups)) {
@@ -39,7 +41,7 @@ export function planifierEssai(etat, camp) {
       }
     } else {
       // Une deuxième ligne suit la première et garde ses forces.
-      const premiere = intervalles && miennes.filter((v) => v !== u && v.type === "lourde" && !v.ordre?.releve && devant(v) - devant(u) > 30 && distance(u, v) < 170);
+      const premiere = intervalles && miennes.filter((v) => v !== u && v.type === "lourde" && !v.ordre?.releve && devance(v, u) > 30 && distance(u, v) < 170);
       if (premiere?.length) { ordres.set(u.id, { type: "marcher", suivre: proche(u, premiere).id }); continue; }
       const c = proche(u, pietons.length ? pietons : ennemis);
       ordres.set(u.id, { type: distance(u, c) < 190 ? "charger" : "marcher", cible: c.id });

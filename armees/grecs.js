@@ -10,7 +10,7 @@ export const GRECS = {
       type: "lourde", nom: "Hoplites", hommes: 480, rangs: 8, ecartFile: 0.95, ecartRang: 1.25,
       marche: 1.2, course: 2.2, elan: 0.35, serree: true,
       corps: 1, protection: 1.15, masse: 1.05, poids: 1, essoufflement: 0.0032, poursuite: 0.014,
-      derive: 0.035, // chacun se cache derrière le bouclier de son voisin de droite
+      trempe: 0.93, derive: 0.035, // chacun se cache derrière le bouclier de son voisin de droite
     },
     epilectes: {
       type: "lourde", nom: "Hoplites d'élite", hommes: 300, rangs: 8, ecartFile: 0.95, ecartRang: 1.25,

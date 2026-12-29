@@ -47,3 +47,16 @@ Bibliographie de départ : `docs/contexte.md`, partie 8.
 | Peltastes et psiloi lancent puis s'esquivent | SOURCE | rôle des troupes légères : Konijnendijk 2018 |
 | Cavalerie grecque peu nombreuse, sans choc décisif de face | HYPOTHÈSE | rôle secondaire dans la plupart des récits, discuté par Konijnendijk 2021 |
 | Une troupe applique une consigne en 8 secondes, et une seule fois | ÉQUILIBRAGE | le temps que les officiers crient |
+
+## Rome, vers 216
+
+| Règle | Étiquette | Référence ou raison |
+|---|---|---|
+| 1200 vélites, 1200 hastati, 1200 principes, 600 triarii, 300 cavaliers | SOURCE | Polybe 6.20-21, repris par Devereaux ; le chiffre des vélites est déduit |
+| Trois lignes, la suivante couvrant les intervalles | SOURCE | Tite-Live 8.8 ; Polybe 18 ; le détail est débattu |
+| Les hastati se retirent par les intervalles, les principes prennent le relais | SOURCE | Tite-Live 8.8 |
+| Seules les lignes romaines savent se relever | HYPOTHÈSE | Sabin souligne que c'est leur particularité |
+| Les fantassins romains ont plus d'espace (1,35 m) | HYPOTHÈSE | Polybe 18.30 leur donne plus de place que la phalange ; la largeur exacte est débattue |
+| Deux pila, lancés à 20 m au plus | SOURCE | Devereaux, « How a Legion Fights » |
+| Sept javelots par vélite | SOURCE | Devereaux, même article |
+| Les triarii s'effraient moins vite | HYPOTHÈSE | vétérans, dernière réserve chez Tite-Live 8.8 ; chiffre de nous |

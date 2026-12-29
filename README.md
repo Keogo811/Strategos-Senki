@@ -39,7 +39,8 @@ Ia est encore une adversaire provisoire : la vraie arrive à l'arc 9.
 - [x] Arc 5.2 : sons réels, cris de victoire
 - [x] Arc 5.3 : grades, messagers, endurance, anecdotes sourcées
 - [x] Arc 6 : les Grecs et les ordres conditionnels
-- [ ] Arc 7 : Rome et la relève des lignes
+- [x] Arc 7 : Rome et la relève des lignes
+- [ ] Arc 8 : la Perse, le tir et les munitions
 
 Le plan complet est dans [docs/contexte.md](docs/contexte.md).
 

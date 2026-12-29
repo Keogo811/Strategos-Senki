@@ -1,4 +1,5 @@
 // Les armées jouables. Pour en ajouter une : un fichier de données, et une ligne ici.
 import { GRECS } from "./grecs.js";
+import { ROME } from "./rome.js";
 
-export const NATIONS = { grec: GRECS };
+export const NATIONS = { grec: GRECS, rome: ROME };

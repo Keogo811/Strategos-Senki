@@ -184,7 +184,9 @@ export function melees(etat, contacts, dt, monde, tour) {
     }
 
     const l = largeurContact(touches, dx, dy);
-    const fa = force(a, l, ca, monde, b) * p.ea, fb = force(b, l, cb, monde, a) * p.eb;
+    // Devant une palissade debout, on frappe par-dessus, de loin et mal.
+    const gene = (u, cote) => (cote === "front" && mur(u) ? 0.68 : 1);
+    const fa = force(a, l, ca, monde, b) * p.ea * gene(b, cb), fb = force(b, l, cb, monde, a) * p.eb * gene(a, ca);
     const pa = fa / (fa + fb || 1);
     blesser(etat, b, (fa * REGLES.taux * dt) / protection(b, cb), [-dx, -dy], tour);
     blesser(etat, a, (fb * REGLES.taux * dt) / protection(a, ca), [dx, dy], tour);
