@@ -20,6 +20,7 @@ Ajouter `?graine=7` à l'adresse dessine une variante du même terrain.
 ## Où on en est
 
 - [x] Arc 1 : une carte continue, avec un relief qu'on lit d'un coup d'œil
-- [ ] Arc 2 : les unités, leurs chemins, leur orientation
+- [x] Arc 2 : les unités, leurs chemins, leur orientation
+- [ ] Arc 3 : deux camps, un tour simultané, le film du combat
 
 Le plan complet est dans [docs/contexte.md](docs/contexte.md).

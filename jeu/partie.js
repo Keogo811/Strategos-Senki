@@ -1,0 +1,85 @@
+// L'état de l'interface : ce qui est sélectionné, les ordres en préparation, le film en cours.
+import { jouerTour, projeter } from "../moteur/bataille.js";
+import { angleCourt } from "../moteur/geometrie.js";
+
+export class Partie {
+  constructor(etat, camp = "io") {
+    this.etat = etat;
+    this.camp = camp;
+    this.phase = "plan";       // "plan" ou "film"
+    this.type = "marcher";     // type d'ordre choisi en bas de l'écran
+    this.selection = new Set();
+    this.brouillons = new Map(); // ordres donnés pendant ce tour ; null = ordre effacé
+    this.projections = new Map();
+    this.film = null;
+    this.rythme = 6;           // secondes de bataille par seconde réelle
+    this.pause = false;
+  }
+
+  unite(id) { return this.etat.unites.find((u) => u.id === id); }
+  mienne(u) { return u.camp === this.camp; }
+  get choisies() { return this.etat.unites.filter((u) => this.selection.has(u.id)); }
+
+  ordreDe(u) { return this.brouillons.has(u.id) ? this.brouillons.get(u.id) : u.ordre; }
+
+  donner(u, ordre) {
+    this.brouillons.set(u.id, ordre && { etape: 0, ...ordre });
+    this.projections.delete(u.id);
+  }
+
+  effacer() { for (const u of this.choisies) this.donner(u, null); }
+
+  /** Change le type des chemins déjà tracés, sans perdre le tracé. */
+  choisirType(type) {
+    this.type = type;
+    for (const u of this.choisies) {
+      const o = this.ordreDe(u);
+      if (type === "tenir") this.donner(u, { type });
+      else if (o && (o.chemin || o.cible != null) && o.type !== type) this.donner(u, { ...o, type });
+    }
+  }
+
+  projection(u) {
+    const o = this.ordreDe(u);
+    if (!o || o.type === "tenir") return null;
+    if (!this.projections.has(u.id)) this.projections.set(u.id, projeter(this.etat, u, o));
+    return this.projections.get(u.id);
+  }
+
+  lancer() {
+    if (this.phase !== "plan") return;
+    this.film = { ...jouerTour(this.etat, this.brouillons), t: 0 };
+    this.brouillons.clear();
+    this.projections.clear();
+    this.pause = false;
+    this.phase = "film";
+  }
+
+  /** Avance le film. Renvoie vrai tant qu'il reste des images à montrer. */
+  avancer(dtReel) {
+    if (this.phase !== "film") return false;
+    if (!this.pause) this.film.t += dtReel * this.rythme;
+    if (this.film.t >= this.dureeFilm) this.phase = "plan";
+    return true;
+  }
+
+  get dureeFilm() { return (this.film.images.length - 1) * this.film.pas; }
+
+  /** Les unités telles qu'on doit les dessiner maintenant. */
+  poses() {
+    if (this.phase !== "film") return this.etat.unites;
+    const k = Math.min(this.film.t / this.film.pas, this.film.images.length - 1.001);
+    const i = Math.floor(k), f = k - i;
+    const avant = this.film.images[i], apres = this.film.images[i + 1];
+    return this.etat.unites.map((u, n) => {
+      const a = avant[n], b = apres[n];
+      const p = { ...u, ...a };
+      p.x += (b.x - a.x) * f;
+      p.y += (b.y - a.y) * f;
+      const tour = angleCourt(b.cap - a.cap);
+      // Un demi-tour est instantané : les hommes se retournent, la ligne ne tourne pas.
+      p.cap = Math.abs(tour) > 2 ? a.cap : a.cap + tour * f;
+      return p;
+    });
+  }
+}

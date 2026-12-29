@@ -1,81 +1,105 @@
 import { creerRelief } from "../moteur/relief.js";
+import { creerBataille } from "../moteur/bataille.js";
+import { creerUnite } from "../moteur/unites.js";
 import { peindreRelief } from "./peinture.js";
 import { Vue } from "./vue.js";
+import { Partie } from "./partie.js";
+import { Commandes } from "./commandes.js";
+import { dessinerOrdre, dessinerSelection, dessinerUnite } from "./dessin-unites.js";
 
-const toile = document.getElementById("carte");
-const ctx = toile.getContext("2d");
-const releve = document.getElementById("releve");
-const attente = document.getElementById("attente");
-
-let relief, image, vue, demande = 0;
-let souris = null; // position à l'écran, ou null hors de la carte
-let tire = null;   // dernier point pendant un déplacement de la carte
-const touches = new Set();
+const $ = (id) => document.getElementById(id);
+const toile = $("carte"), ctx = toile.getContext("2d");
+let relief, image, vue, partie, commandes, demande = 0, avant = 0;
 
 const NOMS_PENTE = [[0.04, "presque plat"], [0.1, "pente douce"], [0.2, "pente marquée"], [0.35, "pente raide"], [Infinity, "pente très raide"]];
 
-function redessiner() {
-  if (!demande) demande = requestAnimationFrame(dessiner);
-}
+function redessiner() { if (!demande) demande = requestAnimationFrame(dessiner); }
 
-function dessiner() {
+function dessiner(maintenant) {
   demande = 0;
-  const v = 7;
-  if (touches.has("ArrowLeft")) vue.deplacer(v, 0);
-  if (touches.has("ArrowRight")) vue.deplacer(-v, 0);
-  if (touches.has("ArrowUp")) vue.deplacer(0, v);
-  if (touches.has("ArrowDown")) vue.deplacer(0, -v);
-  if (touches.size) redessiner();
+  const dt = Math.min(0.1, (maintenant - avant) / 1000 || 0);
+  avant = maintenant;
+  const v = 420 * dt, t = commandes.touches;
+  if (t.has("ArrowLeft")) vue.deplacer(v, 0);
+  if (t.has("ArrowRight")) vue.deplacer(-v, 0);
+  if (t.has("ArrowUp")) vue.deplacer(0, v);
+  if (t.has("ArrowDown")) vue.deplacer(0, -v);
+  const film = partie.avancer(dt);
 
   const r = toile.width / vue.largeur;
   ctx.setTransform(r, 0, 0, r, 0, 0);
   ctx.clearRect(0, 0, vue.largeur, vue.hauteur);
   const [x, y] = vue.versEcran(0, 0);
   ctx.imageSmoothingQuality = "high";
-  ctx.shadowColor = "rgba(0,0,0,.55)";
-  ctx.shadowBlur = 28;
-  ctx.shadowOffsetY = 10;
   ctx.drawImage(image, x, y, relief.largeur * vue.zoom, relief.hauteur * vue.zoom);
-  ctx.shadowColor = "transparent";
+
+  const poses = partie.poses();
+  const temps = partie.phase === "film" ? partie.film.t : 0;
+  for (const u of poses) dessinerUnite(ctx, vue, u, temps);
+  if (partie.phase === "plan") {
+    for (const u of poses) {
+      const projection = partie.mienne(u) && partie.projection(u);
+      if (projection) dessinerOrdre(ctx, vue, partie.ordreDe(u), projection, partie.selection.has(u.id));
+    }
+    for (const u of partie.choisies) dessinerSelection(ctx, vue, u);
+  }
+  commandes.dessiner(ctx);
   relever();
+  interfaceAJour();
+  if (film || t.size) redessiner(); else avant = 0;
 }
 
 /** Sous la souris : altitude, pente, et une flèche vers le bas de la pente. */
 function relever() {
-  const point = souris && !tire ? vue.versCarte(...souris) : null;
+  const s = commandes.souris;
+  const point = s && !commandes.geste ? vue.versCarte(...s) : null;
   const dedans = point && point[0] > 12 && point[1] > 12 && point[0] < relief.largeur - 12 && point[1] < relief.hauteur - 12;
-  releve.classList.toggle("visible", Boolean(dedans));
-  if (!dedans) return;
-
-  const [x, y] = point;
-  const pente = relief.pente(x, y);
-  const eau = relief.dansEau(x, y);
-  releve.querySelector(".altitude").textContent = `${Math.round(relief.altitude(x, y))} m`;
-  releve.querySelector(".pente").textContent = eau ? "la rivière"
-    : `${NOMS_PENTE.find(([max]) => pente < max)[1]}, ${Math.round(pente * 100)} %`;
-
-  const [ex, ey] = souris;
+  $("releve").classList.toggle("visible", Boolean(dedans));
+  if (!s) return;
   ctx.save();
-  ctx.translate(ex, ey);
+  ctx.translate(...s);
   ctx.lineCap = ctx.lineJoin = "round";
-  if (!eau && pente >= 0.02) {
-    const [gx, gy] = relief.gradient(x, y);
-    ctx.rotate(Math.atan2(-gy, -gx));
-    const longueur = 16 + Math.min(pente, 0.45) * 90;
-    const fleche = () => {
+  if (dedans) {
+    const [x, y] = point, pente = relief.pente(x, y), eau = relief.dansEau(x, y);
+    $("releve").querySelector(".altitude").textContent = `${Math.round(relief.altitude(x, y))} m`;
+    $("releve").querySelector(".pente").textContent = eau ? "la rivière"
+      : `${NOMS_PENTE.find(([max]) => pente < max)[1]}, ${Math.round(pente * 100)} %`;
+    if (!eau && pente >= 0.02) {
+      const [gx, gy] = relief.gradient(x, y);
+      ctx.save();
+      ctx.rotate(Math.atan2(-gy, -gx));
+      const l = 14 + Math.min(pente, 0.45) * 80;
       ctx.beginPath();
-      ctx.moveTo(9, 0); ctx.lineTo(9 + longueur, 0);
-      ctx.moveTo(3 + longueur, -5); ctx.lineTo(9 + longueur, 0); ctx.lineTo(3 + longueur, 5);
-      ctx.stroke();
-    };
-    ctx.strokeStyle = "rgba(28,18,12,.75)"; ctx.lineWidth = 4.5; fleche();
-    ctx.strokeStyle = "#f4e6c4"; ctx.lineWidth = 2; fleche();
+      ctx.moveTo(9, 0); ctx.lineTo(9 + l, 0);
+      ctx.moveTo(4 + l, -4.5); ctx.lineTo(9 + l, 0); ctx.lineTo(4 + l, 4.5);
+      ctx.strokeStyle = "rgba(28,18,12,.7)"; ctx.lineWidth = 4; ctx.stroke();
+      ctx.strokeStyle = "#f4e6c4"; ctx.lineWidth = 1.7; ctx.stroke();
+      ctx.restore();
+    }
   }
   ctx.beginPath();
   ctx.arc(0, 0, 5, 0, Math.PI * 2);
   ctx.strokeStyle = "rgba(28,18,12,.75)"; ctx.lineWidth = 4; ctx.stroke();
   ctx.strokeStyle = "#f4e6c4"; ctx.lineWidth = 1.8; ctx.stroke();
   ctx.restore();
+}
+
+function interfaceAJour() {
+  const plan = partie.phase === "plan";
+  for (const b of document.querySelectorAll("#ordres button")) {
+    b.setAttribute("aria-pressed", String(b.dataset.type === partie.type));
+    b.disabled = !plan;
+  }
+  $("lancer").disabled = !plan;
+  const choisies = partie.choisies;
+  $("unite").hidden = !plan || !choisies.length;
+  if (choisies.length === 1) {
+    $("unite").querySelector("b").textContent = choisies[0].nom;
+    $("unite").querySelector("span").textContent = `${choisies[0].effectif} hommes`;
+  } else if (choisies.length) {
+    $("unite").querySelector("b").textContent = `${choisies.length} unités`;
+    $("unite").querySelector("span").textContent = `${choisies.reduce((s, u) => s + u.effectif, 0)} hommes`;
+  }
 }
 
 function dimensionner() {
@@ -86,41 +110,12 @@ function dimensionner() {
   redessiner();
 }
 
-function brancherCommandes() {
-  addEventListener("resize", dimensionner);
-  toile.addEventListener("pointermove", (e) => {
-    if (tire) vue.deplacer(e.clientX - tire[0], e.clientY - tire[1]), (tire = [e.clientX, e.clientY]);
-    souris = [e.clientX, e.clientY];
-    redessiner();
-  });
-  toile.addEventListener("pointerleave", () => { souris = null; redessiner(); });
-  // Molette enfoncée pour déplacer : clics gauche et droit restent libres pour les ordres (arc 2).
-  toile.addEventListener("pointerdown", (e) => {
-    if (e.button !== 1) return;
-    e.preventDefault();
-    toile.setPointerCapture(e.pointerId);
-    tire = [e.clientX, e.clientY];
-    toile.classList.add("tire");
-  });
-  const lacher = () => { tire = null; toile.classList.remove("tire"); redessiner(); };
-  toile.addEventListener("pointerup", lacher);
-  toile.addEventListener("pointercancel", lacher);
-  toile.addEventListener("contextmenu", (e) => e.preventDefault());
-  toile.addEventListener("wheel", (e) => {
-    e.preventDefault();
-    const lignes = e.deltaMode === 1 ? 32 : 1;
-    vue.zoomer(Math.exp(-Math.max(-240, Math.min(240, e.deltaY * lignes)) * 0.0014), e.clientX, e.clientY);
-    redessiner();
-  }, { passive: false });
-  addEventListener("keydown", (e) => {
-    if (e.key.startsWith("Arrow")) { touches.add(e.key); e.preventDefault(); }
-    else if (e.key === "+" || e.key === "=") vue.zoomer(1.2);
-    else if (e.key === "-") vue.zoomer(1 / 1.2);
-    else return;
-    redessiner();
-  });
-  addEventListener("keyup", (e) => touches.delete(e.key));
-  addEventListener("blur", () => touches.clear());
+function armeeEssai() {
+  const l = [];
+  for (let i = 0; i < 6; i++) l.push(creerUnite(`io-l${i + 1}`, "io", "lourde", 430, 205 + i * 66, 0));
+  for (let i = 0; i < 3; i++) l.push(creerUnite(`io-v${i + 1}`, "io", "legere", 480, 240 + i * 130, 0));
+  l.push(creerUnite("io-c1", "io", "cavalerie", 420, 125, 0), creerUnite("io-c2", "io", "cavalerie", 420, 610, 0));
+  return l;
 }
 
 function demarrer() {
@@ -128,15 +123,24 @@ function demarrer() {
   relief = creerRelief(Number.isFinite(graine) ? { graine } : {});
   image = peindreRelief(relief);
   vue = new Vue(relief);
-  brancherCommandes();
+  partie = new Partie(creerBataille({ relief, unites: armeeEssai() }));
+  commandes = new Commandes(toile, vue, partie, { changer: redessiner });
+  const lancer = () => { partie.lancer(); redessiner(); };
+  commandes.raccourci = (e) => { if (e.key !== "Enter") return false; e.preventDefault(); lancer(); return true; };
+  $("lancer").addEventListener("click", (e) => { e.currentTarget.blur(); lancer(); });
+  for (const b of document.querySelectorAll("#ordres button")) {
+    b.addEventListener("click", () => { b.blur(); partie.choisirType(b.dataset.type); redessiner(); });
+  }
+  addEventListener("resize", dimensionner);
   dimensionner();
-  attente.classList.add("parti");
+  if (new URLSearchParams(location.search).has("test")) window.jeu = { partie, vue, redessiner };
+  $("attente").classList.add("parti");
 }
 
 // On laisse l'écran d'attente s'afficher avant le calcul, qui bloque la page.
 requestAnimationFrame(() => setTimeout(() => {
   try { demarrer(); } catch (erreur) {
     console.error(erreur);
-    attente.textContent = `La carte n'a pas pu être dressée : ${erreur.message}`;
+    $("attente").textContent = `La carte n'a pas pu être dressée : ${erreur.message}`;
   }
 }, 0));

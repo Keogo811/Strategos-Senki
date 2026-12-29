@@ -12,8 +12,31 @@
 <body>
 <canvas id="carte" aria-label="Carte du champ de bataille : une colline au nord-ouest, une crête au nord-est, une rivière au sud"></canvas>
 <h1>Strategos Senki</h1>
+<section id="unite" aria-live="polite" hidden><b></b><span></span></section>
 <p id="releve"><span class="altitude"></span><span class="pente"></span></p>
-<p id="aide">Molette : zoom. Molette enfoncée ou flèches : se déplacer.</p>
+<nav id="ordres" aria-label="Type d'ordre">
+  <button data-type="marcher"><kbd>1</kbd>Marcher</button>
+  <button data-type="charger"><kbd>2</kbd>Charger</button>
+  <button data-type="tenir"><kbd>3</kbd>Tenir</button>
+  <button data-type="harceler"><kbd>4</kbd>Harceler</button>
+  <button data-type="replier"><kbd>5</kbd>Se replier</button>
+</nav>
+<button id="lancer">Lancer le tour</button>
+<details id="aide">
+  <summary>Commandes</summary>
+  <dl>
+    <dt>Clic gauche, ou cadre</dt><dd>choisir des unités (Maj pour ajouter)</dd>
+    <dt>Clic droit sur le sol</dt><dd>y aller tout droit</dd>
+    <dt>Clic droit glissé</dt><dd>tracer le chemin, ou une ligne pour plusieurs unités</dd>
+    <dt>Clic droit glissé depuis l'unité</dt><dd>la tourner sur place</dd>
+    <dt>Clic droit sur un ennemi</dt><dd>le prendre pour cible</dd>
+    <dt>Clic droit sur un allié</dt><dd>le suivre en colonne</dd>
+    <dt>1 à 5</dt><dd>type d'ordre</dd>
+    <dt>Y</dt><dd>effacer les ordres</dd>
+    <dt>Entrée</dt><dd>lancer le tour</dd>
+    <dt>Molette, molette enfoncée, flèches</dt><dd>zoom et déplacement</dd>
+  </dl>
+</details>
 <p id="attente" role="status">On dresse la carte…</p>
 </body>
 </html>
