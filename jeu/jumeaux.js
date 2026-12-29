@@ -1,5 +1,6 @@
 // Io et Ia : leurs visages, leurs mains sur la carte, leurs voix écrites.
 import { BATAILLE, DUELS, FINS, HISTOIRES, TERRAINS } from "./dialogues.js";
+import { DUELS_INTIMES, FINS_INTIMES, INTIMES } from "./dialogues-jumeaux.js";
 import { reglages } from "./reglages.js";
 import { svgPortrait } from "./visages.js";
 
@@ -112,8 +113,8 @@ export class Jumeaux {
   /** Choisit un échange jamais entendu dans cette partie, pour la première situation qui en a un. */
   choisir(situations, { film = false } = {}) {
     for (const { quand, cible } of situations) {
-      const l = BATAILLE.filter((d) => d.quand === quand && Boolean(d.film) === film && !this.vues.has(d));
-      const d = l[Math.floor(Math.random() * l.length)];
+      const libre = (d) => d.quand === quand && Boolean(d.film) === film && !this.vues.has(d);
+      const d = preferer(INTIMES.filter((x) => x.pour === this.joueur && libre(x)), BATAILLE.filter(libre));
       if (d) { this.vues.add(d); return { ...d, cible }; }
     }
     return null;
@@ -121,18 +122,21 @@ export class Jumeaux {
 }
 
 const unDe = (l) => l[Math.floor(Math.random() * l.length)];
+/** Deux fois sur trois, ce que seuls ces deux-là se diraient. */
+function preferer(intimes, communs) { return unDe(intimes.length && (!communs.length || Math.random() < 0.66) ? intimes : communs); }
 
 /** Ce qu'ils se disent avant que la bataille commence. */
-export function avantBataille({ bataille, carte, mienne, leur }) {
+export function avantBataille({ bataille, carte, mienne, leur, joueur = "Io" }) {
   if (bataille) return HISTOIRES[bataille].avant;
   const l = DUELS.filter((d) => d.armees && d.armees[0] === mienne && d.armees[1] === leur), communs = DUELS.filter((d) => !d.armees);
-  return [...unDe(TERRAINS[carte] ?? TERRAINS.hasard), ...(l.length && Math.random() < 0.7 ? unDe(l) : unDe(communs)).texte];
+  return [...unDe(TERRAINS[carte] ?? TERRAINS.hasard), ...(l.length && Math.random() < 0.45 ? unDe(l) : preferer(DUELS_INTIMES.filter((d) => d.pour === joueur.toLowerCase()), communs)).texte];
 }
 
 /** Et après. `gagnant` : le numéro de l'armée victorieuse dans une vraie bataille. */
-export function apresBataille({ bataille, gagnant, gagne }) {
+export function apresBataille({ bataille, gagnant, gagne, joueur = "Io" }) {
   if (bataille && gagnant != null) return HISTOIRES[bataille].fin[gagnant];
-  return unDe(FINS[gagne ? "victoire" : "defaite"]);
+  const issue = gagne ? "victoire" : "defaite";
+  return preferer(FINS_INTIMES[issue].filter((d) => d.pour === joueur.toLowerCase()), FINS[issue].map((texte) => ({ texte }))).texte;
 }
 
 /** Traduit les faits d'un tour en situations de dialogue, de la plus grave à la plus banale. */

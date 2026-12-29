@@ -54,6 +54,7 @@ L'adversaire suit des règles écrites, pas un réseau de neurones : c'est le su
 - [x] Arc 11.2 : un homme dessiné pour un homme, nouveaux portraits, mains en relief, enseignes en forme de bouclier
 - [x] Arc 11.3 : une première bataille guidée, les messagers visibles, un nouveau menu, le duel réglé troupe par troupe
 - [x] Arc 11.4 : la poche et la poursuite. Encerclée, une armée est anéantie ; sinon, elle fuit par l'ouverture
+- [x] Arc 11.5 : Io et Ia d'après le dessin de Keogo, leurs propres dialogues, une bataille qui se joue dans le menu
 
 Le plan complet est dans [docs/contexte.md](docs/contexte.md).
 

@@ -22,7 +22,7 @@ import { Musique } from "./musique.js";
 import { prologue } from "./prologue.js";
 import { remplirManuel } from "./manuel.js";
 import { dessinerSignes } from "./signes.js";
-import { brancherMenu, choixDuJoueur, ouvrirPage } from "./menu.js";
+import { brancherMenu, choixDuJoueur, ouvrirPage, pageDuMenu } from "./menu.js";
 import { choisirAnecdote } from "./anecdotes.js";
 import { brancherConsignes, ouvrirConsignes } from "./consignes.js";
 import { regler, reglages } from "./reglages.js";
@@ -35,6 +35,7 @@ import { commencerImage } from "./figurines.js";
 import { dessinerCavaliers, dessinerRoutes } from "./messagers.js";
 import { dessinerMontres, Ecole } from "./ecole.js";
 import { ECOLE } from "../batailles/ecole.js";
+import { Demo } from "./demo.js";
 
 const $ = (id) => document.getElementById(id);
 const toile = $("carte"), ctx = toile.getContext("2d");
@@ -84,8 +85,7 @@ function cadre(maintenant) {
 
 function dessiner(dt, maintenant) {
   const touches = commandes.touches, v = 480 * dt;
-  // Le menu couvre toute la carte : inutile de la peindre.
-  if (accueil) return false;
+  if (accueil) return dessinerDemo(dt, maintenant);
   const appuie = (...noms) => noms.some((k) => touches.has(k)); // les flèches, ou ZQSD
   if (appuie("ArrowLeft", "KeyA")) vue.deplacer(v, 0);
   if (appuie("ArrowRight", "KeyD")) vue.deplacer(-v, 0);
@@ -150,6 +150,35 @@ function dessiner(dt, maintenant) {
   mettreAJour(partie, noms, poses, { vue, sons, centrer });
   return bouge || fondu || (enFilm && !partie.pause) || (Boolean(partie.montres) && !calme);
 }
+
+let demo = null, paire = false;
+/** Derrière le premier écran, une vraie bataille. Les autres pages du menu couvrent toute la carte. */
+function dessinerDemo(dt, maintenant) {
+  if (pageDuMenu() !== "titre" || !$("prologue").hidden || document.hidden || innerWidth < 1000) return false;
+  // Trente images par seconde suffisent ici : l'ordinateur respire.
+  paire = !paire;
+  if (paire && demo?.partie && !calme) { avantDemo += dt; return true; }
+  demo ??= new Demo(relief, redessiner);
+  const panneau = $("panneau").offsetWidth, vit = demo.avancer(calme ? 0 : dt + avantDemo, vue, panneau, innerHeight * 0.3);
+  avantDemo = 0;
+  ctx.setTransform(densite, 0, 0, densite, 0, 0); ctx.globalAlpha = 1;
+  ctx.fillStyle = "#17100d"; ctx.fillRect(0, 0, vue.largeur, vue.hauteur);
+  const fondu = fond.dessiner(ctx, vue, densite) | commencerImage(), p = demo.partie;
+  if (!p) return Boolean(fondu);
+  const t = p.film.t, poses = p.poses();
+  dessinerMorts(ctx, vue, p.morts, Infinity); dessinerMorts(ctx, vue, p.film.morts, t);
+  for (const [c, k] of Object.entries(p.camps())) dessinerCamp(ctx, vue, k, c, p.etat.unites.find((u) => u.camp === c).nation, { prise: k.prise, pris: k.pris, temps: maintenant / 1000 });
+  for (const u of poses) dessinerPoussiere(ctx, vue, u, t);
+  const tireurs = new Set(p.film.lancers.filter((l) => l.t <= t + 2 && l.t > t - 3).map((l) => l.de));
+  for (const u of [...poses].sort((a, b) => b.fuite - a.fuite)) { u.tire = tireurs.has(u.id); dessinerUnite(ctx, vue, u, t, densite); }
+  dessinerLancers(ctx, vue, p.film.lancers, poses, t);
+  const places = (demo.enseignes = placerEnseignes(vue, poses, demo.enseignes ?? new Map()));
+  for (const u of poses) dessinerEnseigne(ctx, vue, u, places.get(u.id), { choisie: false, survolee: false, nom: null, etat: true, temps: t, discrete: false });
+  dessinerSignes(ctx, vue, p.film.nouvelles, t, p.rythme, "io", panneau);
+  if ($("demo").textContent !== demo.titre) $("demo").textContent = demo.titre;
+  return (vit && !calme) || Boolean(fondu);
+}
+let avantDemo = 0;
 
 /** L'ombre recouvre ce qu'aucune de mes troupes ne voit. */
 function dessinerOmbre() {
@@ -293,7 +322,7 @@ function finDuFilm() {
   musique.jouer(gagne ? "victoire" : "defaite");
   clearTimeout(attenteParole);
   jumeaux.taire();
-  const texte = apresBataille({ bataille: partie.bataille?.cle, gagnant: !fin.vainqueur ? null : gagne ? partie.cote : 1 - partie.cote, gagne });
+  const texte = apresBataille({ bataille: partie.bataille?.cle, gagnant: !fin.vainqueur ? null : gagne ? partie.cote : 1 - partie.cote, gagne, joueur: noms[partie.camp] });
   enseigner(partie, gagne);
   $("fin").querySelector(".paroles").innerHTML = texte.map(([q, t]) => `<li class="${jumeaux.nommer(q) || "recit"}">${t}</li>`).join("");
 }
@@ -366,7 +395,7 @@ function commencer(choix = choixDuJoueur()) {
   if (!reglages.jumeaux || options.has("bataille") || options.has("carte")) return pret.then(() => entrer(choix));
   prologue({
     titre: b ? b.nom : carte.nom, lieu: b ? b.date[0].toUpperCase() + b.date.slice(1) : carte.texte,
-    texte: avantBataille({ bataille: choix.bataille, carte: carte.cle, mienne: choix.mienne, leur: choix.leur }),
+    texte: avantBataille({ bataille: choix.bataille, carte: carte.cle, mienne: choix.mienne, leur: choix.leur, joueur: choix.joueur }),
     nommer: (q) => jumeaux.nommer(q), pret, bouton: "Entrer dans la bataille", suite: () => entrer(choix),
   });
 }
@@ -393,6 +422,7 @@ function entrer(choix) {
   noms = { io: joueur, ia: autre };
   choisirPalettes(joueur);
   partie.ia.arreter?.();
+  demo?.arreter(); demo = null;
   accueil = false;
   partie = commandes.partie = nouvellePartie(choix);
   commandes.enseignes = new Map();
@@ -477,6 +507,7 @@ function quitter(page = "titre") {
   $("poste").hidden = true;
   if ($("manuel").open) $("manuel").close();
   vue.angle = 0; vue.zoom = Math.max(1.25, vue.zoomMin * 1.3);
+  fond.suivre(0);
   ouvrirPage(page);
   redessiner();
 }

@@ -26,10 +26,10 @@ const apercu = (cle) => `cartes/apercus/${cle}.webp`;
 const bouton = (nom, valeur, texte, coche) => `<label><input type="radio" name="${nom}" value="${valeur}"${coche ? " checked" : ""}><span>${texte}</span></label>`;
 
 const ENTREES = {
-  ecole: { nom: "Première bataille", texte: "Apprends en jouant, un geste à la fois. Cinq minutes.", icone: "general" },
-  histoire: { nom: "Batailles historiques", texte: "Marathon, Leuctres, Cannes… et si tu avais commandé ?", icone: "laurier" },
+  ecole: { nom: "Première bataille", texte: "Apprends en jouant, en cinq minutes.", icone: "general" },
+  histoire: { nom: "Batailles historiques", texte: "Marathon, Leuctres, Cannes…", icone: "laurier" },
   duel: { nom: "Duel libre", texte: "Une carte, deux armées, ton plan.", icone: "choc" },
-  bibliotheque: { nom: "Bibliothèque", texte: "Les règles, les troupes, et ce que racontent les anciens.", icone: "consignes" },
+  bibliotheque: { nom: "Bibliothèque", texte: "Les règles, les troupes, les récits.", icone: "consignes" },
 };
 
 const etat = { page: "titre", bataille: "cannes", cote: 0, rayon: "regles", nation: "grec", theme: null, hasard: 1 + Math.floor(Math.random() * 99999), troupes: { mienne: null, leur: null } };
@@ -40,9 +40,8 @@ export function brancherMenu({ jouer, quand = () => {} }) {
   signaler = jouer; changement = quand;
   document.querySelectorAll(".retour").forEach((b) => { b.innerHTML = svgIcone("retour"); });
   for (const q of ["io", "ia"]) document.querySelector(`.jumeau.${q} .portrait`).innerHTML = svgPortrait(q, { rond: false });
-  $("anneau").innerHTML = svgAnneau();
-  $("frise").innerHTML = svgFrise({ ...CAMPS.io }, { ...CAMPS.ia });
-  $("autres").innerHTML = `<button type="button" data-aller="reglages"><i>${svgIcone("reglages")}</i>Réglages</button><button type="button" id="origine"><i>${svgIcone("masques")}</i>Les jumeaux</button><button type="button" disabled title="En préparation"><i>${svgIcone("camp")}</i>Campagne, bientôt</button>`;
+  $("frise").innerHTML = svgFrise({ ...CAMPS.io }, { ...CAMPS.ia }, 4);
+  $("autres").innerHTML = `<button type="button" data-aller="reglages"><i>${svgIcone("reglages")}</i>Réglages</button><button type="button" id="origine"><i>${svgIcone("masques")}</i>Les jumeaux</button><button type="button" disabled title="En préparation"><i>${svgIcone("camp")}</i>Campagne</button>`;
   const cles = Object.keys(NATIONS);
   for (const [q, depart] of [["mienne", 0], ["leur", 2]]) document.querySelector(`[data-armee="${q}"]`).insertAdjacentHTML("beforeend", `<div class="rangee nations"><div>${cles.map((n, i) => bouton(q, n, NATIONS[n].nom, i === depart)).join("")}</div></div>
     <div class="reglage"><span>Toute l'armée</span>${Object.entries(TREMPES).map(([k, t]) => `<button type="button" data-trempe="${k}" title="${t.texte}">${t.nom}</button>`).join("")}</div>
@@ -131,12 +130,6 @@ function montrerTitre(joueur) {
     $("entrees").innerHTML = ordre.map((k, i) => { const e = ENTREES[k]; return `<button type="${k === "ecole" ? "submit" : "button"}" ${k === "ecole" ? "" : `data-aller="${k}"`} style="--i:${i}"${k === "ecole" && !reglages.ecole ? ' class="premiere"' : ""}><i>${svgIcone(e.icone)}</i><b>${e.nom}</b><span>${e.texte}</span></button>`; }).join("");
   }
   for (const q of ["io", "ia"]) document.querySelector(`.jumeau.${q} i`).textContent = q === joueur.toLowerCase() ? "C'est toi" : "Prendre sa place";
-}
-
-/** Un grand anneau de grecques, derrière le titre. */
-function svgAnneau() {
-  const g = (n, r, k) => Array.from({ length: n }, (_, i) => `<path d="M-13 0H13V-17H-6V-8H5" transform="rotate(${(i * 360) / n}) translate(0 ${-r}) scale(${k})"/>`).join("");
-  return `<svg viewBox="-500 -500 1000 1000" fill="none" stroke="#e07f45" stroke-width="3.600"><g class="tourne">${g(84, 452, 1.2)}<circle r="478"/><circle r="434"/></g><g class="tourne envers">${Array.from({ length: 48 }, (_, i) => `<path d="M0 -392C9 -372 9 -352 0 -332C-9 -352 -9 -372 0 -392z" transform="rotate(${i * 7.5})"/>`).join("")}<circle r="322"/></g></svg>`;
 }
 
 // ---------- Le duel : une armée, troupe par troupe ----------
