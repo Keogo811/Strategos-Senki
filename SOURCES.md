@@ -8,3 +8,4 @@ Bibliographie de départ : `docs/contexte.md`, partie 8.
 
 | Règle | Étiquette | Référence ou raison |
 |---|---|---|
+| Le terrain est une altitude continue ; la pente s'en déduit | ÉQUILIBRAGE | carte inventée, pas un champ de bataille réel |
