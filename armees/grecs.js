@@ -37,18 +37,18 @@ export const GRECS = {
       tir: { arme: "javelots", coups: 8, portee: 30, touche: 0.011, trouble: 0.012, cadence: 14 },
     },
     hippeis: {
-      type: "cavalerie", nom: "Hippeis", quoi: "Les cavaliers grecs : des citoyens assez riches pour nourrir un cheval. Ni selle fixe, ni étriers.", hommes: 160, rangs: 4, ecartFile: 1.6, ecartRang: 3.2,
-      marche: 1.8, course: 6.3, elan: 0.8, serree: true, montee: true, bouclier: "aucun",
+      type: "cavalerie", nom: "Hippeis", quoi: "Les cavaliers grecs : des citoyens assez riches pour nourrir un cheval. Ni selle fixe, ni étriers.", hommes: 180, rangs: 4, ecartFile: 1.6, ecartRang: 3.2,
+      marche: 2.8, course: 6.3, elan: 0.8, serree: true, montee: true, bouclier: "aucun",
       corps: 0.75, protection: 0.7, masse: 1.05, poids: 0.55, essoufflement: 0.0016, poursuite: 0.07,
     },
   },
   bataille: [
-    ...[-3, -2, -1, 0, 1, 2].map((i, n) => ({ code: `h${n + 1}`, modele: "hoplites", nom: `${n + 1}${n ? "e" : "re"} ligne d'hoplites`, devant: 0, droite: i * 63 + 5, consignes: [["flanc", "face"]] })),
+    ...[-4, -3, -2, -1, 0, 1, 2].map((i, n) => ({ code: `h${n + 1}`, modele: "hoplites", nom: `${n + 1}${n ? "e" : "re"} ligne d'hoplites`, devant: 0, droite: i * 63 + 5, consignes: [["flanc", "face"]] })),
     { code: "e1", modele: "epilectes", nom: "Ligne d'élite", devant: 0, droite: 183, general: true, consignes: [["recule", "charger"]] },
     { code: "p1", modele: "peltastes", nom: "1re troupe de peltastes", devant: 42, droite: -110, consignes: [["approche", "replier"]] },
     { code: "p2", modele: "peltastes", nom: "2e troupe de peltastes", devant: 42, droite: 90, consignes: [["approche", "replier"]] },
     { code: "s1", modele: "psiloi", nom: "Troupe de psiloi", devant: 44, droite: -10, consignes: [["approche", "replier"]] },
-    { code: "c1", modele: "hippeis", nom: "1re troupe d'hippeis", devant: -12, droite: -262 },
+    { code: "c1", modele: "hippeis", nom: "1re troupe d'hippeis", devant: -12, droite: -325 },
     { code: "c2", modele: "hippeis", nom: "2e troupe d'hippeis", devant: -12, droite: 262 },
   ],
 };

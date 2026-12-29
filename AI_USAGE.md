@@ -20,3 +20,4 @@
 | 8.4 | un système d'expérience et de matériel, pour la future campagne | niveaux, effets, gains, bilan des troupes, tests, propositions pour la campagne |
 | 9 | les camps à protéger, leur malus au tour suivant, une vraie Ia | camps, douze plans, simulation des réponses, fil séparé, tests d'honnêteté |
 | 10 | la leçon après la partie : fait, cause, essai, histoire | journal, recherche du tour décisif, essais rejoués huit fois, films comparés, tests |
+| 11 | équilibrage, Cannes possible | outil de batailles automatiques, règle de la cohue, cavalerie au trot, nuit, tests de bon sens |

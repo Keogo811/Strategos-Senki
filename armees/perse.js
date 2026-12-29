@@ -28,7 +28,7 @@ export const PERSE = {
     },
     asabari: {
       type: "cavalerie", nom: "Asabari", quoi: "Les cavaliers perses : arc et javelots. Ils tirent, tournent, reviennent.", hommes: 200, rangs: 4, ecartFile: 1.9, ecartRang: 3.4,
-      marche: 1.9, course: 6.6, elan: 0.9, serree: false, montee: true, bouclier: "aucun",
+      marche: 3.1, course: 6.6, elan: 0.9, serree: false, montee: true, bouclier: "aucun",
       corps: 0.78, protection: 0.7, masse: 1.05, poids: 0.55, essoufflement: 0.0014, poursuite: 0.075,
       tir: { arme: "fleches", coups: 14, portee: 60, touche: 0.0045, trouble: 0.0065, cadence: 12 },
     },

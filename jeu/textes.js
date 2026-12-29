@@ -74,6 +74,7 @@ export function resume(u) {
   if (u.fuite) return { texte: "en fuite", valeur: 0 };
   if (u.engage?.cote === "dos") return { texte: "prise à revers", valeur: 0.1 };
   if (u.engage?.cote === "flanc") return { texte: "prise de flanc", valeur: 0.2 };
+  if (u.engage && u.serre > 0.45) return { texte: "trop serrés pour se battre", valeur: 0.25 };
   if (u.engage) return { texte: `au combat, ${COURAGE(u.moral)}`, valeur: u.moral };
   if (u.cohesion < 0.4) return { texte: "rangs disloqués", valeur: 0.3 };
   if (u.fatigue > 0.6) return { texte: "épuisée", valeur: 0.4 };

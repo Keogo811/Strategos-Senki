@@ -48,7 +48,7 @@ Ia est encore une adversaire provisoire : la vraie arrive à l'arc 9.
 - [x] Arc 8.4 : l'expérience et le matériel des troupes
 - [x] Arc 9 : les camps, et une vraie Ia avec des règles
 - [x] Arc 10 : le journal et la leçon après la bataille
-- [ ] Arc 11 : batailles automatiques, équilibrage, tests de bon sens
+- [x] Arc 11 : batailles automatiques, équilibrage, tests de bon sens
 
 Le plan complet est dans [docs/contexte.md](docs/contexte.md).
 

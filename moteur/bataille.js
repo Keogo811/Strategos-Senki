@@ -32,6 +32,9 @@ function part(etat, camp) {
   return total ? reste / total : 0;
 }
 
+/** Une bataille antique se règle en deux ou trois heures (Végèce, 3.9). Après, la nuit sépare les armées. */
+export const JOUR = 7200;
+
 /** Les officiers appliquent ce qui était prévu, sans attendre le général. */
 function appliquerConsignes(etat, monde, tour, t) {
   for (const u of etat.unites) {
@@ -92,7 +95,7 @@ export function photographier(etat) {
 
 const pose = (u) => ({
   id: u.id, x: u.x, y: u.y, cap: u.cap, vitesse: u.vitesse, effectif: u.effectif,
-  front: u.front, cohesion: u.cohesion, fatigue: u.fatigue, moral: u.moral, fuite: u.fuite, perdue: u.perdue, engage: u.engage,
+  front: u.front, cohesion: u.cohesion, fatigue: u.fatigue, moral: u.moral, fuite: u.fuite, perdue: u.perdue, engage: u.engage, serre: u.serre ?? 0,
 });
 
 /** Pourquoi cet ordre est impossible, ou null s'il peut être exécuté. */
@@ -151,6 +154,7 @@ export function jouerTour(etat, ordres = new Map(), consignes = new Map()) {
   for (const u of etat.unites) { u.vitesse = 0; u.px = u.x; u.py = u.y; if (u.ordre?.fini) u.ordre = null; }
   const debout = ["io", "ia"].filter((c) => part(etat, c) > SEUIL_ARMEE);
   if (debout.length < 2) etat.fin ??= { vainqueur: debout[0] ?? null, tour: etat.tour };
+  else if (etat.temps >= JOUR) etat.fin ??= { vainqueur: null, tour: etat.tour, nuit: true };
   return { images, prises, pas: PAS_TEMPS, evenements: tour.evenements, morts: tour.morts, lancers: tour.lancers };
 }
 

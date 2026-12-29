@@ -1,5 +1,6 @@
 // Le poste de commandement : tout ce qui est écrit autour de la carte. Lit la partie, ne la change pas.
 import { fiche as caracteristiques } from "../moteur/unites.js";
+import { JOUR } from "../moteur/bataille.js";
 import { mur, MUNITIONS } from "../moteur/combat.js";
 import { experienceGagnee, MATERIELS, NIVEAUX, niveauDe } from "../moteur/qualite.js";
 import { NATIONS } from "../armees/index.js";
@@ -134,6 +135,8 @@ function conseil(partie) {
   if (partie.etat.fin && partie.phase === "plan") return "";
   if (partie.phase === "deploiement") return n ? "<b>Clic droit</b> : placer ici. <b>Clic droit glissé</b> : aligner." : "Place ton armée. <b>Clique</b> sur une troupe, ou entoure-en plusieurs.";
   if (partie.phase === "film") return "";
+  const reste = Math.round((JOUR - partie.etat.temps) / 60);
+  if (!n && reste <= 24) return `<b>Le jour baisse.</b> Il reste ${reste} minutes avant la nuit.`;
   if (!n) {
     const libres = partie.etat.unites.filter((u) => partie.mienne(u) && !u.fuite && !u.perdue && !partie.ordreDe(u)).length;
     return libres ? `<b>${libres} troupe${libres > 1 ? "s" : ""} sans ordre.</b> Clique sur une troupe pour la commander.` : "Tous tes ordres sont donnés. <b>Lance le tour.</b>";
@@ -184,7 +187,7 @@ function fin(partie, noms) {
   if (!montrer) return false;
   const pertes = (c) => etat.unites.filter((u) => u.camp === c).reduce((s, u) => s + u.initial - u.effectif, 0);
   const autre = partie.camp === "io" ? "ia" : "io";
-  ecrire($("fin").querySelector("h2"), etat.fin.vainqueur === partie.camp ? `L'armée d'${noms[autre]} s'est rompue` : etat.fin.vainqueur ? "Ton armée s'est rompue" : "Les deux armées se sont rompues");
+  ecrire($("fin").querySelector("h2"), etat.fin.vainqueur === partie.camp ? `L'armée d'${noms[autre]} s'est rompue` : etat.fin.vainqueur ? "Ton armée s'est rompue" : etat.fin.nuit ? "La nuit sépare les armées" : "Les deux armées se sont rompues");
   const v = $("fin").querySelector(".vrai"), b = partie.bataille;
   v.hidden = !b;
   if (b) { ecrire(v.querySelector(".recit"), b.recit); ecrire(v.querySelector(".lecon"), b.lecon); ecrire(v.querySelector(".source"), b.source); }

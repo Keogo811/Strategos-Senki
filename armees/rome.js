@@ -30,7 +30,7 @@ export const ROME = {
     },
     equites: {
       type: "cavalerie", nom: "Equites", quoi: "Les cavaliers romains : les fils des grandes familles. Ils mettent volontiers pied à terre.", hommes: 150, rangs: 4, ecartFile: 1.6, ecartRang: 3.2,
-      marche: 1.8, course: 6.2, elan: 0.8, serree: true, montee: true,
+      marche: 2.8, course: 6.2, elan: 0.8, serree: true, montee: true,
       corps: 0.85, protection: 0.82, masse: 1.15, poids: 0.5, essoufflement: 0.0016, poursuite: 0.06,
     },
   },

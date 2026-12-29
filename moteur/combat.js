@@ -100,12 +100,29 @@ function largeurContact(touches, dx, dy) {
   return max - min + 8;
 }
 
+/**
+ * Trop serrés pour se battre : des amis collés devant et derrière, l'ennemi sur le côté, et plus
+ * personne ne peut lever le bras. C'est Cannes (Polybe 3.115-116). Une seule ligne d'appui dans le
+ * dos ne gêne pas ; les voisins de rang, à gauche et à droite, ne comptent pas.
+ */
+export function pression(u, unites) {
+  let n = 0;
+  for (const v of unites) {
+    if (v === u || v.camp !== u.camp || !active(v) || !fiche(v).serree || fiche(v).montee || v.ordre?.releve) continue;
+    const dx = v.x - u.x, dy = v.y - u.y, c = Math.cos(u.cap), s = Math.sin(u.cap);
+    const long = Math.abs(dx * c + dy * s), large = Math.abs(-dx * s + dy * c);
+    if (long < (u.profondeur + v.profondeur) / 2 + 7 && long > 3 && large < (u.front + v.front) * 0.35) n++;
+  }
+  if (u.engage && u.engage.cote !== "front") n++;
+  return borner((n - 1) / 2, 0, 1);
+}
+
 /** Combien d'hommes se battent vraiment, et dans quel état. */
 export function force(u, largeur, cote, monde, contre) {
   const t = fiche(u);
   const hommes = Math.min((largeur / t.ecartFile) * REGLES.rangsAuContact, u.effectif) * REGLES.faceTournee[cote];
   const pente = monde.avantageHauteur ? monde.avantageHauteur(u, contre) : 1;
-  return hommes * t.corps * epaisseur(u) ** 0.18 * (0.35 + 0.65 * u.cohesion) * (1 - 0.5 * u.fatigue) * pente;
+  return hommes * (1 - 0.6 * (u.serre ?? 0)) * t.corps * epaisseur(u) ** 0.18 * (0.35 + 0.65 * u.cohesion) * (1 - 0.5 * u.fatigue) * pente;
 }
 
 /** Le premier contact, quand quelqu'un arrive en courant. Renvoie l'effet, à appliquer ensuite. */
@@ -119,6 +136,8 @@ function choquer(attaquant, defenseur, dx, dy, cote) {
     impact *= 0.2;
     brise = true;
   }
+  // Des hommes dispersés, à découvert, n'ont rien à opposer à des chevaux lancés.
+  if (fiche(attaquant).montee && !fiche(defenseur).serree && !fiche(defenseur).montee) impact *= 2.4;
   if (cote === "front" && mur(defenseur)) impact *= 0.6;
   const surprise = { front: 1, flanc: 1.8, dos: 2.6 }[cote];
   const effet = () => {
@@ -196,7 +215,8 @@ export function melees(etat, contacts, dt, monde, tour) {
     const l = largeurContact(touches, dx, dy);
     // Devant une palissade debout, on frappe par-dessus, de loin et mal.
     const gene = (u, cote) => (cote === "front" && mur(u) ? 0.68 : 1);
-    const fa = force(a, l, ca, monde, b) * p.ea * gene(b, cb), fb = force(b, l, cb, monde, a) * p.eb * gene(a, ca);
+    const renverse = (u, v) => (!fiche(u).serree && !fiche(u).montee && fiche(v).montee ? 0.55 : 1);
+    const fa = force(a, l, ca, monde, b) * p.ea * gene(b, cb) * renverse(a, b), fb = force(b, l, cb, monde, a) * p.eb * gene(a, ca) * renverse(b, a);
     const pa = fa / (fa + fb || 1);
     blesser(etat, b, (fa * REGLES.taux * dt) / protection(b, cb), [-dx, -dy], tour, a);
     blesser(etat, a, (fb * REGLES.taux * dt) / protection(a, ca), [dx, dy], tour, b);
@@ -257,6 +277,11 @@ export function etats(etat, dt, tour) {
     if (u.perdue) continue;
     const t = fiche(u);
     const ennemi = etat.unites.reduce((m, v) => (v.camp !== u.camp && active(v) ? Math.min(m, distance(u, v)) : m), Infinity);
+    if (t.serree && !t.montee && !u.fuite) {
+      // La cohue se forme et se défait en une vingtaine de secondes.
+      u.serre = borner((u.serre ?? 0) + borner(pression(u, etat.unites) - (u.serre ?? 0), -dt / 20, dt / 20), 0, 1);
+      if (u.serre > 0.05 && u.engage) { baisser(u, "cohesion", 0.005 * u.serre * dt); baisser(u, "moral", 0.0022 * u.serre * dt); }
+    }
     if (fiche(u).mur) u.plante = u.vitesse > 0.1 || u.fuite ? 0 : u.plante + dt;
     if (!u.engage && !u.fuite) {
       const court = u.vitesse > t.marche * 1.2;

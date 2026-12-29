@@ -136,3 +136,14 @@ que ce que voient ses troupes. Un test vérifie que ses décisions sont les mêm
 ordres d'Io. Contre l'adversaire d'essai des arcs précédents, à armées grecques égales et camps
 échangés : 13 victoires sur 20 pour la force « Adversaire », 9 sur 12 (une nulle) pour « Stratège ».
 Ce sont de petits échantillons.
+
+## Ajouts de l'arc 11
+
+| Règle | Étiquette | Référence ou raison |
+|---|---|---|
+| Trop serrée, une troupe ne peut plus se battre | SOURCE | Polybe 3.115-116 ; Tite-Live 22.47 ; chiffres de nous |
+| La cavalerie se déplace au trot, environ 3 m/s | HYPOTHÈSE | allure de manœuvre courante ; auparavant elle marchait au pas |
+| Des hommes dispersés sont balayés par une charge | HYPOTHÈSE | constante des récits ; chiffres de nous |
+| La nuit sépare les armées après deux heures | SOURCE | Végèce 3.9 : deux ou trois heures suffisent à décider ; la limite exacte est de nous |
+
+Mesures : `docs/equilibrage.md`.
