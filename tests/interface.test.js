@@ -5,6 +5,10 @@ import { svgIcone } from "../jeu/icones.js";
 import { EVENEMENTS, ORDRES } from "../jeu/textes.js";
 import { ANECDOTES } from "../jeu/anecdotes.js";
 import { MODELES } from "../moteur/unites.js";
+import { NATIONS } from "../armees/index.js";
+import { EMBLEMES, svgEmbleme } from "../jeu/emblemes.js";
+import { CONSIGNES_ROMAINES, MODELES_CONSIGNES } from "../jeu/textes.js";
+import { ACTIONS, SITUATIONS } from "../moteur/consignes.js";
 
 test("chaque fait annoncé par le moteur a son texte et son icône", () => {
   const code = ["combat", "bataille"].map((f) => readFileSync(new URL(`../moteur/${f}.js`, import.meta.url), "utf8")).join("\n");
@@ -25,4 +29,19 @@ test("chaque ordre et chaque sorte de troupe ont leur icône", () => {
 test("chaque anecdote cite sa source", () => {
   for (const a of ANECDOTES) assert.ok(a.source.length > 5 && a.texte.length > 80 && a.quand.length, a.titre);
   assert.equal(new Set(ANECDOTES.map((a) => a.titre)).size, ANECDOTES.length);
+});
+
+test("chaque troupe a son nom, son emblème à elle et une phrase qui l'explique", () => {
+  const dessins = new Set();
+  for (const n of Object.values(NATIONS)) for (const [cle, m] of Object.entries(n.modeles)) {
+    assert.ok(cle in EMBLEMES, `emblème de ${cle}`);
+    assert.ok(m.quoi?.length > 30, `phrase de ${cle}`);
+    dessins.add(svgEmbleme(cle));
+  }
+  assert.equal(dessins.size, Object.values(NATIONS).flatMap((n) => Object.keys(n.modeles)).length);
+});
+
+test("les consignes toutes prêtes existent dans le moteur, avec leurs icônes", () => {
+  for (const [, si, alors] of [...Object.values(MODELES_CONSIGNES).flat(), ...CONSIGNES_ROMAINES]) assert.ok(si in SITUATIONS && alors in ACTIONS, `${si} ${alors}`);
+  for (const k of [...Object.keys(SITUATIONS), ...Object.keys(ACTIONS)]) assert.match(svgIcone(k), /<svg/);
 });

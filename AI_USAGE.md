@@ -14,3 +14,4 @@
 | 6 | armées historiques, deux ordres conditionnels par troupe | sources, fiche des Grecs, consignes, tests |
 | 7 | Rome, unités historiques | sources, fiche de la légion, relève, équilibrage, tests |
 | 8 | la Perse, pas seulement les Grecs | sources, fiche des Perses, tir à l'arc, mur d'osier, équilibrage, tests |
+| 8.1 | noms des cavaliers, icônes par troupe, consignes plus accessibles, historique refermable, dessin des troupes, QZSD, sons d'alerte | emblèmes, figurines, panneau des consignes, placement des enseignes, tambours, tests |

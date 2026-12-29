@@ -1,37 +1,27 @@
 // Le poste de commandement : tout ce qui est écrit autour de la carte. Lit la partie, ne la change pas.
 import { fiche as caracteristiques } from "../moteur/unites.js";
 import { mur } from "../moteur/combat.js";
-import { ACTIONS, MAX_CONSIGNES, possibles, SITUATIONS } from "../moteur/consignes.js";
 import { NATIONS } from "../armees/index.js";
 import { CAMPS } from "./dessin-unites.js";
+import { consignesOuvertes, mettreAJourConsignes, phrase } from "./consignes.js";
+import { EMBLEMES, svgEmbleme } from "./emblemes.js";
 import { svgIcone } from "./icones.js";
+import { reglages } from "./reglages.js";
 import { BON, COURAGE, ORDRES, RANGS, SOUFFLE, resume, teinte } from "./textes.js";
 
 const $ = (id) => document.getElementById(id);
 const ecrire = (el, texte) => { if (el.textContent !== texte) el.textContent = texte; };
 const style = (el, cle, v) => { if (el.style.getPropertyValue(cle) !== v) el.style.setProperty(cle, v); };
 
-export function construire(partie, noms, { choisir, ordonner, montrer, centrer, changer }) {
+export function construire(partie, noms, { choisir, ordonner, montrer, centrer, consigner }) {
   $("armee").style.setProperty("--couleur-camp", CAMPS[partie.camp].plaque);
   $("titre-armee").textContent = `${noms[partie.camp]}, ${NATIONS[partie.unite(partie.etat.unites.find((u) => partie.mienne(u)).id).nation].nom}`;
-  $("consignes").onchange = (e) => {
-    const { i, quoi } = e.target.dataset, ligne = e.target.closest("li");
-    const paire = { si: ligne.querySelector('[data-quoi="si"]').value, alors: ligne.querySelector('[data-quoi="alors"]').value };
-    if (!quoi) return;
-    const vide = !paire.si || !paire.alors;
-    // À moitié remplie, une consigne n'est pas encore un ordre : on attend l'autre moitié.
-    if (vide && e.target.value) return;
-    partie.donnerConsigne(Number(i), vide ? null : paire);
-    e.target.blur();
-    $("consignes").dataset.cle = "";
-    changer();
-  };
   $("troupes").style.setProperty("--nombre", partie.etat.unites.filter((u) => partie.mienne(u)).length);
   $("troupes").replaceChildren(...partie.etat.unites.filter((u) => partie.mienne(u)).map((u) => {
     const li = document.createElement("li"), b = document.createElement("button");
     b.className = `troupe ${u.type}`;
     b.dataset.id = u.id;
-    b.innerHTML = `<span class="jauge"><i></i></span><span class="blason">${svgIcone(u.type)}</span><span><b></b><span class="mot"></span></span><span class="consigne vide"></span>`;
+    b.innerHTML = `<span class="jauge"><i></i></span><span class="blason">${u.modele in EMBLEMES ? svgEmbleme(u.modele) : svgIcone(u.type)}</span><span><b></b><span class="mot"></span></span><span class="prevues" title="Consignes données d'avance"></span><span class="consigne vide"></span>`;
     b.querySelector("b").textContent = u.general ? `${u.nom} ★` : u.nom;
     if (u.general) b.title = "Le général est avec cette troupe";
     b.addEventListener("click", (e) => { b.blur(); choisir(u, e.shiftKey); });
@@ -48,6 +38,11 @@ export function construire(partie, noms, { choisir, ordonner, montrer, centrer, 
     for (const [evt, t] of [["pointerenter", type], ["focus", type], ["pointerleave", null], ["blur", null]]) b.addEventListener(evt, () => montrer(t));
     return b;
   }));
+  const b = document.createElement("button");
+  b.id = "ouvrir-consignes";
+  b.innerHTML = `<kbd>6</kbd><span class="rond">${svgIcone("consignes")}</span><b>Consignes</b><small>si… alors…</small>`;
+  b.addEventListener("click", () => { b.blur(); consigner(); });
+  $("ordres").append(b);
 }
 
 export function montrerOrdre(type) {
@@ -62,23 +57,14 @@ export function montrerOrdre(type) {
   f.querySelector(".prix").innerHTML = `<b>Mais</b> ${o.prix}`;
 }
 
-/** Les ordres donnés d'avance, pour les troupes choisies. */
+/** Le rappel des consignes dans la fiche : un clic ouvre le panneau. */
 function consignes(partie) {
   const b = $("consignes"), choisies = partie.choisies.filter((u) => !u.fuite);
-  b.hidden = partie.phase === "film" || !choisies.length;
-  if (b.hidden) { b.dataset.cle = ""; return; }
-  const modele = choisies[0], listes = choisies.map((u) => partie.consignesDe(u));
-  const cle = JSON.stringify([choisies.map((u) => u.id), listes, partie.phase]);
-  if (b.dataset.cle === cle || b.contains(document.activeElement)) return;
-  b.dataset.cle = cle;
-  const options = (table, choix) => [["", "—"], ...possibles(table, modele).map(([k, v]) => [k, v.nom])]
-    .map(([k, nom]) => `<option value="${k}"${k === choix ? " selected" : ""}>${nom}</option>`).join("");
-  b.querySelector("ol").innerHTML = Array.from({ length: MAX_CONSIGNES }, (_, i) => {
-    // Plusieurs troupes : on n'affiche une consigne que si elles ont toutes la même.
-    const c = listes.every((l) => l[i]?.si === listes[0][i]?.si && l[i]?.alors === listes[0][i]?.alors) ? listes[0][i] : null;
-    return `<li class="${c?.faite ? "faite" : ""}"><label>Si <select data-i="${i}" data-quoi="si">${options(SITUATIONS, c?.si)}</select></label>
-      <label>alors <select data-i="${i}" data-quoi="alors">${options(ACTIONS, c?.alors)}</select></label>${c?.faite ? "<small>déjà appliquée</small>" : ""}</li>`;
-  }).join("");
+  b.hidden = partie.phase === "film" || !choisies.length || Boolean(partie.etat.fin);
+  if (b.hidden) return;
+  const listes = choisies.map((u) => partie.consignesDe(u)), pareilles = listes.every((l) => JSON.stringify(l) === JSON.stringify(listes[0]));
+  const texte = !pareilles ? "Différentes selon la troupe." : listes[0].length ? listes[0].map((c) => `${phrase(c)}${c.faite ? " (déjà fait)" : ""}.`).join("\n") : "Rien de prévu. Clique pour préparer sa réaction.";
+  ecrire(b.querySelector("span"), texte);
 }
 
 function troupes(partie, poses) {
@@ -105,6 +91,9 @@ function troupes(partie, poses) {
       if (type) c.style.setProperty("--couleur-ordre", ORDRES[type].couleur);
     }
     c.hidden = partie.phase !== "plan" || u.fuite || u.perdue;
+    const prevues = partie.consignesDe(partie.unite(u.id)).filter((x) => !x.faite).length, p = b.querySelector(".prevues");
+    if (p.dataset.n !== String(prevues)) { p.dataset.n = prevues; p.innerHTML = "<i></i>".repeat(prevues); }
+    p.hidden = partie.phase === "film" || u.fuite || u.perdue;
   }
 }
 
@@ -116,6 +105,7 @@ function fiche(partie, poses) {
   const somme = (cle) => choisies.reduce((s, u) => s + u[cle], 0);
   const seul = choisies.length === 1 ? choisies[0] : null;
   ecrire(f.querySelector("h3"), seul ? seul.nom : `${choisies.length} troupes`);
+  f.title = seul ? caracteristiques(seul).quoi ?? "" : "";
   const tir = seul && caracteristiques(seul).tir;
   const munitions = !tir ? "" : `, ${seul.coups ? `${seul.coups} volées de ${tir.arme === "fleches" ? "flèches" : "javelots"}` : `plus de ${tir.arme === "fleches" ? "flèches" : "javelots"}`}`;
   const osier = seul && mur(seul) ? ", derrière le mur d'osier" : "";
@@ -154,11 +144,14 @@ function nouvelles(partie, noms, centrer) {
   const faits = !film || phase === "deploiement" ? [] : film.nouvelles.filter((e) => e.type !== "choc" && e.type !== "assaut" && (phase === "plan" || e.t <= film.t));
   const rapports = phase === "plan" ? etat.rapports.filter((r) => r.camp === camp) : [];
   const liste = phase === "film" ? faits.slice(-5) : faits;
-  boite.hidden = !liste.length && !rapports.length;
+  const total = liste.length + rapports.length;
+  boite.hidden = !total;
+  const deplie = reglages.nouvelles;
+  if (boite.dataset.deplie !== String(deplie)) { boite.dataset.deplie = deplie; $("replier-nouvelles").setAttribute("aria-expanded", String(deplie)); $("replier-nouvelles").querySelector("i").innerHTML = svgIcone("replier_liste"); }
+  ecrire(boite.querySelector("h2"), `Tour ${etat.tour}${deplie ? "" : `, ${total} nouvelle${total > 1 ? "s" : ""}`}`);
   const cle = `${etat.tour}|${phase}|${rapports.length}|${liste.length}|${liste[0]?.t}|${liste.at(-1)?.t}`;
   if (boite.dataset.cle === cle) return;
   boite.dataset.cle = cle;
-  boite.querySelector("h2").textContent = `Tour ${etat.tour}`;
   boite.querySelector("ol").replaceChildren(
     ...rapports.map((r) => {
       const li = document.createElement("li");
@@ -207,14 +200,15 @@ export function mettreAJour(partie, noms, poses, { vue, sons, centrer }) {
   troupes(partie, poses);
   fiche(partie, poses);
   consignes(partie);
+  mettreAJourConsignes(partie);
   nouvelles(partie, noms, centrer);
   anecdote(partie);
   const c = conseil(partie);
-  $("conseil").hidden = !c;
+  $("conseil").hidden = !c || consignesOuvertes();
   if ($("conseil").dataset.texte !== c) { $("conseil").dataset.texte = c; $("conseil").innerHTML = c; }
   $("ordres").hidden = !plan || finie;
   if (!plan) $("fiche-ordre").hidden = true;
-  for (const b of $("ordres").children) b.setAttribute("aria-pressed", String(b.dataset.type === partie.type));
+  for (const b of $("ordres").children) b.setAttribute("aria-pressed", String(b.dataset.type ? b.dataset.type === partie.type : consignesOuvertes()));
   $("film").hidden = !enFilm;
   $("lancer").hidden = enFilm || finie;
   ecrire($("lancer"), plan ? `Lancer le tour ${etat.tour + 1}` : "Commencer la bataille");
@@ -225,6 +219,7 @@ export function mettreAJour(partie, noms, poses, { vue, sons, centrer }) {
     $("moment").value = film.t / partie.dureeFilm;
   }
   $("boussole").firstElementChild.style.transform = `rotate(${vue.angle}rad)`;
+  if ($("enseignes").dataset.etat !== reglages.enseignes) { $("enseignes").dataset.etat = reglages.enseignes; $("enseignes").innerHTML = svgIcone("rallie"); }
   const son = sons.muet ? "muet" : "son";
   if ($("son").dataset.etat !== son) { $("son").dataset.etat = son; $("son").innerHTML = svgIcone(son); }
 }

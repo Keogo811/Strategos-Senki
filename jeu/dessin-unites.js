@@ -1,131 +1,62 @@
-// Les hommes vus du ciel, leurs enseignes et leurs ordres. Un point = 10 hommes.
+// Les troupes vues du ciel, leurs enseignes et leurs ordres.
 import { hasardCase } from "../moteur/bruit.js";
 import { mur } from "../moteur/combat.js";
 import { fiche, mesurer } from "../moteur/unites.js";
+import { dessinerEmbleme, EMBLEMES } from "./emblemes.js";
+import { dessinerHommes, numero } from "./figurines.js";
 import { dessinerIcone } from "./icones.js";
 import { ORDRES, resume, teinte } from "./textes.js";
 
-export const HOMMES_PAR_POINT = 10;
 export const NOIR = "#17100d", OS = "#fff4d6";
 
 // Deux palettes : le rouge d'Io, le bleu d'Ia. Le menu décide qui porte laquelle.
-const ROUGE = { manteau: "#c3221c", clair: "#ec6a4c", casque: "#f6cf83", corps: "#5e1512", plaque: "#b81d18" };
-const BLEU = { manteau: "#24408f", clair: "#6f95dc", casque: "#e6ebf4", corps: "#161c38", plaque: "#23449c" };
+const ROUGE = { manteau: "#c3221c", clair: "#ec6a4c", casque: "#f6cf83", corps: "#5e1512", plaque: "#b81d18", cimier: "#8e1410", dore: "#e59a3c" };
+const BLEU = { manteau: "#24408f", clair: "#6f95dc", casque: "#e6ebf4", corps: "#161c38", plaque: "#23449c", cimier: "#1b2f74", dore: "#7fb0c9" };
 export const CAMPS = { io: ROUGE, ia: BLEU };
 export function choisirPalettes(joueur) {
   CAMPS.io = joueur === "Ia" ? BLEU : ROUGE;
   CAMPS.ia = joueur === "Ia" ? ROUGE : BLEU;
 }
 
-const FORMES = {
-  lourde: { rangs: 4, rayon: 1.85 },
-  archers: { rangs: 5, rayon: 1.45 },
-  legere: { rangs: 3, rayon: 1.15 },
-  cavalerie: { rangs: 2, rayon: 1.75 },
-};
-
-const numeros = new Map();
-function numero(id) {
-  if (!numeros.has(id)) { let n = 7; for (const c of id) n = (Math.imul(n, 31) + c.charCodeAt(0)) | 0; numeros.set(id, n); }
-  return numeros.get(id);
-}
-
-/** Place chaque point dans la formation, avec le petit désordre propre à des hommes. */
-export function placerHommes(u, temps) {
-  const forme = FORMES[u.type];
-  const n = Math.ceil(u.effectif / HOMMES_PAR_POINT);
-  const files = Math.ceil(n / forme.rangs);
-  const g = numero(u.id);
-  const c = Math.cos(u.cap), s = Math.sin(u.cap);
-  const desordre = u.fuite ? 0.55 + 0.5 * (1 - u.cohesion) : 1 - (u.cohesion ?? 1);
-  // Dans la mêlée, les premiers rangs avancent et reculent ; à l'arrière, on attend.
-  const pousse = u.engage?.melee ? 1.5 : u.engage ? 0.25 : 0;
-  const pas = Math.min(1, (u.vitesse ?? 0) / 1.2);
-  const points = [];
-  for (let i = 0; i < n; i++) {
-    const file = i % files, rang = Math.floor(i / files);
-    const dernier = rang === Math.floor((n - 1) / files);
-    const largeur = dernier ? n - rang * files : files;
-    const h1 = hasardCase(i, 1, g) - 0.5, h2 = hasardCase(i, 2, g) - 0.5;
-    let droite = ((file + 0.5) / files - 0.5) * u.front + (files - largeur) * 0.5 * (u.front / files);
-    let devant = (0.5 - (rang + 0.5) / forme.rangs) * u.profondeur;
-    // Une troupe légère n'est jamais bien alignée : on la reconnaît aussi à ça.
-    const lache = u.type === "legere" ? 3.2 : 1;
-    droite += h1 * (lache + desordre * 26);
-    devant += h2 * (lache * 0.9 + desordre * 34) + pas * 0.5 * Math.sin(temps * 2.4 + h1 * 9 + file * 0.35);
-    if (pousse) devant += pousse * (1 - rang / forme.rangs) * Math.sin(temps * 1.9 + file * 0.7 + h2 * 6);
-    points.push([u.x + c * devant - s * droite, u.y + s * devant + c * droite]);
-  }
-  return points;
-}
-
-export function dessinerUnite(ctx, vue, u, temps) {
+export function dessinerUnite(ctx, vue, u, temps, densite = 1) {
   if (u.perdue) return;
-  const camp = CAMPS[u.camp], forme = FORMES[u.type];
-  const r = Math.max(u.type === "legere" ? 1.25 : 1.7, forme.rayon * vue.zoom);
-  const cap = u.cap + vue.angle, c = Math.cos(cap), s = Math.sin(cap);
-  const points = placerHommes(u, temps).map(([x, y]) => vue.versEcran(x, y));
-  const lot = (couleur, rayon, dx, dy, long = 1, large = 1) => {
-    ctx.fillStyle = couleur;
-    ctx.beginPath();
-    for (const [x, y] of points) {
-      ctx.moveTo(x + dx + c * rayon * long, y + dy + s * rayon * long);
-      ctx.ellipse(x + dx, y + dy, rayon * long, rayon * large, cap, 0, 7);
-    }
-    ctx.fill();
-  };
-  const traits = (couleur, epais, debut, fin, cote) => {
-    ctx.strokeStyle = couleur; ctx.lineWidth = epais; ctx.lineCap = "round";
-    ctx.beginPath();
-    for (const [x, y] of points) {
-      const px = x - s * r * cote, py = y + c * r * cote;
-      ctx.moveTo(px + c * r * debut, py + s * r * debut); ctx.lineTo(px + c * r * fin, py + s * r * fin);
-    }
-    ctx.stroke();
-  };
-  // De loin, une teinte sous les hommes garde le camp lisible.
-  if (vue.zoom < 2.4 && !u.fuite) {
+  const camp = CAMPS[u.camp], cap = u.cap + vue.angle;
+  // De loin, une teinte sous les hommes garde le camp lisible ; de près, elle s'efface.
+  const loin = Math.min(1, Math.max(0, (2.6 - vue.zoom) / 1.4));
+  if (loin > 0 && !u.fuite) {
     ctx.save();
     ctx.translate(...vue.versEcran(u.x, u.y)); ctx.rotate(cap);
     ctx.fillStyle = camp.manteau;
-    ctx.globalAlpha = (u.type === "lourde" || u.type === "archers" ? 0.6 : 0.3) * u.cohesion;
+    ctx.globalAlpha = (fiche(u).serree ? 0.6 : 0.3) * u.cohesion * loin;
     ctx.beginPath();
     ctx.roundRect(-u.profondeur / 2 * vue.zoom - 1, -u.front / 2 * vue.zoom - 1, u.profondeur * vue.zoom + 2, u.front * vue.zoom + 2, 3);
     ctx.fill();
     ctx.restore();
   }
-  const pres = r > 2.6; // de près, on distingue lances, javelots et têtes de chevaux
-  if (u.type === "cavalerie") {
-    lot("rgba(18,13,10,.5)", r * 1.1, r * 0.7, r * 0.6, 2, 0.75);
-    lot("#4d2f1b", r, 0, 0, 2, 0.72);
-    lot("#7a5232", r * 0.42, c * r * 1.75, s * r * 1.75, 1.2, 0.8);
-    lot(camp.manteau, r * 0.82, -c * r * 0.2, -s * r * 0.2);
-    lot(camp.casque, r * 0.42, 0, 0);
-  } else if (u.type === "legere") {
-    lot("rgba(18,13,10,.45)", r * 1.1, r * 0.8, r * 0.7);
-    if (pres) traits("#e9d6a6", Math.max(0.8, r * 0.22), -1.2, 2.4, 0.9);
-    lot(camp.clair, r * 1.1, 0, 0);
-    lot("#5b3a22", r * 0.55, 0, 0);
-  } else if (u.type === "archers") {
-    lot("rgba(18,13,10,.5)", r * 1.1, r * 0.7, r * 0.6);
-    if (pres) traits("#5b3a22", Math.max(0.8, r * 0.2), -0.6, 0.9, 1.1);
-    lot(camp.clair, r, 0, 0);
-    lot("#f0d9a0", r * 0.52, 0, 0);
-    dessinerMur(ctx, vue, u, cap);
-  } else if (fiche(u).bouclier === "scutum") {
-    // Le grand bouclier long des Romains : une barre devant chaque homme.
-    lot("rgba(18,13,10,.5)", r * 1.1, r * 0.7, r * 0.6);
-    lot("#8d8577", r * 0.85, 0, 0);
-    lot(camp.casque, r * 1.2, c * r * 0.55, s * r * 0.55, 0.42, 1);
-    lot(camp.manteau, r * 1.02, c * r * 0.6, s * r * 0.6, 0.34, 1);
-  } else {
-    lot("rgba(18,13,10,.5)", r * 1.15, r * 0.7, r * 0.6);
-    if (pres) traits("#ecdcae", Math.max(0.8, r * 0.18), 0.2, 2.5, 0.8);
-    // Grand bouclier rond, cerclé de bronze.
-    lot(camp.casque, r * 1.08, 0, 0);
-    lot(camp.manteau, r * 0.86, 0, 0);
-    lot(camp.casque, r * 0.34, 0, 0);
-  }
+  dessinerHommes(ctx, vue, u, temps, camp, densite);
+  dessinerMur(ctx, vue, u, cap);
+  dessinerDrapeau(ctx, vue, u, temps, camp);
+}
+
+/** Le porte-enseigne, au milieu du premier rang. Il disparaît quand la troupe fuit : on a jeté l'étendard. */
+function dessinerDrapeau(ctx, vue, u, temps, camp) {
+  if (vue.zoom < 1.7 || u.fuite || !fiche(u).serree) return;
+  const c = Math.cos(u.cap), s = Math.sin(u.cap), d = u.profondeur / 2 - 2.5;
+  const [x, y] = vue.versEcran(u.x + c * d, u.y + s * d), k = vue.zoom;
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(k, k); ctx.lineJoin = ctx.lineCap = "round";
+  // La hampe monte vers le haut de l'écran : c'est ce que l'œil attend d'un étendard.
+  ctx.strokeStyle = NOIR; ctx.lineWidth = 0.62; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -9.5); ctx.stroke();
+  ctx.strokeStyle = "#d8b377"; ctx.lineWidth = 0.32; ctx.stroke();
+  const o = (q) => Math.sin(temps * 2.2 + q + numero(u.id)) * 0.45;
+  ctx.beginPath(); ctx.moveTo(0.2, -9.3);
+  ctx.bezierCurveTo(1.8, -9.3 + o(0), 3.4, -8.9 - o(1), 5, -9.2 + o(2));
+  ctx.lineTo(4.4, -7.6 + o(2)); ctx.lineTo(5, -5.9 + o(2));
+  ctx.bezierCurveTo(3.4, -5.7 - o(1), 1.8, -5.9 + o(0), 0.2, -5.9); ctx.closePath();
+  ctx.fillStyle = camp.manteau; ctx.strokeStyle = NOIR; ctx.lineWidth = 0.42; ctx.stroke(); ctx.fill();
+  ctx.strokeStyle = camp.casque; ctx.lineWidth = 0.3; ctx.beginPath(); ctx.moveTo(0.6, -7.6); ctx.lineTo(3.9, -7.6 + o(2) * 0.6); ctx.stroke();
+  ctx.fillStyle = "#f2c550"; ctx.strokeStyle = NOIR; ctx.lineWidth = 0.25; ctx.beginPath(); ctx.arc(0, -9.9, 0.75, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.restore();
 }
 
 /** Les grands boucliers d'osier, plantés devant les archers. Ils tombent quand les rangs cèdent. */
@@ -143,22 +74,55 @@ function dessinerMur(ctx, vue, u, cap) {
   ctx.restore();
 }
 
-/** Où planter l'enseigne : derrière la troupe, pour ne pas cacher le front. */
-export function placeEnseigne(vue, u) {
-  const recul = (u.profondeur / 2) * vue.zoom + 25, cap = u.cap + vue.angle;
-  const [x, y] = vue.versEcran(u.x, u.y);
-  return [x - Math.cos(cap) * recul, y - Math.sin(cap) * recul];
+/** Distance d'un point de l'écran au rectangle d'une troupe. Négatif : dedans. */
+function ecartTroupe(vue, u, x, y) {
+  const [ux, uy] = vue.versEcran(u.x, u.y), cap = u.cap + vue.angle, c = Math.cos(cap), s = Math.sin(cap);
+  const dx = x - ux, dy = y - uy;
+  return Math.max(Math.abs(dx * c + dy * s) - (u.profondeur / 2) * vue.zoom, Math.abs(-dx * s + dy * c) - (u.front / 2) * vue.zoom);
+}
+
+export const RAYON_ENSEIGNE = 13;
+const POSES = [[Math.PI, 0], [Math.PI, 22], [2.5, 0], [-2.5, 0], [Math.PI, 46], [1.571, 0], [-1.571, 0], [2.2, 30], [-2.2, 30], [0, 0]];
+/**
+ * Où planter chaque enseigne : à côté de la troupe, jamais sur des hommes, jamais l'une sur
+ * l'autre. `avant` garde le choix précédent, pour qu'elles ne sautent pas d'un côté à l'autre.
+ */
+export function placerEnseignes(vue, unites, avant) {
+  const posees = new Map(), r = RAYON_ENSEIGNE;
+  for (const u of unites) {
+    if (u.perdue) continue;
+    const [ux, uy] = vue.versEcran(u.x, u.y), cap = u.cap + vue.angle;
+    let choix = null, min = Infinity;
+    for (let i = 0; i < POSES.length; i++) {
+      const [a, plus] = POSES[i], bord = Math.min(((u.profondeur / 2) * vue.zoom) / Math.max(0.01, Math.abs(Math.cos(a))), ((u.front / 2) * vue.zoom) / Math.max(0.01, Math.abs(Math.sin(a))));
+      const d = bord + r + 7 + plus, x = ux + Math.cos(cap + a) * d, y = uy + Math.sin(cap + a) * d;
+      let note = i * 0.35 - (avant.get(u.id)?.i === i ? 1.6 : 0) + (a === 0 ? 3 : 0);
+      for (const v of unites) if (!v.perdue) { const e = ecartTroupe(vue, v, x, y); if (e < r + 2) note += 4 * Math.min(1.5, (r + 2 - e) / r); }
+      for (const p of posees.values()) { const n = Math.hypot(p.x - x, p.y - y); if (n < r * 2.35) note += 7 * (1 - n / (r * 2.35)) + 2; }
+      if (note < min) { min = note; choix = { x, y, i }; }
+    }
+    posees.set(u.id, choix);
+  }
+  return posees;
 }
 
 /**
- * L'enseigne : sa forme dit le type de troupe, sa couleur le camp, sa barre le courage.
- * Rond = lourde, carré = archers, losange = légère, fanion = cavalerie.
+ * L'enseigne : sa forme dit le type de troupe, son emblème la troupe exacte, sa couleur le
+ * camp, sa barre le courage. Rond = lourde, carré = archers, losange = légère, fanion = cavalerie.
  */
-export function dessinerEnseigne(ctx, vue, u, { choisie, survolee, etat, nom, temps }) {
-  if (u.perdue) return;
-  const [x, y] = placeEnseigne(vue, u), r = choisie || survolee ? 17 : 14.5;
-  const camp = CAMPS[u.camp];
+export function dessinerEnseigne(ctx, vue, u, place, { choisie, survolee, etat, nom, temps, discrete }) {
+  if (u.perdue || !place) return;
+  const { x, y } = place, r = choisie || survolee ? RAYON_ENSEIGNE + 2.5 : RAYON_ENSEIGNE, camp = CAMPS[u.camp];
   ctx.save();
+  // Un fil relie l'enseigne à sa troupe : on ne se demande jamais à qui elle est.
+  const [ux, uy] = vue.versEcran(u.x, u.y);
+  ctx.lineCap = "round";
+  for (const [c, l] of [["rgba(23,16,13,.7)", 3.4], [camp.casque, 1.4]]) { ctx.strokeStyle = c; ctx.lineWidth = l; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (ux - x) * 0.72, y + (uy - y) * 0.72); if (ecartTroupe(vue, u, x, y) > r + 9) ctx.stroke(); }
+  if (discrete && !choisie && !survolee) {
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.strokeStyle = NOIR; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = u.fuite ? "#e9e2d0" : etat ? teinte(u.moral) : camp.plaque; ctx.fill();
+    ctx.restore();
+    return;
+  }
   if (u.fuite) ctx.globalAlpha = 0.85;
   ctx.beginPath();
   if (u.type === "lourde") ctx.arc(x, y, r, 0, 7);
@@ -166,22 +130,24 @@ export function dessinerEnseigne(ctx, vue, u, { choisie, survolee, etat, nom, te
   else if (u.type === "legere") { const d = r * 1.28; ctx.moveTo(x, y - d); ctx.lineTo(x + d, y); ctx.lineTo(x, y + d); ctx.lineTo(x - d, y); ctx.closePath(); }
   else { const l = r * 1.25, h = r * 0.95; ctx.moveTo(x - l, y - h); ctx.lineTo(x + l, y - h); ctx.lineTo(x + l * 0.62, y); ctx.lineTo(x + l, y + h); ctx.lineTo(x - l, y + h); ctx.closePath(); }
   ctx.lineJoin = "round";
-  ctx.strokeStyle = NOIR; ctx.lineWidth = choisie ? 8 : 5.5; ctx.stroke();
+  ctx.strokeStyle = NOIR; ctx.lineWidth = choisie ? 7 : 4.6; ctx.stroke();
   ctx.fillStyle = u.fuite ? "#e9e2d0" : camp.plaque; ctx.fill();
-  ctx.strokeStyle = choisie ? "#ffffff" : u.fuite ? camp.plaque : camp.casque; ctx.lineWidth = choisie ? 3.4 : 1.8; ctx.stroke();
-  dessinerIcone(ctx, u.fuite ? "fuite" : u.type, u.type === "cavalerie" ? x - 2 : x, y, r * 1.15, u.fuite ? camp.plaque : OS);
+  ctx.strokeStyle = choisie ? "#ffffff" : u.fuite ? camp.plaque : camp.casque; ctx.lineWidth = choisie ? 3 : 1.6; ctx.stroke();
+  const ix = u.type === "cavalerie" ? x - 2 : x;
+  if (u.fuite || !(u.modele in EMBLEMES)) dessinerIcone(ctx, u.fuite ? "fuite" : u.type, ix, y, r * 1.2, u.fuite ? camp.plaque : OS);
+  else dessinerEmbleme(ctx, u.modele, ix, y, r * (u.type === "legere" ? 1.22 : 1.4), OS, camp.plaque);
 
   // L'étoile du général : les ordres partent de là.
   if (u.general && !u.fuite) {
-    ctx.beginPath(); ctx.arc(x + r * 0.95, y - r * 0.95, 8.5, 0, 7); ctx.fillStyle = NOIR; ctx.fill();
-    dessinerIcone(ctx, "general", x + r * 0.95, y - r * 0.95, 13, "#ffc81f");
+    ctx.beginPath(); ctx.arc(x + r * 0.95, y - r * 0.95, 8, 0, 7); ctx.fillStyle = NOIR; ctx.fill();
+    dessinerIcone(ctx, "general", x + r * 0.95, y - r * 0.95, 12, "#ffc81f");
   }
   if (etat && !u.fuite) {
-    const v = u.moral, l = 30, bx = x - l / 2, by = y + r * (u.type === "legere" ? 1.28 : 1) + 5;
+    const v = u.moral, l = 26, bx = x - l / 2, by = y + r * (u.type === "legere" ? 1.28 : 1) + 4;
     // Une troupe prête à fuir clignote pendant le film.
     const alerte = v < 0.4 && temps != null && Math.sin(temps * 1.6) > 0.2;
-    ctx.fillStyle = NOIR; ctx.fillRect(bx - 1.5, by - 1.5, l + 3, 7.5);
-    ctx.fillStyle = alerte ? "#ffffff" : teinte(v); ctx.fillRect(bx, by, Math.max(2, l * v), 4.5);
+    ctx.fillStyle = NOIR; ctx.fillRect(bx - 1.5, by - 1.5, l + 3, 6.5);
+    ctx.fillStyle = alerte ? "#ffffff" : teinte(v); ctx.fillRect(bx, by, Math.max(2, l * v), 3.5);
   }
   ctx.restore();
   if (nom) etiquette(ctx, x, y - r - 17, nom, etat ? resume(u) : null);
@@ -257,8 +223,8 @@ export function medaillon(ctx, x, y, nom, couleur, r = 12) {
 }
 
 /** Trait plein : ce tour-ci. Pointillé : la suite, si rien ne change. */
-export function dessinerOrdre(ctx, vue, u, ordre, projection, choisie) {
-  const { couleur } = ORDRES[ordre.type], alpha = choisie ? 1 : 0.78;
+export function dessinerOrdre(ctx, vue, u, ordre, projection, choisie, enRetrait = false) {
+  const { couleur } = ORDRES[ordre.type], alpha = choisie ? 1 : enRetrait ? 0.34 : 0.78;
   if (!projection) { // « Tenir » : un bouclier devant la troupe
     const [x, y] = vue.versEcran(u.x, u.y), d = (u.profondeur / 2) * vue.zoom + 17, cap = u.cap + vue.angle;
     ctx.save(); ctx.globalAlpha = alpha;
@@ -284,19 +250,19 @@ export function fantomeEn(u, x, y, cap) {
   return f;
 }
 
-/** Un corps laissé au sol = 10 hommes tombés. */
+/** Un corps laissé au sol = 10 hommes tombés, avec le bouclier qu'ils ont lâché. */
 export function dessinerMorts(ctx, vue, morts, t) {
-  const r = Math.max(1.3, 1.4 * vue.zoom);
+  const r = Math.max(1.2, 1.35 * vue.zoom), pres = vue.zoom > 1.5;
   for (const camp of ["io", "ia"]) {
-    ctx.fillStyle = CAMPS[camp].corps;
-    ctx.beginPath();
-    for (const m of morts) {
-      if (m.camp !== camp || m.t > t) continue;
-      const [x, y] = vue.versEcran(m.x, m.y), a = m.x * 7 + m.y + vue.angle;
-      ctx.moveTo(x, y);
-      ctx.ellipse(x, y, r * 1.25, r * 0.55, a, 0, 7);
-    }
-    ctx.fill();
+    const visibles = morts.filter((m) => m.camp === camp && m.t <= t).map((m) => [...vue.versEcran(m.x, m.y), m.x * 7 + m.y + vue.angle]);
+    const lot = (couleur, dx, rx, ry) => {
+      ctx.fillStyle = couleur; ctx.beginPath();
+      for (const [x, y, a] of visibles) { const px = x + Math.cos(a) * dx, py = y + Math.sin(a) * dx; ctx.moveTo(px + Math.cos(a) * rx, py + Math.sin(a) * rx); ctx.ellipse(px, py, rx, ry, a, 0, 7); }
+      ctx.fill();
+    };
+    if (pres) lot("rgba(74,14,10,.34)", 0, r * 1.9, r * 1.2);
+    lot(CAMPS[camp].corps, 0, r * 1.25, r * 0.55);
+    if (pres) { lot("#a9764f", r * 1.35, r * 0.36, r * 0.36); lot(CAMPS[camp].casque, -r * 1.1, r * 0.72, r * 0.5); lot(CAMPS[camp].corps, -r * 1.1, r * 0.5, r * 0.32); }
   }
 }
 

@@ -56,7 +56,7 @@
         <div><dt>Rangs</dt><dd><i></i><span></span></dd></div>
         <div><dt>Souffle</dt><dd><i></i><span></span></dd></div>
       </dl>
-      <div id="consignes" hidden><h4>Consignes données d'avance</h4><ol></ol></div>
+      <button id="consignes" hidden><b>Consignes d'avance</b><span></span></button>
     </section>
   </aside>
 
@@ -65,10 +65,11 @@
       <button id="tourner-gauche" title="Tourner la carte (A)" aria-label="Tourner la carte vers la gauche"></button>
       <button id="boussole" title="Remettre le nord en haut" aria-label="Remettre le nord en haut"><span>N</span></button>
       <button id="tourner-droite" title="Tourner la carte (E)" aria-label="Tourner la carte vers la droite"></button>
+      <button id="enseignes" title="Enseignes : entières, petites ou cachées (F)" aria-label="Changer la taille des enseignes"></button>
       <button id="son" title="Couper ou remettre le son (M)" aria-label="Couper ou remettre le son"></button>
       <button id="aide">Commandes</button>
     </div>
-    <section id="nouvelles" hidden><h2></h2><ol></ol></section>
+    <section id="nouvelles" hidden><button id="replier-nouvelles" aria-expanded="true" title="Replier ou déplier la liste (N)"><h2></h2><i></i></button><ol></ol></section>
     <section id="histoire" hidden>
       <button id="fermer-histoire" aria-label="Fermer l'anecdote">×</button>
       <h2></h2><p class="recit"></p><p class="source"></p>
@@ -76,6 +77,14 @@
   </aside>
 
   <div id="bas">
+    <section id="panneau-consignes" hidden aria-label="Consignes données d'avance">
+      <button id="fermer-consignes" aria-label="Fermer les consignes">×</button>
+      <h2></h2>
+      <p>Aucun messager à attendre : ses officiers décident sur place.</p>
+      <div id="places"></div>
+      <div class="phrases"><div><h3>Si…</h3><div id="si"></div></div><div><h3>alors…</h3><div id="alors"></div></div></div>
+      <div class="pretes"><h3>Toutes prêtes</h3><div id="pretes"></div></div>
+    </section>
     <p id="conseil"></p>
     <nav id="ordres" aria-label="Type d'ordre"></nav>
     <section id="film" hidden aria-label="Film du tour">
@@ -98,9 +107,10 @@
   <h2>Commander</h2>
   <ol id="gestes"></ol>
   <div id="cinq-ordres"></div>
-  <p class="touches"><kbd>A</kbd><kbd>E</kbd> tourner la carte <kbd>Entrée</kbd> lancer le tour <kbd>Espace</kbd> pause <kbd>Y</kbd> effacer un ordre <kbd>V</kbd> voir ce que voient tes troupes <kbd>M</kbd> son</p>
+  <p class="touches"><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches : déplacer la carte <kbd>A</kbd><kbd>E</kbd> la tourner <kbd>6</kbd> consignes <kbd>F</kbd> enseignes <kbd>N</kbd> nouvelles <kbd>Entrée</kbd> lancer le tour <kbd>Espace</kbd> pause <kbd>Y</kbd> effacer un ordre <kbd>V</kbd> voir ce que voient tes troupes <kbd>M</kbd> son</p>
   <footer>
-    <label>Volume <input id="volume" type="range" min="0" max="1" step="0.05"></label>
+    <label>Bataille <input id="volume" type="range" min="0" max="1" step="0.05"></label>
+    <label>Alertes <input id="volume-alertes" type="range" min="0" max="1" step="0.05"></label>
     <button id="quitter" type="button">Revenir à l'accueil</button>
     <button id="fermer" type="button" class="majeur">Compris</button>
   </footer>

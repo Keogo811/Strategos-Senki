@@ -6,10 +6,10 @@ const BOUCLES = { melee: 22, rumeur: 18, massacre: 16, galop: 12, marche: 14, co
 const MARGE = 0.5; // les boucles ont une marge de chaque côté, voir outils/fabriquer-sons.py
 const MOMENTS = {
   "cri-grec": 1, "cri-rome": 1, "cri-perse": 1, victoire: 2, choc: 3, "choc-cavalerie": 2, javelots: 3, fleches: 3,
-  deroute: 2, blesse: 8, cheval: 3, tour: 1, ordre: 1, choisir: 1,
+  deroute: 2, blesse: 8, cheval: 3, tour: 1, ordre: 1, choisir: 1, "alerte-mal": 1, "alerte-bien": 1, "alerte-info": 1,
 };
 /** Deux sons de la même sorte ne partent pas plus souvent que ça, en secondes. */
-const REPOS = { "cri-grec": 2.5, "cri-rome": 2.5, "cri-perse": 2.5, victoire: 3, choc: 0.35, "choc-cavalerie": 0.8, javelots: 0.5, fleches: 0.6, deroute: 1.5, blesse: 0.12, cheval: 1.2 };
+const REPOS = { "cri-grec": 2.5, "cri-rome": 2.5, "cri-perse": 2.5, victoire: 3, choc: 0.35, "choc-cavalerie": 0.8, javelots: 0.5, fleches: 0.6, deroute: 1.5, blesse: 0.12, cheval: 1.2, "alerte-mal": 3, "alerte-bien": 3, "alerte-info": 3 };
 
 export class Sons {
   constructor() {
@@ -122,7 +122,7 @@ export class Sons {
     s.playbackRate.value = 0.94 + Math.random() * 0.12; // jamais deux fois exactement le même
     g.gain.value = force;
     p.pan.value = Math.max(-0.85, Math.min(0.85, pan));
-    const interfaceSon = nom === "ordre" || nom === "choisir" || nom === "tour";
+    const interfaceSon = nom === "ordre" || nom === "choisir" || nom === "tour" || nom.startsWith("alerte");
     s.connect(g).connect(p).connect(interfaceSon ? this.maitre : this.air);
     s.start(t + dans);
   }

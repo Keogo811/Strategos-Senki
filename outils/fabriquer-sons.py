@@ -315,3 +315,24 @@ def boucliers(coups):
 moment("tour", 2.8, boucliers([0.05, 0.6, 1.15]), -18)
 moment("ordre", 0.7, lambda s: s.poser(ralentir(bois[2], 0.8), 0.01, 1, 0, 0.35), -27, force=0.2, sortie=0.3)
 moment("choisir", 0.5, lambda s: s.poser(ralentir(bois[5], 1.15), 0.01, 1, 0, 0.55), -31, force=0.15, sortie=0.2)
+
+
+# ---------- Alertes : trois rythmes de tambour, courts et sourds ----------
+# On reconnaît le message au rythme : deux coups graves, trois coups qui montent, un coup sec.
+def coup(t0, duree=0.75, haut=None, ton=1.0):
+    brut = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(t0), "-t", str(duree), "-i", str(SRC / "music/Taiko_1.ogg"), "-ac", "1", "-ar", str(HZ), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    x = fondu(np.frombuffer(brut, np.float32).astype(np.float64), sortie=duree * 0.7)
+    return ralentir(filtre(x / np.abs(x).max(), haut=haut), ton)
+
+
+grave, moyen, sec = coup(42.01, haut=1400), coup(7.54, 0.5, haut=2600), coup(3.85, 0.4, haut=3200)
+def alerte(nom, coups, duree, niveau):
+    s = Scene(duree)
+    for x, t, g in coups:
+        s.poser(x, t, g)
+    ecrire(nom, fondu(plein_air(s.xy, 0.2)[:, : int(duree * HZ)], sortie=0.4), niveau, "80k")
+
+
+alerte("alerte-mal", [(grave, 0.02, 0.7), (grave, 0.32, 1.0)], 1.4, -22)
+alerte("alerte-bien", [(moyen, 0.02, 0.5), (ralentir(moyen, 1.12), 0.17, 0.65), (ralentir(moyen, 1.26), 0.32, 0.85)], 1.3, -22)
+alerte("alerte-info", [(sec, 0.02, 1.0)], 0.8, -25)

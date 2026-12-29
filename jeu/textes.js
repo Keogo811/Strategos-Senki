@@ -50,6 +50,15 @@ export const EVENEMENTS = {
 /** Un bon ou un mauvais fait, pour celui à qui il arrive. */
 export const BON = new Set(["percee", "rallie", "choc"]);
 
+/** Des consignes toutes prêtes, par sorte de troupe : un clic suffit. */
+export const MODELES_CONSIGNES = {
+  lourde: [["Garder le flanc", "flanc", "face"], ["Boucher le trou", "voisine", "soutenir"], ["Reculer avant de rompre", "courage", "replier"], ["Achever les fuyards", "recule", "charger"]],
+  archers: [["Garder le flanc", "flanc", "face"], ["Boucher le trou", "voisine", "soutenir"], ["Reculer avant de rompre", "courage", "replier"], ["Tenir quoi qu'il arrive", "approche", "tenir"]],
+  legere: [["Lancer, puis s'écarter", "approche", "replier"], ["Achever les fuyards", "recule", "charger"], ["Éviter le piège", "flanc", "replier"], ["Reculer avant de rompre", "courage", "replier"]],
+  cavalerie: [["Contre-charger", "approche", "charger"], ["Achever les fuyards", "recule", "charger"], ["Éviter le piège", "flanc", "replier"], ["Secourir la ligne", "voisine", "soutenir"]],
+};
+export const CONSIGNES_ROMAINES = [["Se faire relever", "courage", "relever"], ["Prendre la relève", "releve", "soutenir"]];
+
 const mot = (v, seuils) => seuils.find(([max]) => v <= max)[1];
 export const COURAGE = (v) => mot(v, [[0.35, "prêts à fuir"], [0.6, "ébranlés"], [0.85, "inquiets"], [1, "résolus"]]);
 export const RANGS = (v) => mot(v, [[0.4, "disloqués"], [0.75, "flottants"], [1, "serrés"]]);

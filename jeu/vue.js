@@ -78,7 +78,7 @@ export class Vue {
 
   borner() {
     if (!Number.isFinite(this.zoom)) this.zoom = this.zoomMin;
-    this.zoom = Math.max(this.zoomMin, Math.min(this.zoom, 5));
+    this.zoom = Math.max(this.zoomMin, Math.min(this.zoom, 7));
   }
 
   limiter() {

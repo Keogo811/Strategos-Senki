@@ -16,10 +16,12 @@ import { remplirManuel } from "./manuel.js";
 import { dessinerSignes } from "./signes.js";
 import { GRADES } from "../moteur/grades.js";
 import { choisirAnecdote } from "./anecdotes.js";
+import { brancherConsignes, ouvrirConsignes } from "./consignes.js";
+import { regler, reglages } from "./reglages.js";
 import { construire, mettreAJour, montrerOrdre } from "./interface.js";
-import { decrireSol } from "./textes.js";
+import { BON, decrireSol } from "./textes.js";
 import {
-  choisirPalettes, dessinerEnseigne, dessinerLancers, dessinerMorts, dessinerOrdre, dessinerPoussiere, dessinerSelection, dessinerUnite,
+  choisirPalettes, dessinerEnseigne, dessinerLancers, dessinerMorts, dessinerOrdre, dessinerPoussiere, dessinerSelection, dessinerUnite, placerEnseignes,
 } from "./dessin-unites.js";
 
 const $ = (id) => document.getElementById(id);
@@ -68,10 +70,11 @@ function dessiner(dt, maintenant) {
     // Derrière le menu, la carte dérive lentement.
     if (!calme) { vue.x = 760 + Math.sin(maintenant / 21000) * 90; vue.y = 480 + Math.cos(maintenant / 26000) * 60; bouge = true; }
   } else {
-    if (touches.has("ArrowLeft")) vue.deplacer(v, 0);
-    if (touches.has("ArrowRight")) vue.deplacer(-v, 0);
-    if (touches.has("ArrowUp")) vue.deplacer(0, v);
-    if (touches.has("ArrowDown")) vue.deplacer(0, -v);
+    const appuie = (...noms) => noms.some((k) => touches.has(k)); // les flèches, ou ZQSD
+    if (appuie("ArrowLeft", "KeyA")) vue.deplacer(v, 0);
+    if (appuie("ArrowRight", "KeyD")) vue.deplacer(-v, 0);
+    if (appuie("ArrowUp", "KeyW")) vue.deplacer(0, v);
+    if (appuie("ArrowDown", "KeyS")) vue.deplacer(0, -v);
     if (touches.has("KeyQ")) vue.tourner(-1.1 * dt);
     if (touches.has("KeyE")) vue.tourner(1.1 * dt);
     bouge = [...touches].some((k) => /^(Arrow|Key)/.test(k));
@@ -92,7 +95,9 @@ function dessiner(dt, maintenant) {
   if (partie.film) dessinerMorts(ctx, vue, partie.film.morts, enFilm ? temps : Infinity);
   if (enFilm) for (const u of montrees) dessinerPoussiere(ctx, vue, u, temps);
   // Les fuyards d'abord : ils passent sous ceux qui tiennent.
-  for (const u of [...montrees].sort((a, b) => b.fuite - a.fuite)) dessinerUnite(ctx, vue, u, temps);
+  // Qui tire en ce moment ? On le voit au geste des hommes.
+  const tireurs = enFilm ? new Set(partie.film.lancers.filter((l) => l.t <= temps + 2 && l.t > temps - 3).map((l) => l.de)) : null;
+  for (const u of [...montrees].sort((a, b) => b.fuite - a.fuite)) { u.tire = tireurs?.has(u.id); dessinerUnite(ctx, vue, u, temps, densite); }
   if (accueil) return bouge || fondu;
 
   if (partie.etat.brouillard || touches.has("v")) dessinerOmbre();
@@ -101,16 +106,19 @@ function dessiner(dt, maintenant) {
     for (const u of poses) {
       if (!partie.mienne(u) || u.fuite || u.perdue) continue;
       const o = partie.ordreDe(u), projection = partie.projection(u);
-      if (o && (projection || o.type === "tenir")) dessinerOrdre(ctx, vue, u, o, projection, partie.selection.has(u.id));
+      if (o && (projection || o.type === "tenir")) dessinerOrdre(ctx, vue, u, o, projection, partie.selection.has(u.id), partie.selection.size > 0);
     }
   }
   if (!enFilm) for (const u of partie.choisies) dessinerSelection(ctx, vue, u);
   if (enFilm) dessinerLancers(ctx, vue, partie.film.lancers, montrees, temps);
 
   const apercu = commandes.apercu, survolee = apercu?.sur?.id;
+  const places = (commandes.enseignes = placerEnseignes(vue, montrees, commandes.enseignes));
   for (const u of [...montrees].sort((a, b) => (a.id === survolee) - (b.id === survolee))) {
     const mienne = partie.mienne(u);
-    dessinerEnseigne(ctx, vue, u, {
+    if (reglages.enseignes === "cachees" && u.id !== survolee && !partie.selection.has(u.id)) continue;
+    dessinerEnseigne(ctx, vue, u, places.get(u.id), {
+      discrete: reglages.enseignes !== "pleines",
       choisie: partie.selection.has(u.id) && !enFilm, survolee: u.id === survolee, nom: u.id === survolee ? u.nom : null,
       // Le courage de l'ennemi ne se lit que sur ses rangs, sauf en facile.
       etat: mienne || !partie.etat.brouillard, temps: enFilm ? temps : null,
@@ -206,6 +214,9 @@ function sonoriser(poses, t) {
     for (const e of partie.film.nouvelles.filter(passe)) {
       const ou = ecoute(e.x, e.y);
       for (const [nom, dans] of sonsDe(e)) sons.jouer(nom, { pan: ou.pan, force: ou.force * force, dans });
+      // Un coup de tambour prévient, plus discret que la bataille et jamais deux fois de suite.
+      const alerte = alerteDe(e);
+      if (alerte) sons.jouer(alerte, { pan: ou.pan * 0.5, force: reglages.volumeAlertes });
     }
     for (const l of partie.film.lancers.filter(passe)) {
       const u = poses.find((v) => v.id === l.de);
@@ -213,6 +224,13 @@ function sonoriser(poses, t) {
     }
   }
   dernierT = t;
+}
+
+/** Trois rythmes de tambour : ça va mal, ça va bien, à savoir. */
+function alerteDe(e) {
+  if (e.type === "choc" || e.type === "assaut") return null;
+  if (e.type === "consigne" || e.type === "releve" || e.type === "javelots") return e.camp === partie.camp ? "alerte-info" : null;
+  return BON.has(e.type) === (e.camp === partie.camp) ? "alerte-bien" : "alerte-mal";
 }
 
 /** Quel fait s'entend, et comment. */
@@ -275,8 +293,9 @@ function commencer() {
     ordonner: (type) => { partie.choisirType(type); sons.jouer("choisir"); redessiner(); },
     montrer: montrerOrdre,
     centrer,
-    changer: redessiner,
+    consigner: () => { basculerConsignes(); redessiner(); },
   });
+  ouvrirConsignes(false);
   accueil = false;
   commandes.actif = true;
   document.body.classList.remove("accueil");
@@ -286,6 +305,15 @@ function commencer() {
   redessiner();
 }
 
+/** Sans troupe choisie, on en prend une : le bouton ne doit jamais sembler mort. */
+function basculerConsignes() {
+  if (partie.phase === "film") return;
+  if (!partie.choisies.length) { const u = partie.etat.unites.find((v) => partie.mienne(v) && !v.fuite && !v.perdue); if (u) partie.selection.add(u.id); }
+  ouvrirConsignes();
+  sons.jouer("choisir");
+}
+function changerEnseignes() { const l = ["pleines", "discretes", "cachees"]; regler({ enseignes: l[(l.indexOf(reglages.enseignes) + 1) % 3] }); }
+
 function brancher() {
   commandes = new Commandes(toile, vue, partie, { changer: redessiner, signaler: (s) => sons.jouer(s) });
   commandes.actif = false;
@@ -293,6 +321,9 @@ function brancher() {
     if (e.key === "Enter") lancer();
     else if (e.key === " ") partie.pause = !partie.pause;
     else if (e.key.toLowerCase() === "m") sons.basculer();
+    else if (e.key.toLowerCase() === "f") changerEnseignes();
+    else if (e.key.toLowerCase() === "n") regler({ nouvelles: !reglages.nouvelles });
+    else if (e.code === "Digit6" || e.code === "Numpad6") basculerConsignes();
     else return false;
     e.preventDefault();
     return true;
@@ -309,6 +340,13 @@ function brancher() {
   clic("tourner-droite", () => vue.tourner(Math.PI / 8));
   clic("boussole", () => vue.tourner(-vue.angle));
   clic("son", () => sons.basculer());
+  clic("enseignes", changerEnseignes);
+  clic("replier-nouvelles", () => regler({ nouvelles: !reglages.nouvelles }));
+  clic("consignes", basculerConsignes);
+  brancherConsignes(() => partie, () => { sons.jouer("choisir"); redessiner(); });
+  $("volume-alertes").value = reglages.volumeAlertes;
+  $("volume-alertes").addEventListener("input", (e) => regler({ volumeAlertes: Number(e.target.value) }));
+  $("volume-alertes").addEventListener("change", () => sons.jouer("alerte-mal", { force: reglages.volumeAlertes }));
   clic("recommencer", () => location.reload());
   clic("quitter", () => location.reload());
   clic("aide", () => $("manuel").showModal());

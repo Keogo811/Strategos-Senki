@@ -1,7 +1,7 @@
 // La souris et le clavier. Mêmes gestes que Lines of Battle :
 // gauche pour choisir, droit pour ordonner, droit glissé pour tracer.
 import { angleCourt, simplifier, toucheUnite } from "../moteur/geometrie.js";
-import { dessinerFantome, fantomeEn, placeEnseigne } from "./dessin-unites.js";
+import { dessinerFantome, fantomeEn, RAYON_ENSEIGNE } from "./dessin-unites.js";
 import { ORDRES } from "./textes.js";
 
 const TOUCHES = { 1: "marcher", 2: "charger", 3: "tenir", 4: "harceler", 5: "replier" };
@@ -14,6 +14,7 @@ export class Commandes {
     this.souris = null;   // [x, y] à l'écran
     this.geste = null;
     this.touches = new Set();
+    this.enseignes = new Map(); // où est plantée chaque enseigne, tenu à jour par le dessin
     this.brancher();
   }
 
@@ -22,7 +23,7 @@ export class Commandes {
     const marge = 6 / this.vue.zoom;
     const unites = this.partie.etat.unites.filter((u) => !u.perdue && this.partie.visible(u));
     // L'enseigne se clique aussi : c'est une cible bien plus facile que la troupe.
-    const enseigne = unites.find((u) => { const [a, b] = placeEnseigne(this.vue, u); return (a - ex) ** 2 + (b - ey) ** 2 < 19 ** 2; });
+    const enseigne = unites.find((u) => { const p = this.enseignes.get(u.id); return p && (p.x - ex) ** 2 + (p.y - ey) ** 2 < (RAYON_ENSEIGNE + 4) ** 2; });
     if (enseigne) return enseigne;
     return unites
       .filter((u) => toucheUnite(u, x, y, marge))
@@ -207,9 +208,9 @@ export class Commandes {
     if (e.key.startsWith("Arrow")) { this.touches.add(e.key); e.preventDefault(); }
     else if (e.key === "+" || e.key === "=") vue.zoomer(1.2);
     else if (e.key === "-") vue.zoomer(1 / 1.2);
-    // Position de la touche, pour que les chiffres marchent sans Maj sur un clavier AZERTY.
-    // Position des touches, pas leur lettre : A et E en AZERTY, Q et E en QWERTY.
-    else if (e.code === "KeyQ" || e.code === "KeyE") this.touches.add(e.code);
+    // On lit la position des touches, pas leur lettre : ZQSD en AZERTY, WASD en QWERTY.
+    // De même pour tourner : A et E en AZERTY, Q et E en QWERTY. Et les chiffres marchent sans Maj.
+    else if (/^Key[QEWASD]$/.test(e.code)) this.touches.add(e.code);
     else if (/^Digit[1-5]$/.test(e.code) || /^Numpad[1-5]$/.test(e.code)) partie.choisirType(TOUCHES[e.code.slice(-1)]);
     else if (e.key.toLowerCase() === "y") partie.effacer();
     else if (e.key.toLowerCase() === "v") this.touches.add("v");
