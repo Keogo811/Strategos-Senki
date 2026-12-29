@@ -66,7 +66,8 @@ function pivoter(u, cap, dt) {
 
 /** En fuite, on court loin de l'ennemi et vers son propre bord de carte. */
 function fuir(u, dt, monde) {
-  let dx = u.camp === "io" ? -0.6 : 0.6, dy = 0;
+  const [fx, fy] = monde.places?.[u.camp].fuite ?? [u.camp === "io" ? -1 : 1, 0];
+  let dx = 0.6 * fx, dy = 0.6 * fy;
   for (const v of monde.unites) {
     if (v.camp === u.camp || v.fuite || v.perdue) continue;
     const p = place(v), d = Math.max(distance(u, p), 15);
@@ -168,7 +169,7 @@ export function separer(unites, dt) {
     if (!ennemis && (fuite || !(a.serree && b.serree))) continue;
     // La relève romaine : une ligne se retire par les intervalles de la suivante.
     if (!ennemis && a.ouvre && b.ouvre && (a.passe || b.passe)) continue;
-    const portee = (a.u.front + b.u.front) / 2 + 14;
+    const portee = (Math.max(a.u.front, a.u.profondeur) + Math.max(b.u.front, b.u.profondeur)) / 2 + 14;
     if (Math.abs(a.u.x - b.u.x) > portee || Math.abs(a.u.y - b.u.y) > portee) continue;
     let px = 0, py = 0, pire = 0;
     const touches = [];

@@ -2,8 +2,8 @@
 import { FINESSE } from "./peinture.js";
 
 export class Fond {
-  constructor(relief, graine, { pret }) {
-    Object.assign(this, { relief, graine, pret });
+  constructor(relief, { pret }) {
+    Object.assign(this, { relief, pret });
     this.tailles = null;    // du plus fin au plus petit
     this.precedent = null;  // pour un fondu entre deux éclairages
     this.angle = 0;
@@ -16,10 +16,21 @@ export class Fond {
 
   demander(angle) {
     this.occupe = true;
-    this.fil.postMessage({ graine: this.graine, angle });
+    this.fil.postMessage({ carte: this.relief.carte, angle });
   }
 
-  recevoir({ tailles, angle }) {
+  /** Change de champ de bataille. L'ancienne peinture s'efface tout de suite. */
+  changer(relief, angle = 0) {
+    this.relief = relief;
+    for (const t of [this.tailles, this.precedent]) t?.forEach((i) => i.close());
+    this.tailles = this.precedent = null;
+    clearTimeout(this.attente);
+    this.demander(angle);
+  }
+
+  recevoir({ tailles, angle, cle, graine }) {
+    // Une peinture demandée pour la carte d'avant arrive trop tard : on la jette.
+    if (cle !== this.relief.carte.cle || graine !== this.relief.carte.graine) { tailles.forEach((t) => t.close()); return; }
     this.precedent?.forEach((t) => t.close());
     this.precedent = this.tailles;
     this.tailles = tailles;

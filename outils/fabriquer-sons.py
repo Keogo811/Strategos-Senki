@@ -336,3 +336,19 @@ def alerte(nom, coups, duree, niveau):
 alerte("alerte-mal", [(grave, 0.02, 0.7), (grave, 0.32, 1.0)], 1.4, -22)
 alerte("alerte-bien", [(moyen, 0.02, 0.5), (ralentir(moyen, 1.12), 0.17, 0.65), (ralentir(moyen, 1.26), 0.32, 0.85)], 1.3, -22)
 alerte("alerte-info", [(sec, 0.02, 1.0)], 0.8, -25)
+
+
+# ---------- Carthage : une armée où l'on crie dans dix langues (Polybe, 15.12) ----------
+def cri_mele(s):
+    clameur(s, toutes, 170, 0, 3.2, 0.5, forme=monte, ton=(0.66, 1.06))
+    s.semer(hurle, 16, 0.6, 3.2, 0.32, ton=(0.7, 0.95), loin=(0.3, 0.8))
+    s.semer(metal, 14, 0.3, 3.0, 0.25, ton=(0.6, 0.8), loin=(0.2, 0.7))
+moment("cri-carthage", 5.2, cri_mele, -17, sortie=1.6)
+
+fronde = famille("attack/weapon/sling*.ogg")
+pierre = famille("attack/impact/shield_wood*.ogg", "attack/impact/shield_metal*.ogg", "attack/impact/arrow_dirt*.ogg")
+for i in (1, 2):
+    def pierres(s):
+        s.semer(fronde, 26, 0, 1.0, 0.7, ton=(0.8, 1.1), loin=(0, 0.5))
+        s.semer(pierre, 18, 1.0, 2.4, 0.5, ton=(1.0, 1.5), loin=(0.3, 0.8))
+    moment(f"pierres-{i}", 3.0, pierres, -21, sortie=0.8)

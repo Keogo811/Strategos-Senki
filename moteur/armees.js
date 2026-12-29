@@ -2,15 +2,17 @@
 import { NATIONS } from "../armees/index.js";
 import { creerUnite } from "./unites.js";
 
-/** Bande de terrain où chaque camp se déploie, en mètres depuis l'ouest. */
-export const ZONES = { io: [40, 640], ia: [960, 1560] };
-const PLACES = { io: { x: 490, y: 405, cap: 0.16 }, ia: { x: 1090, y: 505, cap: 0.16 - Math.PI } };
+/** Où chaque camp se déploie : [x min, y min, x max, y max], et de quel côté il s'enfuit. */
+export const PLACES = {
+  io: { zone: [40, 40, 640, 960], fuite: [-1, 0], x: 490, y: 405, cap: 0.16 },
+  ia: { zone: [960, 40, 1560, 960], fuite: [1, 0], x: 1090, y: 505, cap: 0.16 - Math.PI },
+};
 
 function ranger(camp, bataille, { x, y, cap }) {
   const c = Math.cos(cap), s = Math.sin(cap);
   // `devant` et `droite` se lisent depuis le général : l'armée d'en face est un vrai miroir.
-  return bataille.map(({ code, modele, nom, devant, droite, general = false, consignes = [] }) => {
-    const u = creerUnite(`${camp}-${code}`, camp, modele, x + c * devant - s * droite, y + s * devant + c * droite, cap, nom);
+  return bataille.map(({ code, modele, nom, devant, droite, tourne = 0, general = false, consignes = [], ...plus }) => {
+    const u = creerUnite(`${camp}-${code}`, camp, modele, x + c * devant - s * droite, y + s * devant + c * droite, cap + tourne, nom, plus);
     u.general = general;
     u.consignes = consignes.map(([si, alors]) => ({ si, alors, faite: false }));
     return u;
@@ -18,7 +20,28 @@ function ranger(camp, bataille, { x, y, cap }) {
 }
 
 /** Deux armées face à face. Par exemple : armees({ io: "grec", ia: "perse" }). */
-export const armees = (choix) => ["io", "ia"].flatMap((camp) => ranger(camp, NATIONS[choix[camp]].bataille, PLACES[camp]));
+export const armees = (choix, places = PLACES) => ["io", "ia"].flatMap((camp) => ranger(camp, NATIONS[choix[camp]].bataille, places[camp]));
+
+/** Personne ne se déploie dans l'eau : on glisse vers le sol sec le plus proche. */
+export function assecher(unites, relief, places = PLACES) {
+  if (!relief) return unites;
+  for (const u of unites) {
+    const [x0, y0, x1, y1] = places[u.camp].zone;
+    for (let r = 0; r < 400 && relief.bordEau(u.x, u.y) < 16; r += 10) {
+      for (let k = 0; k < 12; k++) {
+        const x = u.x + Math.cos((k * Math.PI) / 6) * r, y = u.y + Math.sin((k * Math.PI) / 6) * r;
+        if (x > x0 && x < x1 && y > y0 && y < y1 && relief.bordEau(x, y) >= 16) { u.x = x; u.y = y; break; }
+      }
+    }
+  }
+  return unites;
+}
+
+/** Une vraie bataille (voir batailles/). `mien` : 0 ou 1, l'armée que commande le joueur, toujours nommée io. */
+export function armeesBataille(b, mien = 0) {
+  const places = { io: b.camps[mien], ia: b.camps[1 - mien] };
+  return { places, unites: ["io", "ia"].flatMap((camp) => ranger(camp, places[camp].bataille, places[camp])) };
+}
 
 /** Deux armées d'essai identiques, pour les tests. */
 export function armeesEssai() {

@@ -9,11 +9,12 @@ import { ennemisVisibles } from "./vision.js";
 import { ACTIONS, consigneDeclenchee, DELAI_OFFICIERS } from "./consignes.js";
 import { delaiOrdre, grade } from "./grades.js";
 import { creerEffets } from "./terrain.js";
+import { PLACES } from "./armees.js";
 
 export const PAS_TEMPS = 0.5;       // secondes
 
-export function creerBataille({ relief, unites, dureeTour, grade: cle = 4, graine = 1, brouillard = false }) {
-  const etat = { relief, unites, grade: cle, dureeTour: dureeTour ?? grade(cle).duree, brouillard, tour: 0, temps: 0, rapports: [], grain: graine >>> 0, pouls: new Map(), contacts: new Map(), fin: null };
+export function creerBataille({ relief, unites, dureeTour, grade: cle = 4, graine = 1, brouillard = false, places = PLACES }) {
+  const etat = { relief, unites, grade: cle, dureeTour: dureeTour ?? grade(cle).duree, brouillard, places, tour: 0, temps: 0, rapports: [], grain: graine >>> 0, pouls: new Map(), contacts: new Map(), fin: null };
   for (const u of unites) preparer(u, etat);
   return etat;
 }
@@ -66,7 +67,7 @@ function suivreCibles(etat, monde) {
 
 function creerMonde(etat) {
   const parId = new Map(etat.unites.map((u) => [u.id, u]));
-  return { ...(etat.relief && creerEffets(etat.relief)), relief: etat.relief, unites: etat.unites, trouver: (id) => parId.get(id) ?? null };
+  return { ...(etat.relief && creerEffets(etat.relief)), relief: etat.relief, unites: etat.unites, places: etat.places, trouver: (id) => parId.get(id) ?? null };
 }
 
 export function copierOrdre(o) {

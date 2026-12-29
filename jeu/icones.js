@@ -32,6 +32,7 @@ const ICONES = {
   relever: { plein: "M1.5 7l6-4.5v9zM22.5 17l-6-4.5v9z", trait: "M7 7h13.5M17 17H3.5" },
   consignes: { plein: "M13.5 13l-6 9.5 1.5-7H5l5-9.5-1 7z", trait: "M3 3.5h18M17 9h4M15.5 14.5H21" },
   // Outils
+  retour: { plein: "", trait: "M14.5 4.5L6.5 12l8 7.5" },
   replier_liste: { plein: "", trait: "M5 15.5l7-7 7 7" },
   musique: { plein: "M9 17.5a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0zM22 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0z", trait: "M8 17.5V5l13-2.5V15" },
   reglages: { plein: "", trait: "M3 6h9M17 6h4M3 12h3M11 12h10M3 18h11M19 18h2M14.5 3.5v5M8.5 9.5v5M16.5 15.5v5" },

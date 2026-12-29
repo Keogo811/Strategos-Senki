@@ -16,9 +16,13 @@ function eclairer(angle) {
 }
 const EXAGERATION = 3.6; // pour l'ombrage seulement, pas pour les calculs du jeu
 
-const PRE = [104, 116, 66];
-const HERBE = [141, 139, 82];
-const PAILLE = [184, 163, 106];
+// Trois climats : l'herbe des vallées, l'été grec, la plaine brûlée du mois d'août.
+const CLIMATS = {
+  vert: { PRE: [104, 116, 66], HERBE: [141, 139, 82], PAILLE: [184, 163, 106] },
+  sec: { PRE: [126, 126, 72], HERBE: [163, 149, 90], PAILLE: [193, 168, 110] },
+  aride: { PRE: [166, 148, 92], HERBE: [190, 164, 106], PAILLE: [205, 178, 120] },
+};
+const BOUE = [96, 92, 62];
 const ROCHE = [167, 148, 119];
 const TERRE = [122, 92, 62];
 const BERGE = [176, 157, 114];
@@ -84,6 +88,7 @@ export function peindreRelief(relief, angle = 0) {
   eclairer(angle);
   const L = Math.round(relief.largeur * FINESSE), H = Math.round(relief.hauteur * FINESSE);
   const { cols, rangs, pas, graine } = relief;
+  const { PRE, HERBE, PAILLE } = CLIMATS[relief.carte.climat] ?? CLIMATS.vert;
   const h = new Float32Array(L * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < L; x++) h[y * L + x] = relief.altitude((x + 0.5) / FINESSE, (y + 0.5) / FINESSE);
 
@@ -113,7 +118,8 @@ export function peindreRelief(relief, angle = 0) {
     const cg = mx / pas, rg = my / pas;
     const alt = h[i], sx = gx[i], sy = gy[i];
     const pente = Math.sqrt(sx * sx + sy * sy);
-    const eau = Math.abs(lireGrille(relief.distances, cols, rangs, cg, rg));
+    const eau = Math.max(0, lireGrille(relief.bords, cols, rangs, cg, rg) + DEMI_LIT); // 0 : au large, DEMI_LIT : la rive
+    const riviere = Math.abs(lireGrille(relief.distances, cols, rangs, cg, rg)) < DEMI_LIT + 12;
 
     // Le sol : prés humides en bas, herbe sèche en haut, terre et roche dans les pentes.
     const tache = bruitCouches(mx / 90, my / 90, graine + 61, 4);
@@ -150,6 +156,16 @@ export function peindreRelief(relief, angle = 0) {
     const bois = relief.foret(mx, my);
     if (bois) { teinter(c, [58, 66, 38], 0.55 * bois); clair *= 1 - 0.2 * bois; }
 
+    // Le marais : de la boue sombre, des flaques qui brillent, des touffes de roseaux.
+    const boue = relief.marais(mx, my);
+    if (boue) {
+      teinter(c, BOUE, 0.72 * boue);
+      const flaque = passage(0.12, 0.3, bruitCouches(mx / 26, my / 15, graine + 171, 3)) * boue;
+      teinter(c, [104, 124, 116], 0.8 * flaque);
+      clair += (0.95 - clair) * 0.5 * boue;
+      if (!flaque && bruit(mx / 2.1, my / 4.2, graine + 177) > 0.32) clair *= 1 - 0.3 * boue;
+    }
+
     // L'eau, avec sa berge et quelques reflets dans le sens du courant.
     const bord = eau + bruit(mx / 7, my / 7, graine + 81) * 1.5 + bruit(mx / 70, my / 70, graine + 83) * 2.2;
     teinter(c, BERGE, 0.75 * (1 - passage(DEMI_LIT, DEMI_LIT + 7, bord)));
@@ -162,7 +178,7 @@ export function peindreRelief(relief, angle = 0) {
       const gue = relief.gue(mx, my);
       if (gue) teinter(c, bruit(mx / 1.6, my / 1.6, graine + 95) > 0.1 ? [186, 176, 144] : [128, 134, 116], 0.72 * gue * dedans);
       const signe = lireGrille(relief.distances, cols, rangs, cg, rg);
-      const fil = bruit(signe / 1.5, lireGrille(relief.avances, cols, rangs, cg, rg) * 95, graine + 91);
+      const fil = riviere ? bruit(signe / 1.5, lireGrille(relief.avances, cols, rangs, cg, rg) * 95, graine + 91) : bruit(mx / 26, my / 5, graine + 91);
       clair += (1.0 + 0.2 * passage(0.35, 0.8, fil) - clair) * dedans;
     }
     // Une ombre fine sous la berge.

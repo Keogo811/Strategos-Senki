@@ -43,6 +43,7 @@ Ia est encore une adversaire provisoire : la vraie arrive à l'arc 9.
 - [x] Arc 7 : Rome et la relève des lignes
 - [x] Arc 8 : la Perse, le tir et les munitions
 - [x] Arc 8.1 : une figurine et un emblème par troupe, consignes en un clic, alertes au tambour
+- [x] Arc 8.2 : seize cartes, sept batailles historiques, Carthage, un vrai menu et une bibliothèque
 - [ ] Arc 9 : les camps, et une vraie Ia avec des règles
 
 Le plan complet est dans [docs/contexte.md](docs/contexte.md).

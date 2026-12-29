@@ -1,6 +1,6 @@
 // Le poste de commandement : tout ce qui est écrit autour de la carte. Lit la partie, ne la change pas.
 import { fiche as caracteristiques } from "../moteur/unites.js";
-import { mur } from "../moteur/combat.js";
+import { mur, MUNITIONS } from "../moteur/combat.js";
 import { NATIONS } from "../armees/index.js";
 import { CAMPS } from "./dessin-unites.js";
 import { consignesOuvertes, mettreAJourConsignes, phrase } from "./consignes.js";
@@ -15,7 +15,7 @@ const style = (el, cle, v) => { if (el.style.getPropertyValue(cle) !== v) el.sty
 
 export function construire(partie, noms, { choisir, ordonner, montrer, centrer, consigner }) {
   $("armee").style.setProperty("--couleur-camp", CAMPS[partie.camp].plaque);
-  $("titre-armee").textContent = `${noms[partie.camp]}, ${NATIONS[partie.unite(partie.etat.unites.find((u) => partie.mienne(u)).id).nation].nom}`;
+  $("titre-armee").textContent = `${noms[partie.camp]}, ${partie.etat.places[partie.camp].nom ?? NATIONS[partie.etat.unites.find((u) => partie.mienne(u)).nation].nom}`;
   $("troupes").style.setProperty("--nombre", partie.etat.unites.filter((u) => partie.mienne(u)).length);
   $("troupes").replaceChildren(...partie.etat.unites.filter((u) => partie.mienne(u)).map((u) => {
     const li = document.createElement("li"), b = document.createElement("button");
@@ -107,7 +107,7 @@ function fiche(partie, poses) {
   ecrire(f.querySelector("h3"), seul ? seul.nom : `${choisies.length} troupes`);
   f.title = seul ? caracteristiques(seul).quoi ?? "" : "";
   const tir = seul && caracteristiques(seul).tir;
-  const munitions = !tir ? "" : `, ${seul.coups ? `${seul.coups} volées de ${tir.arme === "fleches" ? "flèches" : "javelots"}` : `plus de ${tir.arme === "fleches" ? "flèches" : "javelots"}`}`;
+  const munitions = !tir ? "" : `, ${seul.coups ? `${seul.coups} volée${seul.coups > 1 ? "s" : ""} de ${MUNITIONS[tir.arme]}` : `plus de ${MUNITIONS[tir.arme]}`}`;
   const osier = seul && mur(seul) ? ", derrière le mur d'osier" : "";
   ecrire(f.querySelector(".effectif"), `${somme("effectif")} hommes sur ${somme("initial")}${munitions}${osier}`);
   const delais = choisies.map((u) => partie.delai(partie.unite(u.id))), pire = Math.max(...delais);
@@ -180,7 +180,10 @@ function fin(partie, noms) {
   const pertes = (c) => etat.unites.filter((u) => u.camp === c).reduce((s, u) => s + u.initial - u.effectif, 0);
   const autre = partie.camp === "io" ? "ia" : "io";
   ecrire($("fin").querySelector("h2"), etat.fin.vainqueur === partie.camp ? `L'armée d'${noms[autre]} s'est rompue` : etat.fin.vainqueur ? "Ton armée s'est rompue" : "Les deux armées se sont rompues");
-  ecrire($("fin").querySelector("p"), `En ${etat.fin.tour} tours, tu as perdu ${pertes(partie.camp)} hommes, et ${noms[autre]} ${pertes(autre)}.`);
+  const v = $("fin").querySelector(".vrai"), b = partie.bataille;
+  v.hidden = !b;
+  if (b) { ecrire(v.querySelector(".recit"), b.recit); ecrire(v.querySelector(".lecon"), b.lecon); ecrire(v.querySelector(".source"), b.source); }
+  ecrire($("fin").querySelector(".bilan"), `En ${etat.fin.tour} tours, tu as perdu ${pertes(partie.camp)} hommes, et ${noms[autre]} ${pertes(autre)}.`);
   return true;
 }
 
@@ -218,7 +221,7 @@ export function mettreAJour(partie, noms, poses, { vue, sons, centrer }) {
     ecrire($("vitesse"), `Vitesse × ${partie.rythme}`);
     $("moment").value = film.t / partie.dureeFilm;
   }
-  $("boussole").firstElementChild.style.transform = `rotate(${vue.angle}rad)`;
+  $("boussole").firstElementChild.style.transform = `rotate(${vue.angle + etat.relief.nord}rad)`;
   if ($("enseignes").dataset.etat !== reglages.enseignes) { $("enseignes").dataset.etat = reglages.enseignes; $("enseignes").innerHTML = svgIcone("rallie"); }
   const son = sons.muet ? "muet" : "son";
   if ($("son").dataset.etat !== son) { $("son").dataset.etat = son; $("son").innerHTML = svgIcone(son); }

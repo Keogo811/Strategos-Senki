@@ -2,9 +2,10 @@
 import { creerRelief } from "../moteur/relief.js";
 import { enTailles, peindreRelief } from "./peinture.js";
 
-let relief = null;
-onmessage = ({ data: { graine, angle } }) => {
-  relief ??= creerRelief(graine == null ? {} : { graine });
+let relief = null, cle = null;
+onmessage = ({ data: { carte, angle } }) => {
+  const nouvelle = JSON.stringify(carte);
+  if (nouvelle !== cle) { relief = creerRelief(carte); cle = nouvelle; }
   const tailles = enTailles(peindreRelief(relief, angle));
-  postMessage({ angle, tailles }, tailles);
+  postMessage({ angle, tailles, cle: carte.cle, graine: carte.graine }, tailles);
 };

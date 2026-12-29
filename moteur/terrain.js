@@ -10,6 +10,7 @@ const EAU_FORTE = 0.8; // au-delà, on ne passe plus en ordre
 export const allurePente = (s) => Math.exp(-3.5 * Math.abs(s + 0.05) + 0.175);
 
 const BOIS = { lourde: 0.55, archers: 0.6, legere: 0.85, cavalerie: 0.4 }; // part de l'allure gardée sous les arbres
+const BOUE = { lourde: 0.5, archers: 0.55, legere: 0.75, cavalerie: 0.35 }; // et dans un marais
 
 export function creerEffets(relief) {
   /** Trois points de la ligne : la gauche, le centre, la droite. */
@@ -18,23 +19,24 @@ export function creerEffets(relief) {
   /** La ligne avance au pas de son aile la plus gênée. */
   function freinSol(u, direction) {
     const c = Math.cos(direction), s = Math.sin(direction), t = fiche(u);
-    let pire = 1, montee = 0, travers = 0, bois = 0, eau = 0;
+    let pire = 1, montee = 0, travers = 0, bois = 0, eau = 0, boue = 0;
     for (const [x, y] of points(u)) {
       const [gx, gy] = relief.gradient(x, y);
       const le_long = gx * c + gy * s, cote = Math.abs(-gx * s + gy * c);
-      const p = relief.profondeurEau(x, y), f = relief.foret(x, y);
+      const p = relief.profondeurEau(x, y), f = relief.foret(x, y), b = relief.marais(x, y);
       let v = allurePente(t.montee ? le_long * 1.25 : le_long);
       if (f > 0.5) v *= BOIS[u.type];
       if (p > 0.1) v *= p > EAU_FORTE ? 0.25 : 0.6;
+      if (b > 0.5) v *= BOUE[u.type];
       if (v < pire) pire = v;
       montee = Math.max(montee, le_long); travers = Math.max(travers, cote);
-      bois = Math.max(bois, f); eau = Math.max(eau, p);
+      bois = Math.max(bois, f); eau = Math.max(eau, p); boue = Math.max(boue, b);
     }
     // Gardé pour la suite du calcul : l'effort demandé et les rangs qui se défont.
-    u.effort = 1 + 6 * Math.max(0, montee) + (bois > 0.5 ? 0.4 : 0) + (eau > 0.1 ? 1 : 0);
+    u.effort = 1 + 6 * Math.max(0, montee) + (bois > 0.5 ? 0.4 : 0) + (eau > 0.1 ? 1 : 0) + (boue > 0.5 ? 1.2 : 0);
     const serre = t.serree ? 1 : 0.3;
     u.derange = serre * (0.03 * Math.max(0, travers - 0.08) + 0.012 * Math.max(0, montee - 0.12)
-      + (bois > 0.5 ? 0.006 : 0) + (eau > EAU_FORTE ? 0.014 : eau > 0.1 ? 0.004 : 0));
+      + (bois > 0.5 ? 0.006 : 0) + (eau > EAU_FORTE ? 0.014 : eau > 0.1 ? 0.004 : 0) + (boue > 0.5 ? 0.006 : 0));
     return pire;
   }
 
@@ -57,6 +59,7 @@ export function creerEffets(relief) {
   /** Voit-on ce point ? Une crête ou un bois entre les deux cache tout. */
   function voitPoint(x0, y0, x1, y1, oeil = 1.7) {
     const dx = x1 - x0, dy = y1 - y0, d = Math.sqrt(dx * dx + dy * dy);
+    if (d > relief.brume) return false;
     const n = Math.floor(d / 10);
     const h0 = relief.hauteurRapide(x0, y0) + oeil, h1 = relief.hauteurRapide(x1, y1) + 1.7;
     let arbres = 0;

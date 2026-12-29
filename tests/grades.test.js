@@ -53,3 +53,9 @@ test("au corps à corps, on n'obéit plus qu'à l'ordre de reculer", () => {
   jouerTour(etat, new Map([["a", { type: "replier", chemin: [[600, 500]] }]]));
   assert.equal(etat.rapports.length, 0);
 });
+
+test("chaque nation a ses grades", async () => {
+  const { NATIONS } = await import("../armees/index.js");
+  const { GRADES } = await import("../moteur/grades.js");
+  for (const n of Object.keys(NATIONS)) for (const g of GRADES) assert.ok(g.noms[n] && g.sens[n], `${n} ${g.cle}`);
+});

@@ -1,7 +1,8 @@
 import { creerRelief } from "../moteur/relief.js";
 import { creerBataille } from "../moteur/bataille.js";
-import { NATIONS } from "../armees/index.js";
-import { armees, ZONES } from "../moteur/armees.js";
+import { BATAILLES } from "../batailles/index.js";
+import { CARTES } from "../cartes/index.js";
+import { armees, armeesBataille, assecher } from "../moteur/armees.js";
 import { creerEffets } from "../moteur/terrain.js";
 import { etatConnu } from "../moteur/vision.js";
 import { fiche } from "../moteur/unites.js";
@@ -14,7 +15,7 @@ import { Sons } from "./sons.js";
 import { svgIcone } from "./icones.js";
 import { remplirManuel } from "./manuel.js";
 import { dessinerSignes } from "./signes.js";
-import { GRADES } from "../moteur/grades.js";
+import { brancherMenu, choixDuJoueur, ouvrirPage } from "./menu.js";
 import { choisirAnecdote } from "./anecdotes.js";
 import { brancherConsignes, ouvrirConsignes } from "./consignes.js";
 import { regler, reglages } from "./reglages.js";
@@ -27,28 +28,27 @@ import {
 const $ = (id) => document.getElementById(id);
 const toile = $("carte"), ctx = toile.getContext("2d");
 const options = new URLSearchParams(location.search);
-const graine = Number.parseInt(options.get("graine"), 10);
 const sons = new Sons();
 const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const relief = creerRelief(Number.isFinite(graine) ? { graine } : {});
-const effets = creerEffets(relief);
+let relief = creerRelief(CARTES.vallee), effets = creerEffets(relief), quandPret = null;
 const vue = new Vue(relief);
 let noms = { io: "Io", ia: "Ia" }, demande = 0, avant = 0, densite = 1, accueil = true, dernierT = 0;
 let partie = nouvellePartie({ difficulte: "facile" }), commandes = null, voile = null;
 
-const fond = new Fond(relief, Number.isFinite(graine) ? graine : null, {
-  pret: () => { if ($("jouer").disabled) { $("jouer").disabled = false; $("jouer").textContent = "Livrer bataille"; } redessiner(); },
-});
+const fond = new Fond(relief, { pret: () => { quandPret?.(); quandPret = null; redessiner(); } });
 
-function nouvellePartie({ difficulte, grade = 4, mienne = "grec", leur = "grec" }) {
+function nouvellePartie({ difficulte, grade = 4, mienne = "grec", leur = "grec", bataille = null, cote = 0 }) {
   // ?duree=180 essaie des tours plus longs, sans toucher au code.
-  const duree = Number(options.get("duree"));
+  const duree = Number(options.get("duree")), b = BATAILLES[bataille];
+  const { unites, places } = b ? armeesBataille(b, cote) : { unites: armees({ io: mienne, ia: leur }) };
   const etat = creerBataille({
-    relief, unites: armees({ io: mienne, ia: leur }), grade, brouillard: difficulte !== "facile", graine: (Math.random() * 4294967296) >>> 0,
+    relief, unites: assecher(unites, relief, places), places, grade, brouillard: difficulte !== "facile", graine: (Math.random() * 4294967296) >>> 0,
     ...(duree >= 20 && duree <= 600 && { dureeTour: duree }),
   });
-  return new Partie(etat, (e) => planifierEssai(etatConnu(e, "ia", effets), "ia"));
+  const p = new Partie(etat, (e) => planifierEssai(etatConnu(e, "ia", effets), "ia"));
+  p.bataille = b ?? null;
+  return p;
 }
 
 function redessiner() { demande ||= requestAnimationFrame(cadre); }
@@ -136,7 +136,9 @@ function dessinerOmbre() {
   const o = partie.ombre();
   if (voile?.source !== o) {
     const t = new OffscreenCanvas(o.cols, o.rangs), c = t.getContext("2d"), image = c.createImageData(o.cols, o.rangs);
-    for (let i = 0; i < o.vu.length; i++) { image.data[i * 4] = 24; image.data[i * 4 + 1] = 19; image.data[i * 4 + 2] = 30; image.data[i * 4 + 3] = o.vu[i] ? 0 : 150; }
+    // Dans la brume, ce qu'on ne voit pas est blanc ; ailleurs, c'est l'ombre.
+    const [rouge, vert, bleu, cache] = Number.isFinite(relief.brume) ? [214, 218, 210, 205] : [24, 19, 30, 150];
+    for (let i = 0; i < o.vu.length; i++) { image.data[i * 4] = rouge; image.data[i * 4 + 1] = vert; image.data[i * 4 + 2] = bleu; image.data[i * 4 + 3] = o.vu[i] ? 0 : cache; }
     c.putImageData(image, 0, 0);
     // Un léger flou : le regard des hommes n'a pas de bord en escalier.
     const flou = new OffscreenCanvas(o.cols, o.rangs), f = flou.getContext("2d");
@@ -153,12 +155,13 @@ function dessinerOmbre() {
 
 /** La limite du déploiement, tracée sur le sol. */
 function dessinerZone() {
-  const x = ZONES[partie.camp][1];
+  const [x0, y0, x1, y1] = partie.zone;
   ctx.save();
-  for (const [couleur, l] of [["rgba(23,16,13,.8)", 6], ["#fff4d6", 2.6]]) {
-    ctx.strokeStyle = couleur; ctx.lineWidth = l; ctx.setLineDash([14, 9]);
-    ctx.beginPath(); ctx.moveTo(...vue.versEcran(x, 18)); ctx.lineTo(...vue.versEcran(x, relief.hauteur - 18)); ctx.stroke();
-  }
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  for (const [i, p] of [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].entries()) { const q = vue.versEcran(...p); i ? ctx.lineTo(...q) : ctx.moveTo(...q); }
+  ctx.closePath();
+  for (const [couleur, l] of [["rgba(23,16,13,.8)", 6], ["#fff4d6", 2.6]]) { ctx.strokeStyle = couleur; ctx.lineWidth = l; ctx.setLineDash([14, 9]); ctx.stroke(); }
   ctx.restore();
 }
 
@@ -275,13 +278,43 @@ function lancer() {
   redessiner();
 }
 
-function commencer() {
-  const choix = new FormData($("choix"));
-  const joueur = choix.get("joueur"), autre = joueur === "Io" ? "Ia" : "Io";
-  // Pour l'instant, ce choix ne change que le nom et la couleur.
+/** Change de champ de bataille, puis appelle `suite` quand la carte est peinte. */
+function dresser(carte, suite) {
+  if (carte.cle === relief.carte.cle && carte.graine === relief.carte.graine && fond.tailles) return suite();
+  $("chargement").hidden = false;
+  $("chargement").querySelector("h2").textContent = carte.nom;
+  $("chargement").querySelector("p").textContent = carte.texte;
+  // On laisse au navigateur le temps d'afficher l'écran d'attente avant le calcul.
+  requestAnimationFrame(() => setTimeout(() => {
+    relief = creerRelief(carte); effets = creerEffets(relief); vue.relief = relief; voile = null;
+    quandPret = () => { $("chargement").hidden = true; suite(); };
+    fond.changer(relief, 0);
+  }, 30));
+}
+
+/** Montre les deux armées, en laissant libre la place des panneaux. */
+function cadrer() {
+  const l = partie.etat.unites, xs = l.map((u) => u.x), ys = l.map((u) => u.y);
+  const x0 = Math.min(...xs) - 90, x1 = Math.max(...xs) + 90, y0 = Math.min(...ys) - 90, y1 = Math.max(...ys) + 110;
+  const gauche = 310, droite = vue.largeur > 1300 ? 340 : 60, bas = 120;
+  vue.angle = 0;
+  vue.zoom = Math.min((vue.largeur - gauche - droite) / (x1 - x0), (vue.hauteur - bas) / (y1 - y0), 1.6);
+  vue.borner();
+  vue.x = (x0 + x1) / 2 - (gauche - droite) / 2 / vue.zoom; vue.y = (y0 + y1) / 2 + bas / 2 / vue.zoom;
+  vue.limiter();
+}
+
+function commencer(choix = choixDuJoueur()) {
+  sons.demarrer();
+  dresser(choix.bataille ? CARTES[BATAILLES[choix.bataille].carte] : choix.carte, () => entrer(choix));
+}
+
+function entrer(choix) {
+  const { joueur } = choix, autre = joueur === "Io" ? "Ia" : "Io";
   noms = { io: joueur, ia: autre };
   choisirPalettes(joueur);
-  partie = commandes.partie = nouvellePartie({ difficulte: choix.get("difficulte"), grade: Number(choix.get("grade")), mienne: choix.get("mienne"), leur: choix.get("leur") });
+  partie = commandes.partie = nouvellePartie(choix);
+  commandes.enseignes = new Map();
   partie.anecdote = choisirAnecdote(["deploiement"], partie.armees, partie.anecdotesVues);
   construire(partie, noms, {
     choisir: (u, ajouter) => {
@@ -300,8 +333,21 @@ function commencer() {
   commandes.actif = true;
   document.body.classList.remove("accueil");
   $("poste").hidden = false;
-  vue.zoom = vue.largeur / 1290; vue.x = 685; vue.y = 485; vue.limiter();
+  cadrer();
   if (options.has("test")) window.jeu = { get partie() { return partie; }, vue, sons, fond, commandes, redessiner };
+  redessiner();
+}
+
+/** Retour au menu, sans recharger la page : la musique et les réglages restent. */
+function quitter(page = "titre") {
+  accueil = true; dernierT = 0;
+  commandes.actif = false; commandes.touches.clear();
+  sons.ambiance();
+  document.body.classList.add("accueil");
+  $("poste").hidden = true;
+  if ($("manuel").open) $("manuel").close();
+  vue.angle = 0; vue.zoom = Math.max(1.25, vue.zoomMin * 1.3);
+  ouvrirPage(page);
   redessiner();
 }
 
@@ -344,21 +390,15 @@ function brancher() {
   clic("replier-nouvelles", () => regler({ nouvelles: !reglages.nouvelles }));
   clic("consignes", basculerConsignes);
   brancherConsignes(() => partie, () => { sons.jouer("choisir"); redessiner(); });
-  $("volume-alertes").value = reglages.volumeAlertes;
-  $("volume-alertes").addEventListener("input", (e) => regler({ volumeAlertes: Number(e.target.value) }));
-  $("volume-alertes").addEventListener("change", () => sons.jouer("alerte-mal", { force: reglages.volumeAlertes }));
-  clic("recommencer", () => location.reload());
-  clic("quitter", () => location.reload());
+  clic("recommencer", () => quitter(partie.bataille ? "histoire" : "duel"));
+  clic("quitter", () => quitter());
   clic("aide", () => $("manuel").showModal());
   clic("apprendre", () => $("manuel").showModal());
   clic("fermer", () => $("manuel").close());
   $("moment").addEventListener("input", (e) => { partie.film.t = Number(e.target.value) * partie.dureeFilm * 0.999; dernierT = partie.film.t; partie.pause = true; redessiner(); });
   $("moment").addEventListener("change", (e) => e.target.blur());
-  $("volume").value = sons.volume;
-  $("volume").addEventListener("input", (e) => sons.regler(Number(e.target.value)));
-  $("volume").addEventListener("change", () => sons.jouer("choisir"));
   $("choix").addEventListener("pointerdown", () => sons.demarrer(), { once: true });
-  $("choix").addEventListener("submit", (e) => { e.preventDefault(); sons.demarrer(); commencer(); });
+  $("choix").addEventListener("submit", (e) => { e.preventDefault(); commencer(); });
   addEventListener("resize", dimensionner);
   addEventListener("focus", redessiner);
   document.addEventListener("visibilitychange", () => { if (document.hidden) sons.ambiance(); else redessiner(); });
@@ -366,29 +406,16 @@ function brancher() {
   toile.addEventListener("contextrestored", () => { fond.demander(vue.angle); redessiner(); });
 }
 
-const bouton = (nom, valeur, texte, coche) => `<label><input type="radio" name="${nom}" value="${valeur}"${coche ? " checked" : ""}><span>${texte}</span></label>`;
-
-function remplirAccueil() {
-  const cles = Object.keys(NATIONS);
-  $("mon-armee").innerHTML = cles.map((n, i) => bouton("mienne", n, NATIONS[n].nom, i === 0)).join("");
-  $("leur-armee").innerHTML = cles.map((n, i) => bouton("leur", n, NATIONS[n].nom, i === cles.length - 1)).join("");
-  $("grades").innerHTML = GRADES.map((g) => bouton("grade", g.cle, "", g.cle === 3)).join("");
-  raconterChoix();
-}
-
-/** Les grades portent le nom de l'armée choisie, et on dit ce que le choix change. */
-function raconterChoix() {
-  const choix = new FormData($("choix")), n = choix.get("mienne"), g = GRADES[Number(choix.get("grade")) - 1];
-  document.querySelectorAll("#grades span").forEach((s, i) => { s.textContent = GRADES[i].noms[n]; });
-  $("devise").textContent = `${NATIONS[n].epoque[0].toUpperCase()}${NATIONS[n].epoque.slice(1)} ${NATIONS[n].devise}`;
-  const sens = g.sens[n];
-  $("sens-grade").textContent = `${sens[0].toUpperCase()}${sens.slice(1)}. Tu peux changer tes ordres toutes les ${g.duree / 60} minutes de bataille.`;
-}
-
 remplirManuel();
-remplirAccueil();
-$("choix").addEventListener("change", raconterChoix);
+sons.regler(reglages.volume);
+brancherMenu({ jouer: (nom, plus) => sons.jouer(nom, plus), quand: () => { if (sons.volume !== reglages.volume) sons.regler(reglages.volume); redessiner(); } });
 brancher();
 dimensionner();
 vue.zoom = Math.max(1.25, vue.zoomMin * 1.3);
 redessiner();
+// Raccourci d'essai : ?bataille=cannes&cote=1 ou ?carte=plaine&mienne=rome&leur=carthage
+if (options.has("bataille") || options.has("carte")) {
+  const commun = { joueur: options.get("joueur") ?? "Io", grade: Number(options.get("grade")) || 3, difficulte: options.get("vision") ?? "normal" };
+  commencer(options.has("bataille") ? { ...commun, bataille: options.get("bataille"), cote: Number(options.get("cote")) || 0 }
+    : { ...commun, carte: CARTES[options.get("carte")] ?? CARTES.vallee, mienne: options.get("mienne") ?? "grec", leur: options.get("leur") ?? "perse" });
+}

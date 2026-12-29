@@ -1,0 +1,143 @@
+// Les champs de bataille : des données seulement. Mètres, x vers l'est, y vers le sud.
+// cours : la rivière, de l'amont vers l'aval.   gues : [x, y, rayon]
+// bosses : [x, y, demi-largeur, demi-hauteur, montée]. Une montée négative creuse.
+// cretes : une ligne de hauteurs. `raide` : le versant sud ou est est plus abrupt.
+// lac : un contour fermé. bois, marais : [x, y, demi-largeur, demi-hauteur]
+// brume : à quelle distance on voit encore. nord : de combien la carte est tournée.
+
+/** La carte des premiers arcs. Toutes les valeurs absentes ailleurs viennent d'elle. */
+export const VALLEE = {
+  cle: "vallee", nom: "La vallée des deux gués", texte: "Une colline à l'ouest, une crête à l'est, une rivière au sud.",
+  graine: 216, base: 30, ondulation: 11, versant: 20, climat: "vert",
+  cours: [[-260, 520], [-90, 585], [60, 640], [250, 735], [455, 700], [640, 610], [830, 655], [985, 780], [1180, 800], [1370, 730], [1530, 770], [1690, 845], [1850, 880]],
+  eaux: [27, 17], gues: [[330, 735, 24], [815, 640, 24]],
+  bosses: [[385, 300, 290, 225, 34], [610, 930, 230, 165, 26], [1330, 985, 210, 130, 22]],
+  cretes: [{ points: [[800, 150], [960, 215], [1120, 235], [1270, 330], [1430, 370]], montee: 38, largeur: 200, raide: true }],
+  bois: [[170, 640, 130, 45], [770, 320, 70, 45], [1040, 915, 160, 60], [135, 130, 110, 80], [1450, 590, 95, 75]],
+  lac: null, marais: [], brume: Infinity, nord: 0,
+};
+
+const vide = { cours: null, gues: [], bosses: [], cretes: [], bois: [], lac: null, marais: [], brume: Infinity, nord: 0, versant: 20, eaux: [27, 17] };
+
+export const CARTES = {
+  vallee: VALLEE,
+  plaine: {
+    ...vide, cle: "plaine", nom: "La plaine nue", texte: "Rien pour se cacher, rien pour s'appuyer. Seul le plan compte.",
+    graine: 31, base: 40, ondulation: 6, climat: "sec", bois: [[120, 90, 90, 55], [1480, 910, 90, 60]],
+  },
+  fleuve: {
+    ...vide, cle: "fleuve", nom: "Le fleuve", texte: "Une eau profonde sépare les armées. Trois gués : lequel est le vrai ?",
+    graine: 88, base: 28, ondulation: 9, versant: 16, climat: "vert",
+    cours: [[760, -260], [790, -120], [840, 20], [800, 180], [730, 330], [770, 480], [850, 620], [830, 770], [760, 900], [800, 1040], [830, 1180], [840, 1320]],
+    eaux: [24, 18], gues: [[815, 130, 34], [765, 470, 40], [805, 830, 34]],
+    bosses: [[430, 520, 210, 190, 20], [1180, 470, 210, 200, 20]], bois: [[640, 640, 70, 90], [960, 330, 70, 90], [250, 160, 120, 70], [1370, 850, 120, 70]],
+  },
+  defile: {
+    ...vide, cle: "defile", nom: "Le défilé", texte: "Un passage entre deux montagnes. Qui l'occupe le premier peut y tenir longtemps.",
+    graine: 480, base: 34, ondulation: 8, climat: "sec",
+    cretes: [{ points: [[620, -60], [730, 120], [800, 235], [880, 130], [990, -60]], montee: 62, largeur: 185 }, { points: [[600, 1070], [720, 890], [800, 775], [890, 890], [1010, 1070]], montee: 62, largeur: 185 }],
+    bosses: [[210, 240, 180, 150, 14], [1390, 770, 180, 150, 14]], bois: [[470, 200, 90, 70], [1130, 800, 90, 70]],
+  },
+  crete: {
+    ...vide, cle: "crete", nom: "La crête", texte: "Une longue hauteur au milieu. La prendre coûte du souffle, la perdre coûte la bataille.",
+    graine: 97, base: 30, ondulation: 7, climat: "vert",
+    cretes: [{ points: [[790, 40], [760, 260], [810, 470], [830, 700], [790, 960]], montee: 36, largeur: 210 }],
+    bosses: [[800, 520, 130, 110, -9]], bois: [[480, 860, 130, 70], [1130, 140, 130, 70], [560, 330, 60, 60], [1050, 690, 60, 60]],
+  },
+  marais: {
+    ...vide, cle: "marais", nom: "Le marais", texte: "Trois langues de terre ferme dans la boue. La cavalerie s'y noie, les légers y règnent.",
+    graine: 12, base: 24, ondulation: 5, climat: "vert",
+    marais: [[790, 210, 190, 105], [840, 500, 150, 85], [760, 790, 200, 105], [470, 370, 90, 55], [1140, 640, 90, 55]],
+    bosses: [[230, 500, 190, 260, 14], [1370, 500, 190, 260, 14]], bois: [[620, 90, 80, 45], [990, 920, 80, 45]],
+  },
+  rivage: {
+    ...vide, cle: "rivage", nom: "Le rivage", texte: "La mer d'un côté, les collines de l'autre. Un flanc est gardé par les vagues.",
+    graine: 73, base: 28, ondulation: 7, versant: 13, climat: "sec",
+    lac: [[-400, 850], [40, 810], [330, 865], [640, 820], [930, 870], [1230, 815], [1560, 850], [2000, 830], [2000, 1500], [-400, 1500]], eaux: [12, 12],
+    bosses: [[330, 90, 260, 150, 30], [860, 40, 250, 170, 36], [1330, 120, 240, 160, 28]], bois: [[610, 200, 90, 55], [1100, 250, 80, 50]],
+  },
+  foret: {
+    ...vide, cle: "foret", nom: "La forêt brisée", texte: "Des clairières et des arbres. On ne voit l'ennemi qu'au dernier moment.",
+    graine: 9, base: 34, ondulation: 13, climat: "vert",
+    bosses: [[520, 260, 200, 150, 16], [1080, 740, 200, 150, 16]],
+    bois: [[660, 170, 150, 95], [930, 340, 120, 105], [670, 520, 105, 95], [940, 660, 130, 95], [690, 850, 150, 85], [1130, 130, 120, 80], [470, 870, 120, 80], [330, 420, 70, 60], [1270, 580, 70, 60]],
+  },
+  collines: {
+    ...vide, cle: "collines", nom: "Les sept collines", texte: "Des hauteurs partout, et entre elles des chemins qui se surveillent.",
+    graine: 753, base: 27, ondulation: 8, climat: "sec",
+    bosses: [[430, 200, 150, 125, 27], [410, 760, 155, 130, 27], [800, 90, 140, 115, 22], [800, 500, 170, 145, 33], [800, 915, 140, 115, 22], [1170, 240, 155, 130, 27], [1190, 800, 150, 125, 27]],
+    bois: [[600, 360, 70, 50], [1000, 640, 70, 50], [180, 480, 60, 90], [1420, 520, 60, 90]],
+  },
+
+  // ---------- Les lieux réels, simplifiés. Ce qui est discuté est dit dans batailles/. ----------
+  marathon: {
+    ...vide, cle: "marathon", nom: "La baie de Marathon", texte: "Une plaine étroite entre la montagne et la mer, un grand marais au nord.",
+    graine: 490, base: 22, ondulation: 4, versant: 8, climat: "sec", nord: 0.6,
+    lac: [[1390, -500], [1370, -60], [1330, 160], [1360, 380], [1310, 600], [1290, 800], [1240, 1010], [1210, 1500], [2300, 1500], [2300, -500]], eaux: [10, 10],
+    bosses: [[120, 180, 260, 220, 52], [90, 820, 270, 230, 56], [60, 500, 200, 200, 30]],
+    marais: [[1130, 90, 170, 90]], bois: [[330, 330, 80, 60], [310, 730, 80, 60]],
+  },
+  platees: {
+    ...vide, cle: "platees", nom: "La plaine de Platées", texte: "L'Asopos entre les armées, et les pentes du Cithéron derrière les Grecs.",
+    graine: 479, base: 30, ondulation: 8, versant: 14, climat: "sec", nord: 1.2,
+    cours: [[960, -260], [930, -110], [900, 40], [940, 200], [905, 370], [860, 520], [895, 680], [940, 830], [910, 990], [930, 1130], [940, 1260]],
+    eaux: [23, 18], gues: [[925, 150, 60], [870, 480, 60], [915, 750, 60], [905, 930, 40]],
+    bosses: [[-20, 230, 260, 240, 50], [-20, 760, 260, 250, 54], [500, 240, 150, 110, 16], [540, 640, 170, 120, 17], [430, 880, 130, 90, 13]], bois: [[250, 480, 80, 60], [1420, 180, 90, 60]],
+  },
+  delion: {
+    ...vide, cle: "delion", nom: "Les collines de Délion", texte: "Une hauteur cache les Béotiens. Deux ravins ferment les côtés.",
+    graine: 424, base: 32, ondulation: 7, climat: "vert", nord: -0.9,
+    bosses: [[1130, 480, 270, 330, 27]],
+    cretes: [{ points: [[420, 60], [640, 95], [860, 70], [1080, 100], [1300, 60]], montee: -17, largeur: 62 }, { points: [[400, 940], [620, 905], [850, 930], [1080, 900], [1300, 945]], montee: -17, largeur: 62 }],
+    bois: [[520, 175, 60, 40], [1420, 300, 90, 90], [1430, 720, 80, 70]],
+  },
+  mantinee: {
+    ...vide, cle: "mantinee", nom: "La plaine de Mantinée", texte: "Une plaine plate entre des montagnes, là où deux armées glissent l'une contre l'autre.",
+    graine: 418, base: 38, ondulation: 4, climat: "sec", nord: 0.3,
+    bosses: [[200, 20, 300, 130, 44], [1390, 990, 320, 140, 44], [1420, 40, 200, 120, 30], [180, 980, 200, 120, 30]], bois: [[1380, 480, 90, 130]],
+  },
+  leuctres: {
+    ...vide, cle: "leuctres", nom: "Le vallon de Leuctres", texte: "Deux armées campent chacune sur sa hauteur, une plaine plate entre elles.",
+    graine: 371, base: 30, ondulation: 4, climat: "sec", nord: 1.5,
+    bosses: [[60, 500, 260, 460, 24], [1540, 500, 260, 460, 24]], bois: [[320, 60, 90, 50], [1290, 940, 90, 50]],
+  },
+  trasimene: {
+    ...vide, cle: "trasimene", nom: "Le lac Trasimène", texte: "Une bande de terre entre les collines et le lac, dans la brume du matin.",
+    graine: 217, base: 26, ondulation: 6, versant: 11, climat: "vert", brume: 210, nord: 0.2,
+    lac: [[-500, 770], [60, 720], [380, 760], [700, 715], [1010, 765], [1300, 725], [1640, 770], [2200, 760], [2200, 1500], [-500, 1500]], eaux: [12, 12],
+    cretes: [{ points: [[-60, 330], [250, 250], [560, 280], [860, 235], [1160, 270], [1500, 240], [1700, 330]], montee: 46, largeur: 215, raide: true }],
+    bosses: [[1500, 520, 170, 150, 26]], bois: [[290, 330, 150, 60], [690, 330, 160, 60], [1080, 320, 150, 60]],
+  },
+  cannes: {
+    ...vide, cle: "cannes", nom: "La plaine de Cannes", texte: "Une plaine brûlée par l'été, un fleuve sur le côté. Idéale pour la cavalerie, et Hannibal l'a choisie.",
+    graine: 2160, base: 30, ondulation: 4, versant: 12, climat: "aride", nord: -1.571,
+    cours: [[-260, 900], [-100, 880], [90, 915], [330, 880], [560, 905], [800, 870], [1040, 905], [1290, 875], [1520, 915], [1700, 890], [1850, 900]],
+    eaux: [22, 17], gues: [[250, 890, 34], [1350, 885, 34]],
+    bosses: [[800, -20, 420, 110, 16]], bois: [[80, 90, 90, 50]],
+  },
+};
+for (const c of Object.values(CARTES)) for (const [k, v] of Object.entries(vide)) c[k] ??= v;
+
+/** Cartes proposées pour un duel libre, et cartes des vraies batailles. */
+export const LIBRES = ["vallee", "plaine", "fleuve", "defile", "crete", "marais", "rivage", "foret", "collines"];
+
+/** Une carte tirée au sort. Les deux moitiés se répondent : personne n'est avantagé. */
+export function carteAuHasard(graine) {
+  let e = graine >>> 0;
+  const h = (min = 0, max = 1) => { e = (Math.imul(e ^ (e >>> 15), 2246822519) + 0x9e3779b9) >>> 0; return min + (max - min) * (((e ^ (e >>> 13)) >>> 0) / 4294967296); };
+  h(); h();
+  // Demi-tour autour du centre : ce qui aide l'ouest aide l'est au même endroit.
+  const double = (l) => l.flatMap(([x, y, ...reste]) => [[x, y, ...reste], [1600 - x, 1000 - y, ...reste]]);
+  const eau = h(), ligne = eau < 0.45;
+  const milieu = h(-70, 70), onde = h(40, 110);
+  const cours = !ligne ? null : Array.from({ length: 11 }, (_, i) => [800 + (i - 5) * milieu * 0.12 + onde * Math.sin((i - 5) * 0.9), -260 + i * 152]);
+  return {
+    ...vide, cle: "hasard", nom: `Terre inconnue ${graine % 1000}`, texte: "Personne ne s'est encore battu ici.", graine: graine % 100000,
+    base: h(26, 38), ondulation: h(5, 13), climat: ["vert", "sec", "aride"][Math.floor(h(0, 3))], cours, eaux: [23, 18],
+    gues: cours ? [2, 3.5, 5, 6.5, 8].filter((_, i) => i % 2 === 0 || h() < 0.5).map((i) => { const a = cours[Math.floor(i)], b = cours[Math.ceil(i)]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 42]; }) : [],
+    bosses: double(Array.from({ length: 1 + Math.floor(h(0, 3)) }, () => [h(230, 740), h(80, 920), h(120, 240), h(110, 210), h(12, 32)])),
+    bois: double(Array.from({ length: 1 + Math.floor(h(0, 3)) }, () => [h(120, 760), h(70, 930), h(60, 140), h(45, 95)])),
+    marais: h() < 0.3 && !cours ? double([[h(560, 760), h(150, 850), h(80, 150), h(60, 110)]]) : [],
+    cretes: h() < 0.3 && !cours ? [{ points: [[760, 60], [820, 280], [800, 500], [780, 720], [840, 940]], montee: h(18, 32), largeur: h(150, 210) }] : [],
+  };
+}

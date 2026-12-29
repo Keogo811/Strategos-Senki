@@ -29,40 +29,98 @@ svg { display: block; width: 100%; height: 100%; }
 
 /* ---------- Accueil ---------- */
 #accueil {
-  position: fixed; inset: 0 auto 0 0; width: min(1010px, 100%); overflow: auto; padding: 4vh 76px 3vh 72px;
-  display: flex; flex-direction: column; background: var(--noir); transition: transform .7s cubic-bezier(.6, 0, .3, 1);
+  position: fixed; inset: 0 auto 0 0; width: min(760px, 100%); overflow: auto; padding: 5vh 72px 4vh; background: var(--noir);
+  transition: transform .7s cubic-bezier(.6, 0, .3, 1), width .45s cubic-bezier(.6, 0, .3, 1);
 }
-#accueil::after { content: ""; position: absolute; right: 12px; top: 0; bottom: 0; width: 16px; background: var(--meandre); }
-#accueil h1 { font-size: clamp(56px, 7.4vw, 108px); white-space: nowrap; font-weight: 400; line-height: .86; letter-spacing: -.02em; color: var(--argile); margin-left: -5px; }
-#accueil .promesse { margin: 22px 0 4vh; font-size: 22px; max-width: 24em; color: var(--sable); }
-#accueil legend { padding: 0; margin-bottom: 12px; font-size: 24px; font-weight: 700; }
+#accueil:is([data-page="histoire"], [data-page="duel"], [data-page="bibliotheque"]) { width: min(1330px, 100%); }
+#accueil::after { content: ""; position: fixed; left: calc(min(760px, 100vw) - 28px); top: 0; bottom: 0; width: 16px; background: var(--meandre); }
+#choix { min-height: 100%; display: flex; flex-direction: column; }
+.page { flex: 1; }
+#accueil h1 { font-size: clamp(60px, 7vw, 100px); white-space: nowrap; font-weight: 400; line-height: .9; letter-spacing: -.02em; color: var(--argile); margin-left: -5px; }
+#accueil .promesse { margin: 16px 0 3.4vh; font-size: 22px; max-width: 24em; color: var(--sable); }
+#accueil legend { padding: 0; margin-bottom: 8px; font-size: 22px; font-weight: 700; }
 #accueil input[type="radio"] { position: absolute; opacity: 0; }
-.camp { margin-bottom: 3vh; }
+.page header { display: flex; align-items: center; gap: 14px; margin: 0 0 2.6vh -10px; }
+.page h2 { font-size: 46px; font-weight: 400; line-height: 1; color: var(--argile); }
+.retour { width: 44px; height: 44px; padding: 8px; } .retour:hover { color: var(--argile); }
+#entrees { display: grid; margin: 0 -18px 3.4vh; }
+#entrees button { padding: 8px 18px 11px; text-align: left; border-top: 1px solid var(--argile-fonce); }
+#entrees button:last-child { border-bottom: 1px solid var(--argile-fonce); }
+#entrees b { display: block; font-size: 31px; font-weight: 400; line-height: 1.15; }
+#entrees span { font-size: 18px; color: var(--sable); }
+#entrees button:hover:enabled, #entrees button:focus-visible { background: var(--os); color: var(--noir); } #entrees button:hover:enabled span, #entrees button:focus-visible span { color: var(--noir); }
+#entrees button:disabled { opacity: .5; }
 .camp label { position: relative; display: inline-flex; align-items: center; gap: 14px; margin-right: 40px; cursor: pointer; }
-.camp b { font-size: 30px; font-weight: 400; color: var(--sable); }
-.ecu { width: 78px; height: 78px; display: grid; place-items: center; border-radius: 50%; font-size: 32px; line-height: 1; color: var(--os); box-shadow: inset 0 0 0 5px var(--noir), 0 0 0 3px var(--argile-fonce); opacity: .6; transition: box-shadow .2s, opacity .2s; }
+.camp b { font-size: 28px; font-weight: 400; color: var(--sable); }
+.ecu { width: 62px; height: 62px; display: grid; place-items: center; border-radius: 50%; font-size: 26px; line-height: 1; color: var(--os); box-shadow: inset 0 0 0 5px var(--noir), 0 0 0 3px var(--argile-fonce); opacity: .6; transition: box-shadow .2s, opacity .2s; }
 .ecu.io { background: var(--rouge); } .ecu.ia { background: var(--bleu); }
 .camp input:checked + .ecu { opacity: 1; box-shadow: inset 0 0 0 5px var(--noir), 0 0 0 5px var(--os); }
 .camp input:checked ~ b { color: var(--os); font-weight: 700; }
 .camp input:focus-visible + .ecu { outline: 3px solid var(--os); outline-offset: 9px; }
-.difficulte label { position: relative; display: grid; grid-template-columns: 96px 1fr; align-items: baseline; padding: 9px 14px 11px; cursor: pointer; color: var(--sable); }
-.difficulte b { font-size: 22px; font-weight: 400; }
-.difficulte label:has(input:checked) { background: var(--os); color: var(--noir); }
-.difficulte label:has(input:checked) b { font-weight: 700; }
-.difficulte label:has(input:focus-visible) { outline: 3px solid var(--argile); outline-offset: 2px; }
-.difficulte .absent { opacity: .55; cursor: default; }
-.colonnes { display: grid; grid-template-columns: 390px 1fr; gap: 0 56px; }
-.rangee + .rangee { margin-top: 2.6vh; }
+
+.deux { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0 48px; align-items: start; }
+#liste-batailles { display: grid; }
+#liste-batailles button { display: grid; grid-template-columns: 62px 1fr; padding: 8px 14px 11px 0; text-align: left; border-top: 1px solid var(--argile-fonce); }
+#liste-batailles i { grid-row: span 2; font-style: normal; font-size: 21px; padding: 4px 0 0 12px; color: var(--argile); }
+#liste-batailles b { font-size: 25px; line-height: 1.15; }
+#liste-batailles span { font-size: 17px; line-height: 1.22; color: var(--sable); }
+#liste-batailles button:hover { background: rgb(224 127 69 / .16); }
+#liste-batailles button[aria-pressed="true"] { background: var(--os); color: var(--noir); } #liste-batailles button[aria-pressed="true"] :is(span, i) { color: var(--noir); }
+#bataille img { float: right; width: 46%; height: auto; margin: 0 0 10px 22px; }
+#bataille h3 { font-size: 34px; line-height: 1.05; } #bataille .quand { margin: 2px 0 9px; color: var(--argile); }
+#bataille .contexte { line-height: 1.34; }
+#cotes { clear: both; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 14px; }
+#cotes button { padding: 11px 15px 14px; text-align: left; align-self: stretch; display: flex; flex-direction: column; box-shadow: inset 0 0 0 2px var(--argile-fonce); }
+#cotes b { font-size: 21px; line-height: 1.12; } #cotes i { margin: 1px 0 6px; font-size: 17px; color: var(--sable); } #cotes span { font-size: 18px; line-height: 1.25; }
+#cotes button[aria-pressed="true"] { background: var(--os); color: var(--noir); box-shadow: none; } #cotes button[aria-pressed="true"] i { color: var(--argile-fonce); }
+#bataille .doute { margin-top: 13px; font-size: 17px; line-height: 1.3; color: var(--sable); }
+
+#terrains { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+#terrains label { position: relative; cursor: pointer; } #terrains img { display: block; width: 100%; height: auto; }
+#terrains .hasard i { display: grid; place-items: center; aspect-ratio: 1.6; font-size: 48px; font-style: normal; color: var(--argile); background: #2c1f18; }
+#terrains span { display: block; padding: 3px 8px 5px; font-size: 16px; line-height: 1.15; }
+#terrains label:hover span { color: var(--argile); }
+#terrains label:has(input:checked) { box-shadow: 0 0 0 4px var(--os); } #terrains label:has(input:checked) span { background: var(--os); color: var(--noir); font-weight: 700; }
+#terrains label:has(input:focus-visible) { outline: 3px solid var(--argile); outline-offset: 6px; }
+#sens-terrain { margin: -4px 0 10px; color: var(--sable); }
+[data-page="duel"] .deux { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+
+.rangee + .rangee { margin-top: 2.4vh; }
 .rangee div { display: flex; flex-wrap: wrap; gap: 8px; }
 .rangee label { position: relative; cursor: pointer; }
-.rangee span { display: block; padding: 6px 14px 9px; font-size: 20px; color: var(--sable); box-shadow: inset 0 0 0 2px var(--argile-fonce); }
+.rangee span { display: block; padding: 5px 13px 8px; font-size: 19px; color: var(--sable); box-shadow: inset 0 0 0 2px var(--argile-fonce); }
 .rangee label:hover span { color: var(--os); }
 .rangee input:checked + span { background: var(--os); color: var(--noir); font-weight: 700; box-shadow: none; }
 .rangee input:focus-visible + span { outline: 3px solid var(--argile); outline-offset: 2px; }
-.rangee p { margin-top: 9px; font-size: 19px; line-height: 1.3; color: var(--sable); }
-.actions { margin-top: 4vh; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+.rangee p { margin-top: 7px; font-size: 18px; line-height: 1.28; color: var(--sable); }
+#depart { position: sticky; bottom: -4vh; margin: 2.4vh -72px -4vh; padding: 14px 72px 3vh; display: flex; align-items: flex-start; gap: 40px; background: var(--noir); border-top: 3px solid var(--argile); }
+#depart .rangee { margin: 0; } #depart .rangee:first-child { flex: 1; } #depart legend { font-size: 19px; margin-bottom: 5px; }
+#depart .majeur { align-self: center; flex: none; }
+
+#rayons { display: flex; gap: 8px; margin-left: 24px; }
+#rayons button, .onglets button { padding: 5px 14px 8px; font-size: 19px; color: var(--sable); box-shadow: inset 0 0 0 2px var(--argile-fonce); }
+#rayons button[aria-pressed="true"], .onglets button[aria-pressed="true"] { background: var(--os); color: var(--noir); font-weight: 700; box-shadow: none; }
+.onglets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+#rayon .devise { margin-bottom: 18px; color: var(--sable); }
+.fiches { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 30px 32px; }
+.fiches canvas { display: block; width: 100%; height: auto; background: #8a8c4e; }
+.fiches h3 { display: flex; align-items: center; gap: 11px; margin: 10px 0 4px; font-size: 25px; line-height: 1.1; } .fiches h3 i { width: 32px; height: 32px; flex: none; color: var(--argile); }
+.fiches p { font-size: 18px; line-height: 1.3; }
+.fiches dl { margin: 9px 0 5px; } .fiches dl div { display: grid; grid-template-columns: 116px 1fr; align-items: center; font-size: 17px; line-height: 1.35; } .fiches dt { color: var(--sable); }
+.fiches dd { height: 8px; background: linear-gradient(90deg, var(--argile) var(--v), rgb(255 255 255 / .16) var(--v)); }
+.fiches .tir { font-size: 17px; color: var(--sable); }
+.recits { columns: 3 330px; column-gap: 36px; }
+.recits article { break-inside: avoid; padding: 13px 0 16px; border-top: 1px solid var(--argile-fonce); }
+.recits h3 { font-size: 23px; line-height: 1.12; margin-bottom: 5px; } .recits p { font-size: 18px; line-height: 1.34; } .recits .source { margin-top: 5px; font-size: 17px; font-style: italic; color: var(--argile); }
+#reglages { display: grid; gap: 20px; margin-bottom: 30px; }
+.curseur { display: grid; grid-template-columns: 1fr 250px; align-items: center; } .curseur b { font-size: 22px; } .curseur span { grid-row: 2; font-size: 18px; color: var(--sable); } .curseur input { grid-column: 2; grid-row: span 2; width: 100%; }
 #apprendre { padding: 6px 0; font-size: 20px; border-bottom: 2px solid var(--argile); }
 body:not(.accueil) #accueil { transform: translateX(-102%); visibility: hidden; transition: transform .7s cubic-bezier(.6, 0, .3, 1), visibility 0s .7s; }
+
+#chargement { position: fixed; inset: 0; z-index: 5; display: grid; place-content: center; text-align: center; background: var(--noir); }
+#chargement h2 { font-size: 58px; font-weight: 400; line-height: 1.05; color: var(--argile); } #chargement p { margin-top: 10px; font-size: 22px; color: var(--sable); }
+
+#accueil:is([data-page="histoire"], [data-page="duel"], [data-page="bibliotheque"])::after { left: calc(min(1330px, 100vw) - 28px); }
 
 /* ---------- Mon armée, à gauche ---------- */
 #armee { position: fixed; top: 0; left: 0; bottom: 0; width: 300px; display: flex; flex-direction: column; background: var(--vernis); }
@@ -191,7 +249,10 @@ input[type="range"] { accent-color: var(--argile); cursor: pointer; }
 #bulle { position: fixed; left: 0; top: 0; max-width: 320px; padding: 5px 13px 7px; font-size: 19px; line-height: 1.2; white-space: pre-line; pointer-events: none; background: var(--vernis); border-left: 5px solid var(--couleur-ordre, var(--sable)); }
 #fin { position: fixed; top: 0; left: calc(50% + 40px); transform: translateX(-50%); padding: 24px 44px 28px; text-align: center; background: var(--vernis); border-bottom: 3px solid var(--argile); }
 #fin h2 { font-size: 42px; line-height: 1.05; color: var(--argile); }
-#fin p { margin: 8px 0 18px; font-size: 21px; }
+#fin .bilan { margin: 8px 0 18px; font-size: 21px; }
+#fin { max-width: 720px; max-height: 92vh; overflow: auto; }
+#fin .vrai { margin: 0 -44px 20px; padding: 16px 44px 18px; text-align: left; color: var(--noir); background: var(--os); }
+#fin .vrai h3 { font-size: 24px; } #fin .recit { margin-top: 5px; font-size: 19px; line-height: 1.34; } #fin .lecon { margin-top: 9px; font-size: 21px; font-weight: 700; line-height: 1.25; } #fin .source { margin-top: 6px; font-size: 17px; font-style: italic; }
 
 /* ---------- Aide illustrée ---------- */
 #manuel { width: min(1060px, 94vw); max-height: 94vh; padding: 28px 40px 30px; overflow: auto; border: 0; color: var(--noir); background: var(--os); }
@@ -215,14 +276,15 @@ input[type="range"] { accent-color: var(--argile); cursor: pointer; }
 @media (max-width: 1420px) { #panneau-consignes { width: calc(100vw - 740px); } #places, .phrases { gap: 10px; } }
 @media (max-width: 1240px) { #ordres button { width: 98px; } #lancer { font-size: 22px; padding: 16px 20px 20px; } #conseil { font-size: 18px; } #droite, #nouvelles, #histoire { width: 290px; } #armee { width: 256px; } }
 @media (max-width: 1060px) { #decision { bottom: 176px; } }
-@media (max-height: 760px) { #fiche { display: grid; } #fiche .effectif { margin-bottom: 4px; } #ordres small { display: none; } #ordres .rond { width: 44px; height: 44px; padding: 10px; } #fiche-ordre { bottom: 160px; } .troupe .mot { font-size: 15px; } #accueil { padding-top: 3vh; } }
-@media (max-width: 1000px) { .colonnes { grid-template-columns: 1fr; gap: 2vh; } }
+@media (max-height: 760px) { #fiche { display: grid; } #fiche .effectif { margin-bottom: 4px; } #ordres small { display: none; } #ordres .rond { width: 44px; height: 44px; padding: 10px; } #fiche-ordre { bottom: 160px; } .troupe .mot { font-size: 15px; } }
+@media (max-width: 1000px) { .deux { grid-template-columns: 1fr; gap: 2vh; } #accueil { padding-left: 40px; padding-right: 40px; } #depart { margin-left: -40px; margin-right: -40px; padding-left: 40px; padding-right: 40px; flex-wrap: wrap; } }
 @media (max-height: 820px) {
   #panneau-consignes { padding: 11px 20px 12px; } #panneau-consignes > p { display: none; } #places { margin-top: 8px; } #si button, #alors button { padding: 1px 10px 3px; font-size: 18px; }
-  #accueil { padding-top: 26px; padding-bottom: 20px; }
-  #accueil h1 { font-size: clamp(56px, 11vh, 86px); }
-  #accueil .promesse { margin: 14px 0 2.4vh; font-size: 20px; }
-  .camp { margin-bottom: 2.4vh; } .ecu { width: 60px; height: 60px; font-size: 25px; }
-  #accueil legend { margin-bottom: 9px; } .difficulte label { padding: 5px 14px 7px; } .actions { margin-top: 2.6vh; }
+  #accueil { padding-top: 22px; }
+  #accueil h1 { font-size: clamp(56px, 11vh, 80px); }
+  #accueil .promesse { margin: 10px 0 2vh; font-size: 20px; }
+  #entrees b { font-size: 26px; } #entrees button { padding: 4px 18px 7px; } #entrees span { font-size: 17px; } #entrees { margin-bottom: 2.2vh; }
+  .ecu { width: 52px; height: 52px; font-size: 22px; } .page h2 { font-size: 38px; }
+  #terrains { grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); } #liste-batailles button { padding: 4px 14px 7px 0; } #liste-batailles b { font-size: 22px; } #bataille .contexte, #cotes span { font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

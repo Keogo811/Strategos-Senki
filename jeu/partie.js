@@ -3,7 +3,6 @@ import { jouerTour, projeter } from "../moteur/bataille.js";
 import { creerEffets } from "../moteur/terrain.js";
 import { ennemisVisibles, grilleVisible } from "../moteur/vision.js";
 import { delaiOrdre } from "../moteur/grades.js";
-import { ZONES } from "../moteur/armees.js";
 import { choisirAnecdote, situationsDu } from "./anecdotes.js";
 import { angleCourt, borner } from "../moteur/geometrie.js";
 
@@ -30,6 +29,7 @@ export class Partie {
   }
 
   get armees() { return [...new Set(this.etat.unites.map((u) => u.nation ?? "grec"))]; }
+  get zone() { return this.etat.places[this.camp].zone; }
   unite(id) { return this.etat.unites.find((u) => u.id === id); }
   mienne(u) { return u.camp === this.camp; }
   get choisies() { return this.etat.unites.filter((u) => this.selection.has(u.id) && !u.perdue); }
@@ -46,11 +46,11 @@ export class Partie {
   /** Avant la bataille, un ordre place l'unité tout de suite, dans sa zone. */
   placer(u, ordre) {
     if (!ordre) return;
-    const [min, max] = ZONES[this.camp];
+    const [x0, y0, x1, y1] = this.zone;
     if (ordre.chemin) {
       const [x, y] = ordre.chemin[ordre.chemin.length - 1];
-      const px = borner(x, min + 10, max - 10), py = borner(y, 40, this.etat.relief.hauteur - 40);
-      if (Math.abs(this.etat.relief.distanceRiviere(px, py)) < 22) return;
+      const px = borner(x, x0 + 10, x1 - 10), py = borner(y, y0, y1);
+      if (this.etat.relief.bordEau(px, py) < 13) return;
       u.x = u.px = px; u.y = u.py = py;
     }
     if (ordre.cap != null) u.cap = ordre.cap;

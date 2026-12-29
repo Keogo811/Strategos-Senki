@@ -75,3 +75,36 @@ Bibliographie de départ : `docs/contexte.md`, partie 8.
 | Les Immortels se battent mieux et s'effraient moins | HYPOTHÈSE | troupe d'élite chez Hérodote 7.83 ; chiffres de nous |
 | Cavalerie qui tire et se dérobe | SOURCE | Hérodote 9.49 |
 | Équilibre entre armées | ÉQUILIBRAGE | avec l'Ia d'essai, sur terrain plat : Grecs 53 victoires sur 60 contre la Perse, Rome 33 sur 60 contre la Perse, Rome 38 sur 60 contre les Grecs. À reprendre à l'arc 11 |
+
+## Carthage, vers 216
+
+| Règle | Étiquette | Référence ou raison |
+|---|---|---|
+| Libyens aux ailes, avec des armes prises aux Romains | SOURCE | Polybe 3.114 |
+| Gaulois et Ibères au centre, en croissant vers l'ennemi | SOURCE | Polybe 3.113-115 |
+| Cavaliers ibères et gaulois au bord du fleuve, Numides de l'autre côté | SOURCE | Polybe 3.113 ; Tite-Live 22.46 |
+| Gaulois terribles au premier choc, puis vite essoufflés | HYPOTHÈSE | cliché des auteurs antiques, à prendre avec prudence ; effet gardé faible |
+| Trois frondes par Baléare, une par distance | SOURCE | Strabon 3.5.1 ; Diodore 5.18 |
+| Pierres efficaces jusqu'à 110 m | HYPOTHÈSE | portée discutée ; Végèce 2.23 parle de 600 pieds pour l'entraînement |
+| Les Numides montent sans mors | SOURCE | Tite-Live 35.11 ; Polybe 3.65 et 3.72 sur leur façon de se battre |
+| Grade « rab mahanet » | SOURCE | titre du général dans les inscriptions puniques ; les grades inférieurs sont inventés, faute de source |
+| Pas d'éléphants | choix | Hannibal n'en avait plus à Cannes. Zama et la Trébie attendront qu'on les code |
+
+## Profondeur, boue, brume et eau
+
+| Règle | Étiquette | Référence ou raison |
+|---|---|---|
+| Une formation profonde a un front étroit et tient plus longtemps | HYPOTHÈSE | Thucydide 4.93-96 (Délion, 25 rangs) ; Xénophon, Helléniques 6.4.12 (Leuctres, 50 rangs). Pourquoi cela marche reste débattu. Chiffres de nous |
+| La boue ralentit, essouffle et défait les rangs, surtout les chevaux | ÉQUILIBRAGE | bon sens ; chiffres de nous |
+| Brume : on ne voit pas à plus de 210 m à Trasimène | SOURCE | Polybe 3.84 et Tite-Live 22.4 pour la brume ; la distance est de nous |
+| Une troupe en fuite qui atteint un lac ou la mer est perdue | SOURCE | Polybe 3.84 : des Romains se noient dans le lac |
+
+## Les sept batailles
+
+Chaque fiche de `batailles/index.js` cite sa source et dit ce qui est discuté ou simplifié. Les
+effectifs sont réduits, en gardant à peu près les proportions entre les camps.
+
+Ce que Claude a relu en ligne pour cet arc, en extraits : Hérodote 6.107-117 et 9.25-31, Thucydide
+4.93-96, Xénophon, Helléniques 4.3 et 6.4, Polybe 3.110-118 et 15.9-16, Tite-Live 22.44-52 et
+33.32-36, Frontin livres 1 et 2, B. Devereaux sur Cannes et sur les pulsations du combat. Le reste
+vient de ses connaissances générales : à vérifier avant de publier.

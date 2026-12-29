@@ -3,6 +3,7 @@
 // Repère : l'homme est au centre, il regarde vers les x, sa main droite est vers les y.
 // L'unité est le rayon de la figurine.
 import { hasardCase } from "../moteur/bruit.js";
+import { epaisseur } from "../moteur/unites.js";
 
 const BRONZE = "#d9a441", FER = "#aeb0ad", BOIS = "#d8b377", ENCRE = "#1a110d", PEAU = "#c98f63", PEAU_SOMBRE = "#8a5a3a", LIN = "#eadfc2";
 // `rayon` : taille en mètres sur la carte. `rangs` : rangs dessinés.
@@ -13,6 +14,7 @@ const FIGURINES = {
 
   hoplites: { rayon: 1.95, rangs: 3, tete: "corinthien", bouclier: "aspis", arme: "lance", tunique: LIN },
   epilectes: { rayon: 2, rangs: 3, tete: "corinthien", bouclier: "aspis", motif: "soleil", arme: "lance", tunique: "manteau", cape: true },
+  spartiates: { rayon: 1.98, rangs: 3, tete: "corinthien", bouclier: "aspis", motif: "lambda", arme: "lance", tunique: "manteau", cape: true },
   peltastes: { rayon: 1.65, rangs: 3, tete: "bonnet", bouclier: "croissant", arme: "javelots", tunique: "clair" },
   psiloi: { rayon: 1.45, rangs: 3, tete: "cheveux", bouclier: "aucun", arme: "javelots", tunique: "clair" },
   hippeis: { rayon: 1.75, rangs: 2, tete: "petase", bouclier: "aucun", arme: "lance", tunique: "clair", cape: true, cheval: true },
@@ -62,6 +64,7 @@ const BOUCLIERS = {
     ellipse(c, x, -0.32, 0.8, 0.84, camp.manteau, 0.06);
     if (f.motif === "soleil") for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; trait(c, [[x + Math.cos(a) * 0.2, -0.32 + Math.sin(a) * 0.2], [x + Math.cos(a) * 0.62, -0.32 + Math.sin(a) * 0.62]], "#fff1c4", 0.14); }
     else if (f.motif === "tanit") { forme(c, `M${x + 0.02} -0.32L${x - 0.55} -0.72V0.08z`, "#fff1c4", 0); ellipse(c, x + 0.36, -0.32, 0.18, 0.18, "#fff1c4", 0); trait(c, [[x + 0.08, -0.8], [x + 0.08, 0.16]], "#fff1c4", 0.12); }
+    else if (f.motif === "lambda") trait(c, [[x - 0.45, -0.72], [x + 0.5, -0.32], [x - 0.45, 0.08]], "#fff1c4", 0.2);
     else ellipse(c, x, -0.32, 0.27, 0.27, BRONZE, 0.05);
   },
   rond(c, f, camp, x) { ellipse(c, x, -0.42, 0.62, 0.64, BRONZE, 0.12); ellipse(c, x, -0.42, 0.47, 0.49, camp.manteau, 0); ellipse(c, x, -0.42, 0.16, 0.16, BRONZE, 0.05); },
@@ -197,7 +200,7 @@ export const HOMMES_PAR_FIGURINE = 10;
 
 /** Place chaque figurine dans la formation, en mètres : [devant, droite, rang, numéro]. */
 export function placerHommes(u, temps) {
-  const f = figurine(u), n = Math.ceil(u.effectif / HOMMES_PAR_FIGURINE), rangs = Math.max(1, Math.round(f.rangs * (u.epaisseur ?? 1)));
+  const f = figurine(u), n = Math.ceil(u.effectif / HOMMES_PAR_FIGURINE), rangs = Math.max(1, Math.round(f.rangs * (u.rangs ? epaisseur(u) : 1)));
   const files = Math.ceil(n / rangs), g = numero(u.id);
   const desordre = u.fuite ? 0.55 + 0.5 * (1 - u.cohesion) : 1 - (u.cohesion ?? 1);
   // Dans la mêlée, les premiers rangs avancent et reculent ; à l'arrière, on attend.

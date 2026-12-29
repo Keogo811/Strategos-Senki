@@ -9,7 +9,7 @@ import { creerBataille, jouerTour } from "../moteur/bataille.js";
 const versant = (p, autres = {}) => ({
   largeur: 1600, hauteur: 1000,
   altitude: (x) => x * p, hauteurRapide: (x) => x * p, gradient: () => [p, 0],
-  foret: () => 0, profondeurEau: () => 0, dansEau: () => false, ...autres,
+  marais: () => 0, carte: { lac: null }, brume: Infinity, foret: () => 0, profondeurEau: () => 0, dansEau: () => false, ...autres,
 });
 const attaque = (relief, graine) => {
   const a = creerUnite("a", "io", "lourde", 640, 500, 0), b = creerUnite("b", "ia", "lourde", 830, 500, Math.PI);
@@ -42,7 +42,7 @@ test("monter ralentit et fatigue plus que marcher à plat", () => {
 });
 
 test("un bois défait les rangs serrés bien plus que les troupes légères", () => {
-  const relief = versant(0, { foret: () => 1 });
+  const relief = versant(0, { marais: () => 0, foret: () => 1 });
   const traverse = (type) => {
     const u = creerUnite("a", "io", type, 500, 500, 0);
     jouerTour(creerBataille({ relief, unites: [u] }), new Map([["a", { type: "marcher", chemin: [[1200, 500]] }]]));

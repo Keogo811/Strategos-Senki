@@ -1,25 +1,20 @@
 // Le son de la bataille : de vrais enregistrements (voir sons/LICENCE.md), placés dans
 // l'espace. On entend ce qui est près du regard ; de loin, une rumeur sourde.
 
-const VOLUME_CLE = "strategos-volume";
 const BOUCLES = { melee: 22, rumeur: 18, massacre: 16, galop: 12, marche: 14, course: 10, plaine: 60, vent: 45 };
 const MARGE = 0.5; // les boucles ont une marge de chaque côté, voir outils/fabriquer-sons.py
 const MOMENTS = {
-  "cri-grec": 1, "cri-rome": 1, "cri-perse": 1, victoire: 2, choc: 3, "choc-cavalerie": 2, javelots: 3, fleches: 3,
+  "cri-grec": 1, "cri-rome": 1, "cri-perse": 1, "cri-carthage": 1, pierres: 2, victoire: 2, choc: 3, "choc-cavalerie": 2, javelots: 3, fleches: 3,
   deroute: 2, blesse: 8, cheval: 3, tour: 1, ordre: 1, choisir: 1, "alerte-mal": 1, "alerte-bien": 1, "alerte-info": 1,
 };
 /** Deux sons de la même sorte ne partent pas plus souvent que ça, en secondes. */
-const REPOS = { "cri-grec": 2.5, "cri-rome": 2.5, "cri-perse": 2.5, victoire: 3, choc: 0.35, "choc-cavalerie": 0.8, javelots: 0.5, fleches: 0.6, deroute: 1.5, blesse: 0.12, cheval: 1.2, "alerte-mal": 3, "alerte-bien": 3, "alerte-info": 3 };
+const REPOS = { "cri-grec": 2.5, "cri-rome": 2.5, "cri-perse": 2.5, "cri-carthage": 2.5, pierres: 0.7, victoire: 3, choc: 0.35, "choc-cavalerie": 0.8, javelots: 0.5, fleches: 0.6, deroute: 1.5, blesse: 0.12, cheval: 1.2, "alerte-mal": 3, "alerte-bien": 3, "alerte-info": 3 };
 
 export class Sons {
   constructor() {
     this.ctx = null;
     this.muet = false;
     this.volume = 0.8;
-    try {
-      const v = localStorage.getItem(VOLUME_CLE);
-      if (v !== null && Number.isFinite(Number(v))) this.volume = Math.max(0, Math.min(1, Number(v)));
-    } catch { /* sans stockage, on garde la valeur par défaut */ }
     this.tampons = new Map();
     this.boucles = new Map();
     this.dernier = new Map();
@@ -76,8 +71,6 @@ export class Sons {
 
   regler(volume) {
     this.volume = volume;
-    this.muet = false;
-    try { localStorage.setItem(VOLUME_CLE, String(volume)); } catch { /* tant pis */ }
     this.appliquer();
   }
   basculer() { this.muet = !this.muet; this.appliquer(); }

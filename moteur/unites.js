@@ -39,25 +39,35 @@ for (const [nation, n] of Object.entries(NATIONS)) {
 /** Les caractéristiques d'une troupe. */
 export const fiche = (u) => MODELES[u.modele];
 
-export function creerUnite(id, camp, modele, x, y, cap, nom) {
+/** `plus` : ce qui change pour cette troupe-là : { rangs, hommes, depart: { fatigue, moral, cohesion } }. */
+export function creerUnite(id, camp, modele, x, y, cap, nom, plus = {}) {
   const m = MODELES[modele];
   const u = {
     id, camp, modele, type: m.type, nation: m.nation, nom: nom ?? m.nom, x, y, cap,
-    effectif: m.hommes, vitesse: 0, demiTour: 0, ordre: null, consignes: [], front: 0, profondeur: 0,
+    rangs: plus.rangs ?? m.rangs, depart: plus.depart ?? null,
+    effectif: plus.hommes ?? m.hommes, vitesse: 0, demiTour: 0, ordre: null, consignes: [], front: 0, profondeur: 0,
   };
   mesurer(u);
   return u;
 }
 
+/** Combien de fois plus profonde que d'habitude : 1 pour une formation normale. */
+export const epaisseur = (u) => u.rangs / fiche(u).rangs;
+
 /** Le front dépend du nombre d'hommes : une unité qui perd du monde rétrécit. */
 export function mesurer(u) {
   const t = fiche(u);
-  u.front = Math.max(4, Math.ceil(u.effectif / t.rangs) * t.ecartFile);
-  u.profondeur = t.rangs * t.ecartRang;
+  u.front = Math.max(4, Math.ceil(u.effectif / u.rangs) * t.ecartFile);
+  u.profondeur = u.rangs * t.ecartRang;
 }
 
 /** L'unité vue comme une rangée de disques : simple à tester, et ça pivote sans accroc. */
 export function disques(u) {
+  if (u.profondeur > u.front * 1.3) {
+    // Une colonne très profonde : la rangée de disques va de la tête à la queue.
+    const r = u.front / 2, n = Math.round(u.profondeur / u.front), c = Math.cos(u.cap), s = Math.sin(u.cap);
+    return Array.from({ length: n }, (_, i) => { const d = (u.profondeur / 2 - r) * (n === 1 ? 0 : (2 * i) / (n - 1) - 1); return { x: u.x + c * d, y: u.y + s * d, r, lateral: 0 }; });
+  }
   const r = u.profondeur / 2;
   const n = Math.max(1, Math.round(u.front / u.profondeur));
   const cote = Math.max(0, u.front / 2 - r);

@@ -3,7 +3,7 @@
 // dans SOURCES.md. Aucun bonus caché : tout vient d'une cause visible.
 
 import { angleCourt, borner, distance } from "./geometrie.js";
-import { fiche, mesurer } from "./unites.js";
+import { epaisseur, fiche, mesurer } from "./unites.js";
 import { LARGEUR, HAUTEUR } from "./relief.js";
 
 export const REGLES = {
@@ -26,6 +26,8 @@ export const sujet = (u) => `La ${u.nom.charAt(0).toLowerCase()}${u.nom.slice(1)
 /** Un fait marquant : quand, où, à qui. L'affichage en fait un signe, un son et une nouvelle. */
 export const noter = (tour, u, type, texte) => tour.evenements.push({ t: tour.t, camp: u.camp, id: u.id, type, texte, x: u.x, y: u.y });
 
+export const MUNITIONS = { javelots: "javelots", fleches: "flèches", pierres: "pierres" };
+
 export const active = (u) => !u.perdue && !u.fuite;
 
 export function preparer(u, etat) {
@@ -36,7 +38,7 @@ export function preparer(u, etat) {
     coups: fiche(u).tir?.coups ?? 0, plante: 0, reflexe: null,
     // Toutes les troupes n'ont pas le même courage : le point de rupture est tiré au sort.
     rupture: 0.2 + 0.1 * tirer(etat),
-  });
+  }, u.depart);
   return u;
 }
 
@@ -50,8 +52,10 @@ export function tirer(etat) {
 }
 const entre = (etat, [min, max]) => min + (max - min) * tirer(etat);
 
+/** Les rangs de derrière retiennent ceux de devant : deux fois plus profond, un tiers de peur en moins. */
+const appui = (u) => borner(epaisseur(u) ** -0.55, 0.45, 1.6);
 /** v > 0 fait baisser, v < 0 fait remonter. Une troupe aguerrie perd courage moins vite. */
-const baisser = (u, cle, v) => { u[cle] = borner(u[cle] - (cle === "moral" && v > 0 ? v * fiche(u).trempe : v), 0, 1); };
+const baisser = (u, cle, v) => { u[cle] = borner(u[cle] - (cle === "moral" && v > 0 ? v * fiche(u).trempe * appui(u) : v), 0, 1); };
 
 /** Le mur de boucliers d'osier : planté en une minute, utile de face tant que les rangs tiennent. */
 const MUR = 60;
@@ -98,7 +102,7 @@ export function force(u, largeur, cote, monde, contre) {
   const t = fiche(u);
   const hommes = Math.min((largeur / t.ecartFile) * REGLES.rangsAuContact, u.effectif) * REGLES.faceTournee[cote];
   const pente = monde.avantageHauteur ? monde.avantageHauteur(u, contre) : 1;
-  return hommes * t.corps * (0.35 + 0.65 * u.cohesion) * (1 - 0.5 * u.fatigue) * pente;
+  return hommes * t.corps * epaisseur(u) ** 0.18 * (0.35 + 0.65 * u.cohesion) * (1 - 0.5 * u.fatigue) * pente;
 }
 
 /** Le premier contact, quand quelqu'un arrive en courant. Renvoie l'effet, à appliquer ensuite. */
@@ -213,7 +217,7 @@ export function tirs(etat, dt, monde, tour) {
     u.recharge = Math.max(0, u.recharge - dt);
     const { tir } = fiche(u);
     // On lance un javelot en marchant ; pour tirer à l'arc en rangs, il faut s'arrêter.
-    if (!u.coups || u.recharge || u.engage || u.vitesse > (tir.arme === "fleches" && !fiche(u).montee ? 0.2 : 2.5)) continue;
+    if (!u.coups || u.recharge || u.engage || u.vitesse > (tir.arme !== "javelots" && !fiche(u).montee ? 0.2 : 2.5)) continue;
     let cible = null, min = Infinity;
     for (const v of etat.unites) {
       if (v.camp === u.camp || !active(v)) continue;
@@ -222,7 +226,7 @@ export function tirs(etat, dt, monde, tour) {
     }
     if (!cible) continue;
     const portee = tir.portee * (monde.avantagePortee ? monde.avantagePortee(u, cible) : 1);
-    if (min > portee || (tir.arme === "fleches" && secteur(u, cible.x - u.x, cible.y - u.y) !== "front") || (monde.voit && !monde.voit(u, cible))) continue;
+    if (min > portee || (tir.arme !== "javelots" && secteur(u, cible.x - u.x, cible.y - u.y) !== "front") || (monde.voit && !monde.voit(u, cible))) continue;
     u.coups--;
     u.recharge = tir.cadence * (0.85 + 0.35 * tirer(etat));
     const dx = (u.x - cible.x) / (distance(u, cible) || 1), dy = (u.y - cible.y) / (distance(u, cible) || 1);
@@ -235,7 +239,7 @@ export function tirs(etat, dt, monde, tour) {
       baisser(cible, "moral", tir.trouble * 0.55 * decouvert * abri);
     });
     tour.lancers.push({ t: tour.t, de: u.id, vers: cible.id, arme: tir.arme });
-    if (!u.coups) noter(tour, u, "javelots", `${sujet(u)} n'a plus de ${tir.arme === "fleches" ? "flèches" : "javelots"}`);
+    if (!u.coups) noter(tour, u, "javelots", `${sujet(u)} n'a plus de ${MUNITIONS[tir.arme]}`);
   }
   for (const effet of effets) effet();
 }
@@ -269,9 +273,11 @@ export function etats(etat, dt, tour) {
       baisser(u, "fatigue", -0.0015 * dt);
       const sorti = u.x < 18 || u.y < 18 || u.x > LARGEUR - 18 || u.y > HAUTEUR - 18;
       u.calme = ennemi > 170 ? u.calme + dt : 0;
-      if (sorti) {
+      // Au bord d'un lac ou de la mer, il n'y a pas d'issue : on jette ses armes et on nage.
+      const noye = etat.relief?.carte.lac && etat.relief.bordEau(u.x, u.y) < -12;
+      if (sorti || noye) {
         u.perdue = true;
-        noter(tour, u, "perdue", `${sujet(u)} quitte le champ de bataille`);
+        noter(tour, u, "perdue", noye ? `${sujet(u)} se jette à l'eau et ne reviendra pas` : `${sujet(u)} quitte le champ de bataille`);
       } else if (u.calme > REGLES.calmePourRallier && u.rallie < 1 && tirer(etat) < 0.02 * dt * (u.effectif / u.initial)) {
         Object.assign(u, { fuite: false, moral: 0.45, cohesion: 0.35, rallie: u.rallie + 1, ordre: null });
         noter(tour, u, "rallie", `${sujet(u)} se reforme`);

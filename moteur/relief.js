@@ -3,23 +3,17 @@
 // Repère : x vers l'est, y vers le sud, origine en haut à gauche.
 
 import { bruitCouches, suiteHasard } from "./bruit.js";
+import { VALLEE } from "../cartes/index.js";
 
 export const LARGEUR = 1600;
 export const HAUTEUR = 1000;
 /** Écart entre deux altitudes stockées. Entre elles, on interpole. */
 export const PAS = 4;
 export const DEMI_LIT = 9; // demi-largeur de l'eau
+const SEC = 9999;            // « distance à l'eau » quand il n'y en a pas
 
 const COLS = LARGEUR / PAS + 1;
 const RANGS = HAUTEUR / PAS + 1;
-
-// La rivière passe par ces points, de l'amont vers l'aval.
-const COURS = [
-  [-260, 520], [-90, 585], [60, 640], [250, 735], [455, 700], [640, 610], [830, 655],
-  [985, 780], [1180, 800], [1370, 730], [1530, 770], [1690, 845], [1850, 880],
-];
-const EAU_AMONT = 27;
-const EAU_AVAL = 17;
 
 const borner = (v, min, max) => (v < min ? min : v > max ? max : v);
 const melanger = (a, b, t) => a + (b - a) * t;
@@ -36,7 +30,7 @@ function catmull(p0, p1, p2, p3, t) {
     + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t);
 }
 
-function tracerCours() {
+function tracerCours(COURS) {
   const points = [];
   for (let i = 1; i < COURS.length - 2; i++) {
     for (let k = 0; k < 24; k++) {
@@ -46,6 +40,22 @@ function tracerCours() {
   }
   points.push(COURS[COURS.length - 2].slice());
   return points;
+}
+
+/** Un contour fermé, arrondi. Distance à la rive : négative dans l'eau. */
+function tracerRive(lac) {
+  const n = lac.length, points = [];
+  for (let i = 0; i < n; i++) for (let k = 0; k < 10; k++) points.push([0, 1].map((c) => catmull(lac[(i + n - 1) % n][c], lac[i][c], lac[(i + 1) % n][c], lac[(i + 2) % n][c], k / 10)));
+  points.push(points[0]);
+  return points;
+}
+function distanceRive(rive, x, y) {
+  let dedans = false;
+  for (let i = 0; i < rive.length - 1; i++) {
+    const [ax, ay] = rive[i], [bx, by] = rive[i + 1];
+    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) dedans = !dedans;
+  }
+  return Math.abs(procheDuTrace(rive, x, y).distance) * (dedans ? -1 : 1);
 }
 
 /** Point du segment le plus proche : distance signée (côté de la rive) et avancement de 0 à 1. */
@@ -66,33 +76,26 @@ function procheDuTrace(points, x, y) {
   return { distance: signe * Math.sqrt(min), avance };
 }
 
-const CRETE = [[800, 150], [960, 215], [1120, 235], [1270, 330], [1430, 370]];
-
-/** Le terrain avant l'eau : une colline, une crête, une vallée, des ondulations. */
-function altitudeBrute(x, y, loin, graine) {
+/** Le terrain avant l'eau : des hauteurs, des creux, des ondulations. */
+function altitudeBrute(x, y, loin, carte) {
+  const { graine } = carte;
   // On déforme les coordonnées pour éviter les formes trop régulières.
   const wx = x + 60 * bruitCouches(x / 340, y / 340, graine + 11, 3);
   const wy = y + 60 * bruitCouches(x / 340, y / 340, graine + 23, 3);
 
-  let h = 30 + 20 * passage(30, 560, loin) + 11 * bruitCouches(x / 380, y / 380, graine + 37, 3);
-
-  // La colline, au nord-ouest : large, avec un sommet arrondi.
-  const cx = (wx - 385) / 290, cy = (wy - 300) / 225;
-  h += 34 * bosse(Math.sqrt(cx * cx + cy * cy));
-
-  // La crête, au nord-est : pente douce au nord, raide au sud.
-  const c = procheDuTrace(CRETE, wx, wy);
-  // Aux deux bouts, les versants se rejoignent : sinon la carte aurait une falaise.
-  const versant = bosse(Math.abs(c.avance - 0.5) * 2);
-  const largeur = 200 + (c.distance > 0 ? -45 : 60) * versant;
-  const bouts = 0.72 + 0.28 * bosse(Math.abs(c.avance - 0.5) * 1.6);
-  h += 38 * bouts * bosse(Math.abs(c.distance) / largeur);
-
-  // Deux hauteurs modestes au sud de la rivière.
-  const ax = (wx - 610) / 230, ay = (wy - 930) / 165;
-  h += 26 * bosse(Math.sqrt(ax * ax + ay * ay));
-  const bx = (wx - 1330) / 210, by = (wy - 985) / 130;
-  h += 22 * bosse(Math.sqrt(bx * bx + by * by));
+  let h = carte.base + carte.versant * passage(30, 560, loin) + carte.ondulation * bruitCouches(x / 380, y / 380, graine + 37, 3);
+  for (const [bx, by, rx, ry, montee] of carte.bosses) {
+    const cx = (wx - bx) / rx, cy = (wy - by) / ry;
+    h += montee * bosse(Math.sqrt(cx * cx + cy * cy));
+  }
+  for (const { points, montee, largeur: l, raide } of carte.cretes) {
+    const c = procheDuTrace(points, wx, wy);
+    // Aux deux bouts, les versants se rejoignent : sinon la carte aurait une falaise.
+    const versant = raide ? bosse(Math.abs(c.avance - 0.5) * 2) : 0;
+    const largeur = l + (c.distance > 0 ? -45 : 60) * versant;
+    const bouts = 0.72 + 0.28 * bosse(Math.abs(c.avance - 0.5) * 1.6);
+    h += montee * bouts * bosse(Math.abs(c.distance) / largeur);
+  }
   return h;
 }
 
@@ -185,31 +188,33 @@ function lire(grille, x, y) {
   return catmull(ligne(iy - 1), ligne(iy), ligne(iy + 1), ligne(iy + 2), v);
 }
 
-// Des bois : centre, demi-largeur, demi-hauteur, en mètres.
-const BOIS = [[170, 640, 130, 45], [770, 320, 70, 45], [1040, 915, 160, 60], [135, 130, 110, 80], [1450, 590, 95, 75]];
-// Deux gués, là où la rivière passe près de ces points.
-const GUES = [[330, 735], [815, 640]];
-const LARGEUR_GUE = 24;
 export const EAU_PROFONDE = 1.4, EAU_GUE = 0.45;
 
-export function creerRelief({ graine = 216, gouttes = 14000 } = {}) {
-  const cours = tracerCours();
+/** Construit le relief d'une carte (voir cartes/). Sans rien préciser : la vallée des deux gués. */
+export function creerRelief({ gouttes = 14000, ...choix } = {}) {
+  const carte = { ...VALLEE, ...choix }, { graine } = carte;
+  const cours = carte.cours ? tracerCours(carte.cours) : null, rive = carte.lac ? tracerRive(carte.lac) : null;
   let altitudes = new Float64Array(COLS * RANGS);
-  const distances = new Float64Array(COLS * RANGS);
+  const distances = new Float64Array(COLS * RANGS).fill(SEC); // au milieu du lit, avec le côté de la rive
   const avances = new Float64Array(COLS * RANGS);
+  const bords = new Float64Array(COLS * RANGS).fill(SEC);     // au bord de l'eau la plus proche ; négatif dans l'eau
 
   for (let r = 0; r < RANGS; r++) {
     for (let c = 0; c < COLS; c++) {
       const i = r * COLS + c, x = c * PAS, y = r * PAS;
-      const p = procheDuTrace(cours, x, y);
-      distances[i] = p.distance;
-      avances[i] = p.avance;
+      if (cours) {
+        const p = procheDuTrace(cours, x, y);
+        distances[i] = p.distance;
+        avances[i] = p.avance;
+        bords[i] = Math.abs(p.distance) - DEMI_LIT;
+      }
+      if (rive) bords[i] = Math.min(bords[i], distanceRive(rive, x, y));
     }
   }
   // La distance brute a un pli au milieu de chaque méandre : on l'arrondit.
-  const loin = lisser(distances.map(Math.abs), 14, 2);
+  const loin = cours || rive ? lisser(bords.map((d) => Math.abs(d + DEMI_LIT)), 14, 2) : bords;
   for (let r = 0; r < RANGS; r++) for (let c = 0; c < COLS; c++) {
-    altitudes[r * COLS + c] = altitudeBrute(c * PAS, r * PAS, loin[r * COLS + c], graine);
+    altitudes[r * COLS + c] = altitudeBrute(c * PAS, r * PAS, loin[r * COLS + c], carte);
   }
 
   // L'érosion seule donne des ravines trop profondes : on n'en garde qu'une partie.
@@ -220,9 +225,9 @@ export function creerRelief({ graine = 216, gouttes = 14000 } = {}) {
   altitudes = lisser(altitudes, 1, 2);
 
   // Le lit passe en dernier : l'eau descend toujours vers l'aval.
-  for (let i = 0; i < altitudes.length; i++) {
-    const d = Math.abs(distances[i]);
-    const eau = melanger(EAU_AMONT, EAU_AVAL, avances[i]);
+  if (cours || rive) for (let i = 0; i < altitudes.length; i++) {
+    const d = Math.max(0, bords[i] + DEMI_LIT);
+    const eau = melanger(carte.eaux[0], carte.eaux[1], avances[i]);
     const plaine = eau + 1.6 + 2.2 * passage(20, 130, d);
     const sol = melanger(plaine, Math.max(altitudes[i], plaine), passage(28, 175, d));
     altitudes[i] = melanger(eau - 1.4, sol, passage(DEMI_LIT - 5, DEMI_LIT + 9, d));
@@ -244,34 +249,39 @@ export function creerRelief({ graine = 216, gouttes = 14000 } = {}) {
     const [gx, gy] = gradient(x, y);
     return Math.sqrt(gx * gx + gy * gy);
   };
-  const distanceRiviere = (x, y) => lire(distances, x, y);
+  const distanceRiviere = (x, y) => (cours ? lire(distances, x, y) : SEC);
+  /** Distance au bord de l'eau. Négative quand on a les pieds dedans. */
+  const bordEau = (x, y) => (rive ? Math.min(lire(bords, x, y), SEC) : Math.abs(distanceRiviere(x, y)) - DEMI_LIT);
   /** 1 au milieu d'un gué, 0 ailleurs. */
-  const gues = GUES.map(([x, y]) => cours.reduce((m, p) => ((p[0] - x) ** 2 + (p[1] - y) ** 2 < (m[0] - x) ** 2 + (m[1] - y) ** 2 ? p : m)));
+  const gues = !cours ? [] : carte.gues.map(([x, y, rayon]) => [...cours.reduce((m, p) => ((p[0] - x) ** 2 + (p[1] - y) ** 2 < (m[0] - x) ** 2 + (m[1] - y) ** 2 ? p : m)), rayon]);
   const gue = (x, y) => {
     let v = 0;
-    for (const [gx, gy] of gues) v = Math.max(v, 1 - passage(LARGEUR_GUE * 0.7, LARGEUR_GUE * 1.3, Math.sqrt((x - gx) ** 2 + (y - gy) ** 2)));
+    for (const [gx, gy, rayon] of gues) v = Math.max(v, 1 - passage(rayon * 0.7, rayon * 1.3, Math.sqrt((x - gx) ** 2 + (y - gy) ** 2)));
     return v;
   };
   const profondeurEau = (x, y) => (dansEau(x, y) ? (gue(x, y) > 0.5 ? EAU_GUE : EAU_PROFONDE) : 0);
   /** 1 sous les arbres, 0 à découvert, avec une lisière irrégulière. */
-  const foret = (x, y) => {
+  const tache = (liste, x, y, sel) => {
     let v = 0;
-    for (const [bx, by, l, h] of BOIS) {
+    for (const [bx, by, l, h] of liste) {
       const dx = (x - bx) / l, dy = (y - by) / h, d = dx * dx + dy * dy;
-      if (d < 1.9) v = Math.max(v, 1 - passage(0.75, 1.05, Math.sqrt(d) + 0.45 * bruitCouches(x / 45, y / 45, graine + 131, 3)));
+      if (d < 1.9) v = Math.max(v, 1 - passage(0.75, 1.05, Math.sqrt(d) + 0.45 * bruitCouches(x / 45, y / 45, graine + sel, 3)));
     }
     return v;
   };
+  const foret = (x, y) => tache(carte.bois, x, y, 131);
+  /** 1 dans la boue, 0 sur la terre ferme. */
+  const marais = (x, y) => tache(carte.marais, x, y, 157);
   /** Altitude du point stocké le plus proche : moins fine, mais bien plus rapide. */
   const hauteurRapide = (x, y) => altitudes[borner(Math.round(y / PAS), 0, RANGS - 1) * COLS + borner(Math.round(x / PAS), 0, COLS - 1)];
   const arbres = new Float32Array(altitudes.length);
   for (let i = 0; i < arbres.length; i++) arbres[i] = foret((i % COLS) * PAS, Math.floor(i / COLS) * PAS);
   const foretRapide = (x, y) => arbres[borner(Math.round(y / PAS), 0, RANGS - 1) * COLS + borner(Math.round(x / PAS), 0, COLS - 1)];
-  const dansEau = (x, y) => Math.abs(distanceRiviere(x, y)) < DEMI_LIT;
+  const dansEau = (x, y) => bordEau(x, y) < 0;
 
   return {
-    graine, largeur: LARGEUR, hauteur: HAUTEUR, pas: PAS, cols: COLS, rangs: RANGS,
-    altitudes, distances, avances, cours, altitude, gradient, pente, distanceRiviere, dansEau,
-    gues, gue, profondeurEau, foret, foretRapide, hauteurRapide,
+    graine, carte, brume: carte.brume, nord: carte.nord, largeur: LARGEUR, hauteur: HAUTEUR, pas: PAS, cols: COLS, rangs: RANGS,
+    altitudes, distances, avances, bords, cours, altitude, gradient, pente, distanceRiviere, dansEau,
+    gues, gue, profondeurEau, foret, foretRapide, hauteurRapide, marais, bordEau,
   };
 }

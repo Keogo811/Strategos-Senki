@@ -3,10 +3,10 @@
 // de l'équilibrage ; les noms viennent des sources (voir SOURCES.md).
 
 export const GRADES = [
-  { cle: 1, duree: 300, reaction: 45, noms: { grec: "Lochagos", rome: "Centurion", perse: "Dathapati" }, sens: { grec: "chef de compagnie", rome: "chef de centurie", perse: "chef de dix" } },
-  { cle: 2, duree: 240, reaction: 32, noms: { grec: "Taxiarque", rome: "Tribun militaire", perse: "Thatapati" }, sens: { grec: "chef de régiment", rome: "officier de légion", perse: "chef de cent" } },
-  { cle: 3, duree: 180, reaction: 20, noms: { grec: "Polémarque", rome: "Légat", perse: "Hazarapati" }, sens: { grec: "chef de guerre", rome: "chef de légion", perse: "chef de mille" } },
-  { cle: 4, duree: 120, reaction: 10, noms: { grec: "Stratège", rome: "Consul", perse: "Baivarapati" }, sens: { grec: "général", rome: "chef de l'armée", perse: "chef de dix mille" } },
+  { cle: 1, duree: 300, reaction: 45, noms: { grec: "Lochagos", rome: "Centurion", perse: "Dathapati", carthage: "Chef de bande" }, sens: { grec: "chef de compagnie", rome: "chef de centurie", perse: "chef de dix", carthage: "chef d'une troupe de son peuple" } },
+  { cle: 2, duree: 240, reaction: 32, noms: { grec: "Taxiarque", rome: "Tribun militaire", perse: "Thatapati", carthage: "Capitaine" }, sens: { grec: "chef de régiment", rome: "officier de légion", perse: "chef de cent", carthage: "chef de plusieurs bandes" } },
+  { cle: 3, duree: 180, reaction: 20, noms: { grec: "Polémarque", rome: "Légat", perse: "Hazarapati", carthage: "Lieutenant" }, sens: { grec: "chef de guerre", rome: "chef de légion", perse: "chef de mille", carthage: "chef d'une aile, comme Hasdrubal ou Maharbal" } },
+  { cle: 4, duree: 120, reaction: 10, noms: { grec: "Stratège", rome: "Consul", perse: "Baivarapati", carthage: "Rab mahanet" }, sens: { grec: "général", rome: "chef de l'armée", perse: "chef de dix mille", carthage: "chef de l'armée, en punique" } },
 ];
 export const grade = (cle) => GRADES.find((g) => g.cle === cle) ?? GRADES[3];
 

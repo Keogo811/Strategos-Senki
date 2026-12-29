@@ -18,6 +18,12 @@ export const GRECS = {
       corps: 1.15, protection: 1.15, masse: 1.05, poids: 0.8, essoufflement: 0.0026, poursuite: 0.016,
       derive: 0.015, trempe: 0.72,
     },
+    spartiates: {
+      type: "lourde", nom: "Spartiates", quoi: "Des hommes élevés pour la guerre depuis l'enfance. Ils marchent au son des flûtes et savent manœuvrer.", hommes: 384, rangs: 8, ecartFile: 0.95, ecartRang: 1.25,
+      marche: 1.2, course: 2.2, elan: 0.35, serree: true,
+      corps: 1.12, protection: 1.15, masse: 1.05, poids: 1.05, essoufflement: 0.0026, poursuite: 0.012,
+      derive: 0.03, trempe: 0.66,
+    },
     peltastes: {
       type: "legere", nom: "Peltastes", quoi: "Des lanceurs de javelots au bouclier en croissant, venus souvent de Thrace.", hommes: 240, rangs: 5, ecartFile: 1.5, ecartRang: 1.8,
       marche: 1.45, course: 3, elan: 0.75, serree: false, bouclier: "croissant",

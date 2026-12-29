@@ -2,6 +2,8 @@
 // `quand` : les situations où elle éclaire ce qui vient de se passer.
 // `armees` : seulement si une de ces armées est présente.
 
+export const THEMES = { plan: "Le plan", ordre: "L'ordre", choc: "Le choc", ruse: "La ruse", peur: "La peur", terrain: "Le terrain", hommes: "Les hommes" };
+
 export const ANECDOTES = [
   { quand: ["refus", "deploiement"], titre: "L'ordre donné trop tard",
     texte: "À Mantinée, en 418, le roi Agis change son plan au moment où les lignes s'élancent. Deux de ses officiers refusent de bouger. Un trou reste ouvert dans son armée. Il gagne quand même, et les deux officiers sont bannis.",
