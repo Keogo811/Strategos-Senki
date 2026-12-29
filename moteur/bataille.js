@@ -75,6 +75,21 @@ export function copierOrdre(o) {
   return o && { ...o, chemin: o.chemin?.map((p) => [...p]), etape: o.etape ?? 0, fini: Boolean(o.fini) };
 }
 
+/**
+ * Une photo complète de la bataille : rejouée avec les mêmes ordres, elle redonne exactement
+ * le même tour. Le relief, qui ne change jamais, est partagé.
+ */
+export function photographier(etat) {
+  const unites = etat.unites.map((u) => ({
+    ...u, ordre: copierOrdre(u.ordre), attente: u.attente && { ...u.attente, ordre: copierOrdre(u.attente.ordre) }, reflexe: u.reflexe && { ...u.reflexe, ordre: copierOrdre(u.reflexe.ordre) },
+    consignes: u.consignes.map((c) => ({ ...c })), engage: u.engage && { ...u.engage }, faits: { ...u.faits },
+  }));
+  return {
+    ...etat, unites, rapports: [], pouls: new Map([...etat.pouls].map(([k, p]) => [k, { ...p }])), contacts: new Map(etat.contacts),
+    camps: Object.fromEntries(Object.entries(etat.camps).map(([k, c]) => [k, { ...c }])), fin: etat.fin && { ...etat.fin },
+  };
+}
+
 const pose = (u) => ({
   id: u.id, x: u.x, y: u.y, cap: u.cap, vitesse: u.vitesse, effectif: u.effectif,
   front: u.front, cohesion: u.cohesion, fatigue: u.fatigue, moral: u.moral, fuite: u.fuite, perdue: u.perdue, engage: u.engage,

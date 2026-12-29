@@ -287,6 +287,10 @@ input[type="range"] { accent-color: var(--argile); cursor: pointer; }
 #fin .bilan { margin: 8px 0 18px; font-size: 21px; }
 #fin { width: min(800px, calc(100vw - 744px)); min-width: 620px; max-height: 92vh; overflow: auto; }
 #fin .paroles { margin: 0 0 20px; text-align: left; } #fin .paroles li { font-size: 21px; }
+#recommencer { position: sticky; bottom: 0; box-shadow: 0 0 0 12px var(--noir); }
+#lecon { margin: 0 -44px 20px; padding: 16px 44px 18px; text-align: left; color: var(--noir); background: #f2c98f; }
+#lecon h3 { font-size: 26px; line-height: 1.1; } #lecon dl { margin-top: 8px; display: grid; gap: 7px; } #lecon dl div { display: grid; grid-template-columns: 96px 1fr; font-size: 19px; line-height: 1.3; } #lecon dt { font-weight: 700; }
+#lecon .voir { margin-top: 12px; display: flex; gap: 10px; } #lecon button { padding: 6px 15px 9px; font-size: 19px; font-weight: 700; color: var(--os); background: var(--noir); } #lecon button:hover { background: var(--argile-fonce); }
 #bilan-troupes { margin: 0 0 20px; text-align: left; } #bilan-troupes h3 { font-size: 24px; }
 #bilan-troupes table { width: 100%; border-collapse: collapse; font-size: 17px; line-height: 1.2; } #bilan-troupes th { padding: 4px 8px; font-weight: 400; text-align: right; color: var(--sable); }
 #bilan-troupes td { padding: 4px 8px 5px; text-align: right; border-top: 1px solid var(--argile-fonce); white-space: nowrap; } #bilan-troupes :is(th, td):first-child { text-align: left; padding-left: 0; }

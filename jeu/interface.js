@@ -153,7 +153,7 @@ function nouvelles(partie, noms, centrer) {
   boite.hidden = !total;
   const deplie = reglages.nouvelles;
   if (boite.dataset.deplie !== String(deplie)) { boite.dataset.deplie = deplie; $("replier-nouvelles").setAttribute("aria-expanded", String(deplie)); $("replier-nouvelles").querySelector("i").innerHTML = svgIcone("replier_liste"); }
-  ecrire(boite.querySelector("h2"), `Tour ${etat.tour}${deplie ? "" : `, ${total} nouvelle${total > 1 ? "s" : ""}`}`);
+  ecrire(boite.querySelector("h2"), `${film?.titre ?? `Tour ${etat.tour}`}${deplie ? "" : `, ${total} nouvelle${total > 1 ? "s" : ""}`}`);
   const cle = `${etat.tour}|${phase}|${rapports.length}|${liste.length}|${liste[0]?.t}|${liste.at(-1)?.t}`;
   if (boite.dataset.cle === cle) return;
   boite.dataset.cle = cle;
@@ -190,7 +190,29 @@ function fin(partie, noms) {
   if (b) { ecrire(v.querySelector(".recit"), b.recit); ecrire(v.querySelector(".lecon"), b.lecon); ecrire(v.querySelector(".source"), b.source); }
   ecrire($("fin").querySelector(".bilan"), `En ${etat.fin.tour} tours, tu as perdu ${pertes(partie.camp)} hommes, et ${noms[autre]} ${pertes(autre)}.`);
   if ($("bilan-troupes").dataset.cle !== String(etat.grain)) { $("bilan-troupes").dataset.cle = etat.grain; bilanTroupes(partie); }
+  montrerLecon(partie);
   return true;
+}
+
+/** La leçon : le fait, la cause, l'essai, l'histoire. Deux boutons pour voir de ses yeux. */
+function montrerLecon(partie) {
+  const b = $("lecon"), l = partie.lecon;
+  b.hidden = !l;
+  const cle = !l ? "" : l === "attente" ? "attente" : `${l.tour}|${l.cause}`;
+  if (b.dataset.cle === cle) return;
+  b.dataset.cle = cle;
+  if (!l) return;
+  if (l === "attente") { b.innerHTML = "<h3>La leçon</h3><p>On rejoue le tour décisif, encore et encore…</p>"; return; }
+  const e = l.essai, qui = l.mienne ? "Ta" : "Sa", phrase = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const essai = !e ? "" : e.net
+    ? `${phrase(e.texte)} : rejoué ${e.fois} fois avec cet ordre, c'était mieux ${e.mieuxQue} fois. C'est l'idée qui changeait le plus, sur ${e.essayes} essayées.`
+    : `On a rejoué ce tour ${e.fois} fois avec ${e.essayes} autres ordres. Aucun ne changeait vraiment les choses. ${l.mienne ? "Ce n'est pas là que tu as perdu : c'est avant, dans le plan." : "Ta position était déjà gagnante."}`;
+  b.innerHTML = `<h3>La leçon : ${l.titre.toLowerCase()}</h3>
+    <dl><div><dt>Le fait</dt><dd>${l.fait}</dd></div>
+    <div><dt>La cause</dt><dd>${l.regle}${l.oisives.length ? ` ${qui} réserve n'a presque pas combattu : ${l.oisives.slice(0, 3).join(", ")}.` : ""}</dd></div>
+    <div><dt>L'essai</dt><dd>${essai}</dd></div>
+    <div><dt>L'histoire</dt><dd>${l.histoire} <i>${l.source}</i></dd></div></dl>
+    <p class="voir"><button type="button" data-voir="vrai">Revoir ce tour</button>${e?.net ? '<button type="button" data-voir="essai">Voir l\'autre choix</button>' : ""}</p>`;
 }
 
 /** Ce que chaque troupe a fait et appris. Servira à la campagne ; ici, c'est un hommage. */

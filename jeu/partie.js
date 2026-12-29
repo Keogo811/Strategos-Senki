@@ -1,5 +1,5 @@
 // L'état de l'interface : ce qui est sélectionné, les ordres en préparation, le film en cours.
-import { jouerTour, projeter } from "../moteur/bataille.js";
+import { jouerTour, photographier, projeter } from "../moteur/bataille.js";
 import { creerEffets } from "../moteur/terrain.js";
 import { ennemisVisibles, grilleVisible } from "../moteur/vision.js";
 import { delaiOrdre } from "../moteur/grades.js";
@@ -29,6 +29,7 @@ export class Partie {
     this.anecdotesVues = new Set();
     this.pause = false;
     this.morts = [];           // les corps des tours précédents
+    this.journal = [];         // une photo avant et après chaque tour, pour la leçon
   }
 
   get armees() { return [...new Set(this.etat.unites.map((u) => u.nation ?? "grec"))]; }
@@ -126,8 +127,10 @@ export class Partie {
     this.enAttente = false;
     if (this.film) this.morts.push(...this.film.morts);
     this.planAdverse = sienne.plan ?? null; // gardé pour la leçon d'après-bataille
-    this.film = { ...jouerTour(this.etat, new Map([...sienne.ordres, ...this.brouillons]), new Map([...(sienne.consignes ?? []), ...this.consignes])), t: 0, vus: new Map(), ombres: new Map() };
+    const avant = photographier(this.etat), ordres = new Map([...sienne.ordres, ...this.brouillons]), consignes = new Map([...(sienne.consignes ?? []), ...this.consignes]);
+    this.film = { ...jouerTour(this.etat, ordres, consignes), t: 0, vus: new Map(), ombres: new Map() };
     this.oublierVue();
+    this.journal.push({ avant, ordres, consignes, evenements: this.film.evenements, lancers: this.film.lancers, apres: photographier(this.etat) });
     // On n'apprend que ce qui arrive à ses troupes, ou à des ennemis en vue.
     for (const m of this.film.morts) m.vu = m.camp === this.camp || this.vusA(m.t).has(m.id);
     this.film.nouvelles = this.film.evenements.filter((e) => e.camp === this.camp || e.type === "camp" || e.type !== "consigne" && e.type !== "nouvelle" && this.vusA(e.t).has(e.id));
@@ -158,6 +161,15 @@ export class Partie {
       if (!this.film.raconte) { this.film.raconte = true; this.anecdote = choisirAnecdote(situationsDu(this.film, this.etat, this.camp), this.armees, this.anecdotesVues); }
     }
     return true;
+  }
+
+  /** Projette un autre film : le tour décisif, ou ce qu'il aurait pu être. */
+  projeterFilm(film, titre) {
+    this.film = { ...film, t: 0, vus: new Map(), ombres: new Map(), nouvelles: film.evenements, raconte: true, titre };
+    for (const m of film.morts) m.vu = true;
+    this.morts = [];
+    this.pause = false;
+    this.phase = "film";
   }
 
   accelerer() { this.rythme = this.rythmes[(this.rythmes.indexOf(this.rythme) + 1) % this.rythmes.length]; }

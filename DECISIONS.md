@@ -39,6 +39,7 @@ Format : choix, alternative, raison.
 | 29/12/2026 | Musiques du jeu libre 0 A.D., 26 Mo dans le dépôt | aucune musique, ou de la musique synthétique | vraies compositions, gratuites, licence claire | Claude, à valider par Keogo |
 | 29/12/2026 | Ia réfléchit pendant le film et la planification, sur ce qu'elle voit | attendre les ordres du joueur | aucune attente, et la preuve qu'elle ne triche pas | Claude |
 | 29/12/2026 | Un camp pris attire aussi le malheur sur les pillards : leurs rangs se défont | aucune contrepartie | sinon tout le monde enverrait sa cavalerie au camp | Claude, à valider par Keogo |
+| 29/12/2026 | La leçon dit « aucun autre ordre ne changeait les choses » quand c'est vrai | toujours donner un conseil | un conseil faux est pire que pas de conseil ; il faut un gain net dans 6 essais sur 8 | Claude |
 
 Encore ouvert : un ou deux ordres normaux par unité et par tour (un seul noté pour
 l'instant), contenu du mode réaliste, façon de monter en grade.

@@ -219,8 +219,8 @@ export function seDeployer(etat, camp) {
   if (mieux.dx || mieux.dy) for (const u of miennes) { u.x = u.px = u.x + mieux.dx; u.y = u.py = u.y + mieux.dy; }
 }
 
-/** Qui est le mieux parti ? De 0 (perdu) à 1 (gagné). */
-export function evaluer(etat, camp) {
+/** Qui est le mieux parti ? De 0 (perdu) à 1 (gagné). `avecFin` : compter la victoire elle-même. */
+export function evaluer(etat, camp, avecFin = true) {
   const s = { io: 0.001, ia: 0.001 };
   for (const u of etat.unites) {
     if (u.perdue) continue;
@@ -232,7 +232,7 @@ export function evaluer(etat, camp) {
   }
   let note = s[camp] / (s.io + s.ia);
   if (etat.camps?.io) { const autre = camp === "io" ? "ia" : "io"; note += 0.07 * ((etat.camps[autre].pris ? 1 : 0.4 * etat.camps[autre].prise) - (etat.camps[camp].pris ? 1 : 0.4 * etat.camps[camp].prise)); }
-  if (etat.fin) note += etat.fin.vainqueur === camp ? 0.3 : -0.3;
+  if (avecFin && etat.fin) note += etat.fin.vainqueur === camp ? 0.3 : -0.3;
   return note;
 }
 

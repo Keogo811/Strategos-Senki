@@ -6,6 +6,7 @@ import { armees, armeesBataille, assecher, planterCamps } from "../moteur/armees
 import { creerEffets } from "../moteur/terrain.js";
 import { fiche } from "../moteur/unites.js";
 import { seDeployer } from "../ia/regles.js";
+import { filmer, preparerLecon } from "../ia/lecon.js";
 import { creerAdversaire } from "./adversaire.js";
 import { dessinerCamp, nommerCamp } from "./dessin-camps.js";
 import { Vue } from "./vue.js";
@@ -280,6 +281,7 @@ function finDuFilm() {
   clearTimeout(attenteParole);
   jumeaux.taire();
   const texte = apresBataille({ bataille: partie.bataille?.cle, gagnant: !fin.vainqueur ? null : gagne ? partie.cote : 1 - partie.cote, gagne });
+  enseigner(partie, gagne);
   $("fin").querySelector(".paroles").innerHTML = texte.map(([q, t]) => `<li class="${jumeaux.nommer(q) || "recit"}">${t}</li>`).join("");
 }
 
@@ -385,6 +387,20 @@ function entrer(choix) {
   parler([{ quand: "deploiement", cible: aEcran(chef.x, chef.y) }], 2600);
 }
 
+/** Prépare la leçon dans un fil séparé. La brume se lève : la bataille est finie, on peut tout voir. */
+function enseigner(p, gagne) {
+  p.etat.brouillard = false; p.oublierVue();
+  p.lecon = "attente";
+  const recevoir = (l) => { p.lecon = l; redessiner(); };
+  const sans = ({ relief: _, ...e }) => e, journal = p.journal.map((e) => ({ ...e, avant: sans(e.avant), apres: sans(e.apres) }));
+  try {
+    const fil = new Worker(new URL("./fil-lecon.js", import.meta.url), { type: "module" });
+    fil.onmessage = ({ data }) => { fil.terminate(); recevoir(data); };
+    fil.onerror = (e) => { console.warn("Leçon :", e.message); fil.terminate(); recevoir(preparerLecon(p.journal, p.camp, gagne)); };
+    fil.postMessage({ carte: relief.carte, journal, camp: p.camp, gagne });
+  } catch { recevoir(preparerLecon(p.journal, p.camp, gagne)); }
+}
+
 let attenteParole = 0, veille = 0;
 const aEcran = (x, y) => vue.versEcran(x, y);
 /** Laisse parler les jumeaux un peu plus tard, si rien n'a changé entre-temps. */
@@ -475,6 +491,16 @@ function brancher() {
   brancherConsignes(() => partie, () => { sons.jouer("choisir"); redessiner(); });
   clic("recommencer", () => quitter(partie.bataille ? "histoire" : "duel"));
   clic("quitter", () => quitter());
+  $("lecon").addEventListener("click", (e) => {
+    const quoi = e.target.dataset.voir, l = partie.lecon;
+    if (!quoi) return;
+    const { film } = filmer(partie.journal, l, quoi === "essai");
+    dernierT = 0;
+    partie.projeterFilm(film, quoi === "essai" ? `Tour ${l.tour}, l'autre choix` : `Tour ${l.tour}, tel qu'il fut`);
+    const u = l.unite && partie.journal[l.i].avant.unites.find((x) => x.id === l.unite);
+    if (u) centrer(u.x, u.y);
+    redessiner();
+  });
   clic("aide", () => $("manuel").showModal());
   clic("apprendre", () => $("manuel").showModal());
   clic("fermer", () => $("manuel").close());
