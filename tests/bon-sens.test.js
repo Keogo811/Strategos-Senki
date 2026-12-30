@@ -32,7 +32,7 @@ test("trop serrés : des amis devant et derrière, et l'ennemi sur le côté", (
 test("l'histoire peut se répéter : avec les plans de l'époque, le vrai vainqueur gagne", () => {
   const vainqueurs = { marathon: "io", platees: "io", delion: "ia", mantinee: "io", leuctres: "io", trasimene: "ia", cannes: "ia" };
   for (const [cle, vrai] of Object.entries(vainqueurs)) {
-    const b = BATAILLES[cle], relief = creerRelief({ ...CARTES[b.carte], gouttes: 1500 }), effets = creerEffets(relief);
+    const b = BATAILLES[cle], relief = creerRelief(CARTES[b.carte]), effets = creerEffets(relief);
     let fois = 0;
     for (let g = 0; g < 9; g++) {
       const { places, unites } = armeesBataille(b);

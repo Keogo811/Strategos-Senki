@@ -15,6 +15,8 @@ const minuscule = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 export const CAUSES = {
   flanc: { titre: "Un flanc ouvert", regle: "Un bouclier ne couvre que devant. Une ligne prise de côté ne peut ni reculer ni se tourner.",
     histoire: "À Délion, en 424, l'aile victorieuse d'Athènes voit surgir deux escadrons sur son côté. Elle s'enfuit sans avoir été vaincue de face.", source: "Thucydide, 4.96" },
+  poche: { titre: "Une poche sans issue", regle: "Une troupe entourée ne peut ni reculer, ni être relevée, ni fuir. Garde toujours un chemin derrière toi, et une réserve pour le rouvrir.",
+    histoire: "À Cannes, en 216, les Romains entrent dans un centre qui cède. Quand la cavalerie d'Hannibal ferme l'arrière, il n'y a plus de sortie : la plupart meurent sur place.", source: "Polybe, 3.115-117" },
   seul: { titre: "Trop seule contre plusieurs", regle: "Deux troupes contre une ne tuent pas deux fois plus. Elles font peur deux fois plus vite.",
     histoire: "À Leuctres, en 371, Épaminondas met tout son poids contre une seule partie de la ligne spartiate. Le reste n'a pas le temps de venir.", source: "Xénophon, Helléniques, 6.4.12" },
   fatigue: { titre: "Des hommes à bout de souffle", regle: "Courir trop tôt, monter, traverser l'eau : tout se paie au moment du choc.",
@@ -44,6 +46,7 @@ export const tournants = (journal, camp) => journal
 function causeDe(u, entree, apres) {
   const faits = entree.evenements.filter((e) => e.id === u.id), avant = entree.avant.unites;
   const contre = avant.filter((v) => v.camp !== u.camp && vaillante(v) && distance(u, v) < 130);
+  if (faits.some((e) => e.type === "poche")) return "poche";
   if (faits.some((e) => e.type === "brisee")) return "brisee";
   if (faits.some((e) => e.type === "flanc") || /prise (de flanc|à revers)/.test(faits.find((e) => e.type === "fuite")?.texte ?? "")) return "flanc";
   if (u.fatigue > 0.6 || apres.fatigue > 0.75) return "fatigue";

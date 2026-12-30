@@ -66,19 +66,25 @@ export function mesurer(u) {
   const t = fiche(u);
   u.front = Math.max(4, Math.ceil(u.effectif / u.rangs) * t.ecartFile);
   u.profondeur = u.rangs * t.ecartRang;
+  if (u.fuite) {
+    // En vingt secondes, une ligne qui fuit n'est plus une ligne : c'est une foule, à peu près ronde.
+    const k = Math.min(1, (u.depuisFuite ?? 0) / 20), cote = Math.max(5, Math.sqrt(u.effectif * (t.montee ? 5 : 1.9)));
+    u.front += (cote - u.front) * k; u.profondeur += (cote - u.profondeur) * k;
+  }
 }
 
 /** L'unité vue comme une rangée de disques : simple à tester, et ça pivote sans accroc. */
 export function disques(u) {
+  const cap = u.fuite ? u.axe ?? u.cap : u.cap;
   if (u.profondeur > u.front * 1.3) {
     // Une colonne très profonde : la rangée de disques va de la tête à la queue.
-    const r = u.front / 2, n = Math.round(u.profondeur / u.front), c = Math.cos(u.cap), s = Math.sin(u.cap);
+    const r = u.front / 2, n = Math.round(u.profondeur / u.front), c = Math.cos(cap), s = Math.sin(cap);
     return Array.from({ length: n }, (_, i) => { const d = (u.profondeur / 2 - r) * (n === 1 ? 0 : (2 * i) / (n - 1) - 1); return { x: u.x + c * d, y: u.y + s * d, r, lateral: 0 }; });
   }
   const r = u.profondeur / 2;
   const n = Math.max(1, Math.round(u.front / u.profondeur));
   const cote = Math.max(0, u.front / 2 - r);
-  const dx = -Math.sin(u.cap), dy = Math.cos(u.cap);
+  const dx = -Math.sin(cap), dy = Math.cos(cap);
   const sortie = [];
   for (let i = 0; i < n; i++) {
     const d = n === 1 ? 0 : -cote + (2 * cote * i) / (n - 1);

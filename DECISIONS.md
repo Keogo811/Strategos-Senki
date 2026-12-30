@@ -57,6 +57,10 @@ Format : choix, alternative, raison.
 | 29/12/2026 | Le chemin du messager et son temps s'affichent sur la carte, et le cavalier galope pendant le film | un chiffre dans la fiche | le délai est la règle la plus frustrante si on ne la voit pas | Claude, d'après Keogo |
 | 29/12/2026 | Dans le duel, chaque troupe a son expérience et son matériel, réglables un par un | un réglage pour toute l'armée | demande de Keogo ; « D'époque » donne le mélange historique, sans rien régler | Keogo |
 | 29/12/2026 | Le menu occupe tout l'écran, on choisit son jumeau en cliquant sur son visage | un panneau sur le côté | plus beau, plus direct ; les animations s'arrêtent si l'ordinateur demande moins de mouvement | Claude, à valider par Keogo |
+| 29/12/2026 | Encerclée sans issue, une troupe est anéantie ; s'il reste une ouverture, elle fuit par là | des fuyards qui traversent les lignes | décision de Keogo : « il devrait être exterminé » | Keogo |
+| 29/12/2026 | Le film du dernier tour continue pendant la poursuite | la bataille s'arrête dès que l'armée cède | c'est là que les vaincus meurent, et on veut le voir | Claude, d'après Keogo |
+| 29/12/2026 | Campagne : une troupe anéantie perd toute son expérience, mais son nom peut être repris par des recrues | perdue pour toujours, ou intacte | un vrai prix, sans vider l'armée | Keogo, sur proposition de Claude |
+| 29/12/2026 | Le général ne change jamais de troupe pendant la bataille | le laisser galoper d'une aile à l'autre | confirmé par Keogo | Keogo |
 
 Encore ouvert : un ou deux ordres normaux par unité et par tour (un seul noté pour
 l'instant), contenu du mode réaliste, façon de monter en grade.
