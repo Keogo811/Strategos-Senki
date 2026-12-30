@@ -32,7 +32,7 @@
 #monde .lieu.la:is(:hover, .visee, :focus-visible) i { background: #ffc81f; transform: scale(1.7); } #monde .lieu:focus-visible { outline: none; }
 @keyframes appel { 50% { box-shadow: 0 0 0 9px rgb(255 244 214 / .26); } }
 #monde .lieu.ici { z-index: 2; } #monde .lieu.ici b { color: #ffc81f; top: -94px; left: 0; transform: translateX(-50%); font-weight: 700; }
-#pion { position: absolute; width: 0; height: 0; transform: scale(var(--loupe)); transition: left 1s cubic-bezier(.4, 0, .3, 1), top 1s cubic-bezier(.4, 0, .3, 1); pointer-events: none; }
+#pion { position: absolute; z-index: 3; width: 0; height: 0; transform: scale(var(--loupe)); transition: left 1s cubic-bezier(.4, 0, .3, 1), top 1s cubic-bezier(.4, 0, .3, 1); pointer-events: none; }
 #pion span { position: absolute; left: -36px; top: -58px; width: 72px; height: 72px; filter: drop-shadow(0 7px 5px rgb(13 9 7 / .65)); } #pion::before { content: ""; position: absolute; left: -9px; top: 6px; border: 9px solid transparent; border-top: 12px solid var(--noir); border-bottom: 0; }
 
 /* ---------- Le haut : le temps, et ce qu'on possède ---------- */
