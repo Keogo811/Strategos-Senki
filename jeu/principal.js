@@ -23,9 +23,10 @@ import { apresBataille, avantBataille, Jumeaux, situationsJumeaux } from "./jume
 import { COMMENCEMENT, PREMIERE_LECON } from "./dialogues.js";
 import { Musique } from "./musique.js";
 import { prologue } from "./prologue.js";
+import { decorDe } from "./decors.js";
 import { remplirManuel } from "./manuel.js";
 import { dessinerSignes } from "./signes.js";
-import { brancherMenu, choixDuJoueur, ouvrirPage, pageDuMenu } from "./menu.js";
+import { brancherMenu, eteindreMenu, choixDuJoueur, ouvrirPage, pageDuMenu } from "./menu.js";
 import { choisirAnecdote } from "./anecdotes.js";
 import { brancherConsignes, ouvrirConsignes } from "./consignes.js";
 import { regler, reglages } from "./reglages.js";
@@ -404,7 +405,7 @@ function raconterOrigine() {
   regler({ origineVue: true });
   sons.demarrer(); musique.jouer("menu");
   jumeaux.commencer("Io");
-  prologue({ titre: "Strategos Senki", texte: COMMENCEMENT, nommer: (q) => q, bouton: "Prendre place", suite: redessiner });
+  prologue({ titre: "Strategos Senki", texte: COMMENCEMENT, nommer: (q) => q, decor: "exil", bouton: "Prendre place", suite: redessiner });
 }
 
 function commencer(choix = choixDuJoueur()) {
@@ -417,7 +418,7 @@ function commencer(choix = choixDuJoueur()) {
   prologue({
     titre: b ? b.nom : carte.nom, lieu: b ? b.date[0].toUpperCase() + b.date.slice(1) : carte.texte,
     texte: avantBataille({ bataille: choix.bataille, carte: carte.cle, mienne: choix.mienne, leur: choix.leur, joueur: choix.joueur }),
-    nommer: (q) => jumeaux.nommer(q), pret, bouton: "Entrer dans la bataille", suite: () => entrer(choix),
+    decor: decorDe({ bataille: choix.bataille, nation: choix.mienne, meteo: choix.meteo }), nommer: (q) => jumeaux.nommer(q), pret, bouton: "Entrer dans la bataille", suite: () => entrer(choix),
   });
 }
 
@@ -435,7 +436,7 @@ function commencerEcole(choix) {
   jumeaux.commencer(choix.joueur, null);
   const pret = dresser(carte);
   if (!reglages.jumeaux || options.has("bataille")) return pret.then(suite);
-  prologue({ titre: ECOLE.nom, lieu: "Une plaine, neuf troupes, rien à perdre", texte: PREMIERE_LECON, nommer: (q) => jumeaux.nommer(q), pret, bouton: "Apprendre à commander", suite });
+  prologue({ titre: ECOLE.nom, lieu: "Une plaine, neuf troupes, rien à perdre", texte: PREMIERE_LECON, decor: "phalange", nommer: (q) => jumeaux.nommer(q), pret, bouton: "Apprendre à commander", suite });
 }
 
 function entrer(choix) {
@@ -465,6 +466,7 @@ function entrer(choix) {
   accueil = false;
   commandes.actif = true;
   document.body.classList.remove("accueil");
+  eteindreMenu();
   $("poste").hidden = false;
   cadrer();
   if (options.has("test")) window.jeu = { get partie() { return partie; }, jumeaux, musique, vue, sons, fond, commandes, redessiner };

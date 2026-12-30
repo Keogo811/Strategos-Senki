@@ -29,7 +29,7 @@ svg { display: block; width: 100%; height: 100%; }
 #carte.tire { cursor: grabbing; }
 
 /* ---------- Accueil ---------- */
-#accueil { position: fixed; inset: 0; overflow: auto; background: radial-gradient(120% 90% at 50% 108%, #3a1f12, transparent 62%), var(--noir); transition: transform .8s cubic-bezier(.6, 0, .3, 1); }
+#accueil { position: fixed; inset: 0; overflow: auto; transition: transform .8s cubic-bezier(.6, 0, .3, 1); }
 #choix { min-height: 100%; display: flex; flex-direction: column; }
 #accueil legend { padding: 0; margin-bottom: 8px; font-size: 22px; font-weight: 700; }
 #accueil input[type="radio"] { position: absolute; opacity: 0; } .jumeau input { left: 50%; top: 40%; }
@@ -41,6 +41,8 @@ svg { display: block; width: 100%; height: 100%; }
 
 /* Le premier écran : le menu à gauche, une vraie bataille à droite, et les jumeaux de part et d'autre de la carte. */
 #accueil[data-page="titre"] { background: none; }
+#fond-menu { position: fixed; inset: 0; } #fond-menu::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgb(19 13 10 / .9), rgb(19 13 10 / .76)); } body:not(.accueil) #fond-menu, #fond-menu:has(+ #accueil[data-page="titre"]) { display: none; }
+#bataille { position: sticky; top: 3vh; }
 .page[data-page="titre"] { position: relative; max-width: none; height: 100vh; padding: 0; overflow: clip; animation: none; --panneau: clamp(430px, 33vw, 560px); }
 #panneau { position: relative; z-index: 3; width: var(--panneau); height: 100vh; display: flex; flex-direction: column; overflow: hidden auto; padding: clamp(14px, 4.4vh, 48px) 46px 0 30px; background: radial-gradient(120% 60% at 30% 104%, #3a1f12, transparent 70%), var(--noir); box-shadow: 0 0 60px 10px rgb(23 16 13 / .8); }
 #panneau::after { content: ""; position: fixed; left: calc(var(--panneau) - 24px); top: 0; bottom: 0; width: 16px; background: var(--meandre); }
@@ -156,21 +158,26 @@ svg { display: block; width: 100%; height: 100%; }
 body:not(.accueil) #accueil { transform: translateX(-102%); visibility: hidden; transition: transform .7s cubic-bezier(.6, 0, .3, 1), visibility 0s .7s; }
 
 /* ---------- Les jumeaux ---------- */
-#prologue { position: fixed; inset: 0; z-index: 6; display: grid; grid-template-columns: minmax(0, 1fr) minmax(480px, 720px) minmax(0, 1fr); background: var(--noir); cursor: pointer; transition: opacity .55s; }
+/* Un décor à hauteur d'homme, les jumeaux devant, leurs mots en bas. */
+.decor { position: absolute; inset: 0; overflow: hidden; background: #0d0907; } .decor > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .45s; } .decor.change > * { opacity: 0; }
+#prologue { position: fixed; inset: 0; z-index: 6; display: grid; grid-template-columns: minmax(0, 1fr) minmax(480px, 760px) minmax(0, 1fr); background: #0d0907; cursor: pointer; transition: opacity .55s; }
+#prologue::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgb(13 9 7 / .6), rgb(13 9 7 / .12) 24%, transparent 42%, rgb(13 9 7 / .55) 66%, rgb(13 9 7 / .92)); }
+#prologue > :is(.grand, .milieu) { position: relative; z-index: 1; }
 #prologue.part { opacity: 0; pointer-events: none; }
-#prologue .grand { align-self: end; justify-self: center; --large: min(33vw, 70vh); width: var(--large); opacity: .38; transition: opacity .5s, transform .5s; }
-#prologue .grand.io { justify-self: start; margin-left: -4vw; } #prologue .grand.ia { width: calc(var(--large) * 1018 / 1392); justify-self: end; margin-right: -4vw; }
-#prologue[data-voix="io"] .grand.io, #prologue[data-voix="ia"] .grand.ia { opacity: 1; transform: scale(1.025); transform-origin: bottom; }
-#prologue .milieu { display: flex; flex-direction: column; min-height: 0; padding: 7vh 0 5vh; }
-#prologue h2 { text-wrap: balance; text-align: center; font-size: clamp(44px, 5.2vw, 78px); font-weight: 400; line-height: 1; color: var(--argile); }
-#prologue .lieu { margin-top: 10px; text-align: center; font-size: 20px; color: var(--sable); }
+#prologue .grand { align-self: end; justify-self: center; --large: min(30vw, 64vh); width: var(--large); filter: brightness(.42) saturate(.7); transition: filter .5s, transform .5s; transform-origin: bottom; }
+#prologue .grand.io { justify-self: start; margin-left: -3vw; } #prologue .grand.ia { width: calc(var(--large) * 1018 / 1392); justify-self: end; margin-right: -3vw; }
+#prologue[data-voix="io"] .grand.io, #prologue[data-voix="ia"] .grand.ia { filter: drop-shadow(0 0 26px rgb(255 214 150 / .28)); transform: scale(1.04); }
+#prologue .milieu { display: flex; flex-direction: column; min-height: 0; padding: 6vh 0 4.5vh; }
+#prologue h2 { text-shadow: 0 2px 26px #0d0907, 0 0 4px #0d0907; text-wrap: balance; text-align: center; font-size: clamp(44px, 5.2vw, 78px); font-weight: 400; line-height: 1; color: var(--argile); }
+#prologue .lieu { text-shadow: 0 1px 12px #0d0907, 0 0 3px #0d0907; margin-top: 10px; text-align: center; font-size: 20px; color: var(--sable); }
 #prologue ol, .paroles { display: grid; gap: 13px; align-content: end; }
 #prologue ol { flex: 1; min-height: 0; overflow: hidden; margin: 4vh 0; }
 #prologue li, .paroles li { max-width: 82%; font-size: 24px; line-height: 1.28; }
-#prologue li { animation: parole .5s both; }
+#prologue li { animation: parole .5s both; text-shadow: 0 1px 10px #0d0907, 0 0 3px #0d0907; }
+#prologue li:not(:nth-last-child(-n+2)) { opacity: .5; }
 #prologue li.io, .paroles li.io { padding-left: 16px; border-left: 4px solid var(--rouge); }
 #prologue li.ia, .paroles li.ia { justify-self: end; padding-right: 16px; text-align: right; border-right: 4px solid #3a62c4; }
-#prologue li.recit, .paroles li.recit { justify-self: center; text-align: center; font-style: italic; color: var(--sable); }
+#prologue li.recit, .paroles li.recit { justify-self: center; text-align: center; font-style: italic; color: var(--sable); } #prologue li.recit { color: #f0dfba; }
 #prologue button { align-self: center; min-width: 310px; }
 @keyframes parole { from { opacity: 0; transform: translateY(9px); } }
 

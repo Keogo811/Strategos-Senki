@@ -16,6 +16,7 @@ import { svgEmbleme } from "./emblemes.js";
 import { dessinerHommes } from "./figurines.js";
 import { svgFrise } from "./frise.js";
 import { REGLES_DU_JEU } from "./manuel.js";
+import { Decor, decorDe } from "./decors.js";
 import { dessinerIcone, svgIcone } from "./icones.js";
 import { svgPortrait } from "./visages.js";
 import { regler, reglages } from "./reglages.js";
@@ -133,8 +134,13 @@ function montrer() {
   if (etat.page === "duel") for (const q of ["mienne", "leur"]) montrerArmee(q, f.get(q));
   if (etat.page === "histoire") montrerBataille();
   if (etat.page === "bibliotheque") montrerRayon();
+  if (etat.page === "titre") fond?.arreter();
+  else (fond ??= new Decor($("fond-menu"))).montrer(etat.page === "histoire" ? decorDe({ bataille: etat.bataille }) : etat.page === "duel" ? decorDe({ nation: f.get("mienne"), meteo: f.get("meteo") }) : etat.page === "bibliotheque" ? "ville" : "camp");
   changement(etat);
 }
+let fond = null;
+/** Quand la bataille commence, le décor du menu s'arrête : il ne coûte rien à la partie. */
+export const eteindreMenu = () => fond?.arreter();
 
 /** Le premier écran : ce qu'on n'a jamais fait passe devant. */
 function montrerTitre(joueur) {
