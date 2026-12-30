@@ -75,3 +75,12 @@ test("Ia place son général selon trois idées, et rêver de sa mort ne tue per
   const copie = photographier(e), a = jouerTour(e), b = jouerTour(copie);
   assert.deepEqual(a.images.at(-1).map((u) => [u.id, u.x, u.general]), b.images.at(-1).map((u) => [u.id, u.x, u.general]));
 });
+
+test("chaque armée du jeu a un général, même sans un seul fantassin", async () => {
+  const [{ ARMEES }, { choisirGeneral }, { CARTES }, { armees: ranger, planterCamps }, { creerRelief }] = await Promise.all(["../armees/index.js", "../ia/regles.js", "../cartes/index.js", "../moteur/armees.js", "../moteur/relief.js"].map((f) => import(f)));
+  const terrain = creerRelief({ ...CARTES.plaine, gouttes: 500 }), places = planterCamps(terrain);
+  for (const a of ARMEES) {
+    const etat = creerBataille({ relief: terrain, places, unites: ranger({ io: a, ia: a }, places), graine: 1 });
+    for (const camp of ["io", "ia"]) for (const h of [0, 0.3, 0.6, 0.95]) assert.equal(choisirGeneral(etat, camp, h)?.camp, camp, `${a}, ${camp}, ${h}`);
+  }
+});

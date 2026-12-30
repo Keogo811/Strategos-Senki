@@ -56,7 +56,7 @@ def en_texte(a):
 
 def exporter(reseau, fichier, generation, lecons):
     couches = [{"entrees": c.weight.shape[1], "sorties": c.weight.shape[0], "poids": en_texte(c.weight.detach().numpy()), "biais": en_texte(c.bias.detach().numpy())} for c in reseau.couches if hasattr(c, "weight")]
-    json.dump({"couches": couches, "plans": N_PLANS, "generation": generation, "lecons": lecons}, open(fichier, "w"))
+    json.dump({"couches": couches, "plans": N_PLANS, "generation": generation, "lecons": lecons}, open(fichier, "w", encoding="utf-8"))
 
 
 def controler(reseau, x, notes):
@@ -94,7 +94,7 @@ def emporter(poids, fichier, histoire):
     choix = sorted({0, *(g for g in GARDEES if g < n), n})
     sortie = {c: [json.load(open(fichier(c, g))) for g in choix] for c in ("io", "ia")}
     sortie["histoire"], sortie["avec"] = histoire, AVEC
-    json.dump(sortie, open(os.path.join(poids, "instincts.json"), "w"), ensure_ascii=False)
+    json.dump(sortie, open(os.path.join(poids, "instincts.json"), "w", encoding="utf-8"), ensure_ascii=False)
 
 
 def main():
@@ -115,7 +115,7 @@ def main():
     print(f"{AVEC} | {generations} générations de {batailles} batailles", flush=True)
     for g in range(generations):
         t0 = time.time()
-        json.dump({"io": fichier("io", g), "ia": fichier("ia", g), "oeil": os.path.join(poids, "coup-d-oeil.json")}, open(os.path.join(travail, "reglages.json"), "w"))
+        json.dump({"io": fichier("io", g), "ia": fichier("ia", g), "oeil": os.path.join(poids, "coup-d-oeil.json")}, open(os.path.join(travail, "reglages.json"), "w", encoding="utf-8"))
         sorties = [os.path.join(travail, f"reves-{g}-{k}.jsonl") for k in range(2)]
         # Des leçons déjà rêvées ? On les relit : on peut arrêter le programme et le relancer plus tard.
         jobs = [] if all(os.path.exists(s) for s in sorties) else [subprocess.Popen(["node", os.path.join(ICI, "entrainement", "rever.js"), os.path.join(travail, "reglages.json"), str(1_000_000 + g * 10_000 + k * 5_000), str(batailles // 2), sorties[k]], stdout=subprocess.DEVNULL) for k in range(2)]
