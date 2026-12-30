@@ -68,7 +68,14 @@ const vue = new Vue(relief);
 let noms = { io: "Io", ia: "Ia" }, demande = 0, avant = 0, densite = 1, accueil = true, dernierT = 0;
 let partie = nouvellePartie({ difficulte: "facile" }), commandes = null, voile = null;
 
-const fond = new Fond(relief, { pret: () => { quandPret?.(); quandPret = null; redessiner(); } });
+const fond = new Fond(relief, { pret: () => { quandPret?.(); quandPret = null; if (!peint) { peint = true; quandMenuPret(); } redessiner(); } });
+let peint = false;
+/** Le paysage du menu s'efface quand une bataille se joue enfin derrière lui. */
+function quandMenuPret(essais = 0) {
+  if (!demo?.partie && essais < 60 && accueil) return void setTimeout(() => quandMenuPret(essais + 1), 500);
+  document.body.classList.add("peint");
+  setTimeout(() => { if (pageDuMenu() === "titre") eteindreMenu(); }, 1500);
+}
 
 function nouvellePartie({ difficulte, grade = 4, mienne = "grec", leur = "grec", armees: voulues = { io: mienne, ia: leur }, bataille = null, cote = 0, qualite = {}, force = "rivale", meteo = null, travail = 0, generaux = null, place = "general", generation, joueur = "Io", donnee = null }) {
   // ?duree=180 essaie des tours plus longs, sans toucher au code.

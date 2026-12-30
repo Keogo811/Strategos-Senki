@@ -41,7 +41,8 @@ svg { display: block; width: 100%; height: 100%; }
 
 /* Le premier écran : le menu à gauche, une vraie bataille à droite, et les jumeaux de part et d'autre de la carte. */
 #accueil[data-page="titre"] { background: none; }
-#fond-menu { position: fixed; inset: 0; } #fond-menu::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgb(19 13 10 / .9), rgb(19 13 10 / .76)); } body:not(.accueil) #fond-menu, #fond-menu:has(+ #accueil[data-page="titre"]) { display: none; }
+#fond-menu { position: fixed; inset: 0; } #fond-menu::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgb(19 13 10 / .9), rgb(19 13 10 / .76)); } body:not(.accueil) #fond-menu { display: none; }
+#fond-menu:has(+ #accueil[data-page="titre"])::after { background: rgb(19 13 10 / .16); } .peint #fond-menu:has(+ #accueil[data-page="titre"]) { opacity: 0; visibility: hidden; transition: opacity 1.4s, visibility 0s 1.4s; }
 #bataille { position: sticky; top: 3vh; }
 .page[data-page="titre"] { position: relative; max-width: none; height: 100vh; padding: 0; overflow: clip; animation: none; --panneau: clamp(430px, 33vw, 560px); }
 #panneau { position: relative; z-index: 3; width: var(--panneau); height: 100vh; display: flex; flex-direction: column; overflow: hidden auto; padding: clamp(14px, 4.4vh, 48px) 46px 0 30px; background: radial-gradient(120% 60% at 30% 104%, #3a1f12, transparent 70%), var(--noir); box-shadow: 0 0 60px 10px rgb(23 16 13 / .8); }
@@ -459,3 +460,6 @@ input[type="range"] { accent-color: var(--argile); cursor: pointer; }
 
 /* ---------- Réaliste : des mots, pas de barres ---------- */
 .realiste .troupe { --valeur: 0% !important; } .realiste #fiche dd i { display: none; }
+
+#entrees .reprise i { padding: 0; background: none; } #entrees .reprise:is(:hover, :focus-visible) i { background: none; }
+@media (max-height: 830px) { #entrees span { display: none; } #entrees i { width: 38px; height: 38px; padding: 8px; } #entrees button { grid-template-columns: 38px 1fr; align-items: center; } #entrees i { grid-row: auto; } #entrees .reprise span { display: block; grid-column: 2; } }

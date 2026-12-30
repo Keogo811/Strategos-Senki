@@ -21,8 +21,10 @@ const attentes = new Map();
 
 // ---------- Garder ----------
 function lire() { try { return JSON.parse(localStorage.getItem(CLE) ?? "{}"); } catch { return {}; } }
-function garder() { try { localStorage.setItem(CLE, JSON.stringify({ ...lire(), [c.cle]: e })); } catch { /* sans stockage, la campagne s'arrête avec la page */ } }
+function garder() { try { localStorage.setItem(CLE, JSON.stringify({ ...lire(), [c.cle]: e, derniere: c.cle })); } catch { /* sans stockage, la campagne s'arrête avec la page */ } }
 export const sauvegarde = (cle) => { const s = lire()[cle]; return s?.version === 1 && CAMPAGNES[cle] ? s : null; };
+/** La campagne laissée en plan, s'il y en a une. */
+export const derniereCampagne = () => { const d = lire().derniere, s = d && sauvegarde(d); return s && !s.fin ? d : null; };
 /** Une ligne pour le menu : où on en est resté. */
 export function resumeSauvegarde(cle) {
   const s = sauvegarde(cle), k = CAMPAGNES[cle];

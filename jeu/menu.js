@@ -22,7 +22,7 @@ import { dessinerIcone, svgIcone } from "./icones.js";
 import { svgPortrait } from "./visages.js";
 import { montrerEcole } from "./ecole-jumeaux.js";
 import { CAMPAGNES } from "../campagnes/index.js";
-import { resumeSauvegarde, sauvegarde } from "./campagne.js";
+import { derniereCampagne, resumeSauvegarde, sauvegarde } from "./campagne.js";
 import { regler, reglages } from "./reglages.js";
 import { hommes } from "./textes.js";
 
@@ -56,7 +56,7 @@ export function brancherMenu({ jouer, quand = () => {} }) {
   document.querySelectorAll(".retour").forEach((b) => { b.innerHTML = svgIcone("retour"); });
   for (const q of ["io", "ia"]) document.querySelector(`.jumeau.${q} .portrait`).innerHTML = svgPortrait(q, { rond: false });
   $("frise").innerHTML = svgFrise({ ...CAMPS.io }, { ...CAMPS.ia }, 4);
-  $("autres").innerHTML = `<button type="button" data-aller="reglages"><i>${svgIcone("reglages")}</i>Réglages</button><button type="button" id="origine"><i>${svgIcone("masques")}</i>Les jumeaux</button><button type="button" disabled title="En préparation"><i>${svgIcone("camp")}</i>Campagne</button>`;
+  $("autres").innerHTML = `<button type="button" data-aller="reglages"><i>${svgIcone("reglages")}</i>Réglages</button><button type="button" id="origine"><i>${svgIcone("masques")}</i>Les jumeaux</button>`;
   const cles = Object.keys(NATIONS);
   for (const [q, depart] of [["mienne", 0], ["leur", 2]]) document.querySelector(`[data-armee="${q}"]`).insertAdjacentHTML("beforeend", `<div class="rangee nations"><div>${cles.map((n, i) => bouton(q, n, NATIONS[n].nom, i === depart)).join("")}</div></div>
     <div class="rangee variantes"><div></div></div><p class="sens-armee"></p>
@@ -151,7 +151,9 @@ function montrer() {
   if (etat.page === "bibliotheque") montrerRayon();
   if (etat.page === "jumeaux") montrerEcole();
   if (etat.page === "campagnes") montrerCampagnes();
-  if (etat.page === "titre") fond?.arreter();
+  // Tant que la bataille du menu n'est pas prête, on regarde un paysage plutôt qu'une carte vide.
+  if (etat.page === "titre" && document.body.classList.contains("peint")) fond?.arreter();
+  else if (etat.page === "titre") (fond ??= new Decor($("fond-menu"))).montrer("phalange");
   else (fond ??= new Decor($("fond-menu"))).montrer(etat.page === "histoire" ? decorDe({ bataille: etat.bataille }) : etat.page === "duel" ? decorDe({ nation: f.get("mienne"), meteo: f.get("meteo") }) : etat.page === "bibliotheque" ? "ville" : etat.page === "campagnes" ? "marche" : etat.page === "jumeaux" ? "exil" : "camp");
   changement(etat);
 }
@@ -162,9 +164,11 @@ export const eteindreMenu = () => fond?.arreter();
 /** Le premier écran : ce qu'on n'a jamais fait passe devant. */
 function montrerTitre(joueur) {
   const ordre = reglages.ecole ? ["campagnes", "histoire", "duel", "jumeaux", "bibliotheque", "ecole"] : ["ecole", "campagnes", "histoire", "duel", "jumeaux", "bibliotheque"];
-  if ($("entrees").dataset.cle !== ordre.join()) {
-    $("entrees").dataset.cle = ordre.join();
-    $("entrees").innerHTML = ordre.map((k, i) => { const e = ENTREES[k]; return `<button type="${k === "ecole" ? "submit" : "button"}" ${k === "ecole" ? "" : `data-aller="${k}"`} style="--i:${i}"${k === "ecole" && !reglages.ecole ? ' class="premiere"' : ""}><i>${svgIcone(e.icone)}</i><b>${e.nom}</b><span>${e.texte}</span></button>`; }).join("");
+  // Une campagne laissée en plan passe avant tout : c'est elle qu'on revient chercher.
+  const reprise = derniereCampagne(), ligne = reprise && resumeSauvegarde(reprise), cle = `${ordre.join()}|${ligne}`;
+  if ($("entrees").dataset.cle !== cle) {
+    $("entrees").dataset.cle = cle;
+    $("entrees").innerHTML = (reprise ? `<button type="button" class="premiere reprise" data-campagne="${reprise}" style="--i:0"><i>${svgPortrait(CAMPAGNES[reprise].portrait)}</i><b>Reprendre : ${CAMPAGNES[reprise].nom}</b><span>${ligne}</span></button>` : "") + ordre.map((k, i) => { const e = ENTREES[k]; return `<button type="${k === "ecole" ? "submit" : "button"}" ${k === "ecole" ? "" : `data-aller="${k}"`} style="--i:${i}"${k === "ecole" && !reglages.ecole ? ' class="premiere"' : ""}><i>${svgIcone(e.icone)}</i><b>${e.nom}</b><span>${e.texte}</span></button>`; }).join("");
   }
   for (const q of ["io", "ia"]) document.querySelector(`.jumeau.${q} i`).textContent = q === joueur.toLowerCase() ? "C'est toi" : "Prendre sa place";
 }
