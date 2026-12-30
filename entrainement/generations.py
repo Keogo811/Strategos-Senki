@@ -34,15 +34,16 @@ except ImportError:
     AVEC = "mini_torch (PyTorch absent)"
 
 ICI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-N_SITUATION, N_PLANS, CACHE = 32, 15, 40
+N_ENTREE, N_PLANS, CACHE = 232, 15, 24  # 32 nombres sur la situation, et 200 que le coup d'œil en a retenu
+OUBLI, BRUIT = 1.5, 0.5  # contre le par-cœur : beaucoup d'entrées et peu de leçons
 NETTETE = 0.03  # plus petit : il mise tout sur son plan préféré ; plus grand : il hésite
-GARDEES = {0, 1, 2, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128}
+GARDEES = {0, 1, 3, 7, 15, 31, 63}
 
 
 class Instinct(nn.Module):
     def __init__(self):
         super().__init__()
-        self.couches = nn.Sequential(nn.Linear(N_SITUATION, CACHE), nn.ReLU(), nn.Linear(CACHE, CACHE), nn.ReLU(), nn.Linear(CACHE, N_PLANS))
+        self.couches = nn.Sequential(nn.Linear(N_ENTREE, CACHE), nn.ReLU(), nn.Linear(CACHE, CACHE), nn.ReLU(), nn.Linear(CACHE, N_PLANS))
 
     def forward(self, x):
         return self.couches(x)
@@ -54,19 +55,25 @@ def en_texte(a):
     return {"poids": base64.b64encode(np.round(a / e * 32767).astype("<i2").tobytes()).decode(), "echelle": e}
 
 
-def exporter(reseau, fichier, generation, lecons):
+def exporter(reseau, norme, fichier, generation, lecons):
     couches = [{"entrees": c.weight.shape[1], "sorties": c.weight.shape[0], "poids": en_texte(c.weight.detach().numpy()), "biais": en_texte(c.bias.detach().numpy())} for c in reseau.couches if hasattr(c, "weight")]
-    json.dump({"couches": couches, "plans": N_PLANS, "generation": generation, "lecons": lecons}, open(fichier, "w", encoding="utf-8"))
+    json.dump({"norme": {"moyenne": norme[0].round(4).tolist(), "ecart": norme[1].round(4).tolist()}, "couches": couches, "plans": N_PLANS, "generation": generation, "lecons": lecons}, open(fichier, "w", encoding="utf-8"))
 
 
-def controler(reseau, x, notes):
-    """Sur des leçons jamais vues : que vaut le plan choisi, comparé au meilleur et à un plan au hasard ?"""
-    p = np.exp(nn.functional.log_softmax(reseau(torch.from_numpy(x)), 1).detach().numpy())
-    choix = notes[np.arange(len(notes)), p.argmax(1)]
-    return {"note": float(choix.mean()), "hasard": float(notes.mean()), "meilleur": float(notes.max(1).mean()), "entropie": float(-(p * np.log(p + 1e-9)).sum(1).mean()), "plans": p.mean(0).round(3).tolist()}
+def mesurer_norme(x):
+    """Ramener chaque nombre d'entrée autour de zéro : sinon les plus grands écrasent les autres."""
+    return x.mean(0), x.std(0) + 0.05
 
 
-def apprendre(x, notes, hasard):
+def controler(reseau, norme, x, notes, avant):
+    """Sur des leçons jamais vues : que vaut le plan choisi, comparé au meilleur rêve, à un plan au hasard,
+    et à quelqu'un qui jouerait toujours le plan le mieux noté jusqu'ici (« têtu ») ?"""
+    p = np.exp(nn.functional.log_softmax(reseau(torch.from_numpy(((x - norme[0]) / norme[1]).astype(np.float32))), 1).detach().numpy())
+    choix, tetu = notes[np.arange(len(notes)), p.argmax(1)], notes[:, int(avant.mean(0).argmax())] if len(avant) else notes.mean(1)
+    return {"note": float(choix.mean()), "hasard": float(notes.mean()), "tetu": float(tetu.mean()), "meilleur": float(notes.max(1).mean()), "entropie": float(-(p * np.log(p + 1e-9)).sum(1).mean()), "plans": p.mean(0).round(3).tolist()}
+
+
+def apprendre(x, notes, norme, hasard):
     """Un élève tout neuf, avec toutes les leçons. On cherche des chances qui donnent la meilleure note en
     moyenne : la somme, sur les quinze plans, de sa chance fois son avantage. Le petit terme d'entropie
     l'empêche de tout miser sur un seul plan ; le bruit et l'oubli l'empêchent d'apprendre par cœur."""
@@ -74,11 +81,11 @@ def apprendre(x, notes, hasard):
     with torch.no_grad():
         derniere = [c for c in reseau.couches if hasattr(c, "weight")][-1]
         derniere.weight.data[:] = derniere.weight.data * 0.05
-    optimiseur = torch.optim.AdamW(reseau.parameters(), lr=2e-3, weight_decay=0.3)
-    avantage = (notes - notes.mean(1, keepdims=True)).astype(np.float32)
-    for _ in range(400 + len(x) // 4):
+    optimiseur = torch.optim.AdamW(reseau.parameters(), lr=2e-3, weight_decay=OUBLI)
+    avantage, z = (notes - notes.mean(1, keepdims=True)).astype(np.float32), ((x - norme[0]) / norme[1]).astype(np.float32)
+    for _ in range(400 + len(x) // 8):
         i = hasard.integers(0, len(x), min(128, len(x)))
-        logp = nn.functional.log_softmax(reseau(torch.from_numpy((x[i] + hasard.normal(0, 0.15, x[i].shape)).astype(np.float32))), 1)
+        logp = nn.functional.log_softmax(reseau(torch.from_numpy((z[i] + hasard.normal(0, BRUIT, z[i].shape)).astype(np.float32))), 1)
         p = logp.exp()
         perte = -(p * torch.from_numpy(avantage[i])).sum(1).mean() + (p * logp).sum(1).mean() * NETTETE
         optimiseur.zero_grad()
@@ -109,9 +116,10 @@ def main():
             derniere = [c for c in e.couches if hasattr(c, "weight")][-1]
             derniere.weight.data[:] = derniere.weight.data * 0.05
     fichier = lambda c, g: os.path.join(travail, f"{c}-{g}.json")
-    histoire, x, notes = [], np.zeros((0, N_SITUATION), np.float32), {c: np.zeros((0, N_PLANS), np.float32) for c in eleves}
+    histoire, x, notes = [], np.zeros((0, N_ENTREE), np.float32), {c: np.zeros((0, N_PLANS), np.float32) for c in eleves}
+    norme = (np.zeros(N_ENTREE), np.ones(N_ENTREE))
     for c in eleves:
-        exporter(eleves[c], fichier(c, 0), 0, 0)
+        exporter(eleves[c], norme, fichier(c, 0), 0, 0)
     print(f"{AVEC} | {generations} générations de {batailles} batailles", flush=True)
     for g in range(generations):
         t0 = time.time()
@@ -126,15 +134,16 @@ def main():
         ligne = {"generation": g + 1, "lecons": len(x) + len(nx)}
         nn_ = {c: np.array([l[c] for l in neuves], np.float32) for c in eleves}
         for c in eleves:  # d'abord le contrôle, ensuite la leçon
-            ligne[c] = controler(eleves[c], nx, nn_[c])
+            ligne[c] = controler(eleves[c], norme, nx, nn_[c], notes[c])
         x = np.concatenate([x, nx])
+        norme = mesurer_norme(x)
         for c in eleves:
             notes[c] = np.concatenate([notes[c], nn_[c]])
-            eleves[c] = apprendre(x, notes[c], hasard)
-            exporter(eleves[c], fichier(c, g + 1), g + 1, len(x))
+            eleves[c] = apprendre(x, notes[c], norme, hasard)
+            exporter(eleves[c], norme, fichier(c, g + 1), g + 1, len(x))
         histoire.append(ligne)
         emporter(poids, fichier, histoire)
-        dire = lambda c: f"{c} {ligne[c]['note']:.3f} (hasard {ligne[c]['hasard']:.3f}, meilleur {ligne[c]['meilleur']:.3f}, entropie {ligne[c]['entropie']:.2f})"
+        dire = lambda c: f"{c} {ligne[c]['note']:.3f} (hasard {ligne[c]['hasard']:.3f}, têtu {ligne[c]['tetu']:.3f}, meilleur {ligne[c]['meilleur']:.3f}, entropie {ligne[c]['entropie']:.2f})"
         print(f"génération {g + 1:3d} | {len(x)} leçons | {dire('io')} | {dire('ia')} | {time.time() - t0:.0f} s", flush=True)
 
 

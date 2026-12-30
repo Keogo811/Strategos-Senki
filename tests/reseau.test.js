@@ -4,8 +4,8 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { chargerCerveaux } from "../ia/cerveaux.js";
 import { appliquerPlan, creerIa, FORCES, juge, PLANS } from "../ia/regles.js";
-import { CoupDoeil, Instinct } from "../ia/reseau.js";
-import { cible, noterPlans } from "../ia/reves.js";
+import { CoupDoeil, Instinct, lireEntree, NETTETE } from "../ia/reseau.js";
+import { noterPlans } from "../ia/reves.js";
 import { bataille, hasardDe } from "../ia/tirage.js";
 import { lireEtat, lireSituation, N_BATAILLE, N_SITUATION, N_TROUPE } from "../ia/traits.js";
 import { jouerTour } from "../moteur/bataille.js";
@@ -28,6 +28,7 @@ test("les deux camps se partagent toujours exactement 100 % des chances", () => 
     assert.ok(Math.abs(a + b - 1) < 1e-4, `${a} + ${b}`);
     const v = lireEtat(etat, "io");
     assert.equal(v.moi.length % N_TROUPE, 0); assert.equal(v.bataille.length, N_BATAILLE); assert.equal(lireSituation(etat, "io").length, N_SITUATION);
+    assert.equal(lireEntree(etat, "io", cerveaux.oeil).length, cerveaux.instinct("io").couches[0].entrees);
   }
 });
 
@@ -38,17 +39,20 @@ test("une armée deux fois plus petite a moins de chances", () => {
 });
 
 test("la descente de gradient écrite à la main descend vraiment", () => {
-  const eleve = cerveaux.instinct("io"), h = hasardDe(4), lecons = Array.from({ length: 12 }, () => { const x = Float32Array.from({ length: N_SITUATION }, () => h()), notes = Array.from({ length: PLANS.length }, () => h() * 0.3); return { x, cible: cible(notes) }; });
-  const perte = (e) => lecons.reduce((s, l) => { const { p } = e.chances(l.x); return s - l.cible.reduce((t, c, i) => t + c * Math.log(p[i] + 1e-9), 0); }, 0) / lecons.length;
+  const eleve = cerveaux.instinct("io"), h = hasardDe(4), n = eleve.couches[0].entrees, lecons = Array.from({ length: 12 }, () => ({ x: Float32Array.from({ length: n }, (_, i) => eleve.norme.moyenne[i] + (h() - 0.5) * 2 * eleve.norme.ecart[i]), notes: Array.from({ length: PLANS.length }, () => h() * 0.3) }));
+  // Ce qu'il cherche à faire monter : la note moyenne de ses choix, plus un peu d'hésitation.
+  const but = (e) => lecons.reduce((s, l) => { const { p } = e.chances(l.x); return s + l.notes.reduce((t, v, i) => t + p[i] * (v / NETTETE - Math.log(p[i] + 1e-9)), 0); }, 0) / lecons.length;
   // Le gradient, comparé à ce qu'on trouve en bougeant un seul poids.
-  const c = eleve.couches[1], i = 137, avant = c.w[i], pas = 1e-2;
-  c.w[i] = avant + pas; const haut = perte(eleve); c.w[i] = avant - pas; const bas = perte(eleve); c.w[i] = avant;
-  const attendu = -(haut - bas) / (2 * pas), copie = new Instinct(eleve.exporter()), w0 = copie.couches[1].w[i];
-  copie.apprendre(lecons, 1);
-  assert.ok(Math.abs(copie.couches[1].w[i] - w0 - attendu) < 4e-3 + 0.1 * Math.abs(attendu), `${copie.couches[1].w[i] - w0} au lieu de ${attendu}`);
-  const depart = perte(eleve);
-  for (let k = 0; k < 300; k++) eleve.apprendre(lecons, 0.1);
-  assert.ok(perte(eleve) < depart * 0.8, `${depart} puis ${perte(eleve)}`);
+  for (const [k, i] of [[1, 137], [0, 1200], [2, 40]]) {
+    const c = eleve.couches[k], avant = c.w[i], pas = 1e-2;
+    c.w[i] = avant + pas; const haut = but(eleve); c.w[i] = avant - pas; const bas = but(eleve); c.w[i] = avant;
+    const attendu = (haut - bas) / (2 * pas), copie = new Instinct(eleve.exporter()), w0 = copie.couches[k].w[i];
+    copie.apprendre(lecons, 1);
+    assert.ok(Math.abs(copie.couches[k].w[i] - w0 - attendu) < 5e-3 + 0.1 * Math.abs(attendu), `couche ${k} : ${copie.couches[k].w[i] - w0} au lieu de ${attendu}`);
+  }
+  const depart = but(eleve);
+  for (let k = 0; k < 300; k++) eleve.apprendre(lecons, 0.05);
+  assert.ok(but(eleve) > depart + 0.3, `${depart} puis ${but(eleve)}`);
 });
 
 test("mini_torch calcule les mêmes gradients qu'en bougeant chaque poids", (t) => {
