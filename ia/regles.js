@@ -7,7 +7,8 @@ import { nouveauxFaits } from "../moteur/qualite.js";
 import { fiche } from "../moteur/unites.js";
 
 const vaillante = (u) => !u.fuite && !u.perdue;
-const pieton = (u) => u.type === "lourde" || u.type === "archers";
+const elephants = (u) => fiche(u).effroi === "elephants";
+const pieton = (u) => (u.type === "lourde" || u.type === "archers") && !elephants(u);
 const proche = (u, liste) => liste.reduce((m, e) => (!m || distance(u, e) < distance(u, m) ? e : m), null);
 const moyenne = (l, f) => l.reduce((s, x) => s + f(x), 0) / (l.length || 1);
 
@@ -55,7 +56,7 @@ export function appliquerPlan(etat, camp, plan) {
   }
 
   // Première et deuxième lignes : une ligne derrière une autre est une réserve.
-  const lourdes = miennes.filter((u) => u.type === "lourde");
+  const lourdes = miennes.filter((u) => u.type === "lourde" && !elephants(u));
   const reserve = new Set(lourdes.filter((u) => lourdes.some((v) => v !== u && devant(v) - devant(u) > 28 && Math.abs(droite(v) - droite(u)) < (u.front + v.front) / 2 && distance(u, v) < 190)).map((u) => u.id));
   const premieres = lourdes.filter((u) => !reserve.has(u.id)).sort((a, b) => droite(a) - droite(b));
   const rang = new Map(premieres.map((u, i) => [u.id, premieres.length > 1 ? i / (premieres.length - 1) : 0.5])); // 0 : ma gauche, 1 : ma droite
@@ -91,6 +92,15 @@ export function appliquerPlan(etat, camp, plan) {
       if (u.engage.cote === "front" && u.type !== "cavalerie" && (plan.ceder && !attaque(u) ? u.moral < 0.8 : u.moral < 0.42 && reserve.size)) ordres.set(u.id, aller(u, -ax * 70, -ay * 70, "replier"));
       continue;
     }
+    if (elephants(u)) {
+      // Des éléphants ne gardent pas une ligne : ils y font un trou. Et la cavalerie d'en face les craint.
+      const chevaux = proche(u, ennemis.filter((e) => e.type === "cavalerie" && distance(u, e) < 260 && !fiche(e).habitue.includes("elephants")));
+      const c = chevaux ?? viser(u, cibles);
+      if (!c) ordres.set(u.id, aller(u, ax * 130, ay * 130));
+      else if (plan.rythme === "attendre" && distance(u, c) > 240) ordres.set(u.id, { type: "tenir" });
+      else ordres.set(u.id, { type: distance(u, c) < 190 ? "charger" : "marcher", cible: c.id });
+      continue;
+    }
     if (u.type === "archers") {
       const c = viser(u, cibles);
       if (!c) { ordres.set(u.id, aller(u, ax * 130, ay * 130)); continue; }
@@ -101,7 +111,8 @@ export function appliquerPlan(etat, camp, plan) {
       continue;
     }
     if (u.type === "legere") {
-      const c = proche(u, ennemis);
+      // Les javelots d'abord sur les éléphants : c'est ce qui les rend fous.
+      const c = (u.coups && f.tir?.arme === "javelots" && proche(u, ennemis.filter((e) => elephants(e) && distance(u, e) < 300))) || proche(u, ennemis);
       if (u.coups && c) ordres.set(u.id, { type: "harceler", cible: c.id });
       else if (!u.coups && monCamp && !monCamp.pris && distance(u, monCamp) < 420) ordres.set(u.id, { type: "marcher", chemin: [[monCamp.x + 20 * Math.sign(droite(u)), monCamp.y + 25]] });
       else if (c) {

@@ -26,3 +26,4 @@
 | 11.3 | expliquer sans noyer, surtout le délai des ordres ; menu plus beau et plus vivant ; expérience et matériel différents pour chaque troupe | leçon jouée, messagers, règles illustrées, frise animée, réglages du duel, tests |
 | 11.4 | poursuite plus meurtrière, extermination dans une poche fermée, fuite par l'ouverture | recherche des issues, poursuite finale, chiffres, tests |
 | 11.5 | image des jumeaux et consignes de retouche, caractère de chacun, dialogues plus proches de ses livres, menu avec un avant-goût du jeu | quatre retouches et détourage de son image, dialogues, bataille du menu, tests |
+| 11.6 | plus de troupes historiques dans chaque camp, plus d'oiseaux, des jumeaux plus beaux | choix et fiches des 25 troupes, armées, éléphants et chameaux, enseignes, figurines, lecture des sources, tests |

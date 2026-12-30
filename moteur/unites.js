@@ -9,8 +9,10 @@ import { ficheAjustee, NIVEAUX, niveauDe, nouveauxFaits } from "./qualite.js";
 // protection : bouclier et armure          masse : poids du choc
 // trempe : 1 pour un homme ordinaire ; plus bas, il s'effraie moins vite
 // serree : rangs serrés, qui ne laissent passer personne
+// effroi : la bête que les chevaux craignent ; habitue : celles que ces chevaux-là connaissent
+// groupe : combien d'« hommes » compte une seule figurine (dix pour un éléphant)
 // tenue : à quelle vitesse les rangs se défont ; reaction : le temps de comprendre un ordre
-const BASE = { nation: "grec", trempe: 1, tenue: 1, reaction: 1, tir: null, derive: 0, intervalles: false, mur: false, bouclier: "rond", montee: false };
+const BASE = { nation: "grec", trempe: 1, tenue: 1, reaction: 1, tir: null, derive: 0, intervalles: false, mur: false, bouclier: "rond", montee: false, effroi: null, habitue: [], groupe: 1 };
 
 /** Des troupes neutres, pour les tests et les essais. */
 const ESSAI = {

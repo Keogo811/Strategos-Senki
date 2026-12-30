@@ -1,6 +1,6 @@
 // Derrière le menu, deux armées se battent pour de vrai : mêmes règles, mêmes cartes, des plans tirés
 // au sort. Tout est calculé dans ce fil séparé, un tour d'avance, pour ne jamais ralentir le menu.
-import { NATIONS } from "../armees/index.js";
+import { ARMEES } from "../armees/index.js";
 import { appliquerPlan, choisirGeneral, PLANS, seDeployer } from "../ia/regles.js";
 import { armees, assecher, planterCamps, profil } from "../moteur/armees.js";
 import { creerBataille, jouerTour, photographier } from "../moteur/bataille.js";
@@ -13,8 +13,9 @@ const unDe = (l) => l[Math.floor(Math.random() * l.length)];
 let relief = null, effets = null, places = null, etat = null, plans = null, nations = null;
 
 function nouvelle() {
-  const cles = Object.keys(NATIONS), io = unDe(cles), ia = unDe(cles.filter((c) => c !== io));
-  nations = { io, ia };
+  // Toutes les armées y passent, avec leurs éléphants et leurs chameaux.
+  const nation = (c) => c.split("/")[0], io = unDe(ARMEES), ia = unDe(ARMEES.filter((c) => nation(c) !== nation(io)));
+  nations = { io: nation(io), ia: nation(ia) };
   // Des plans qui vont au contact : personne ne regarde deux armées s'attendre.
   const hardis = PLANS.filter((p) => p.rythme === "assaut");
   plans = { io: unDe(hardis), ia: unDe(PLANS) };

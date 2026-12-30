@@ -144,7 +144,7 @@ export const ANECDOTES = [
   { quand: ["choc", "brisee"], armees: ["grec", "perse"], titre: "L'armure sous la tunique", theme: "choc",
     texte: "Le chef de la cavalerie perse, Masistios, tombe de son cheval blessé. Les Athéniens frappent et rien ne passe : il porte une cuirasse d'écailles d'or sous sa tunique rouge. L'un d'eux finit par comprendre, et vise l'œil.",
     source: "Hérodote, 9.22" },
-  { quand: ["brisee", "choc"], armees: ["perse"], titre: "Les chameaux de Cyrus", theme: "ruse",
+  { quand: ["effroi", "brisee", "choc"], armees: ["perse"], titre: "Les chameaux de Cyrus", theme: "ruse",
     texte: "Cyrus redoute la cavalerie lydienne. Il fait décharger ses chameaux de bât, les fait monter et les place devant. Les chevaux n'en supportent ni la vue ni l'odeur : ils font demi-tour.",
     source: "Hérodote, 1.80" },
   { quand: ["fuite", "choc"], armees: ["grec"], titre: "Vaincus avant le contact", theme: "peur",
@@ -204,6 +204,18 @@ export const ANECDOTES = [
   { quand: ["melee", "refus"], armees: ["carthage"], titre: "Une armée, dix langues", theme: "ordre",
     texte: "À Zama, les Romains poussent un seul cri. En face, Polybe entend un mélange de voix : Ligures, Celtes, Baléares, Maures. Il cite Homère pour dire qu'ils n'avaient pas la même langue.",
     source: "Polybe, 15.12" },
+  { quand: ["effroi", "fuite"], armees: ["carthage"], titre: "Les éléphants se retournent", theme: "peur",
+    texte: "À Zama, Hannibal lance plus de quatre-vingts éléphants. Les trompettes romaines éclatent toutes ensemble. Une partie des bêtes fait demi-tour et charge les cavaliers numides de Carthage. L'aile gauche est perdue avant le premier choc.",
+    source: "Polybe, 15.11-12" },
+  { quand: ["effroi", "deploiement"], armees: ["perse"], titre: "Loin des chevaux", theme: "plan",
+    texte: "Dans l'armée de Xerxès, les Arabes montent des chameaux rapides comme des chevaux. On les range tout au bout, derrière tout le monde : les chevaux ne supportent pas leur vue, et il ne faut pas affoler les siens.",
+    source: "Hérodote, 7.86-87" },
+  { quand: ["fuite", "messager"], armees: ["perse"], titre: "La corde des Sagartiens", theme: "hommes",
+    texte: "Huit mille cavaliers nomades sans armes de fer, à part un poignard. Ils lancent une corde de cuir tressé, terminée par un nœud coulant, puis tirent à eux ce qu'elle attrape, homme ou cheval.",
+    source: "Hérodote, 7.85" },
+  { quand: ["percee", "deploiement"], armees: ["rome"], titre: "Une tête contre la liberté", theme: "hommes",
+    texte: "À Bénévent, Gracchus promet la liberté à ses soldats esclaves, contre une tête d'ennemi. Ils se battent si bien qu'ils perdent leur temps à couper des têtes, et n'ont plus de main libre. Il doit leur crier de les lâcher.",
+    source: "Tite-Live, 24.14-16" },
   { quand: ["releve", "deploiement"], armees: ["rome", "carthage"], titre: "Des couloirs pour les éléphants", theme: "plan",
     texte: "À Zama, Scipion ne place pas ses manipules en quinconce mais les uns derrière les autres. Les couloirs restent masqués par les vélites. Les éléphants s'y engouffrent et traversent l'armée sans la briser.",
     source: "Polybe, 15.9 et 15.12" },
@@ -336,6 +348,7 @@ export function choisirAnecdote(situations, armees, vues) {
 /** Ce qui s'est passé pendant ce tour, du plus frappant au plus banal. */
 export function situationsDu(film, etat, camp) {
   const types = new Set(film.nouvelles.map((e) => e.type)), s = [];
+  if (types.has("effroi")) s.push("effroi");
   if (types.has("general")) s.push("general");
   if (types.has("releve")) s.push("releve");
   if (etat.rapports.some((r) => r.camp === camp)) s.push("refus");

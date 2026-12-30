@@ -111,10 +111,12 @@ svg { display: block; width: 100%; height: 100%; }
 #terrains label:has(input:focus-visible) { outline: 3px solid var(--argile); outline-offset: 6px; }
 #sens-terrain { margin-top: 13px; color: var(--sable); }
 .armee .nations div { gap: 6px; } .armee .nations span { padding: 4px 13px 7px; }
-.reglage { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 11px; margin: 11px 0 9px; font-size: 17px; white-space: nowrap; } .reglage span { color: var(--sable); } .reglage button { border-bottom: 2px solid var(--argile-fonce); line-height: 1.2; } .reglage button:hover { color: var(--argile); }
+.armee .rangee { margin: 0; } .armee .variantes { margin-top: 10px; } .armee .variantes div { gap: 5px; } .armee .variantes span { padding: 2px 10px 5px; font-size: 17px; }
+.sens-armee { min-height: 2.5em; margin-top: 8px; font-size: 17px; line-height: 1.25; color: var(--sable); text-wrap: pretty; }
+.reglage { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 11px; margin: 7px 0 6px; font-size: 17px; white-space: nowrap; } .reglage span { color: var(--sable); } .reglage button { border-bottom: 2px solid var(--argile-fonce); line-height: 1.2; } .reglage button:hover { color: var(--argile); }
 .entete, .armee li { display: grid; grid-template-columns: 34px minmax(0, 1fr) 84px 68px; align-items: center; gap: 8px; }
 .entete { font-size: 16px; line-height: 1.1; padding-bottom: 4px; } .entete .lu { grid-column: span 2; font-size: 17px; color: var(--argile); white-space: nowrap; } .entete b { font-weight: 400; color: var(--sable); }
-.armee li { height: 35px; border-top: 1px solid rgb(143 68 32 / .6); } .armee li i { width: 34px; height: 32px; } .armee li b { overflow: hidden; font-size: 18px; font-weight: 400; line-height: 1.4; white-space: nowrap; text-overflow: ellipsis; }
+.armee li { height: 32px; border-top: 1px solid rgb(143 68 32 / .6); } .armee li i { width: 34px; height: 32px; } .armee li b { overflow: hidden; font-size: 18px; font-weight: 400; line-height: 1.4; white-space: nowrap; text-overflow: ellipsis; }
 .crans { display: flex; } .crans button { flex: 1; height: 30px; display: grid; place-items: center; }
 .crans button::before { content: ""; width: 11px; height: 17px; box-shadow: inset 0 0 0 2px rgb(217 195 154 / .4); transition: transform .15s; } .crans .plein::before { background: #ffc81f; box-shadow: none; }
 .crans.materiel button::before { width: 14px; height: 14px; border-radius: 50%; } .crans.materiel .plein::before { background: #cfd3cf; }

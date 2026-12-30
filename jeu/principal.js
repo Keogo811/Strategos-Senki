@@ -50,10 +50,10 @@ let partie = nouvellePartie({ difficulte: "facile" }), commandes = null, voile =
 
 const fond = new Fond(relief, { pret: () => { quandPret?.(); quandPret = null; redessiner(); } });
 
-function nouvellePartie({ difficulte, grade = 4, mienne = "grec", leur = "grec", bataille = null, cote = 0, qualite = {}, force = "rivale" }) {
+function nouvellePartie({ difficulte, grade = 4, mienne = "grec", leur = "grec", armees: voulues = { io: mienne, ia: leur }, bataille = null, cote = 0, qualite = {}, force = "rivale" }) {
   // ?duree=180 essaie des tours plus longs, sans toucher au code.
   const duree = Number(options.get("duree")), ecole = bataille === "ecole", b = ecole ? ECOLE : BATAILLES[bataille];
-  const { unites, places: prevues, echelle } = b ? armeesBataille(b, cote) : { unites: armees({ io: mienne, ia: leur }, undefined, qualite) };
+  const { unites, places: prevues, echelle } = b ? armeesBataille(b, cote) : { unites: armees(voulues, undefined, qualite) };
   const places = planterCamps(relief, prevues);
   const etat = creerBataille({
     relief, unites: assecher(unites, relief, places), places, grade, echelle, brouillard: difficulte !== "facile", graine: (Math.random() * 4294967296) >>> 0,
@@ -599,9 +599,10 @@ vue.zoom = Math.max(1.25, vue.zoomMin * 1.3);
 redessiner();
 musique.jouer("menu");
 if (!reglages.origineVue && !options.size) raconterOrigine();
-// Raccourci d'essai : ?bataille=cannes&cote=1 ou ?carte=plaine&mienne=rome&leur=carthage
+// Raccourci d'essai : ?bataille=cannes&cote=1 ou ?carte=plaine&mienne=rome/consul&leur=carthage/zama
 if (options.has("bataille") || options.has("carte")) {
   const commun = { joueur: options.get("joueur") ?? "Io", grade: Number(options.get("grade")) || 3, difficulte: options.get("vision") ?? "normal" };
+  const mienne = options.get("mienne") ?? "grec", leur = options.get("leur") ?? "perse";
   commencer(options.has("bataille") ? { ...commun, bataille: options.get("bataille"), cote: Number(options.get("cote")) || 0 }
-    : { ...commun, carte: CARTES[options.get("carte")] ?? CARTES.vallee, mienne: options.get("mienne") ?? "grec", leur: options.get("leur") ?? "perse" });
+    : { ...commun, carte: CARTES[options.get("carte")] ?? CARTES.vallee, mienne: mienne.split("/")[0], leur: leur.split("/")[0], armees: { io: mienne, ia: leur } });
 }

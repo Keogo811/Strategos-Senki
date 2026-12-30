@@ -1,5 +1,5 @@
 // Range une armée sur le terrain, d'après sa fiche.
-import { NATIONS } from "../armees/index.js";
+import { armeeDe } from "../armees/index.js";
 import { creerUnite, MODELES } from "./unites.js";
 import { borner } from "./geometrie.js";
 import { MATERIELS, NIVEAUX } from "./qualite.js";
@@ -21,10 +21,10 @@ function ranger(camp, bataille, { x, y, cap }) {
   });
 }
 
-/** Deux armées face à face. Par exemple : armees({ io: "grec", ia: "perse" }).
+/** Deux armées face à face. Par exemple : armees({ io: "grec", ia: "perse/garde" }).
  * `qualite` : { io: { h1: { niveau, materiel }, … }, ia: … }, troupe par troupe (voir `profil`).
  * Sans elle, toutes les troupes sont ordinaires : c'est ce que veulent les tests et les mesures. */
-export const armees = (choix, places = PLACES, qualite = {}) => ["io", "ia"].flatMap((camp) => ranger(camp, NATIONS[choix[camp]].bataille.map((t) => ({ ...t, ...qualite[camp]?.[t.code] })), places[camp]));
+export const armees = (choix, places = PLACES, qualite = {}) => ["io", "ia"].flatMap((camp) => ranger(camp, armeeDe(choix[camp]).bataille.map((t) => ({ ...t, ...qualite[camp]?.[t.code] })), places[camp]));
 
 /**
  * Ce que vaut chaque troupe d'une armée. Dans une vraie armée, ce n'est jamais la même chose partout :
@@ -32,7 +32,7 @@ export const armees = (choix, places = PLACES, qualite = {}) => ["io", "ia"].fla
  * `experience` et `materiel` décalent toute l'armée vers le bas (-1) ou vers le haut (+1, +2).
  */
 export function profil(nation, { experience = 0, materiel = 0 } = {}) {
-  const n = NATIONS[nation];
+  const n = armeeDe(nation);
   return Object.fromEntries(n.bataille.map(({ code }) => {
     const [e, m] = n.profil[code];
     return [code, { niveau: borner(e + experience, 0, NIVEAUX.length - 1), materiel: borner(m + materiel, 0, MATERIELS.length - 1) }];

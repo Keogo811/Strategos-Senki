@@ -389,7 +389,7 @@ Tests de bon sens du simulateur :
 | 9 | Camps, Ia avec règles | une partie entière a un gagnant |
 | 10 | Journal et leçon | je comprends pourquoi j'ai perdu |
 | 11 | Batailles automatiques, équilibrage, Cannes | les tests de bon sens passent |
-| 11.1 à 11.5 | Général au choix, vrais effectifs, un homme pour un homme, leçon jouée, poche et poursuite, portraits, dialogues, menu | un nouveau joueur comprend le délai des ordres |
+| 11.1 à 11.6 | Général au choix, vrais effectifs, un homme pour un homme, leçon jouée, poche et poursuite, portraits, dialogues, menu, nouvelles troupes | un nouveau joueur comprend le délai des ordres |
 | 12 | Cours et code : données et PyTorch | j'explique chaque couche |
 | 13 | Cours et code : réseau dans le navigateur | mêmes nombres qu'en Python |
 | 14 | Ia avec réseau contre Ia avec règles | le résultat est écrit, bon ou mauvais |
@@ -403,7 +403,7 @@ Points d'arrêt :
 Rythme visé : arc 15 en moins d'une semaine, version avancée mais pas finie.
 
 Plus tard : autres armées (Carthage, Macédoniens), multijoueur, téléphone,
-campagne, éléphants et chars.
+campagne, chars.
 
 
 ## 14. MA MÉTHODE
