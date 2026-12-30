@@ -86,6 +86,8 @@ Format : choix, alternative, raison.
 | 30/12/2026 | Après chaque choix, on peut lire ce qui s'est vraiment passé | un encart avant de choisir | on joue d'abord, on apprend ensuite | Claude, à valider par Keogo |
 | 30/12/2026 | On peut confier une bataille à ses officiers : elle est vraiment jouée | un tirage au sort | aucune règle cachée | Claude, à valider par Keogo |
 | 30/12/2026 | Io et Ia ouvrent et ferment chaque campagne, et se taisent entre-temps | les faire commenter partout | ce sont leurs souvenirs de lecture ; le livre sur leur exil n'est pas écrit, on n'en dit presque rien | Claude, d'après Keogo |
+| 30/12/2026 | Réaliste : on voit autour de son général (260 m) ; le reste est montré là où le dernier cavalier l'a laissé, sans barres ni chiffres exacts | cacher seulement l'ennemi ; un bruit au hasard sur les positions | aucune règle nouvelle : on réutilise le temps des messagers, dans l'autre sens. Rien n'est faux, c'est seulement vieux | Claude, à valider par Keogo |
+| 30/12/2026 | En réaliste, Ia garde la vue normale | lui donner le même retard | elle deviendrait surtout plus faible ; à essayer plus tard | Claude, à valider par Keogo |
 
 Encore ouvert : un ou deux ordres normaux par unité et par tour (un seul noté pour
-l'instant), contenu du mode réaliste, façon de monter en grade.
+l'instant), façon de monter en grade.

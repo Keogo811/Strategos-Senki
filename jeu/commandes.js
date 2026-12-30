@@ -24,7 +24,7 @@ export class Commandes {
   sousLaSouris(ex, ey) {
     const [x, y] = this.vue.versCarte(ex, ey);
     const marge = 6 / this.vue.zoom;
-    const unites = this.partie.etat.unites.filter((u) => !u.perdue && this.partie.visible(u));
+    const unites = this.partie.poses().filter((u) => !u.perdue && this.partie.visible(u)); // là où on les voit
     // L'enseigne se clique aussi : c'est une cible bien plus facile que la troupe.
     const enseigne = unites.find((u) => { const p = this.enseignes.get(u.id); return p && (p.x - ex) ** 2 + (p.y - ey) ** 2 < (RAYON_ENSEIGNE + 4) ** 2; });
     if (enseigne) return enseigne;

@@ -110,7 +110,7 @@ export function placerEnseignes(vue, unites, avant) {
  * L'enseigne : sa forme est celle du bouclier de la troupe, son blason la troupe exacte, sa couleur
  * le camp, sa barre le courage. Losange ou croissant : troupe légère ; carré : archers ; fanion : cavalerie.
  */
-export function dessinerEnseigne(ctx, vue, u, place, { choisie, survolee, etat, nom, temps, discrete }) {
+export function dessinerEnseigne(ctx, vue, u, place, { choisie, survolee, etat, nom, temps, discrete, pale = false }) {
   if (u.perdue || !place) return;
   const { x, y } = place, r = choisie || survolee ? RAYON_ENSEIGNE + 2.5 : RAYON_ENSEIGNE, camp = CAMPS[u.camp];
   ctx.save();
@@ -124,6 +124,7 @@ export function dessinerEnseigne(ctx, vue, u, place, { choisie, survolee, etat, 
     return;
   }
   if (u.fuite) ctx.globalAlpha = 0.85;
+  if (pale && !choisie && !survolee) ctx.globalAlpha = 0.66; // on ne la voit pas : on nous l'a racontée
   dessinerEnseigneDe(ctx, u, x, y, r * 2.2, camp, {
     bord: choisie ? "#ffffff" : u.fuite ? camp.plaque : camp.casque, epais: choisie ? 4.5 : 3, noir: choisie ? 8 : 5.5, fond: u.fuite ? "#e9e2d0" : camp.plaque, blason: !u.fuite,
   });

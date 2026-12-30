@@ -40,6 +40,7 @@ export class Partie {
     this.lot = 0;
   }
 
+  get realiste() { return false; }
   get spectateur() { return Boolean(this.autre); }
   get armees() { return [...new Set(this.etat.unites.map((u) => u.nation ?? "grec"))]; }
   get zone() { return this.etat.places[this.camp].zone; }
@@ -254,18 +255,17 @@ export class Partie {
   /** Les unités telles qu'on doit les dessiner maintenant. */
   poses() {
     if (this.phase !== "film") return this.etat.unites;
-    const k = Math.min(this.film.t / this.film.pas, this.film.images.length - 1.001);
-    const i = Math.floor(k), f = k - i;
-    const avant = this.film.images[i], apres = this.film.images[i + 1];
-    return this.etat.unites.map((u, n) => {
-      const a = avant[n], b = apres[n];
-      const p = { ...u, ...a };
-      p.x += (b.x - a.x) * f;
-      p.y += (b.y - a.y) * f;
-      const tour = angleCourt(b.cap - a.cap);
-      // Un demi-tour est instantané : les hommes se retournent, la ligne ne tourne pas.
-      p.cap = Math.abs(tour) > 2 ? a.cap : a.cap + tour * f;
-      return p;
-    });
+    return this.etat.unites.map((u, n) => this.poseA(this.film, u, n, this.film.t));
+  }
+
+  /** La troupe numéro `n` à l'instant `t` d'un film, entre deux images. */
+  poseA(film, u, n, t) {
+    const k = Math.min(t / film.pas, film.images.length - 1.001), i = Math.floor(k), f = k - i, a = film.images[i][n], b = film.images[i + 1][n], p = { ...u, ...a };
+    p.x += (b.x - a.x) * f;
+    p.y += (b.y - a.y) * f;
+    const tour = angleCourt(b.cap - a.cap);
+    // Un demi-tour est instantané : les hommes se retournent, la ligne ne tourne pas.
+    p.cap = Math.abs(tour) > 2 ? a.cap : a.cap + tour * f;
+    return p;
   }
 }

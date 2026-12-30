@@ -8,6 +8,7 @@ import { GENERAUX } from "../generaux/index.js";
 import { svgPortrait } from "./visages.js";
 import { CAMPS } from "./dessin-unites.js";
 import { mettreAJourChantier } from "./chantier.js";
+import { estimer } from "./realiste.js";
 import { METEOS } from "../moteur/meteo.js";
 import { consignesOuvertes, mettreAJourConsignes, phrase } from "./consignes.js";
 import { EMBLEMES, svgEmbleme } from "./emblemes.js";
@@ -132,7 +133,8 @@ function fiche(partie, poses) {
   const tir = seul && caracteristiques(seul).tir;
   const munitions = !tir ? "" : `, ${seul.coups ? `${seul.coups} volée${seul.coups > 1 ? "s" : ""} de ${MUNITIONS[tir.arme]}` : `plus de ${MUNITIONS[tir.arme]}`}`;
   const osier = seul && mur(seul) ? ", derrière le mur d'osier" : "";
-  ecrire(f.querySelector(".effectif"), `${seul ? combien(seul.effectif, caracteristiques(seul), partie.etat.echelle) : `${hommes(somme("effectif"), partie.etat.echelle)} hommes`} sur ${hommes(seul ? Math.ceil(seul.initial / caracteristiques(seul).groupe) : somme("initial"), partie.etat.echelle)}${munitions}${osier}`);
+  if (partie.realiste) ecrire(f.querySelector(".effectif"), `${estimer(somme("effectif") * (partie.etat.echelle ?? 1))}${seul?.rapporte ? `, d'après un cavalier parti il y a ${seul.rapporte} secondes` : ""}`);
+  else ecrire(f.querySelector(".effectif"), `${seul ? combien(seul.effectif, caracteristiques(seul), partie.etat.echelle) : `${hommes(somme("effectif"), partie.etat.echelle)} hommes`} sur ${hommes(seul ? Math.ceil(seul.initial / caracteristiques(seul).groupe) : somme("initial"), partie.etat.echelle)}${munitions}${osier}`);
   const q = f.querySelector(".qualite");
   q.hidden = !seul;
   if (seul) ecrire(q, `${NIVEAUX[seul.niveau].nom}, matériel ${MATERIELS[seul.materiel].nom.toLowerCase()}${seul.rangs !== caracteristiques(seul).rangs ? `, ${seul.rangs} rangs` : ""}`);
@@ -159,6 +161,7 @@ function conseil(partie) {
   if (!n && reste <= 24) return `<b>Le jour baisse.</b> Il reste ${reste} minutes avant la nuit.`;
   if (!n) {
     const libres = partie.etat.unites.filter((u) => partie.mienne(u) && !u.fuite && !u.perdue && !partie.ordreDe(u)).length;
+    if (partie.realiste && partie.etat.tour === 1) return "<b>Ce qui est pâle, tu ne le vois pas.</b> Un cavalier te l'a raconté, et il a mis du temps à venir.";
     return libres ? `<b>${libres} troupe${libres > 1 ? "s" : ""} sans ordre.</b> Clique sur une troupe pour la commander.` : "Tous tes ordres sont donnés. <b>Lance le tour.</b>";
   }
   if (partie.type === "charger") return "<b>Clic droit sur un ennemi</b> pour l'attaquer.";

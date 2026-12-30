@@ -290,7 +290,8 @@ function montrerBataille() {
     <p>${moi.defi}</p><p class="oeil">Le coup d'œil compte les rangs…</p>
     <div class="choix"><button type="button" class="majeur" data-livrer>Commander toi-même</button><button type="button" data-confier>Laisser faire tes officiers<span>Ils jouent la bataille selon tes habitudes. Ils sont prudents, et moins malins que toi.</span></button></div>`);
   const moment = e;
-  demander({ estimer: true, bataille: b }).then(({ chance }) => {
+  if (e.difficulte === "realiste") $("recit").querySelector(".oeil").remove();
+  else demander({ estimer: true, bataille: b }).then(({ chance }) => {
     const p = $("recit").querySelector(".oeil");
     if (e !== moment || !p) return;
     p.innerHTML = chance === undefined ? "" : `<b>Le coup d'œil</b> : ${chance > 0.8 ? "tu devrais gagner" : chance > 0.58 ? "plutôt pour toi" : chance > 0.42 ? "personne ne sait" : chance > 0.2 ? "plutôt contre toi" : "presque perdu d'avance"} (${Math.round(chance * 100)} % sans ruse ni terrain bien choisi).`;

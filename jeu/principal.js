@@ -18,6 +18,7 @@ import { dessinerCamp, nommerCamp } from "./dessin-camps.js";
 import { Vue } from "./vue.js";
 import { Fond } from "./fond.js";
 import { Partie } from "./partie.js";
+import { PartieRealiste } from "./realiste.js";
 import { Commandes } from "./commandes.js";
 import { Sons } from "./sons.js";
 import { svgIcone } from "./icones.js";
@@ -91,7 +92,7 @@ function nouvellePartie({ difficulte, grade = 4, mienne = "grec", leur = "grec",
   const adversaire = accueil ? { penser: () => ({ ordres: new Map() }) } : cerveau("ia");
   // Pendant la leçon, son premier tour est écrit d'avance : ses lignes avancent, ses frondeurs restent seuls.
   const lecon = { penser: (e) => (e.tour > 0 ? adversaire.penser(e) : { ordres: new Map(e.unites.filter((u) => u.camp === "ia").map((u) => [u.id, u.type === "lourde" ? { type: "marcher", etape: 0, chemin: [[u.x - 120, u.y]] } : { type: "tenir", etape: 0 }])) }), arreter: () => adversaire.arreter?.() };
-  const p = new Partie(etat, ecole && !accueil ? lecon : adversaire);
+  const p = new (difficulte === "realiste" && !accueil && !ecole && place !== "observateur" ? PartieRealiste : Partie)(etat, ecole && !accueil ? lecon : adversaire);
   p.generaux = generaux ?? {};
   if (place === "observateur" && !accueil && !ecole) {
     const appris = FORCES[force].apprend, quoi = `${FORCES[force].nom}${appris && generation !== undefined ? `, génération ${generation}` : ""}`;
@@ -150,7 +151,8 @@ function dessiner(dt, maintenant) {
   // Les fuyards d'abord : ils passent sous ceux qui tiennent.
   // Qui tire en ce moment ? On le voit au geste des hommes.
   const tireurs = enFilm ? new Set(partie.film.lancers.filter((l) => l.t <= temps + 2 && l.t > temps - 3).map((l) => l.de)) : null;
-  for (const u of [...montrees].sort((a, b) => b.fuite - a.fuite)) { u.tire = tireurs?.has(u.id); dessinerUnite(ctx, vue, u, temps, densite); }
+  for (const u of [...montrees].sort((a, b) => b.fuite - a.fuite)) { u.tire = tireurs?.has(u.id); ctx.globalAlpha = u.rapporte ? 0.62 : 1; dessinerUnite(ctx, vue, u, temps, densite); }
+  ctx.globalAlpha = 1;
 
   dessinerOuvrages(ctx, vue, ouvrages, partie.camp, { dessus: true, temps: horloge, changer: redessiner });
   if ((partie.etat.brouillard && !partie.spectateur) || touches.has("v")) dessinerOmbre();
@@ -176,9 +178,9 @@ function dessiner(dt, maintenant) {
     if (reglages.enseignes === "cachees" && u.id !== survolee && !partie.selection.has(u.id)) continue;
     dessinerEnseigne(ctx, vue, u, places.get(u.id), {
       discrete: reglages.enseignes !== "pleines",
-      choisie: partie.selection.has(u.id) && !enFilm, survolee: u.id === survolee, nom: u.id === survolee ? u.nom : null,
+      choisie: partie.selection.has(u.id) && !enFilm, survolee: u.id === survolee, nom: u.id === survolee ? `${u.nom}${u.rapporte ? `, il y a ${u.rapporte} s` : ""}` : null, pale: Boolean(u.rapporte),
       // Le courage de l'ennemi ne se lit que sur ses rangs, sauf en facile.
-      etat: mienne || partie.spectateur || !partie.etat.brouillard, temps: enFilm ? temps : null,
+      etat: !partie.realiste && (mienne || partie.spectateur || !partie.etat.brouillard), temps: enFilm ? temps : null,
     });
   }
   if (enFilm) { dessinerSignes(ctx, vue, partie.film.nouvelles, temps, partie.rythme, partie.camp); sonoriser(poses, temps); }
@@ -533,7 +535,7 @@ function entrer(choix) {
   if (options.has("test")) window.jeu = { get partie() { return partie; }, jumeaux, musique, vue, sons, fond, commandes, redessiner };
   redessiner();
   const chef = partie.etat.unites.find((u) => partie.mienne(u) && u.general);
-  document.body.classList.toggle("spectateur", partie.spectateur);
+  document.body.classList.toggle("spectateur", partie.spectateur); document.body.classList.toggle("realiste", partie.realiste);
   if (partie.spectateur) { lancer(); return; }
   if (choix.bataille !== "ecole") parler([{ quand: "deploiement", cible: aEcran(chef.x, chef.y) }], 2600);
 }
