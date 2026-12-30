@@ -61,6 +61,12 @@ Format : choix, alternative, raison.
 | 29/12/2026 | Le film du dernier tour continue pendant la poursuite | la bataille s'arrête dès que l'armée cède | c'est là que les vaincus meurent, et on veut le voir | Claude, d'après Keogo |
 | 29/12/2026 | Campagne : une troupe anéantie perd toute son expérience, mais son nom peut être repris par des recrues | perdue pour toujours, ou intacte | un vrai prix, sans vider l'armée | Keogo, sur proposition de Claude |
 | 29/12/2026 | Le général ne change jamais de troupe pendant la bataille | le laisser galoper d'une aile à l'autre | confirmé par Keogo | Keogo |
+| 29/12/2026 | Io et Ia redessinés d'après le dessin de Keogo : traits épais, regard blanc réduit à un point, cernes ; Io en tenue militaire avec sa cicatrice, Ia en robe noble et coiffure grecque | le style des vases grecs | remplace la décision précédente sur les portraits | Keogo, dessin de Claude |
+| 30/12/2026 | Le dessin au tableau est un modèle, pas un calque : un visage construit une fois pour les deux jumeaux, puis accordé à chacun. Cernes en fondu, comme un fard, pour la fatigue et pas pour l'âge | décalquer la photo | le premier dessin faisait gribouillis, et Ia trop vieille ; remplace le dessin de la veille | Keogo, dessin de Claude |
+| 30/12/2026 | Les portraits sont l'image fournie par Keogo, avec quatre retouches : cheveux d'Ia plus bas ; son nez, son œil et son sourcil de gauche plus bas ; épaulettes d'Io plus larges ; ses cernes refaits en fondu | les visages dessinés en code | le dessin en code ne rendait pas les jumeaux comme il les voit ; remplace la décision précédente. Une image ne cligne plus des yeux | Keogo, retouches de Claude |
+| 30/12/2026 | Plus de chants d'oiseaux pendant la bataille, seulement un vent qui monte et retombe | les baisser | insupportables à la longue | Keogo |
+| 29/12/2026 | Des dialogues écrits pour Io et pour Ia, tirés deux fois sur trois, en plus des anciens | réécrire tous les dialogues | plus proches de « Krieg Senki » : Io bref et froid, Ia joueuse et calculatrice. Aucune phrase n'est copiée des livres | Keogo, textes de Claude à relire par lui |
+| 29/12/2026 | Le menu est un panneau à gauche ; à droite, une vraie bataille se joue toute seule | la frise des soldats sur tout l'écran | les boutons du bas étaient cachés, et Keogo veut un avant-goût du jeu ; remplace la décision précédente sur le menu | Keogo |
 
 Encore ouvert : un ou deux ordres normaux par unité et par tour (un seul noté pour
 l'instant), contenu du mode réaliste, façon de monter en grade.

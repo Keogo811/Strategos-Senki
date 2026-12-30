@@ -227,6 +227,13 @@ export const BATAILLE = [
   { quand: "moncamp", main: "pointe", texte: [["autre", "Tes tentes, ton eau, tes blessés. Tout est à moi."], ["moi", "Ils se battront sans dormir."], ["autre", "Un tour. Peut-être deux."]] },
   { quand: "soncamp", main: "pointe", film: true, texte: [["moi", "Regarde derrière toi. De la fumée."]] },
   { quand: "soncamp", main: "poing", texte: [["autre", "Un camp se remonte."], ["moi", "Pas une armée qui l'a vu brûler."]] },
+  // La poche et le massacre
+  { quand: "mapoche", main: "poing", film: true, texte: [["autre", "Ils cherchent la sortie. Il n'y en a pas."]] },
+  { quand: "mapoche", main: "pointe", texte: [["autre", "À Cannes, certains creusaient la terre pour y cacher leur visage."], ["moi", "Tais-toi."]] },
+  { quand: "sapoche", main: "poing", film: true, texte: [["moi", "Le cercle est fermé."]] },
+  { quand: "sapoche", main: "plate", texte: [["autre", "Laisse-leur une porte. Ils courront, au lieu de se battre."], ["moi", "S'ils courent, je devrai les battre deux fois."]] },
+  { quand: "maperte", main: "plate", texte: [["autre", "Plus un homme, plus une enseigne. Il faudra réapprendre ce nom à d'autres."]] },
+  { quand: "saperte", main: "poing", texte: [["autre", "Il y avait des vétérans, là-dedans."], ["moi", "Il y en avait."]] },
   // Percées, chocs
   { quand: "choc", main: "poing", film: true, texte: [["", "Le bronze contre le bronze."]] },
   { quand: "choc", main: "poing", film: true, texte: [["autre", "Écoute."]] },

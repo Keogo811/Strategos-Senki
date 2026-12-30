@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { BATAILLE, COMMENCEMENT, DUELS, FINS, HISTOIRES, TERRAINS } from "../jeu/dialogues.js";
+import { DUELS_INTIMES, FINS_INTIMES, INTIMES } from "../jeu/dialogues-jumeaux.js";
 import { BATAILLES } from "../batailles/index.js";
 import { CARTES, LIBRES } from "../cartes/index.js";
 import { NATIONS } from "../armees/index.js";
@@ -33,6 +34,18 @@ test("les autres dialogues sont complets, et les phrases du combat sont courtes"
     assert.ok(["pointe", "plate", "poing"].includes(d.main), d.quand);
     if (d.film) assert.ok(d.texte.length === 1 && d.texte[0][1].length < 62, d.texte[0][1]);
   }
+});
+
+test("les dialogues propres à Io et Ia valent pour les deux, dans des situations connues", () => {
+  const connus = new Set(BATAILLE.map((d) => d.quand));
+  for (const d of INTIMES) {
+    verifier(d.texte, ["io", "ia"], d.quand);
+    assert.ok(connus.has(d.quand), d.quand);
+    assert.ok(["pointe", "plate", "poing"].includes(d.main), d.quand);
+    if (d.film) assert.ok(d.texte.length === 1 && d.texte[0][1].length < 62, d.texte[0][1]);
+  }
+  for (const l of [INTIMES, DUELS_INTIMES, FINS_INTIMES.victoire, FINS_INTIMES.defaite]) for (const q of ["io", "ia"]) assert.ok(l.some((d) => d.pour === q));
+  for (const d of [...DUELS_INTIMES, ...FINS_INTIMES.victoire, ...FINS_INTIMES.defaite]) verifier(d.texte, ["io", "ia"], "intime");
 });
 
 test("chaque carte a son image, chaque morceau de musique existe et cite sa licence", () => {

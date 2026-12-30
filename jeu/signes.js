@@ -5,14 +5,14 @@ import { NOIR, OS } from "./dessin-unites.js";
 
 const DUREE = 2.8; // secondes réelles, quelle que soit la vitesse du film
 
-export function dessinerSignes(ctx, vue, nouvelles, t, rythme, camp) {
+export function dessinerSignes(ctx, vue, nouvelles, t, rythme, camp, gauche = 300) {
   const places = [];
   for (const e of nouvelles) {
     const age = (t - e.t) / rythme;
     if (age < 0 || age > DUREE || !(e.type in EVENEMENTS) || e.type === "javelots" || e.type === "assaut") continue;
     let [x, y] = vue.versEcran(e.x, e.y);
     // Hors de l'écran, le signe reste au bord : on sait de quel côté regarder.
-    x = Math.max(385, Math.min(vue.largeur - 60, x));
+    x = Math.max(gauche + 85, Math.min(vue.largeur - 60, x));
     y = Math.max(90, Math.min(vue.hauteur - 170, y));
     // Deux faits au même endroit s'empilent au lieu de se cacher.
     while (places.some(([a, b]) => Math.abs(a - x) < 70 && Math.abs(b - y) < 52)) y -= 54;
