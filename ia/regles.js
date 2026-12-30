@@ -277,7 +277,8 @@ export function choisirGeneral(etat, camp, hasard = 0) {
   const centre = meilleur(lourdes, (u) => recul(u) * 0.8 - distance(u, { x: cx, y: cy }));
   const elite = meilleur(lourdes, (u) => (2 - fiche(u).trempe) * fiche(u).corps * 100 - distance(u, { x: cx, y: cy }) * 0.05);
   const cavaliers = meilleur(miennes.filter((u) => u.type === "cavalerie"), (u) => fiche(u).corps + fiche(u).masse);
-  return hasard < 0.5 ? centre : hasard < 0.88 ? elite : cavaliers ?? centre;
+  // Les Parthes n'ont pas de fantassins : leur général est à cheval, forcément.
+  return (hasard < 0.5 ? centre : hasard < 0.88 ? elite : cavaliers ?? centre) ?? cavaliers ?? miennes[0];
 }
 
 /** Avant la bataille : glisser toute l'armée vers le meilleur sol de sa zone. */

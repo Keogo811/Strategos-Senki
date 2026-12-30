@@ -44,7 +44,7 @@ function general(p, camp, noms, tour) {
   const chances = pense?.chances && [...pense.chances.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
   return `<section class="${camp}"><header>${svgPortrait(cle ?? noms[camp].toLowerCase())}<div><b>${nom}</b><span>${qui}</span></div></header>
     <p class="projet">${pense ? majuscule(pense.plan) : "Regarde le terrain."}</p>
-    ${chances ? `<ol>${chances.map(([i, v]) => `<li style="--v:${pct(v)}"><span>${PLANS[i].nom}</span><b>${pct(v)}</b></li>`).join("")}</ol>` : ""}</section>`;
+    ${chances ? `<ol>${chances.map(([i, v]) => `<li style="--v:${(100 * v).toFixed(1)}%"><span>${PLANS[i].nom}</span><b>${pct(v)}</b></li>`).join("")}</ol>` : ""}</section>`;
 }
 
 export function mettreAJourRegard(p, noms) {

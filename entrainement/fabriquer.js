@@ -1,7 +1,8 @@
 // Fabrique les données du coup d'œil : des batailles entières entre deux généraux simulés, avec toutes
 // les armées, toutes les cartes et tous les temps. À chaque tour, on note ce que l'on voit ; à la fin,
 // qui a gagné. Usage : node entrainement/fabriquer.js <première graine> <nombre> <fichier sans extension>
-import { appendFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { doctrineDe, GENERAUX } from "../generaux/index.js";
 import { appliquerPlan, PLANS } from "../ia/regles.js";
 import { bataille } from "../ia/tirage.js";
@@ -28,6 +29,7 @@ const octets = (t) => Int8Array.from(t, (v) => Math.max(-127, Math.min(127, Math
 
 if (process.argv[1]?.endsWith("fabriquer.js")) {
   const debut = Number(process.argv[2]), n = Number(process.argv[3]), sortie = process.argv[4], t0 = Date.now();
+  mkdirSync(dirname(sortie), { recursive: true });
   writeFileSync(`${sortie}.bin`, ""); writeFileSync(`${sortie}.jsonl`, "");
   for (let g = debut; g < debut + n; g++) {
     const { h, etat } = bataille(g), vues = [];

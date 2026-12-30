@@ -36,7 +36,7 @@ OUBLI = 0.3  # à chaque pas, les poids inutiles s'effacent un peu
 def charger(dossier):
     """Rend des tableaux complétés par des zéros, et un masque qui dit où sont les vraies troupes."""
     x, infos = [], []
-    for f in sorted(glob.glob(f"{dossier}/v1-*.jsonl")):
+    for f in sorted(glob.glob(f"{dossier}/*.jsonl")):
         lignes = [json.loads(l) for l in open(f) if l.strip()]
         brut = np.fromfile(f.replace(".jsonl", ".bin"), dtype=np.int8).reshape(-1, N_TROUPE)
         attendu = sum(l["a"] + l["c"] for l in lignes)
@@ -185,8 +185,8 @@ def main():
     # Quelques exemples pour vérifier que le navigateur trouve les mêmes nombres (tests/reseau.test.js).
     exemples = [{"moi": (moi[i][moi[i].any(1)] / 60).round(5).ravel().tolist(), "lui": (lui[i][lui[i].any(1)] / 60).round(5).ravel().tolist(), "bataille": bat[i].tolist(), "chance": round(float(p), 5)} for i, p in zip(test[::max(1, len(test) // 4)][:4], p_test[::max(1, len(test) // 4)][:4])]
     garde["note"] = {"avec": AVEC, "batailles": len(numeros), "instants": len(y), "juste": round(r["juste"], 4), "perte": round(r["perte"], 4), "temoin": round(t["juste"], 4), "perteTemoin": round(t["perte"], 4), "courbe": courbe, "parTour": par_tour, "confiance": confiance}
-    json.dump(garde, open("ia/poids/coup-d-oeil.json", "w"))
-    json.dump(exemples, open("tests/exemples-reseau.json", "w"))
+    json.dump(garde, open("ia/poids/coup-d-oeil.json", "w", encoding="utf-8"))
+    json.dump(exemples, open("tests/exemples-reseau.json", "w", encoding="utf-8"))
 
 
 if __name__ == "__main__":
