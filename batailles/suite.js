@@ -78,7 +78,7 @@ export const SUITE = {
     recit: "Le cinquième jour, les Immortels s'engagent dans le sentier et les pierres des Frondeuses les y arrêtent. Le sixième, les Grecs quittent le passage et courent jusqu'au camp perse. Ils brûlent le grain, dispersent les chevaux, tuent un général dans sa tente. Il ne reste qu'une centaine d'hommes et de femmes debout, et Io ne marche plus. Léonidas voulait mourir le lendemain. Io lui propose mieux : rentrer vivant.",
     lecon: "Un mur habitue l'ennemi à attaquer. Le jour où il avance, plus personne en face ne sait se défendre.",
     source: "Krieg Senki, de Keogo",
-    doute: "C'est une uchronie : rien de ceci n'est arrivé. D'après Hérodote, Léonidas meurt au troisième jour. Il ne parle ni de frondeuses, ni d'éléphants. Nous avons réuni le cinquième et le sixième jour du livre, et les effectifs sont les nôtres.",
+    doute: "Rien de ceci n'est arrivé. D'après Hérodote, Léonidas meurt au troisième jour. Il ne parle ni de frondeuses, ni d'éléphants. Nous avons réuni le cinquième et le sixième jour du livre, et les effectifs sont les nôtres.",
   },
 
   granique: {
@@ -153,7 +153,7 @@ export const SUITE = {
             { code: "b2", modele: "cavalierssaces", niveau: 2, nom: "Troupe de Scythes et Dahes", hommes: 4000, rangs: 7 },
           ] },
           { code: "x1", modele: "chars", niveau: 1, nom: "Troupe de chars à faux", hommes: 900, rangs: 3, devant: 60, droite: 60 },
-          { code: "e1", modele: "elephantsinde", niveau: 0, nom: "Troupe de quinze éléphants", hommes: 800, devant: 50, droite: -40 },
+          { code: "e1", modele: "elephantsinde", niveau: 0, nom: "Troupe de quinze éléphants", hommes: 800, vrais: 15, devant: 50, droite: -40 },
           { code: "k1", modele: "asabari", nom: "Troupe de cavaliers mèdes et parthes", hommes: 4000, rangs: 7, devant: -60, droite: -200 },
         ] },
     ],
@@ -177,8 +177,8 @@ export const SUITE = {
             { code: "p2", modele: "phalangites", niveau: 2, nom: "Ligne de Chaoniens", hommes: 4500, rangs: 16 },
             { code: "y1", modele: "hypaspistes", niveau: 3, nom: "Ligne d'hypaspistes", hommes: 3000, rangs: 10, consignes: flanc },
           ] },
-          { code: "e1", modele: "elephantsinde", niveau: 2, nom: "1re troupe d'éléphants", hommes: 800, devant: -90, droite: -130 },
-          { code: "e2", modele: "elephantsinde", niveau: 2, nom: "2e troupe d'éléphants", hommes: 800, devant: -90, droite: 130 },
+          { code: "e1", modele: "elephantsinde", niveau: 2, nom: "1re troupe d'éléphants", hommes: 800, vrais: 10, devant: -90, droite: -130 },
+          { code: "e2", modele: "elephantsinde", niveau: 2, nom: "2e troupe d'éléphants", hommes: 800, vrais: 10, devant: -90, droite: 130 },
           { code: "a1", modele: "cretois", niveau: 1, nom: "Troupe d'archers et frondeurs", hommes: 2500, devant: 55, droite: 0, consignes: esquive },
           { code: "c1", modele: "thessaliens", niveau: 2, nom: "Troupe de cavaliers thessaliens", hommes: 800, devant: 0, droite: 260 },
           { code: "g1", modele: "agema", niveau: 3, materiel: 2, nom: "Garde à cheval du roi", hommes: 700, devant: -95, droite: 0, consignes: soutien },
@@ -220,8 +220,8 @@ export const SUITE = {
         ] },
       { nation: "carthage", nom: "La dernière armée d'Hannibal", chef: "Hannibal", plan: { nom: "les éléphants, puis trois lignes", rythme: "avancer", cavalerie: "garde" }, defi: "Ta cavalerie est faible. Use-le avec tes deux premières lignes, garde tes vétérans pour la fin.",
         ...est, x: 1060, y: 500, camp: [1450, 520], zone: [940, 60, 1540, 940], bataille: [
-          { code: "e1", modele: "elephants", niveau: 1, nom: "1re troupe d'éléphants", hommes: 700, devant: 70, droite: -110 },
-          { code: "e2", modele: "elephants", niveau: 1, nom: "2e troupe d'éléphants", hommes: 700, devant: 70, droite: 110 },
+          { code: "e1", modele: "elephants", niveau: 1, nom: "1re troupe d'éléphants", hommes: 700, vrais: 40, devant: 70, droite: -110 },
+          { code: "e2", modele: "elephants", niveau: 1, nom: "2e troupe d'éléphants", hommes: 700, vrais: 40, devant: 70, droite: 110 },
           { ligne: [
             { code: "l1", modele: "ligures", niveau: 2, nom: "Ligne de Ligures", hommes: 3500, rangs: 10 },
             { code: "g1", modele: "gaulois", niveau: 2, nom: "Ligne de Gaulois", hommes: 4500, rangs: 10 },
@@ -255,7 +255,7 @@ export const SUITE = {
           { ligne: [1, 2, 3].map((i) => ({ code: `h${i}`, modele: "hastati", niveau: 1, nom: `${n(i)} ligne de hastati`, hommes: 2900, consignes: releve })) },
           { ligne: [1, 2, 3].map((i) => ({ code: `p${i}`, modele: "principes", niveau: 3, nom: `${n(i)} ligne de principes`, hommes: 2900, devant: -65, general: i === 2, consignes: prend })) },
           { ligne: [1, 2].map((i) => ({ code: `t${i}`, modele: "triarii", niveau: 3, nom: `${n(i)} ligne de triarii`, hommes: 1700, devant: -130, consignes: prend })) },
-          { code: "e1", modele: "elephants", niveau: 1, nom: "Troupe de vingt éléphants", hommes: 800, devant: 10, droite: 250 },
+          { code: "e1", modele: "elephants", niveau: 1, nom: "Troupe de vingt éléphants", hommes: 800, vrais: 20, devant: 10, droite: 250 },
           { code: "v1", modele: "velites", nom: "Troupe de vélites", hommes: 2600, devant: 60, droite: -60, consignes: esquive },
           { code: "k2", modele: "peltastes", niveau: 1, nom: "Troupe d'Étoliens à pied", hommes: 2500, devant: 60, droite: 90, consignes: esquive },
           { code: "c1", modele: "thessaliens", niveau: 2, nom: "Troupe de cavaliers étoliens", hommes: 1000, devant: -5, droite: -255 },

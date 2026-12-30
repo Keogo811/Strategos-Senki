@@ -239,6 +239,40 @@ export const CARTES = {
     cretes: [{ points: [[-80, 930], [220, 860], [520, 885], [800, 850], [1090, 880], [1390, 850], [1700, 910]], montee: 50, largeur: 250 }],
     bois: [[150, 720, 170, 85], [440, 740, 150, 90], [720, 725, 150, 85], [1000, 740, 150, 90], [1290, 725, 160, 85], [1520, 760, 110, 100], [300, 890, 190, 80], [680, 900, 200, 75], [1060, 900, 200, 75], [1420, 910, 170, 70]],
   },
+  // Les batailles des livres. Le relief suit ce qu'ils décrivent, pas une carte réelle.
+  victoire: {
+    ...vide, cle: "victoire", nom: "Platées, l'autre été", texte: "Une plaine poudreuse, une butte pour le roi, et au nord une forêt trop calme.",
+    graine: 4790, base: 30, ondulation: 5, climat: "sec",
+    bosses: [[325, 520, 140, 130, 24], [1500, 200, 220, 170, 22], [1520, 860, 200, 150, 18]],
+    bois: [[270, 60, 190, 85], [500, 50, 190, 90], [730, 40, 150, 65], [1330, 940, 130, 60], [120, 880, 110, 80]],
+  },
+  regille: {
+    ...vide, cle: "regille", nom: "Le lac Régille", texte: "Un petit lac rond, des collines couvertes de chênes, et des couloirs d'herbe entre les bois.",
+    graine: 386, base: 34, ondulation: 7, versant: 13, climat: "vert", nord: 0.5, brume: 520,
+    lac: [[790, -70], [850, 40], [950, 98], [1070, 112], [1180, 84], [1255, 10], [1280, -90], [1230, -220], [830, -220]], eaux: [10, 10],
+    bosses: [[400, 300, 200, 170, 26], [360, 520, 200, 190, 32], [410, 750, 200, 170, 26], [1430, 500, 190, 210, 17], [1130, 930, 230, 110, 18]],
+    bois: [[600, 170, 90, 62], [640, 858, 95, 62], [235, 290, 110, 80], [230, 740, 110, 80], [790, 385, 46, 38], [790, 640, 46, 38], [1290, 930, 130, 60], [1480, 170, 100, 70]],
+  },
+  benevent: {
+    ...vide, cle: "benevent", nom: "La plaine de Bénévent", texte: "Une plaine ouverte entre des collines boisées. Au sud, la route de Tarente.",
+    graine: 275, base: 32, ondulation: 5, versant: 12, climat: "sec", nord: -0.3,
+    cours: [[-260, 60], [-90, 34], [130, 66], [370, 38], [620, 70], [870, 42], [1120, 72], [1370, 44], [1610, 74], [1850, 50]], eaux: [22, 17], gues: [[760, 58, 32]],
+    bosses: [[110, 470, 170, 230, 24], [1500, 470, 200, 250, 28], [640, 1010, 260, 110, 26], [1260, 1000, 240, 110, 24]],
+    bois: [[690, 985, 180, 48], [1290, 975, 170, 50], [90, 200, 100, 70], [1520, 190, 90, 60]],
+    sentiers: [{ points: [[250, 1040], [290, 960], [345, 890], [430, 810], [500, 720]], largeur: 14, raideur: 0.14 }],
+  },
+  tunis: {
+    ...vide, cle: "tunis", nom: "La plaine de Tunis", texte: "Du sable plat jusqu'à la lagune. Pas une butte, pas un arbre où se cacher : c'est Io qui l'a choisie.",
+    graine: 255, base: 20, ondulation: 2.5, versant: 6, climat: "desert", nord: 0.2,
+    lac: [[-500, 95], [60, 70], [330, 100], [620, 66], [910, 92], [1190, 60], [1480, 88], [2200, 70], [2200, -600], [-500, -600]], eaux: [8, 8],
+    bosses: [[60, 940, 230, 120, 12], [1540, 930, 220, 130, 13]], bois: [[210, 905, 80, 40]],
+  },
+  mercenaires: {
+    ...vide, cle: "mercenaires", nom: "Les champs de Tunes", texte: "Des champs brûlés, une rivière presque à sec, et assez de place pour que des chevaux tournent.",
+    graine: 241, base: 26, ondulation: 4, versant: 10, climat: "aride", nord: 0.8,
+    cours: [[-260, 940], [-80, 966], [150, 936], [390, 968], [640, 938], [880, 970], [1120, 940], [1360, 968], [1600, 938], [1850, 962]], eaux: [21, 17], gues: [[520, 952, 60], [1010, 955, 60]],
+    bosses: [[90, 150, 250, 150, 20], [1480, 110, 260, 140, 22]], bois: [[330, 90, 80, 45], [1240, 60, 90, 40]],
+  },
 };
 for (const c of Object.values(CARTES)) for (const [k, v] of Object.entries(vide)) c[k] ??= v;
 

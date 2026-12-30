@@ -103,6 +103,82 @@ export const SUITE_HISTOIRES = {
       [[1, "Un jeune roi flotte sur le ventre. Personne ne saura jamais son nom."], [0, "Alors pas d'Alexandrie. Pas de bibliothèque. Tu viens de brûler des livres qui n'existent pas."]],
     ],
   },
+  // Les batailles des livres (batailles/uchronies.js). Ici, ce sont leurs souvenirs : ils parlent par leur nom.
+  victoire: {
+    avant: [
+      ["ia", "Celle-là, je ne l'ai pas vue. Il fallait garder Sparte, et les Hilotes avaient compris que les maîtres étaient partis."],
+      ["io", "Tu n'as raté que de la poussière. Et des Perses qui avaient sauté le petit-déjeuner."],
+      ["ia", "Ça, c'est le roi qui l'a dit."],
+      ["io", "Sur sa planche, avec sa blessure, en levant un sourcil."],
+      ["ia", "Et les Athéniens riaient des Léontides."],
+      ["io", "La veille, oui."],
+    ],
+    fin: [
+      [["io", "Quand les cavaliers sont sortis du bois, je n'ai pas attendu l'ordre."], ["ia", "Tu n'attends jamais l'ordre."], ["io", "Elles couraient déjà."], ["", "Le soir, plus personne ne parle de fuseaux."]],
+      [["ia", "Ils sont passés derrière la phalange."], ["io", "Se retourner, c'est casser la ligne. Ne pas se retourner, c'est saigner par le dos."], ["ia", "Et qu'as-tu choisi ?"], ["io", "Trop tard. J'ai choisi trop tard."]],
+    ],
+  },
+  regille: {
+    avant: [
+      ["ia", "Cent talents, trois mois d'exercices, et trente villages qui se détestent."],
+      ["io", "Ils tenaient presque en ligne."],
+      ["ia", "« Presque. » On devrait le graver quelque part."],
+      ["io", "En face, c'est Camille. Il a mis des trous dans ses lignes."],
+      ["ia", "Exprès ?"],
+      ["io", "Pour changer d'hommes au milieu du combat. Moi, j'ai mis des arbres et des collines pour l'en empêcher."],
+      ["ia", "Et ceux d'Aricie, au bord. Ils ont déjà perdu six mille des leurs contre lui. Je dis ça comme ça."],
+    ],
+    fin: [
+      [["io", "Il a cherché la faille toute la journée."], ["ia", "Il l'avait trouvée, la première fois."], ["io", "Cette fois, je me tenais devant."], ["ia", "Quelques siècles pour corriger une aile droite. Tu progresses."]],
+      [["io", "Trois heures à poser la même question. Puis il a frappé une seule fois."], ["ia", "À droite."], ["io", "Ce soir-là, j'ai compris une chose. Ils ne gagnent pas parce qu'ils sont braves."], ["ia", "Ils gagnent parce qu'ils recommencent."]],
+    ],
+  },
+  benevent: {
+    avant: [
+      ["io", "Deux mille Tarentins, une route de montagne, et deux heures de retard."],
+      ["ia", "Il n'y a rien à jouer, alors. Quand tu arrives, c'est fini."],
+      ["io", "Oui."],
+      ["ia", "Sauf si on change la question. Pas « comment gagner ». « Comment durer. »"],
+      ["io", "Vingt-deux mille contre quarante mille. Des bêtes malades. Un roi qui nous a déjà laissé tomber une fois."],
+      ["ia", "Et tu veux quand même le sauver."],
+      ["io", "Lui, non. Les autres."],
+    ],
+    fin: [
+      [["", "Une armée est encore debout, et quelqu'un crie qu'il y a de la poussière sur la route du sud."], ["io", "Ils ont tenu."], ["ia", "Tu arrives à l'heure, pour une fois. Profite, ça ne dure pas."], ["io", "Je sais."]],
+      [["io", "C'est comme ça que je l'ai trouvée, cette plaine. Sans un bruit."], ["ia", "Qu'est-ce que tu as dit ?"], ["io", "Que c'était sans espoir."], ["ia", "Pyrrhus est rentré chez lui avec huit mille hommes. Trois ans plus tard, Tarente ouvrait ses portes."]],
+    ],
+  },
+  tunis: {
+    avant: [
+      ["ia", "Ils venaient de crucifier un général, et ils cherchaient le suivant. Et toi, tu passes la porte à ce moment-là."],
+      ["io", "J'ai dit : je commande, vous payez."],
+      ["ia", "Et ensuite ?"],
+      ["io", "C'était tout le discours."],
+      ["ia", "Sept langues, trente-sept éléphants, et la plaine la plus plate d'Afrique. Il te manquait un miracle."],
+      ["io", "Les miracles n'existent pas. Il y a la préparation, et la chance."],
+      ["ia", "Dans les autres livres, l'homme s'appelle Xanthippe."],
+      ["io", "Je n'ai jamais corrigé."],
+    ],
+    fin: [
+      [["io", "Les bêtes au milieu. Les chevaux derrière. Puis tout le monde en même temps."], ["ia", "Et Régulus dans le sable, avec sa belle armure dorée."], ["io", "La première fois que je bats Rome sans détour."], ["ia", "Savoure. Elle a déjà envoyé quelqu'un d'autre."]],
+      [["ia", "Carthage cherche un marteau et des clous."], ["io", "Leur deuxième ligne est arrivée avant mes cavaliers."], ["ia", "Et les éléphants ?"], ["io", "Ils visaient les conducteurs. Ils apprennent toujours trop vite."]],
+    ],
+  },
+  mercenaires: {
+    avant: [
+      ["ia", "Celle-là, on savait comment elle finirait."],
+      ["io", "Oui."],
+      ["ia", "Dix-huit mille hommes en colère, pas un cheval, et plus personne pour traduire les ordres."],
+      ["io", "Et en face, Hamilcar. Il paie les siens."],
+      ["ia", "Alors pourquoi avoir dit oui ?"],
+      ["io", "Parce qu'ils avaient raison."],
+      ["ia", "C'est la pire façon de choisir un camp."],
+    ],
+    fin: [
+      [["ia", "Attends. On gagne ?"], ["io", "On gagne."], ["ia", "Hamilcar n'a plus d'armée. Donc pas d'Espagne, pas d'Alpes, pas de Cannes."], ["io", "Et Rome dort tranquille."], ["ia", "Je n'aime pas cette version. Elle est trop calme."]],
+      [["", "Le soir, Hamilcar les fait entrer dans sa tente. Il n'y a pas de chaînes. Il y a un bateau."], ["io", "Il m'a dit : je ne les sers pas, je sers Carthage."], ["ia", "Et qu'il préparait déjà la prochaine. Contre Rome."], ["io", "Il avait un fils de six ans, quelque part."], ["ia", "Oui. On a fini par en entendre parler."]],
+    ],
+  },
   gaugameles: {
     avant: [
       [1, "J'ai fait aplanir la terre. J'ai fait enlever les pierres. J'ai tout prévu."],
@@ -117,16 +193,19 @@ export const SUITE_HISTOIRES = {
       [[1, "Ta gauche s'est effondrée avant que tu n'arrives jusqu'à moi."], [0, "Parménion m'a envoyé un messager."], [1, "Tu l'as reçu ?"], [0, "J'ai fait semblant que non."]],
     ],
   },
+  // Ils y étaient, avec Pyrrhus (Krieg Senki, arc 3, acte 11).
   heraclee: {
     avant: [
-      [1, "Qu'est-ce que c'est que ça ?"],
-      [0, "Quoi donc ?"],
-      [1, "Derrière ta ligne. C'est gris. Ça respire."],
+      ["io", "J'avais l'aile droite, avec les hommes de Tarente."],
+      ["ia", "Et moi, les sacs de grain. Pyrrhus trouvait ça très drôle."],
+      ["io", "Tu comptais mieux que ses généraux."],
+      ["ia", "Je comptais surtout ses morts. Il aimait moins."],
+      [1, "Dis. Derrière ta ligne, c'est gris, et ça respire."],
       [0, "Une surprise. Ne regarde pas, tu vas la gâcher."],
       [1, "Mes chevaux ont déjà regardé."],
     ],
     fin: [
-      [[0, "J'ai gagné."], [1, "Compte tes officiers."], [0, "Je n'ai pas envie."], [1, "Voilà. C'est ça, une victoire de Pyrrhus."]],
+      [[0, "J'ai gagné."], [1, "Compte tes officiers."], [0, "Je n'ai pas envie."], [1, "Voilà. C'est ça, une victoire de Pyrrhus."], ["io", "Le soir, j'ai regardé leurs morts. Aucun ne fuyait. Ils n'ont pas peur."], ["ia", "Alors ils reviendront."]],
       [[1, "Des bœufs. De gros bœufs. On les a mangés."], [0, "Tu ne les as pas mangés."], [1, "Un peu."]],
     ],
   },

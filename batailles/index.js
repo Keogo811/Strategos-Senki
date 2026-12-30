@@ -14,6 +14,7 @@ const ouest = { fuite: [-1, 0], cap: E }, est = { fuite: [1, 0], cap: O };
 
 import { MOMENTS } from "./moments.js";
 import { SUITE } from "./suite.js";
+import { UCHRONIES } from "./uchronies.js";
 
 const DEBUT = {
   marathon: {
@@ -286,5 +287,5 @@ const DEBUT = {
   },
 };
 /** Toutes les batailles réelles, dans l'ordre du temps. */
-export const BATAILLES = Object.fromEntries(Object.entries({ ...DEBUT, ...SUITE }).sort((a, b) => a[1].an - b[1].an));
+export const BATAILLES = Object.fromEntries(Object.entries({ ...DEBUT, ...SUITE, ...UCHRONIES }).sort((a, b) => a[1].an - b[1].an));
 for (const [cle, b] of Object.entries(BATAILLES)) { b.cle = cle; b.moments = MOMENTS[cle] ?? []; }

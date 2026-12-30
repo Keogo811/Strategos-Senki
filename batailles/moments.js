@@ -97,4 +97,31 @@ export const MOMENTS = {
     { camp: 1, quand: { apres: 2100, fuitesEnnemies: 2 }, titre: "Ceux qui hésitaient", texte: "Des villages entiers attendaient de voir qui gagnerait. Maintenant, ils voient. Ils arrivent surtout pour le butin.", source: "Dion Cassius, 56.21", renforts: ["y1", "y2"], x: 780, y: 720 },
     { camp: 0, quand: { fuites: 4, troupe: "g1" }, titre: "Autour des aigles", texte: "Il ne reste que des morceaux de légions. Chacun se serre autour de son enseigne et n'attend plus d'ordre.", source: "Tacite, Annales, 1.61", siens: { moral: 0.16, dure: 900, peur: 0.6 } },
   ],
+
+  // Les batailles des livres de Keogo.
+  victoire: [
+    { camp: 1, quand: { apres: 780, engages: 3 }, titre: "Forêt nord", texte: "« Cavalerie. » « Où ? » Un croissant de chevaux sort des arbres, là où personne n'a regardé. Si la phalange se retourne, elle casse. Si elle ne se retourne pas, elle saigne.", source: "Krieg Senki, arc 2, acte 12", renforts: ["c1", "c2"], x: 440, y: 100 },
+    { camp: 0, quand: { pres: ["l1", "c1", 210], troupe: "l1" }, titre: "Les Léontides", texte: "Ce n'est pas une charge, c'est une marée. Les frondes d'abord, puis les javelots, puis les mains. Hier soir, on riait d'elles.", source: "Krieg Senki, arc 2, acte 12", siens: { qui: ["l1", "l2", "f1"], moral: 0.18, dure: 480, souffle: 0.6, elan: 1.2, peur: 0.6 }, autres: { qui: ["c1", "c2"], rangs: -0.12 } },
+    { camp: 0, quand: { apres: 1500, troupeEngagee: "s1" }, titre: "Jusqu'à la mer Égée", texte: "Alkéos a une flèche dans son bouclier et plus de voix. Il crie quand même. Toute l'aile droite avance d'un pas, puis d'un autre.", source: "Krieg Senki, arc 2, acte 12", siens: { qui: ["s1", "s2", "s3"], moral: 0.12, dure: 420, souffle: 0.65, peur: 0.7 } },
+  ],
+  regille: [
+    { camp: 1, quand: { engages: 3, apres: 1200 }, titre: "Il cherche", texte: "Une ligne avance, recule, et une autre est déjà à sa place. Ce n'est pas un assaut. C'est une question, posée dix fois.", source: "Krieg Senki, arc 3, acte 10", siens: { qui: ["h1", "h2", "h3"], dure: 600, souffle: 0.7 } },
+    { camp: 1, quand: { apres: 2400, engages: 3 }, titre: "Il a trouvé", texte: "Les hommes d'Aricie reconnaissent ces enseignes. Six mille des leurs sont restés sous elles, il y a un mois. Camille le lit sur leurs boucliers, qui bougent.", source: "Krieg Senki, arc 3, acte 10", autres: { qui: ["a1", "l3"], moral: -0.2, rangs: -0.12 }, siens: { qui: ["a3", "a4", "p3"], dure: 480, elan: 1.15, peur: 0.75 } },
+    { camp: 0, quand: { fuites: 3, apres: 1800, troupe: "r1" }, titre: "Les Tarentins ne bougent pas", texte: "Ils ne sont pas latins, ils ne sont pas payés pour mourir ici. Ils regardent Io, et ils restent.", source: "Krieg Senki, arc 3, actes 6 et 10", siens: { qui: ["r1", "p1", "t1"], moral: 0.14, dure: 600, peur: 0.6 } },
+  ],
+  benevent: [
+    { camp: 1, quand: { pres: ["v1", "e1", 170] }, titre: "Des torches", texte: "Des hommes légers courent vers les bêtes avec du feu et des cris. Les éléphants sont malades. Ils se retournent vers ce qu'ils connaissent : leur propre camp.", source: "Krieg Senki, arc 3, acte 12 ; Plutarque, Vie de Pyrrhus, 25", autres: { qui: "elephants", moral: -0.35, rangs: -0.4 } },
+    { camp: 0, quand: { engages: 3, chef: "là" }, titre: "Encore une fois", texte: "Pyrrhus passe devant ses phalanges. Il ne promet rien. Il montre la route du sud, vide, et il dit : « Encore une heure. »", source: "Krieg Senki, arc 3, acte 12, pour la route ; la phrase est de nous", siens: { qui: "pietons", moral: 0.1, dure: 600, peur: 0.75 } },
+    { camp: 0, quand: { apres: 2400 }, titre: "La poussière, au sud", texte: "Deux mille boucliers de Tarente sur la route. Dans le livre, ils trouvent une plaine de morts. Ici, quelqu'un les a attendus.", source: "Krieg Senki, arc 3, acte 12, raconté autrement", renforts: ["t1"], siens: { moral: 0.16, dure: 600, peur: 0.7 }, x: 330, y: 880 },
+  ],
+  tunis: [
+    { camp: 0, quand: { distance: 230, troupe: "e1" }, titre: "Trente-sept ombres", texte: "Le sable étouffe tout. On ne les entend pas venir, on les voit seulement grandir.", source: "Krieg Senki, arc 4, acte 4", autres: { qui: ["h1", "h2", "h3", "h4"], rangs: -0.12, moral: -0.06 } },
+    { camp: 1, quand: { engages: 3, apres: 600 }, titre: "Régulus fait avancer les principes", texte: "Un cheval blanc, une armure dorée, une voix qui porte. « Visez les conducteurs. » Ses hommes apprennent vite. Ils apprennent toujours vite.", source: "Krieg Senki, arc 4, acte 4", siens: { qui: ["p1", "p2", "p3", "p4"], moral: 0.1, dure: 420, peur: 0.6 }, autres: { qui: "elephants", rangs: -0.15, moral: -0.12 } },
+    { camp: 0, quand: { fuitesEnnemies: 2, apres: 900 }, titre: "« Ils paniqueront vers l'avant »", texte: "Les Numides sont derrière eux, les bêtes sont devant. Io lève la main. Sept langues comprennent le même geste.", source: "Krieg Senki, arc 4, acte 4", siens: { qui: "pietons", moral: 0.1, dure: 480, elan: 1.2, souffle: 0.6, peur: 0.7 }, autres: { rangs: -0.08 } },
+  ],
+  mercenaires: [
+    { camp: 0, quand: { distance: 330 }, titre: "Sept langues, pas d'interprète", texte: "Ceux qui traduisaient les ordres sont restés avec ceux qui paient. Chaque peuple avance à son idée.", source: "Krieg Senki, arc 4, acte 7 ; Polybe, 1.67, sur les langues", siens: { rangs: -0.1 } },
+    { camp: 0, quand: { troupeEngagee: "g2", engages: 3 }, titre: "Les Celtes percent", texte: "Ils ont tout perdu, même la paie. Pendant quelques minutes, rien ne peut arrêter des hommes comme ça.", source: "Krieg Senki, arc 4, acte 7", siens: { qui: ["g1", "g2", "g3"], moral: 0.18, dure: 360, elan: 1.25, souffle: 0.7, peur: 0.6 } },
+    { camp: 1, quand: { apres: 1200, engages: 3 }, titre: "Il connaît chacun d'eux", texte: "En Sicile, Hamilcar les commandait. Il sait que les Ibères regardent les Celtes, et que les Celtes ne regardent jamais derrière.", source: "Krieg Senki, arc 4, acte 7 ; Polybe, 1.74-75", siens: { qui: ["n1", "n2", "l1"], moral: 0.1, dure: 480, souffle: 0.6, elan: 1.15 }, autres: { qui: ["i1", "i2"], moral: -0.08 } },
+  ],
 };
