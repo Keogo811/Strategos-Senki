@@ -25,4 +25,4 @@
 | 11.2 | portraits, mains réalistes, icônes plus distinctes, soldats plus petits et bien plus nombreux | dessin des visages, rendu des mains en trois dimensions, enseignes, calques des troupes, tests |
 | 11.3 | expliquer sans noyer, surtout le délai des ordres ; menu plus beau et plus vivant ; expérience et matériel différents pour chaque troupe | leçon jouée, messagers, règles illustrées, frise animée, réglages du duel, tests |
 | 11.4 | poursuite plus meurtrière, extermination dans une poche fermée, fuite par l'ouverture | recherche des issues, poursuite finale, chiffres, tests |
-| 11.5 | dessin des jumeaux au feutre, caractère de chacun, dialogues plus proches de ses livres, menu avec un avant-goût du jeu | portraits d'après son dessin, dialogues, bataille du menu, tests |
+| 11.5 | image des jumeaux et consignes de retouche, caractère de chacun, dialogues plus proches de ses livres, menu avec un avant-goût du jeu | quatre retouches et détourage de son image, dialogues, bataille du menu, tests |

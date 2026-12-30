@@ -53,6 +53,11 @@ test("deux portraits du même visage n'ont jamais la même découpe", async () =
   assert.notEqual(nom(svgPortrait("io")), nom(svgPortrait("io")));
 });
 
+test("chaque portrait montre une image qui existe", async () => {
+  const { svgPortrait } = await import("../jeu/visages.js"), { existsSync } = await import("node:fs");
+  for (const qui of ["io", "ia"]) for (const rond of [true, false]) assert.ok(existsSync(new URL(svgPortrait(qui, { rond }).match(/<image href="([^"]+)"/)[1])), qui);
+});
+
 test("dessiner un ordre abandonné en route ne casse pas l'affichage", async () => {
   globalThis.Path2D ??= class {}; // Node ne sait pas dessiner
   const { dessinerOrdre } = await import("../jeu/dessin-unites.js");
