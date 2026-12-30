@@ -5,6 +5,8 @@ import { mur, MUNITIONS } from "../moteur/combat.js";
 import { experienceGagnee, MATERIELS, NIVEAUX, niveauDe } from "../moteur/qualite.js";
 import { NATIONS } from "../armees/index.js";
 import { CAMPS } from "./dessin-unites.js";
+import { mettreAJourChantier } from "./chantier.js";
+import { METEOS } from "../moteur/meteo.js";
 import { consignesOuvertes, mettreAJourConsignes, phrase } from "./consignes.js";
 import { EMBLEMES, svgEmbleme } from "./emblemes.js";
 import { svgIcone } from "./icones.js";
@@ -18,7 +20,7 @@ const style = (el, cle, v) => { if (el.style.getPropertyValue(cle) !== v) el.sty
 export function construire(partie, noms, { choisir, ordonner, montrer, centrer, consigner, commander }) {
   const c = CAMPS[partie.camp];
   for (const [k, v] of [["--couleur-camp", c.plaque], ["--plaque", c.plaque], ["--sombre", c.cimier], ["--bord", c.casque]]) document.documentElement.style.setProperty(k, v);
-  $("titre-armee").textContent = `${noms[partie.camp]}, ${partie.etat.places[partie.camp].nom ?? NATIONS[partie.etat.unites.find((u) => partie.mienne(u)).nation].nom}`;
+  $("titre-armee").textContent = `${noms[partie.camp]}, ${(partie.etat.places[partie.camp].nom ?? "").replace(/^L(?=[ea]s? |')/, "l") || NATIONS[partie.etat.unites.find((u) => partie.mienne(u)).nation].nom}`;
   $("troupes").style.setProperty("--nombre", partie.etat.unites.filter((u) => partie.mienne(u)).length);
   $("troupes").replaceChildren(...partie.etat.unites.filter((u) => partie.mienne(u)).map((u) => {
     const li = document.createElement("li"), b = document.createElement("button");
@@ -146,7 +148,7 @@ function fiche(partie, poses) {
 function conseil(partie) {
   const n = partie.selection.size;
   if (partie.etat.fin && partie.phase === "plan") return "";
-  if (partie.phase === "deploiement") return n ? "<b>Clic droit</b> : placer ici. <b>Clic droit glissé</b> : aligner. <b>G</b> : y mettre le général." : "Place ton armée. <b>Clique</b> sur une troupe, ou entoure-en plusieurs.";
+  if (partie.phase === "deploiement") return partie.chantier?.type ? "" : n ? "<b>Clic droit</b> : placer ici. <b>Clic droit glissé</b> : aligner. <b>G</b> : y mettre le général." : "Place ton armée. <b>Clique</b> sur une troupe, ou entoure-en plusieurs.";
   if (partie.phase === "film") return "";
   const reste = Math.round((JOUR - partie.etat.temps) / 60);
   if (!n && reste <= 24) return `<b>Le jour baisse.</b> Il reste ${reste} minutes avant la nuit.`;
@@ -253,6 +255,25 @@ function anecdote(partie) {
   b.querySelector(".source").textContent = a.source;
 }
 
+/** Un moment d'histoire : ce qui s'est passé ce jour-là, et qui le raconte. */
+function instant(partie, noms) {
+  const m = partie.phase === "film" ? partie.instant : null, b = $("instant");
+  b.hidden = !m;
+  if (!m || b.dataset.titre === m.titre) return;
+  b.dataset.titre = m.titre;
+  b.style.setProperty("--qui", CAMPS[m.camp].plaque);
+  b.innerHTML = `<h2>${m.titre}</h2><p>${m.texte}</p><footer>${m.source}</footer>`;
+}
+
+/** Le temps qu'il fait, s'il change quelque chose. */
+function temps(partie) {
+  const m = METEOS[partie.etat.meteo?.cle], b = $("meteo");
+  b.hidden = !m || m === METEOS.clair;
+  if (b.hidden) return;
+  const pour = partie.etat.meteo.pour;
+  ecrire(b, `${m.nom}${pour ? (pour === partie.camp ? ", dans ton dos" : ", dans tes yeux") : ""}`); b.title = m.texte;
+}
+
 export function mettreAJour(partie, noms, poses, { vue, sons, centrer }) {
   const { phase, etat, film } = partie, plan = phase === "plan", enFilm = phase === "film";
   const finie = fin(partie, noms);
@@ -263,6 +284,9 @@ export function mettreAJour(partie, noms, poses, { vue, sons, centrer }) {
   mettreAJourConsignes(partie);
   nouvelles(partie, noms, centrer);
   anecdote(partie);
+  instant(partie, noms);
+  temps(partie);
+  mettreAJourChantier(partie);
   const c = conseil(partie);
   $("conseil").hidden = !c || consignesOuvertes() || Boolean(partie.ecole?.partie);
   if ($("conseil").dataset.texte !== c) { $("conseil").dataset.texte = c; $("conseil").innerHTML = c; }

@@ -377,16 +377,16 @@ export const SUITE = {
     camps: [
       { nation: "cesar", nom: "Les vétérans de César", chef: "César", plan: { nom: "la quatrième ligne", rythme: "avancer", cavalerie: "garde" }, defi: "Sa cavalerie va tourner ta droite. Cache des cohortes derrière, et fais-les sortir au dernier moment.",
         ...ouest, x: 520, y: 500, camp: [180, 500], zone: [80, 60, 680, 940], bataille: [
-          { ligne: [1, 2, 3, 4].map((i) => ({ code: `a${i}`, modele: "legionnaires", niveau: i === 1 ? 4 : 3, nom: `${n(i)} légion`, hommes: 3400, rangs: 8, consignes: i === 1 ? flanc : releve })).concat([{ code: "x1", modele: "dixieme", niveau: 4, nom: "Dixième légion", hommes: 3400, rangs: 8, consignes: flanc }]) },
-          { ligne: [5, 6].map((i) => ({ code: `a${i}`, modele: "legionnaires", niveau: 3, nom: `${n(i)} légion, en réserve`, hommes: 2200, rangs: 6, devant: -75, general: i === 6, consignes: prend })) },
+          { ligne: [1, 2, 3, 4].map((i) => ({ code: `a${i}`, modele: "legionnaires", niveau: 4, nom: `${n(i)} légion`, hommes: 3400, rangs: 8, consignes: i === 1 ? flanc : releve })).concat([{ code: "x1", modele: "dixieme", niveau: 4, nom: "Dixième légion", hommes: 3400, rangs: 8, consignes: flanc }]) },
+          { ligne: [5, 6].map((i) => ({ code: `a${i}`, modele: "legionnaires", niveau: 4, nom: `${n(i)} légion, en réserve`, hommes: 2200, rangs: 6, devant: -75, general: i === 6, consignes: prend })) },
           { code: "q1", modele: "dixieme", niveau: 4, nom: "Ligne cachée", hommes: 3000, rangs: 7, devant: -95, droite: 235, consignes: [["approche", "charger"], ["flanc", "face"]] },
           { code: "s1", modele: "cretois", niveau: 2, nom: "Troupe d'archers", hommes: 1000, devant: 50, droite: 0, consignes: esquive },
           { code: "k1", modele: "cavaliersgermains", niveau: 3, nom: "Troupe de mille cavaliers", hommes: 1000, devant: 0, droite: 300 },
         ] },
       { nation: "cesar", nom: "L'armée de Pompée", chef: "Pompée", plan: { nom: "la cavalerie décide seule", rythme: "attendre", cavalerie: "flanc" }, defi: "Ta cavalerie est sept fois la sienne. Mais elle est jeune. Ne lui demande pas tout.",
         ...est, x: 1060, y: 500, camp: [1450, 500], zone: [920, 60, 1540, 940], bataille: [
-          { ligne: [1, 2, 3, 4, 5].map((i) => ({ code: `b${i}`, modele: "legionnaires", niveau: i === 3 ? 2 : 0, nom: `${n(i)} légion du Sénat`, hommes: 4600, rangs: 10, depart: { moral: 0.82 }, consignes: [] })) },
-          { ligne: [6, 7, 8].map((i) => ({ code: `b${i}`, modele: "legionnaires", niveau: 1, nom: `${n(i)} légion, en réserve`, hommes: 4000, rangs: 10, depart: { moral: 0.82 }, devant: -85, general: i === 7, consignes: prend })) },
+          { ligne: [1, 2, 3, 4, 5].map((i) => ({ code: `b${i}`, modele: "legionnaires", niveau: i === 3 ? 2 : 0, nom: `${n(i)} légion du Sénat`, hommes: 4600, rangs: 10, depart: { moral: 0.72 }, consignes: [] })) },
+          { ligne: [6, 7, 8].map((i) => ({ code: `b${i}`, modele: "legionnaires", niveau: 1, nom: `${n(i)} légion, en réserve`, hommes: 4000, rangs: 10, depart: { moral: 0.72 }, devant: -85, general: i === 7, consignes: prend })) },
           { code: "k1", modele: "equites", niveau: 0, materiel: 3, nom: "Troupe des jeunes nobles de Rome", hommes: 2600, rangs: 7, devant: 0, droite: -270 },
           { code: "k2", modele: "noblesgaulois", niveau: 2, nom: "Troupe de Galates et Thraces", hommes: 2600, rangs: 7, devant: -20, droite: -330 },
           { code: "k3", modele: "thessaliens", niveau: 1, nom: "Troupe de cavaliers d'Orient", hommes: 1600, rangs: 6, devant: -60, droite: -300 },

@@ -46,7 +46,8 @@
     <section class="page large" data-page="duel" hidden>
       <header><button type="button" class="retour" data-aller="titre" aria-label="Revenir au menu"></button><h2>Duel libre</h2></header>
       <div class="trois">
-        <fieldset class="terrain"><legend>Le terrain</legend><div id="terrains"></div><p id="sens-terrain"></p></fieldset>
+        <fieldset class="terrain"><legend>Le terrain</legend><div id="terrains"></div><p id="sens-terrain"></p>
+          <div class="rangee ciel"><b>Le ciel</b><div id="ciels"></div></div><div class="rangee ciel"><b>Avant, on bâtit</b><div id="chantiers"></div></div><p id="sens-ciel"></p></fieldset>
         <section class="armee" data-armee="mienne"><h3>Ton armée</h3></section>
         <section class="armee" data-armee="leur"><h3>En face</h3></section>
       </div>
@@ -112,6 +113,7 @@
       <button id="son" title="Couper ou remettre le son (M)" aria-label="Couper ou remettre le son"></button>
       <button id="aide">Menu</button>
     </div>
+    <p id="meteo" hidden></p>
     <section id="nouvelles" hidden><button id="replier-nouvelles" aria-expanded="true" title="Replier ou déplier la liste (N)"><h2></h2><i></i></button><ol></ol></section>
     <section id="histoire" hidden>
       <button id="fermer-histoire" aria-label="Fermer l'anecdote">×</button>
@@ -119,7 +121,12 @@
     </section>
   </aside>
 
+  <section id="instant" hidden aria-live="polite"></section>
   <div id="bas">
+    <section id="chantier" hidden aria-label="Ouvrages à bâtir avant la bataille">
+      <header><h2>Bâtir</h2><p class="reste" title="Heures de travail pour mille hommes">Il reste <b></b> de travail <i></i></p><button type="button" id="defaire">Défaire le dernier</button></header>
+      <div class="pieces"></div><p class="sens"></p>
+    </section>
     <section id="panneau-consignes" hidden aria-label="Consignes données d'avance">
       <button id="fermer-consignes" aria-label="Fermer les consignes">×</button>
       <h2></h2>

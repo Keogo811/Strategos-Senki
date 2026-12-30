@@ -4,7 +4,7 @@
 const flanc = [["flanc", "face"]], esquive = [["approche", "replier"]], fonce = [["recule", "charger"]];
 
 export const GAULE = {
-  nom: "Ligne de Gaulois", culture: "gaule",
+  nom: "Gaulois", culture: "gaule",
   epoque: "vers 52 av. J.-C.",
   devise: "Le premier choc fait tout trembler. Le problème, c'est le deuxième.",
   modeles: {

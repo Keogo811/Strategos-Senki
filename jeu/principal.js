@@ -2,10 +2,13 @@ import { creerRelief } from "../moteur/relief.js";
 import { creerBataille } from "../moteur/bataille.js";
 import { BATAILLES } from "../batailles/index.js";
 import { CARTES } from "../cartes/index.js";
-import { armees, armeesBataille, assecher, planterCamps } from "../moteur/armees.js";
+import { armees, armeesBataille, assecher, planterCamps, reglesBataille } from "../moteur/armees.js";
+import { porteeVue } from "../moteur/meteo.js";
+import { TROUSSES } from "../moteur/ouvrages.js";
 import { creerEffets } from "../moteur/terrain.js";
 import { fiche } from "../moteur/unites.js";
 import { choisirGeneral, seDeployer } from "../ia/regles.js";
+import { batirSeul } from "../ia/chantier.js";
 import { nommerGeneral } from "../moteur/general.js";
 import { filmer, preparerLecon } from "../ia/lecon.js";
 import { creerAdversaire } from "./adversaire.js";
@@ -32,6 +35,9 @@ import {
   choisirPalettes, dessinerEnseigne, dessinerLancers, dessinerMorts, dessinerOrdre, dessinerPoussiere, dessinerSelection, dessinerUnite, placerEnseignes,
 } from "./dessin-unites.js";
 import { commencerImage } from "./figurines.js";
+import { dessinerOuvrages, dessinerTirs } from "./dessin-ouvrages.js";
+import { dessinerCiel } from "./ciel.js";
+import { brancherChantier } from "./chantier.js";
 import { dessinerCavaliers, dessinerRoutes } from "./messagers.js";
 import { dessinerMontres, Ecole } from "./ecole.js";
 import { ECOLE } from "../batailles/ecole.js";
@@ -54,24 +60,28 @@ let partie = nouvellePartie({ difficulte: "facile" }), commandes = null, voile =
 
 const fond = new Fond(relief, { pret: () => { quandPret?.(); quandPret = null; redessiner(); } });
 
-function nouvellePartie({ difficulte, grade = 4, mienne = "grec", leur = "grec", armees: voulues = { io: mienne, ia: leur }, bataille = null, cote = 0, qualite = {}, force = "rivale" }) {
+function nouvellePartie({ difficulte, grade = 4, mienne = "grec", leur = "grec", armees: voulues = { io: mienne, ia: leur }, bataille = null, cote = 0, qualite = {}, force = "rivale", meteo = null, travail = 0 }) {
   // ?duree=180 essaie des tours plus longs, sans toucher au code.
   const duree = Number(options.get("duree")), ecole = bataille === "ecole", b = ecole ? ECOLE : BATAILLES[bataille];
   const { unites, places: prevues, echelle } = b ? armeesBataille(b, cote) : { unites: armees(voulues, undefined, qualite) };
   const places = planterCamps(relief, prevues);
   const etat = creerBataille({
     relief, unites: assecher(unites, relief, places), places, grade, echelle, brouillard: difficulte !== "facile", graine: (Math.random() * 4294967296) >>> 0,
-    ...(duree >= 20 && duree <= 600 && { dureeTour: duree }),
+    ...(b ? reglesBataille(b, cote) : meteo && { meteo: { cle: meteo, pour: Math.random() < 0.5 ? "io" : "ia" } }), ...(duree >= 20 && duree <= 600 && { dureeTour: duree }),
   });
   if (!b) { // dans une vraie bataille, elle garde le déploiement et le chef historiques
     seDeployer(etat, "ia");
     nommerGeneral(etat, choisirGeneral(etat, "ia", Math.random()));
+    if (travail && !accueil) batirSeul(etat, "ia", travail, Math.random());
   }
   const adversaire = accueil ? { penser: () => ({ ordres: new Map() }) } : creerAdversaire({ carte: relief.carte, relief, effets, force });
   // Pendant la leçon, son premier tour est écrit d'avance : ses lignes avancent, ses frondeurs restent seuls.
   const lecon = { penser: (e) => (e.tour > 0 ? adversaire.penser(e) : { ordres: new Map(e.unites.filter((u) => u.camp === "ia").map((u) => [u.id, u.type === "lourde" ? { type: "marcher", etape: 0, chemin: [[u.x - 120, u.y]] } : { type: "tenir", etape: 0 }])) }), arreter: () => adversaire.arreter?.() };
   const p = new Partie(etat, ecole && !accueil ? lecon : adversaire);
   p.bataille = ecole ? null : b ?? null; p.cote = cote;
+  const moi = b?.camps[cote];
+  const heures = moi ? moi.travail : travail;
+  if (heures && !accueil) p.chantier = { trousse: TROUSSES[moi?.trousse ?? "campagne"], travail: heures, reste: heures, type: null };
   return p;
 }
 
@@ -108,7 +118,8 @@ function dessiner(dt, maintenant) {
   ctx.fillRect(0, 0, vue.largeur, vue.hauteur);
   const fondu = fond.dessiner(ctx, vue, densite) | commencerImage();
 
-  const poses = partie.poses(), temps = enFilm ? partie.film.t : 0;
+  const poses = partie.poses(), temps = enFilm ? partie.film.t : 0, ouvrages = partie.ouvrages(), horloge = maintenant / 1000;
+  dessinerOuvrages(ctx, vue, ouvrages, partie.camp, { temps: horloge, tout: Boolean(partie.etat.fin) });
   const montrees = poses.filter((u) => partie.visible(u));
   dessinerMorts(ctx, vue, partie.morts, Infinity);
   if (partie.film) dessinerMorts(ctx, vue, partie.film.morts, enFilm ? temps : Infinity);
@@ -120,6 +131,7 @@ function dessiner(dt, maintenant) {
   const tireurs = enFilm ? new Set(partie.film.lancers.filter((l) => l.t <= temps + 2 && l.t > temps - 3).map((l) => l.de)) : null;
   for (const u of [...montrees].sort((a, b) => b.fuite - a.fuite)) { u.tire = tireurs?.has(u.id); dessinerUnite(ctx, vue, u, temps, densite); }
 
+  dessinerOuvrages(ctx, vue, ouvrages, partie.camp, { dessus: true, temps: horloge, changer: redessiner });
   if (partie.etat.brouillard || touches.has("v")) dessinerOmbre();
   for (const [c, k] of camps) nommerCamp(ctx, vue, k, c, { prise: k.prise, pris: k.pris, mien: c === partie.camp, nom: c === partie.camp ? "Ton camp" : `Camp d'${noms[c]}` });
   if (partie.phase === "deploiement") dessinerZone();
@@ -133,7 +145,8 @@ function dessiner(dt, maintenant) {
   if (partie.phase === "plan" && !partie.etat.fin) dessinerRoutes(ctx, vue, partie);
   if (!enFilm) for (const u of partie.choisies) dessinerSelection(ctx, vue, u);
   if (enFilm) dessinerCavaliers(ctx, vue, partie.film.messages, poses, temps, partie.rythme);
-  if (enFilm) dessinerLancers(ctx, vue, partie.film.lancers, montrees, temps);
+  if (enFilm) { dessinerLancers(ctx, vue, partie.film.lancers, montrees, temps); dessinerTirs(ctx, vue, partie.film.lancers, ouvrages, poses, temps); }
+  const vivant = dessinerCiel(ctx, vue, partie.etat.meteo?.cle, horloge, { calme });
 
   const apercu = commandes.apercu, survolee = apercu?.sur?.id;
   const places = (commandes.enseignes = placerEnseignes(vue, montrees, commandes.enseignes));
@@ -152,7 +165,7 @@ function dessiner(dt, maintenant) {
   commandes.dessiner(ctx);
   bulle(apercu);
   mettreAJour(partie, noms, poses, { vue, sons, centrer });
-  return bouge || fondu || (enFilm && !partie.pause) || (Boolean(partie.montres) && !calme);
+  return bouge || fondu || vivant || (enFilm && !partie.pause) || (Boolean(partie.montres) && !calme);
 }
 
 let demo = null, paire = false;
@@ -190,7 +203,7 @@ function dessinerOmbre() {
   if (voile?.source !== o) {
     const t = new OffscreenCanvas(o.cols, o.rangs), c = t.getContext("2d"), image = c.createImageData(o.cols, o.rangs);
     // Dans la brume, ce qu'on ne voit pas est blanc ; ailleurs, c'est l'ombre.
-    const [rouge, vert, bleu, cache] = Number.isFinite(relief.brume) ? [214, 218, 210, 205] : [24, 19, 30, 150];
+    const [rouge, vert, bleu, cache] = Math.min(relief.brume ?? Infinity, porteeVue(partie.etat)) < 330 ? [214, 218, 210, 205] : [24, 19, 30, 150];
     for (let i = 0; i < o.vu.length; i++) { image.data[i * 4] = rouge; image.data[i * 4 + 1] = vert; image.data[i * 4 + 2] = bleu; image.data[i * 4 + 3] = o.vu[i] ? 0 : cache; }
     c.putImageData(image, 0, 0);
     // Un léger flou : le regard des hommes n'a pas de bord en escalier.
@@ -310,6 +323,10 @@ function sonsDe(e) {
     case "rallie": return [["ordre", 0]];
     case "chefmort": return [["deroute", 0], [`cri-${CRIS[u?.nation] ?? u?.nation ?? "grec"}`, 0.9]];
     case "camp": return [["deroute", 0], ["victoire", 1.2]];
+    case "breche": return [["choc-cavalerie", 0], ["choc", 0.35], ["victoire", 1.1]];
+    case "ruine": return [["choc", 0], ["choc", 0.4]];
+    case "piege": return [["blesse", 0], ["cheval", 0.3], ["blesse", 0.6]];
+    case "moment": return [["victoire", 0], [`cri-${CRIS[nationDe(partie, e.camp)] ?? nationDe(partie, e.camp)}`, 0.7]];
     default: return [];
   }
 }
@@ -566,6 +583,7 @@ function brancher() {
   clic("enseignes", changerEnseignes);
   clic("replier-nouvelles", () => regler({ nouvelles: !reglages.nouvelles }));
   clic("consignes", basculerConsignes);
+  brancherChantier(() => partie, () => { sons.jouer("choisir"); redessiner(); });
   brancherConsignes(() => partie, () => { sons.jouer("choisir"); redessiner(); });
   clic("recommencer", () => quitter(partie.ecole ? "titre" : partie.bataille ? "histoire" : "duel"));
   clic("quitter", () => quitter());
@@ -608,5 +626,5 @@ if (options.has("bataille") || options.has("carte")) {
   const commun = { joueur: options.get("joueur") ?? "Io", grade: Number(options.get("grade")) || 3, difficulte: options.get("vision") ?? "normal" };
   const mienne = options.get("mienne") ?? "grec", leur = options.get("leur") ?? "perse";
   commencer(options.has("bataille") ? { ...commun, bataille: options.get("bataille"), cote: Number(options.get("cote")) || 0 }
-    : { ...commun, carte: CARTES[options.get("carte")] ?? CARTES.vallee, mienne: mienne.split("/")[0], leur: leur.split("/")[0], armees: { io: mienne, ia: leur } });
+    : { ...commun, carte: CARTES[options.get("carte")] ?? CARTES.vallee, mienne: mienne.split("/")[0], leur: leur.split("/")[0], armees: { io: mienne, ia: leur }, meteo: options.get("meteo"), travail: Number(options.get("travail")) || 0 });
 }

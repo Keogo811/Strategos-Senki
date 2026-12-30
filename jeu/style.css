@@ -102,7 +102,7 @@ svg { display: block; width: 100%; height: 100%; }
 
 .trois { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(26px, 2.8vw, 44px); align-items: start; }
 #accueil .terrain legend, .armee h3 { margin-bottom: 9px; font-size: 25px; line-height: 1; font-weight: 700; }
-#terrains { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 11px; }
+#terrains { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 11px; }
 #terrains label { position: relative; overflow: hidden; cursor: pointer; } #terrains img { display: block; width: 100%; height: auto; transition: transform .5s; } #terrains label:hover img { transform: scale(1.09); }
 #terrains .hasard i { display: grid; place-items: center; aspect-ratio: 1.6; font-size: 48px; font-style: normal; color: var(--argile); background: #2c1f18; }
 #terrains span { position: relative; display: block; padding: 3px 8px 5px; font-size: 16px; line-height: 1.15; background: var(--noir); }
@@ -376,3 +376,22 @@ input[type="range"] { accent-color: var(--argile); cursor: pointer; }
   #liste-batailles button { padding: 4px 14px 7px 0; } #liste-batailles b { font-size: 22px; } #bataille .contexte, #cotes span { font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---------- Bâtir avant la bataille ---------- */
+#chantier { width: min(1020px, calc(100vw - 780px)); min-width: 560px; margin-bottom: 6px; padding: 9px 16px 11px; background: var(--vernis); border-bottom: 4px solid var(--argile); }
+#chantier header { display: flex; align-items: baseline; gap: 22px; } #chantier h2 { font-size: 24px; line-height: 1; } #chantier .reste { flex: 1; font-size: 18px; color: var(--sable); } #chantier .reste b { color: var(--os); }
+#chantier .reste i { display: inline-block; width: 120px; height: 9px; margin-left: 8px; background: linear-gradient(90deg, #ffc81f var(--v), rgb(255 255 255 / .16) var(--v)); }
+#defaire { font-size: 17px; color: var(--sable); border-bottom: 2px solid var(--argile-fonce); } #defaire:hover { color: var(--argile); }
+#chantier .pieces { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 6px; }
+#chantier .pieces button { flex: 1 1 72px; max-width: 128px; padding: 3px 4px 6px; text-align: center; line-height: 1.1; box-shadow: inset 0 0 0 2px var(--argile-fonce); }
+#chantier .pieces canvas { display: block; width: 100%; height: auto; background: #7d8048; } #chantier .pieces b { display: block; margin-top: 5px; font-size: 17px; font-weight: 400; } #chantier .pieces small { font-size: 16px; color: var(--sable); }
+#chantier .pieces button:hover:enabled { box-shadow: inset 0 0 0 2px var(--argile); } #chantier .pieces button[aria-pressed="true"] { background: var(--os); color: var(--noir); box-shadow: none; } #chantier .pieces button[aria-pressed="true"] small { color: var(--argile-fonce); } #chantier .pieces button:disabled { opacity: .4; }
+#chantier .sens { min-height: 2.5em; font-size: 17px; line-height: 1.25; color: var(--sable); }
+/* Un moment d'histoire : il passe une fois, on doit pouvoir le lire. */
+#instant { position: fixed; z-index: 6; top: 13vh; left: 50%; width: min(680px, 46vw); transform: translateX(-50%); padding: 16px 30px 18px; text-align: center; color: var(--noir); background: var(--os); border-top: 8px solid var(--qui, var(--argile)); border-bottom: 8px solid var(--qui, var(--argile)); animation: instant .7s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes instant { from { opacity: 0; transform: translateX(-50%) scaleX(.2); } }
+#instant h2 { font-size: 34px; line-height: 1.05; } #instant p { margin-top: 7px; font-size: 20px; line-height: 1.3; text-wrap: pretty; } #instant footer { margin-top: 8px; font-size: 17px; font-style: italic; color: var(--argile-fonce); }
+#meteo { align-self: flex-end; margin: 0 0 8px; padding: 3px 14px 5px; font-size: 18px; background: var(--vernis); border-right: 5px solid #9fc4d8; }
+.terrain .ciel { margin-top: 13px; } .terrain .ciel b { display: block; margin-bottom: 5px; font-size: 18px; } .terrain .ciel div { gap: 5px; } .terrain .ciel span { padding: 2px 10px 5px; font-size: 17px; }
+#sens-ciel { margin-top: 9px; font-size: 17px; line-height: 1.25; color: var(--sable); }
+.troupe b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

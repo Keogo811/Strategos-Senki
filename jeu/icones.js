@@ -55,6 +55,13 @@ ICONES.poche = { plein: "M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM12 7.500L8.200 .500H
 // La débâcle : une enseigne à terre.
 ICONES.debacle = { plein: "M9.500 12.200L19 3.200L22.800 7.200C20 8 21.500 11 18.800 11.600C16 12.200 17 15.500 13.300 16.200z", trait: "M2.500 21.500L20 4.200" };
 ICONES.nouvelle = ICONES.camp;
+// Un mur ouvert par le milieu.
+ICONES.breche = { plein: "M1 8H4V5H7V8H9L11 13L8.500 16L10.500 21H1zM23 8H20V5H17V8H14.500L15.500 12L13 15.500L15 21H23z", trait: "" };
+ICONES.ruine = { plein: "M2 21L6 12L9.500 14L12 7L15 13.500L18.500 10L22 21z", trait: "M5 6L8 3M12 4V1M17 6L20 3" };
+ICONES.piege = { plein: "M12 23L8.500 12L12 1L15.500 12zM4.500 23L2 15L4.500 7L7 15zM19.500 23L17 15L19.500 7L22 15z", trait: "" };
+ICONES.moment = ICONES.laurier;
+// Une pelle et une hache croisées : bâtir.
+ICONES.batir = { plein: "M15 1.500C19 1 22.500 4 22.800 8.500L18 7L14.500 10.500L11.500 7.500L15.500 4.500zM2 14.500L9.500 22L4.500 23.200C2.500 23.500.800 21.800 1 19.800z", trait: "M13.500 9L5 20M9 6L20 20" };
 
 const chemins = new Map();
 

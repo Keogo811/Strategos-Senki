@@ -21,6 +21,8 @@ const QUAND = {
   chef: (v, e, miens) => miens.some((u) => u.general && valide(u) && (v === "engage" ? u.engage : true)),
   troupe: (v, e, miens) => miens.some((u) => u.id.endsWith(`-${v}`) && valide(u)),
   troupeEngagee: (v, e, miens) => miens.some((u) => u.id.endsWith(`-${v}`) && valide(u) && u.engage),
+  // Telle troupe, au contact de telle sorte d'ennemis.
+  troupeContre: ([c, sorte], e, miens, autres) => { const u = miens.find((x) => x.id.endsWith(`-${c}`) && valide(x) && x.engage); return Boolean(u && choisir(autres, sorte).some((w) => valide(w) && distance(u, w) < 45 + (u.front + w.front) / 4)); },
   camp: (v, e, miens, autres, camp) => (e.camps?.[camp]?.prise ?? 0) > v,
   breche: (v, e) => (e.ouvrages ?? []).filter((o) => !o.debout && o.x1 != null).length >= v,
 };

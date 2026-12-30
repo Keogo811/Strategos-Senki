@@ -69,6 +69,13 @@ Format : choix, alternative, raison.
 | 30/12/2026 | Plus de chants d'oiseaux pendant la bataille, seulement un vent qui monte et retombe | les baisser | insupportables à la longue | Keogo |
 | 29/12/2026 | Des dialogues écrits pour Io et pour Ia, tirés deux fois sur trois, en plus des anciens | réécrire tous les dialogues | plus proches de « Krieg Senki » : Io bref et froid, Ia joueuse et calculatrice. Aucune phrase n'est copiée des livres | Keogo, textes de Claude à relire par lui |
 | 29/12/2026 | Le menu est un panneau à gauche ; à droite, une vraie bataille se joue toute seule | la frise des soldats sur tout l'écran | les boutons du bas étaient cachés, et Keogo veut un avant-goût du jeu ; remplace la décision précédente sur le menu | Keogo |
+| 30/12/2026 | Les ouvrages ne donnent aucun bonus : ils bloquent, ralentissent, gênent celui qui se bat par-dessus | un pourcentage de défense | fidèle à la règle « aucun bonus magique », et on comprend ce qu'on voit | Claude, d'après Keogo |
+| 30/12/2026 | Les machines de siège ne sont pas des troupes : pas d'ordres, elles tirent et roulent seules si des fantassins les accompagnent | des unités à commander | demande de Keogo : « pas vraiment des unités » | Keogo |
+| 30/12/2026 | Bâtir se fait avant la bataille, avec un temps de travail pour mille hommes | construire pendant la bataille | une palissade demande des heures, pas des minutes | Claude, à valider par Keogo |
+| 30/12/2026 | Les moments d'histoire : une seule bataille, une seule fois, une source affichée | des capacités spéciales réutilisables | demande de Keogo : « pas récurrent, juste pour un événement historique » | Keogo |
+| 30/12/2026 | Le film ralentit quand un moment d'histoire arrive | un message qui passe vite | on doit pouvoir le lire sans perdre la bataille des yeux | Claude, à valider par Keogo |
+| 30/12/2026 | Un général est une façon de préférer des plans, jamais un pouvoir | des bonus par général | même règle que partout ; un plan d'Hannibal peut rater | Claude, d'après Keogo |
+| 30/12/2026 | Dans le duel libre, on choisit le ciel et le temps de bâtir ; Ia bâtit autant que toi | réservé aux batailles historiques | plus de variété, sans avantage caché | Claude, à valider par Keogo |
 
 Encore ouvert : un ou deux ordres normaux par unité et par tour (un seul noté pour
 l'instant), contenu du mode réaliste, façon de monter en grade.

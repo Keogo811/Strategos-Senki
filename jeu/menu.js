@@ -4,6 +4,7 @@ import { armeeDe, NATIONS } from "../armees/index.js";
 import { BATAILLES } from "../batailles/index.js";
 import { carteAuHasard, CARTES, LIBRES } from "../cartes/index.js";
 import { FORCES } from "../ia/regles.js";
+import { METEOS } from "../moteur/meteo.js";
 import { armeesBataille, effectifReel, profil } from "../moteur/armees.js";
 import { GRADES } from "../moteur/grades.js";
 import { creerUnite, fiche } from "../moteur/unites.js";
@@ -25,9 +26,14 @@ const majuscule = (t) => t[0].toUpperCase() + t.slice(1);
 const apercu = (cle) => `cartes/apercus/${cle}.webp`;
 const bouton = (nom, valeur, texte, coche) => `<label><input type="radio" name="${nom}" value="${valeur}"${coche ? " checked" : ""}><span>${texte}</span></label>`;
 
+/** Le temps de bâtir avant une bataille libre, en heures de travail pour mille hommes. */
+const CHANTIERS = { 0: ["Rien", "Les armées se rencontrent en marche."], 12: ["Un soir", "Douze heures de travail pour mille hommes : quelques pièges, ou un bout de palissade."], 36: ["Deux jours", "Trente-six heures de travail : de quoi changer la forme du champ de bataille. En face aussi, on bâtit."] };
+const CIELS = { hasard: { nom: "Au hasard", texte: "Le ciel décidera." }, ...METEOS };
+const unCiel = () => { const l = ["clair", "clair", "clair", ...Object.keys(METEOS)]; return l[Math.floor(Math.random() * l.length)]; };
+
 const ENTREES = {
   ecole: { nom: "Première bataille", texte: "Apprends en jouant, en cinq minutes.", icone: "general" },
-  histoire: { nom: "Batailles historiques", texte: "Marathon, Leuctres, Cannes…", icone: "laurier" },
+  histoire: { nom: "Batailles historiques", texte: "Marathon, Gaugamèles, Cannes, Alésia…", icone: "laurier" },
   duel: { nom: "Duel libre", texte: "Une carte, deux armées, ton plan.", icone: "choc" },
   bibliotheque: { nom: "Bibliothèque", texte: "Les règles, les troupes, les récits.", icone: "consignes" },
 };
@@ -53,6 +59,8 @@ export function brancherMenu({ jouer, quand = () => {} }) {
   $("grades").innerHTML = GRADES.map((g) => bouton("grade", g.cle, "", g.cle === 3)).join("");
   $("terrains").innerHTML = LIBRES.map((c, i) => `<label><input type="radio" name="carte" value="${c}"${i ? "" : " checked"}><img src="${apercu(c)}" alt="" width="400" height="250" loading="lazy"><span>${CARTES[c].nom}</span></label>`).join("")
     + `<label class="hasard"><input type="radio" name="carte" value="hasard"><i>?</i><span>Terre inconnue</span></label>`;
+  $("ciels").innerHTML = Object.entries(CIELS).map(([k, m]) => bouton("meteo", k, m.nom, k === "clair")).join("");
+  $("chantiers").innerHTML = Object.entries(CHANTIERS).map(([k, [n]]) => bouton("travail", k, n, k === "0")).join("");
   $("liste-batailles").innerHTML = Object.values(BATAILLES).sort((a, b) => a.an - b.an).map((b) => `<button type="button" data-bataille="${b.cle}"><i>${-b.an}</i><b>${b.nom}</b><span>${b.accroche}</span></button>`).join("");
   // Un clic sur un cran règle une seule troupe. Le nom du niveau s'écrit au passage de la souris.
   document.querySelectorAll(".armee").forEach((a) => {
@@ -105,7 +113,7 @@ export function choixDuJoueur() {
   if (etat.page === "titre") return { ...commun, bataille: "ecole", cote: 0, grade: 3, difficulte: "facile", force: "apprentie" };
   if (etat.page === "histoire") return { ...commun, bataille: etat.bataille, cote: etat.cote };
   return { ...commun, carte: f.get("carte") === "hasard" ? carteAuHasard(etat.hasard) : CARTES[f.get("carte")], mienne: f.get("mienne"), leur: f.get("leur"), armees: { io: cleArmee("mienne", f.get("mienne")), ia: cleArmee("leur", f.get("leur")) },
-    qualite: { io: etat.troupes.mienne, ia: etat.troupes.leur } };
+    qualite: { io: etat.troupes.mienne, ia: etat.troupes.leur }, meteo: f.get("meteo") === "hasard" ? unCiel() : f.get("meteo"), travail: Number(f.get("travail")) };
 }
 
 function montrer() {
@@ -119,6 +127,7 @@ function montrer() {
   $("sens-force").textContent = FORCES[f.get("force")].texte;
   const c = f.get("carte") === "hasard" ? { texte: "Une terre tirée au sort, différente à chaque fois. Les deux moitiés se valent." } : CARTES[f.get("carte")];
   $("sens-terrain").textContent = c.texte;
+  $("sens-ciel").textContent = `${CIELS[f.get("meteo")].texte} ${CHANTIERS[f.get("travail")][1]}`;
   choisirPalettes(f.get("joueur"));
   if (etat.page === "titre") montrerTitre(f.get("joueur"));
   if (etat.page === "duel") for (const q of ["mienne", "leur"]) montrerArmee(q, f.get(q));

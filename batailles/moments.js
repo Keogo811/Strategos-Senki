@@ -65,6 +65,6 @@ export const MOMENTS = {
   ],
   pharsale: [
     { camp: 0, quand: { distance: 240 }, titre: "Crastinus", texte: "« Suivez-moi, vous qui étiez de ma compagnie. » Il part le premier avec cent vingt volontaires. Il ne reviendra pas.", source: "César, Guerre civile, 3.91", siens: { qui: ["x1"], moral: 0.12, dure: 300, elan: 1.25, peur: 0.7 } },
-    { camp: 0, quand: { troupeEngagee: "q1" }, titre: "Visez le visage", texte: "Les jeunes nobles de Pompée n'ont jamais vu une pique devant leurs yeux. Ils tournent la tête, puis le cheval.", source: "Plutarque, Vie de César, 45", autres: { qui: "cavaliers", moral: -0.4, rangs: -0.3 } },
+    { camp: 0, quand: { troupeContre: ["q1", "cavaliers"] }, titre: "Visez le visage", texte: "Les jeunes nobles de Pompée n'ont jamais vu une pique devant leurs yeux. Ils tournent la tête, puis le cheval.", source: "Plutarque, Vie de César, 45", autres: { qui: "cavaliers", moral: -0.75, rangs: -0.5 } },
   ],
 };

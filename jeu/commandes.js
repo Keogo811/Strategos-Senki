@@ -1,7 +1,10 @@
 // La souris et le clavier. Mêmes gestes que Lines of Battle :
 // gauche pour choisir, droit pour ordonner, droit glissé pour tracer.
 import { angleCourt, simplifier, toucheUnite } from "../moteur/geometrie.js";
+import { construire, OUVRAGES, versSegment } from "../moteur/ouvrages.js";
+import { devis } from "./chantier.js";
 import { dessinerFantome, fantomeEn, RAYON_ENSEIGNE } from "./dessin-unites.js";
+import { dessinerOuvrages } from "./dessin-ouvrages.js";
 import { ORDRES } from "./textes.js";
 
 const TOUCHES = { 1: "marcher", 2: "charger", 3: "tenir", 4: "harceler", 5: "replier" };
@@ -55,7 +58,14 @@ export class Commandes {
     const p = [e.clientX, e.clientY];
     this.toile.setPointerCapture(e.pointerId);
     if (e.button === 1) { e.preventDefault(); this.toile.classList.add("tire"); this.geste = { nom: e.shiftKey ? "rotation" : "carte", bouton: 1, avant: p }; return; }
-    if (this.partie.phase === "film") return;
+    if (this.partie.phase === "film" || this.partie.spectateur) return;
+    const { chantier } = this.partie, bati = this.partie.phase === "deploiement" && chantier;
+    if (bati && e.button === 0 && chantier.type) { this.geste = { nom: "batir", bouton: 0, debut: p, fin: p, type: chantier.type }; this.changer(); return; }
+    if (bati && e.button === 2 && (chantier.type || !this.partie.selection.size)) {
+      const o = this.ouvrageSous(...p);
+      if (o && this.partie.defaire(o)) this.signaler("choisir"); else chantier.type = null;
+      this.changer(); return;
+    }
     if (e.button === 0) this.geste = { nom: "cadre", bouton: 0, debut: p, fin: p, ajouter: e.shiftKey };
     if (e.button === 2 && this.partie.selection.size) {
       const u = this.sousLaSouris(...p);
@@ -86,10 +96,25 @@ export class Commandes {
     this.toile.classList.remove("tire");
     if (this.partie.phase !== "film") {
       if (g.nom === "cadre") this.choisir(g);
+      if (g.nom === "batir" && this.partie.batir(g.type, this.trace(g))) this.signaler("ordre");
       if (g.nom === "tourner" && g.bouge) { this.tourner(g); this.signaler("ordre"); }
       if (g.nom === "tracer") { this.ordonner(g); this.signaler("ordre"); }
     }
     this.changer();
+  }
+
+  /** Les deux bouts d'un ouvrage qu'on trace ; sans glisser, un seul tronçon face à l'ennemi. */
+  trace(g) {
+    const a = this.vue.versCarte(...g.debut), b = this.vue.versCarte(...g.fin);
+    if (OUVRAGES[g.type].forme !== "ligne") return [b];
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 14) return [a, b];
+    const c = (this.partie.etat.places[this.partie.camp].cap ?? 0) + Math.PI / 2;
+    return [[a[0] - Math.cos(c) * 13, a[1] - Math.sin(c) * 13], [a[0] + Math.cos(c) * 13, a[1] + Math.sin(c) * 13]];
+  }
+
+  ouvrageSous(ex, ey) {
+    const [x, y] = this.vue.versCarte(ex, ey);
+    return this.partie.etat.ouvrages.find((o) => o.lot && (o.x1 != null ? versSegment(x, y, o).d < 9 : Math.hypot(o.x - x, o.y - y) < Math.max(12, o.r)));
   }
 
   choisir(g) {
@@ -222,8 +247,14 @@ export class Commandes {
   /** Ce que le geste en cours va produire. */
   dessiner(ctx) {
     const g = this.geste;
-    if (!g?.bouge) return;
     const { partie, vue } = this;
+    if (g?.nom === "batir") {
+      const pts = this.trace(g), d = devis(partie, g.type, pts);
+      ctx.save(); ctx.globalAlpha = d.bon ? 0.85 : 0.35;
+      for (const dessus of [false, true]) dessinerOuvrages(ctx, vue, construire(g.type, partie.camp, pts).map((o, i) => ({ ...o, id: `o${i}`, k: 1 })), partie.camp, { dessus });
+      ctx.restore();
+    }
+    if (!g?.bouge || g.nom === "batir") return;
     ctx.save();
     if (g.nom === "cadre") {
       const [x0, y0] = g.debut, [x1, y1] = g.fin;
@@ -246,7 +277,9 @@ export class Commandes {
 
   /** Ce que ferait un clic ici : affiché à côté du pointeur. */
   get apercu() {
+    if (this.souris && this.geste?.nom === "batir") { const d = devis(this.partie, this.geste.type, this.trace(this.geste)); return { texte: d.texte, couleur: d.bon ? "#ffc81f" : "#ff5a30" }; }
     if (!this.souris || this.geste || !this.actif || this.partie.phase === "film") return null;
+    if (this.partie.phase === "deploiement" && this.partie.chantier?.type) return { texte: OUVRAGES[this.partie.chantier.type].forme === "ligne" ? "Appuie et tire pour tracer" : "Clique pour poser", sol: true, couleur: "#ffc81f" };
     const u = this.sousLaSouris(...this.souris), { partie } = this;
     const choix = partie.selection.size > 0, plan = partie.phase === "plan";
     const type = ORDRES[this.typeAvecChemin];

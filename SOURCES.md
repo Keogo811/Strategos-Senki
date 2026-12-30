@@ -248,3 +248,73 @@ chiffres du combat (force, vitesse, courage) sont de nous, en comparant avec les
 | Un éléphant compte pour dix hommes, douze par troupe | ÉQUILIBRAGE | choisi par nous |
 | Les chevaux de Carthage ne craignent pas les éléphants | HYPOTHÈSE | ils vivent avec eux |
 | Une ligne en ordre arrête des éléphants une fois sur deux, et presque toujours si des vélites l'aident | ÉQUILIBRAGE | mesuré, voir `docs/equilibrage.md` |
+
+## Ouvrages et sièges, arc 12
+
+« Relu » veut dire : passage retrouvé et lu pendant ce travail. « De mémoire » veut dire : à vérifier.
+
+| Règle ou valeur | Étiquette | Référence ou raison |
+|---|---|---|
+| À Alésia : fossé de vingt pieds, puis rempart et palissade de douze pieds, créneaux, branches fourchues, une tour tous les quatre-vingts pieds | SOURCE | César, Guerre des Gaules, 7.72, relu (livius.org) |
+| Trous coniques à trois pieds l'un de l'autre, en huit rangs, un pieu durci au feu au fond : les « lys » | SOURCE | César, Guerre des Gaules, 7.73, relu |
+| Vingt-trois forts autour de la ville | SOURCE | César, Guerre des Gaules, 7.69, relu |
+| Terrasse d'Avaricum : 330 pieds de large, 80 de haut, en vingt-cinq jours, sous la pluie | SOURCE | César, Guerre des Gaules, 7.24, relu. Dans le jeu, le siège commence quand elle est finie |
+| Les murs gaulois résistent au feu par la pierre et au bélier par le bois | SOURCE | César, Guerre des Gaules, 7.23, relu. D'où la solidité de la muraille |
+| Des claies jetées sur les fossés pour les passer | SOURCE | César, Guerre des Gaules, 7.81, relu |
+| Un ouvrage ne donne aucun bonus : il bloque, il ralentit, il gêne celui qui se bat par-dessus | ÉQUILIBRAGE | choix de Claude, d'après la règle de Keogo : « aucun bonus magique » |
+| Heures de travail pour mille hommes (1 à 40 par tronçon de 26 m) | HYPOTHÈSE | ordre de grandeur : une légion fortifie son camp en quelques heures chaque soir (Polybe 6.42 et Végèce 1.21-25, de mémoire) |
+| Solidité d'un ouvrage, en hommes multipliés par secondes de hache | ÉQUILIBRAGE | une palissade tient deux minutes devant soixante-quinze hommes |
+| Scorpion : 330 m ; lanceur de pierres : 360 m | HYPOTHÈSE | essais modernes de reconstitution et Vitruve 10.10-11, de mémoire |
+| Peu de morts par machine, beaucoup de trouble | ÉQUILIBRAGE | elles servent à garder l'ennemi loin des murs |
+| Un bélier ou une tour n'avance que si des fantassins le poussent, et s'arrête devant un fossé le temps de le combler | HYPOTHÈSE | logique du terrain |
+| Fin d'un siège : la place tombe si son camp est pris ; sinon, la nuit la sauve | ÉQUILIBRAGE | choisi par nous |
+
+## Moments d'histoire, arc 12
+
+Un moment n'existe que dans une bataille précise, n'arrive qu'une fois, et cite sa source à l'écran. Il
+n'y en a aucun dans le duel libre. Il ne crée rien de magique : il change le courage, les rangs, le souffle
+ou la précision des tirs, pendant quelques minutes, ou il fait arriver des renforts qui sont vraiment arrivés.
+
+| Exemple | Référence |
+|---|---|
+| Marathon : les Grecs courent sous les flèches | Hérodote 6.112, de mémoire |
+| Thermopyles : le sentier d'Éphialte, puis les Immortels dans le dos | Hérodote 7.213-218, de mémoire |
+| Gaugamèles : glisser vers la droite, puis Darius tourne son char | Arrien, Anabase, 3.13-14, de mémoire |
+| Carrhes : des tambours de peau et de bronze, puis l'acier découvert d'un coup | Plutarque, Crassus, 23-24, relu |
+| Carrhes : les chameaux chargés de flèches arrivent | Plutarque, Crassus, 25, relu |
+| Avaricum : le feu sous la terrasse, puis la pluie qui vide les murs | César, Guerre des Gaules, 7.24, relu, et 7.27, de mémoire. La fin (huit cents survivants sur quarante mille, 7.28, relu) est racontée, pas montrée |
+| Pharsale : la quatrième ligne vise les visages | Plutarque, César, 45, de mémoire ; César, Guerre civile, 3.93, de mémoire |
+
+La liste complète, avec la source de chacun, est dans `batailles/moments.js`.
+
+## Le temps qu'il fait, arc 12
+
+| Règle | Étiquette | Référence ou raison |
+|---|---|---|
+| La pluie détend les cordes et colle au sol | HYPOTHÈSE | souvent dit des arcs et des frondes ; les chiffres sont de nous |
+| Le brouillard se lève au fil de la matinée | HYPOTHÈSE | comme à Trasimène (Polybe 3.84) et à Cynoscéphales (Polybe 18.20-22), de mémoire |
+| Le vent et la poussière gênent un seul camp | SOURCE | le Volturne dans les yeux des Romains à Cannes, Tite-Live 22.43 et 22.46, de mémoire. Discuté |
+| La chaleur épuise sous l'armure | HYPOTHÈSE | chiffre de nous |
+
+## Les nouvelles nations, arc 12
+
+| Troupe ou règle | Étiquette | Référence ou raison |
+|---|---|---|
+| Sarisse : seize coudées en théorie, quatorze en pratique ; cinq pointes devant le premier rang | SOURCE | Polybe 18.29, relu |
+| Un Romain fait face à dix pointes | SOURCE | Polybe 18.30, relu. Il compte six pieds par Romain, ce qui est discuté |
+| De face, la phalange tient tout ; de côté ou sur un sol cassé, elle se défait | SOURCE | Polybe 18.31-32, relu en partie |
+| Compagnons en coin, le roi à droite | SOURCE | Arrien, Tactique, 16, de mémoire |
+| Éléphants de Pyrrhus : une vingtaine | SOURCE | Plutarque, Pyrrhus, 15, de mémoire |
+| Première charge gauloise terrible, puis vite épuisée | SOURCE | Tite-Live 10.28, Polybe 2.33, de mémoire. C'est un regard romain, donc à nuancer |
+| Les Germains rendent courage à la cavalerie de César à Alésia | SOURCE | César, Guerre des Gaules, 7.67 et 7.80, de mémoire |
+| Cohorte de César : dix par légion, 480 hommes en théorie, souvent moins de 400 | HYPOTHÈSE | ordre de grandeur courant ; ses légions étaient usées |
+| Parthes : neuf archers à cheval pour un cavalier cuirassé | SOURCE | Plutarque, Crassus, 21, relu en partie ; l'estimation courante est de dix mille cavaliers |
+| Effectifs des onze batailles | SOURCE | cités dans `batailles/suite.js`, avec un champ `doute` pour ce qui est discuté |
+
+## Les huit généraux, arc 12
+
+Chaque général est une façon de choisir un plan, pas un pouvoir : il préfère certains plans et leur fait
+plus ou moins confiance quand l'Ia les essaie dans sa tête. Alexandre cherche le coin, Hannibal le double
+enveloppement, Vercingétorix refuse la bataille rangée. Ces préférences sont une HYPOTHÈSE tirée de leurs
+batailles, notée dans `generaux/index.js` avec la source de leurs paroles. Les paroles sont des citations
+anciennes résumées avec nos mots.
