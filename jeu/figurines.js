@@ -20,16 +20,38 @@ const FIGURINES = {
   psiloi: { rayon: 1.45, tete: "cheveux", bouclier: "aucun", arme: "javelots", tunique: "clair" },
   hippeis: { rayon: 1.75, tete: "petase", bouclier: "aucun", arme: "lance", tunique: "clair", cape: true, cheval: true },
 
+  skirites: { rayon: 1.9, tete: "pilos", bouclier: "aspis", motif: "bande", arme: "lance", tunique: "manteau" },
+  sacre: { rayon: 1.98, tete: "beotien", bouclier: "aspis", motif: "massue", arme: "lance", tunique: LIN, cape: true },
+  cretois: { rayon: 1.5, tete: "bandeau", bouclier: "aucun", arme: "arc", tunique: "clair", carquois: true },
+  rhodiens: { rayon: 1.45, tete: "petase", bouclier: "aucun", arme: "fronde", tunique: LIN },
+  hamippes: { rayon: 1.55, tete: "pilos", bouclier: "rond", arme: "javelots", tunique: "clair" },
+  thessaliens: { rayon: 1.8, tete: "petase", bouclier: "aucun", arme: "javelots", tunique: "manteau", cape: true, cheval: true, robes: 1 },
+
   velites: { rayon: 1.6, tete: "loup", bouclier: "rond", arme: "javelots", tunique: "clair" },
   hastati: { rayon: 1.85, tete: "plumes", bouclier: "scutum", arme: "glaive", tunique: LIN },
   principes: { rayon: 1.9, tete: "plumes", bouclier: "scutum", motif: "ailes", arme: "glaive", tunique: "clair", armure: FER },
   triarii: { rayon: 1.95, tete: "crin", bouclier: "scutum", motif: "ailes", arme: "lance", tunique: "manteau", armure: FER },
   equites: { rayon: 1.75, tete: "crin", bouclier: "rond", arme: "lance", tunique: LIN, armure: FER, cheval: true },
 
+  allies: { rayon: 1.87, tete: "attique", bouclier: "scutum", arme: "glaive", tunique: "#c9b48c" },
+  extraordinarii: { rayon: 1.95, tete: "attique", bouclier: "scutum", motif: "ailes", arme: "glaive", tunique: "manteau", armure: BRONZE, cape: true },
+  volones: { rayon: 1.82, tete: "pileus", bouclier: "scutum", arme: "glaive", tunique: "#a08a68" },
+  siciliens: { rayon: 1.5, tete: "bandeau", bouclier: "aucun", arme: "arc", tunique: LIN, carquois: true },
+  cavaliersallies: { rayon: 1.75, tete: "attique", bouclier: "rond", arme: "javelots", tunique: "clair", armure: BRONZE, cheval: true },
+
   sparabara: { rayon: 1.65, tete: "tiare", bouclier: "aucun", arme: "arc", tunique: "clair" },
   immortels: { rayon: 1.7, tete: "tiare", bouclier: "violon", arme: "lance", tunique: "or", carquois: true },
   takabara: { rayon: 1.65, tete: "tiare", bouclier: "croissant", arme: "lance", tunique: "clair" },
   asabari: { rayon: 1.75, tete: "tiare", bouclier: "aucun", arme: "arc", tunique: "or", cheval: true, tapis: true },
+
+  melophores: { rayon: 1.8, tete: "tiare", bouclier: "violon", arme: "grenade", tunique: "or", cape: true },
+  saces: { rayon: 1.72, tete: "pointu", bouclier: "croissant", arme: "hache", tunique: "manteau", carquois: true },
+  assyriens: { rayon: 1.88, tete: "tresse", bouclier: "rond", arme: "massue", tunique: LIN },
+  indiens: { rayon: 1.6, tete: "chignon", bouclier: "aucun", arme: "arc", tunique: "#f4efe2", peau: PEAU_SOMBRE },
+  ioniens: { rayon: 1.93, tete: "chalcidien", bouclier: "aspis", motif: "vague", arme: "lance", tunique: "clair" },
+  cavalierssaces: { rayon: 1.75, tete: "pointu", bouclier: "aucun", arme: "arc", tunique: "manteau", cheval: true, petit: true, tapis: true },
+  sagartiens: { rayon: 1.72, tete: "bonnet", bouclier: "aucun", arme: "lasso", tunique: "#b9905e", cheval: true, petit: true },
+  chameliers: { rayon: 1.8, tete: "turban", bouclier: "aucun", arme: "arc", tunique: LIN, peau: PEAU_SOMBRE, cheval: true, chameau: true },
 
   libyens: { rayon: 1.95, tete: "thrace", bouclier: "aspis", motif: "tanit", arme: "lance", tunique: LIN, armure: FER, peau: PEAU_SOMBRE },
   gaulois: { rayon: 1.95, tete: "blond", bouclier: "oval", arme: "epee", tunique: "peau" },
@@ -38,6 +60,12 @@ const FIGURINES = {
   lanceurs: { rayon: 1.55, tete: "cheveux", bouclier: "rond", arme: "javelots", tunique: "clair", peau: PEAU_SOMBRE },
   numides: { rayon: 1.7, tete: "tresses", bouclier: "rond", arme: "javelots", tunique: LIN, peau: PEAU_SOMBRE, cheval: true, petit: true },
   celtiberes: { rayon: 1.8, tete: "crin", bouclier: "oval", arme: "lance", tunique: "manteau", cape: true, cheval: true },
+  citoyens: { rayon: 1.95, tete: "thrace", bouclier: "aspis", motif: "blanc", arme: "lance", tunique: "manteau", armure: BRONZE },
+  ligures: { rayon: 1.82, tete: "chevelu", bouclier: "oval", arme: "javelots", tunique: "#8d7350" },
+  lusitaniens: { rayon: 1.6, tete: "bandeau", bouclier: "rond", arme: "falcata", tunique: "#3a302b" },
+  maures: { rayon: 1.5, tete: "tresses", bouclier: "aucun", arme: "arc", tunique: LIN, peau: PEAU_SOMBRE },
+  puniques: { rayon: 1.78, tete: "thrace", bouclier: "rond", arme: "lance", tunique: "manteau", armure: FER, cape: true, cheval: true },
+  elephants: { rayon: 6.4, elephant: true, tete: "thrace", bouclier: "aucun", arme: "lance", tunique: "clair" },
 };
 export const figurine = (u) => FIGURINES[u.modele] ?? FIGURINES[u.type];
 const TAILLE = 0.3; // un hoplite et son bouclier : un peu plus d'un mètre de large
@@ -66,6 +94,10 @@ const BOUCLIERS = {
     ellipse(c, x, -0.32, 0.8, 0.84, camp.manteau, 0.06);
     if (f.motif === "soleil") for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; trait(c, [[x + Math.cos(a) * 0.2, -0.32 + Math.sin(a) * 0.2], [x + Math.cos(a) * 0.62, -0.32 + Math.sin(a) * 0.62]], "#fff1c4", 0.14); }
     else if (f.motif === "tanit") { forme(c, `M${x + 0.02} -0.32L${x - 0.55} -0.72V0.08z`, "#fff1c4", 0); ellipse(c, x + 0.36, -0.32, 0.18, 0.18, "#fff1c4", 0); trait(c, [[x + 0.08, -0.8], [x + 0.08, 0.16]], "#fff1c4", 0.12); }
+    else if (f.motif === "blanc") { ellipse(c, x, -0.32, 0.8, 0.84, "#f6efdf", 0.06); trait(c, [[x - 0.1, -0.32], [x + 0.42, -0.32]], camp.manteau, 0.12); for (const y of [-0.34, 0, 0.34]) trait(c, [[x + 0.02, -0.32], [x + 0.36 - Math.abs(y) * 0.5, -0.32 + y]], camp.manteau, 0.1); }
+    else if (f.motif === "bande") { trait(c, [[x - 0.6, -0.32], [x + 0.6, -0.32]], "#fff1c4", 0.24); }
+    else if (f.motif === "massue") { trait(c, [[x - 0.5, -0.62], [x + 0.45, -0.05]], "#fff1c4", 0.26); ellipse(c, x + 0.4, -0.08, 0.2, 0.2, "#fff1c4", 0); }
+    else if (f.motif === "vague") trait(c, [[x - 0.2, -0.95], [x + 0.2, -0.65], [x - 0.2, -0.32], [x + 0.2, 0], [x - 0.2, 0.3]], "#fff1c4", 0.15);
     else if (f.motif === "lambda") trait(c, [[x - 0.45, -0.72], [x + 0.5, -0.32], [x - 0.45, 0.08]], "#fff1c4", 0.2);
     else ellipse(c, x, -0.32, 0.27, 0.27, BRONZE, 0.05);
   },
@@ -116,6 +148,17 @@ const TETES = {
     trait(c, [[0.1, -0.24], [-0.5, -0.12]], "#b98f45", 0.08); trait(c, [[0.1, 0.24], [-0.5, 0.12]], "#b98f45", 0.08);
     ellipse(c, 0.26, 0, 0.18, 0.24, f.peau ?? PEAU, 0);
   },
+  pilos(c, f, camp) { ellipse(c, 0, 0, 0.42, 0.42, BRONZE, 0.1); ellipse(c, 0, 0, 0.24, 0.24, "#f0c867", 0); ellipse(c, 0, 0, 0.09, 0.09, camp.cimier, 0.05); },
+  beotien(c, f, camp) { ellipse(c, 0, 0, 0.6, 0.55, BRONZE, 0.1); ellipse(c, -0.02, 0, 0.36, 0.33, "#f0c867", 0.05); ellipse(c, -0.22, 0, 0.42, 0.12, camp.cimier, 0.07); },
+  chalcidien(c, f, camp) { ellipse(c, 0, 0, 0.42, 0.4, FER, 0.1); ellipse(c, -0.2, 0, 0.68, 0.16, camp.cimier, 0.09); },
+  attique(c, f, camp) { ellipse(c, 0, 0, 0.41, 0.4, BRONZE, 0.1); trait(c, [[0.3, -0.3], [0.38, 0], [0.3, 0.3]], "#8a5d1f", 0.09); ellipse(c, -0.08, 0, 0.3, 0.1, camp.cimier, 0.06); },
+  pileus(c) { ellipse(c, 0, 0, 0.42, 0.4, "#f3ecdb", 0.1); ellipse(c, -0.04, 0, 0.2, 0.19, "#ffffff", 0); },
+  pointu(c, f) { forme(c, "M.4 0C.4 .32 .1 .44-.12 .4L-1.02 .02L-.12-.4C.1-.44 .4-.32 .4 0z", "#c98b45", 0.1); ellipse(c, 0.24, 0, 0.17, 0.23, f.peau ?? PEAU, 0); trait(c, [[0.02, -0.38], [0.02, 0.38]], "#7a4c22", 0.1); },
+  tresse(c) { ellipse(c, 0, 0, 0.44, 0.42, "#c08b34", 0.1); for (const r of [0.3, 0.17]) { c.beginPath(); c.ellipse(0, 0, r, r * 0.95, 0, 0, 7); c.strokeStyle = "#7a5217"; c.lineWidth = 0.07; c.stroke(); } },
+  turban(c, f) { ellipse(c, 0, 0, 0.47, 0.44, "#f3ead6", 0.1); trait(c, [[-0.3, -0.24], [0.15, 0.3]], "#c9b891", 0.08); trait(c, [[-0.1, -0.36], [0.32, 0.16]], "#c9b891", 0.08); ellipse(c, 0.33, 0, 0.12, 0.2, f.peau ?? PEAU, 0); },
+  chignon(c, f) { ellipse(c, 0, 0, 0.38, 0.35, "#1b120d", 0.09); ellipse(c, -0.3, 0, 0.2, 0.2, "#1b120d", 0.08); ellipse(c, 0.22, 0, 0.15, 0.2, f.peau ?? PEAU, 0); },
+  bandeau(c, f, camp) { ellipse(c, 0, 0, 0.38, 0.35, "#2c1b12", 0.09); trait(c, [[0.12, -0.33], [0.2, 0], [0.12, 0.33]], camp.casque, 0.11); ellipse(c, 0.27, 0, 0.12, 0.17, f.peau ?? PEAU, 0); },
+  chevelu(c, f) { ellipse(c, -0.08, 0, 0.46, 0.42, "#5b3a1f", 0.09); for (const y of [-0.28, 0, 0.28]) trait(c, [[-0.1, y * 0.7], [-0.6, y * 1.2]], "#7a5230", 0.14); ellipse(c, 0.24, 0, 0.14, 0.2, f.peau ?? PEAU, 0); },
   bonnet(c) { ellipse(c, 0, 0, 0.42, 0.38, "#8c5a33", 0.1); ellipse(c, -0.12, 0, 0.2, 0.18, "#b07a48", 0); },
   petase(c, f, camp) { ellipse(c, 0, 0, 0.62, 0.6, "#c9a266", 0.1); ellipse(c, 0, 0, 0.3, 0.28, camp.cimier, 0.07); },
   cheveux(c, f) { ellipse(c, 0, 0, 0.38, 0.35, "#3b2417", 0.09); ellipse(c, 0.22, 0, 0.15, 0.2, f.peau ?? PEAU, 0); },
@@ -125,15 +168,51 @@ const TETES = {
 
 const ROBES = [["#5a3620", "#2b1810"], ["#7a4c2a", "#35201a"], ["#3c2a22", "#171010"], ["#97866f", "#54483b"]];
 
+const SABLES = [["#c79a63", "#8f683c"], ["#b98a54", "#7d5a33"], ["#d8b27c", "#9c7446"], ["#a87a49", "#6d4c2c"]];
+/** Un chameau : un cou long, une bosse, des pattes fines. Le cavalier est assis dessus. */
+function dessinerChameau(c, camp, pas, variante) {
+  const [robe, sombre] = SABLES[variante];
+  for (const [x, y, s] of [[1.25, -0.4, 1], [1.25, 0.4, -1], [-1.3, -0.42, -1], [-1.3, 0.42, 1]]) { trait(c, [[x, y * 0.7], [x + 0.5 * pas * s, y]], ENCRE, 0.3); trait(c, [[x, y * 0.7], [x + 0.5 * pas * s, y]], sombre, 0.19); }
+  trait(c, [[-1.8, 0], [-2.4, 0.14 * pas]], sombre, 0.16);
+  forme(c, "M1.5-.42C.8-.72-.9-.74-1.6-.5C-2.05-.3-2.05 .3-1.6 .5C-.9 .74 .8 .72 1.5 .42C1.9 .36 2.3 .22 2.9 .2C3.3 .24 3.75 .18 3.75 0C3.75-.18 3.3-.24 2.9-.2C2.3-.22 1.9-.36 1.5-.42z", robe, 0.12);
+  trait(c, [[1.4, 0], [2.8, 0]], sombre, 0.12);
+  for (const y of [-0.16, 0.16]) trait(c, [[3, y], [2.85, y * 2]], sombre, 0.13);
+  ellipse(c, -0.35, 0, 0.95, 0.62, camp.manteau, 0.1); ellipse(c, -0.35, 0, 0.7, 0.4, camp.clair, 0.05);
+}
+/** Un éléphant d'Afrique du Nord, petit, avec son cornac sur le cou et deux tireurs sur le dos. */
+function dessinerElephant(c, camp, pose, variante) {
+  const pas = pose === 1 ? 1 : pose === 0 ? -1 : 0.3, furieux = pose === 3, frappe = pose === 2, gris = ["#8b8580", "#7e7873", "#958f88", "#756f6b"][variante], ombre = "#5d5753", s = 0.62;
+  c.save(); c.scale(s, s); c.rotate((variante - 1.5) * 0.06);
+  for (const [x, y, k] of [[1.25, -0.95, 1], [1.25, 0.95, -1], [-1.5, -0.95, -1], [-1.5, 0.95, 1]]) ellipse(c, x + 0.35 * pas * k, y, 0.52, 0.4, ombre, 0.1);
+  trait(c, [[-2.3, 0], [-3, 0.25 * pas]], ENCRE, 0.24); trait(c, [[-2.3, 0], [-3, 0.25 * pas]], ombre, 0.14);
+  forme(c, "M1.7-1.02C.7-1.42-1.2-1.4-2.05-.95C-2.75-.5-2.75 .5-2.05 .95C-1.2 1.4 .7 1.42 1.7 1.02C2.1 .6 2.1-.6 1.7-1.02z", gris, 0.14);
+  c.strokeStyle = ombre; c.lineWidth = 0.07; for (const x of [-1.4, -0.7]) { c.beginPath(); c.moveTo(x, -1.1); c.quadraticCurveTo(x - 0.2, 0, x, 1.1); c.stroke(); }
+  const o = furieux || frappe ? 1.25 : 1; // les oreilles s'écartent quand il charge
+  for (const y of [-1, 1]) forme(c, `M2.05 ${0.5 * y}C1.5 ${1.1 * y * o} .95 ${1.75 * y * o} 1.35 ${2.05 * y * o}C1.95 ${2.2 * y * o} 2.55 ${1.4 * y * o} 2.55 ${0.62 * y}z`, "#99928b", 0.12);
+  const t = furieux ? 0.9 * (variante & 1 ? 1 : -1) : 0.35 * pas;
+  c.lineCap = "round"; for (const [l, k] of [[0.62, ENCRE], [0.44, gris]]) { c.beginPath(); c.moveTo(3, 0); c.quadraticCurveTo(4.1, t * 0.4, frappe ? 4.9 : 4.5, t); c.strokeStyle = k; c.lineWidth = l; c.stroke(); }
+  for (const y of [-1, 1]) { trait(c, [[2.95, 0.42 * y], [3.7, 0.66 * y], [4.15, 0.5 * y]], ENCRE, 0.28); trait(c, [[2.95, 0.42 * y], [3.7, 0.66 * y], [4.15, 0.5 * y]], "#fbf3dc", 0.17); }
+  ellipse(c, 2.5, 0, 0.86, 0.76, gris, 0.13);
+  forme(c, "M2.45-.42L3.2-.2V.2L2.45 .42z", camp.manteau, 0.07); ellipse(c, 2.72, 0, 0.16, 0.16, BRONZE, 0.05);
+  // La housse, la couleur du camp, et les hommes.
+  forme(c, "M.55-1.3L-1.45-1.3C-1.6-.5-1.6 .5-1.45 1.3L.55 1.3C.7 .5 .7-.5 .55-1.3z", camp.manteau, 0.12);
+  for (const y of [-1.12, 1.12]) trait(c, [[0.45, y], [-1.38, y]], camp.casque, 0.13);
+  if (!furieux || variante < 2) for (const [x, y, v] of [[-0.95, -0.42, 0], [-0.25, 0.42, 1]]) { c.save(); c.translate(x, y); c.scale(0.86, 0.86); hampe(c, frappe ? 0.2 : -0.7, frappe ? 1.9 : 1.2, 0.62, 0.3, 0.12); ellipse(c, 0, 0, 0.42, 0.62, v ? camp.clair : LIN, 0.1); trait(c, [[0, 0.5], [0.4, 0.62]], PEAU_SOMBRE, 0.2); ellipse(c, 0, 0, 0.3, 0.29, v ? FER : "#241711", 0.08); c.restore(); }
+  ellipse(c, 1.55, 0, 0.3, 0.5, LIN, 0.1); ellipse(c, 1.6, 0, 0.25, 0.24, "#241711", 0.07); trait(c, [[1.65, 0.3], [2.2, 0.42]], BOIS, 0.09);
+  c.restore();
+}
+
 /** `pose` : 0 et 1 pour la marche, 2 pour le coup porté, 3 pour la fuite sans bouclier. */
 function dessinerHomme(c, f, camp, pose, variante) {
   const pas = pose === 1 ? 1 : pose === 0 ? -1 : 0.4, frappe = pose === 2, fuit = pose === 3;
+  if (f.elephant) return dessinerElephant(c, camp, pose, variante);
   const peau = f.peau ?? PEAU;
   const teintes = { clair: camp.clair, manteau: camp.manteau, or: camp.dore, peau, "lin borde": LIN };
   const tunique = teintes[f.tunique] ?? f.tunique;
   c.save();
   c.rotate((variante - 1.5) * 0.075);
-  if (f.cheval) {
+  if (f.chameau) { c.save(); c.scale(0.96, 0.96); dessinerChameau(c, camp, pas, variante); c.restore(); c.translate(-0.3, 0); c.scale(0.84, 0.84); }
+  else if (f.cheval) {
     const [robe, crin] = ROBES[(variante + (f.petit ? 2 : 0)) % 4], k = f.petit ? 0.88 : 1;
     c.save(); c.scale(k, k);
     for (const [x, y, s] of [[1, -0.42, 1], [1, 0.42, -1], [-1.15, -0.42, -1], [-1.15, 0.42, 1]]) trait(c, [[x, y * 0.8], [x + 0.42 * pas * s, y]], crin, 0.24);
@@ -169,6 +248,10 @@ function dessinerHomme(c, f, camp, pose, variante) {
       trait(c, [[0.35, -1.1], [frappe ? -0.15 : 0.3, -0.1], [0.35, 0.9]], "#f5ecd2", 0.05);
       if (frappe) hampe(c, -0.1, 1.35, -0.1, 0.18, 0.06);
     }
+    if (f.arme === "grenade") { hampe(c, -1.35 + main, 2.3 + main, y); ellipse(c, -1.42 + main, y, 0.2, 0.2, "#f7cf57", 0.08); }
+    if (f.arme === "massue") { trait(c, [[main - 0.1, y], [main + 1.25, y + (frappe ? -0.35 : 0.2)]], ENCRE, 0.42); trait(c, [[main - 0.1, y], [main + 1.25, y + (frappe ? -0.35 : 0.2)]], "#8a5c30", 0.28); for (const k of [0.75, 1, 1.22]) ellipse(c, main + k, y + (frappe ? -0.35 : 0.2) * (k / 1.3), 0.08, 0.08, "#e6e7e2", 0); }
+    if (f.arme === "hache") { trait(c, [[main - 0.5, y], [main + 1.15, y]], ENCRE, 0.24); trait(c, [[main - 0.5, y], [main + 1.15, y]], BOIS, 0.13); forme(c, `M${main + 0.9} ${y - 0.42}L${main + 1.35} ${y - 0.3}V${y + 0.12}L${main + 0.9} ${y + 0.12}z`, "#e6e7e2", 0.08); }
+    if (f.arme === "lasso") { c.lineCap = "round"; for (const [l, k] of [[0.2, ENCRE], [0.1, "#e9cf97"]]) { c.beginPath(); if (frappe) { c.moveTo(main, y); c.quadraticCurveTo(1.8, 1.3, 2.7, 0.5); c.ellipse(3.15, 0.35, 0.5, 0.36, 0, 2.8, 9); } else c.ellipse(0.35, 1.05, 0.52, 0.34, 0.2, 0, 7); c.strokeStyle = k; c.lineWidth = l; c.stroke(); } }
     if (f.arme === "fronde") { c.beginPath(); if (frappe) c.ellipse(0.35, 0.75, 1.15, 0.8, 0, 0, 7); else { c.moveTo(0.35, y); c.quadraticCurveTo(0.2, 1.4, -0.5, 1.2); } c.strokeStyle = "#f0e3bd"; c.lineWidth = 0.09; c.stroke(); ellipse(c, frappe ? 1.45 : -0.5, frappe ? 0.6 : 1.2, 0.15, 0.13, "#cfc6b4", 0.07); }
     BOUCLIERS[f.bouclier](c, f, camp, frappe ? 0.72 : 0.5);
   }
@@ -179,7 +262,8 @@ function dessinerHomme(c, f, camp, pose, variante) {
 /** Vu de très loin : un point sombre cerclé, la couleur du camp, l'éclat du casque. */
 function dessinerPoint(c, f, camp, pose, variante) {
   const habit = pose === 3 || variante & 1 ? camp.clair : camp.manteau, metal = f.tete === "cheveux" || f.tete === "tresses" ? (f.peau ?? PEAU) : f.tete === "blond" ? "#e8cd86" : variante > 1 ? "#fff1c4" : camp.casque;
-  if (f.cheval) { ellipse(c, 0.2, 0, 2.5, 0.95, ENCRE, 0); ellipse(c, 0.2, 0, 2.1, 0.6, ROBES[variante][0], 0); ellipse(c, -0.2, 0, 0.8, 0.85, habit, 0); }
+  if (f.elephant) { c.save(); c.scale(0.62, 0.62); ellipse(c, 0, 0, 3.3, 1.75, ENCRE, 0); ellipse(c, -0.3, 0, 2.4, 1.3, "#8b8580", 0); ellipse(c, 2.4, 0, 0.9, 1.5, "#99928b", 0); ellipse(c, -0.5, 0, 1.1, 1.3, pose === 3 ? "#756f6b" : camp.manteau, 0); ellipse(c, -0.5, 0, 0.5, 0.5, camp.casque, 0); c.restore(); return; }
+  if (f.cheval) { ellipse(c, 0.2, 0, 2.5, 0.95, ENCRE, 0); ellipse(c, 0.2, 0, 2.1, 0.6, (f.chameau ? SABLES : ROBES)[variante][0], 0); ellipse(c, -0.2, 0, 0.8, 0.85, habit, 0); }
   else { ellipse(c, 0, 0, 1.02, 1.08, ENCRE, 0); ellipse(c, 0.05, 0, 0.82, 0.88, habit, 0); }
   ellipse(c, -0.1, 0, 0.46, 0.46, metal, 0);
 }
@@ -214,12 +298,12 @@ export function numero(id) {
  * la ligne qui se vident, et les autres ne changent pas de place.
  */
 export function placerHommes(u, temps) {
-  const m = fiche(u), n = Math.ceil(u.effectif), rangs = Math.max(1, u.rangs ?? 1), files = Math.max(1, Math.ceil(n / rangs)), g = numero(u.id);
+  const m = fiche(u), n = Math.ceil(u.effectif / m.groupe), rangs = Math.max(1, Math.round((u.rangs ?? 1) / m.groupe)), files = Math.max(1, Math.ceil(n / rangs)), g = numero(u.id);
   const ecart = u.front / files, pasRang = u.profondeur / rangs;
   const desordre = u.fuite ? 0.55 + 0.5 * (1 - u.cohesion) : 1 - (u.cohesion ?? 1);
   // Dans la mêlée, les premiers rangs avancent et reculent ; à l'arrière, on attend.
   const pousse = u.engage?.melee ? 0.9 : u.engage ? 0.2 : 0, pas = Math.min(1, (u.vitesse ?? 0) / 1.2);
-  const lache = m.serree ? (m.montee ? 0.9 : 0.34) : Math.min(ecart, pasRang) * 0.85;
+  const lache = m.groupe > 1 ? 1.6 : m.serree ? (m.montee ? 0.9 : 0.34) : Math.min(ecart, pasRang) * 0.85;
   const points = [];
   for (let i = 0; i < n; i++) {
     const rang = Math.floor(i / files), largeur = rang === Math.floor((n - 1) / files) ? n - rang * files : files, place = i % files;
@@ -239,7 +323,7 @@ function peindre(c, u, f, camp, r, px, cap, temps, points, dedans) {
   const g = numero(u.id), p = planche(u, f, camp, px), d = p.demi * r;
   // L'ombre tombe toujours du même côté de l'écran.
   const ox = (0.75 * Math.cos(cap) + 0.65 * Math.sin(cap)) * r * 0.8, oy = (-0.75 * Math.sin(cap) + 0.65 * Math.cos(cap)) * r * 0.8;
-  const lx = r * (f.cheval ? 2 : 0.95), ly = r * (f.cheval ? 0.8 : 1.05);
+  const lx = r * (f.cheval || f.elephant ? 2 : 0.95), ly = r * (f.elephant ? 1.1 : f.cheval ? 0.8 : 1.05);
   if (px < 3) { c.fillStyle = "rgba(18,13,10,.3)"; for (const [x, y] of points) if (!dedans || dedans(x, y)) c.fillRect(x + ox - lx, y + oy - ly, lx * 2, ly * 2); }
   else {
     // Une tache floue recopiée : bien moins cher que mille ellipses.

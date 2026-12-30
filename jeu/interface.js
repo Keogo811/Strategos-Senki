@@ -9,7 +9,7 @@ import { consignesOuvertes, mettreAJourConsignes, phrase } from "./consignes.js"
 import { EMBLEMES, svgEmbleme } from "./emblemes.js";
 import { svgIcone } from "./icones.js";
 import { reglages } from "./reglages.js";
-import { BON, COURAGE, hommes, ORDRES, RANGS, SOUFFLE, resume, teinte } from "./textes.js";
+import { BON, combien, COURAGE, hommes, ORDRES, RANGS, SOUFFLE, resume, teinte } from "./textes.js";
 
 const $ = (id) => document.getElementById(id);
 const ecrire = (el, texte) => { if (el.textContent !== texte) el.textContent = texte; };
@@ -125,7 +125,7 @@ function fiche(partie, poses) {
   const tir = seul && caracteristiques(seul).tir;
   const munitions = !tir ? "" : `, ${seul.coups ? `${seul.coups} volée${seul.coups > 1 ? "s" : ""} de ${MUNITIONS[tir.arme]}` : `plus de ${MUNITIONS[tir.arme]}`}`;
   const osier = seul && mur(seul) ? ", derrière le mur d'osier" : "";
-  ecrire(f.querySelector(".effectif"), `${hommes(somme("effectif"), partie.etat.echelle)} hommes sur ${hommes(somme("initial"), partie.etat.echelle)}${munitions}${osier}`);
+  ecrire(f.querySelector(".effectif"), `${seul ? combien(seul.effectif, caracteristiques(seul), partie.etat.echelle) : `${hommes(somme("effectif"), partie.etat.echelle)} hommes`} sur ${hommes(seul ? Math.ceil(seul.initial / caracteristiques(seul).groupe) : somme("initial"), partie.etat.echelle)}${munitions}${osier}`);
   const q = f.querySelector(".qualite");
   q.hidden = !seul;
   if (seul) ecrire(q, `${NIVEAUX[seul.niveau].nom}, matériel ${MATERIELS[seul.materiel].nom.toLowerCase()}${seul.rangs !== caracteristiques(seul).rangs ? `, ${seul.rangs} rangs` : ""}`);
@@ -239,7 +239,7 @@ function bilanTroupes(partie) {
   const minutes = (s) => (s >= 60 ? `${Math.round(s / 60)} min` : s ? "moins d'1 min" : "—");
   $("bilan-troupes").innerHTML = `<h3>Tes troupes</h3><table><thead><tr><th></th><th>Restent</th><th>Ennemis tués</th><th>Au combat</th><th>Sous pression</th><th>Expérience</th></tr></thead><tbody>${l.map(({ u, gain }, i) => {
     const monte = niveauDe(u.experience + gain.total) > u.niveau;
-    return `<tr class="${i < 3 && gain.total ? "cite" : ""}"><td><i>${u.modele in EMBLEMES ? svgEmbleme(u.modele) : ""}</i>${u.nom}</td><td>${hommes(u.effectif, partie.etat.echelle)} / ${hommes(u.initial, partie.etat.echelle)}</td><td>${hommes(u.faits.tues, partie.etat.echelle)}</td><td>${minutes(u.faits.combat)}</td><td>${minutes(u.faits.tenu)}</td><td>+${gain.total}${monte ? ` <b>${NIVEAUX[niveauDe(u.experience + gain.total)].nom}</b>` : ""}</td></tr>`;
+    return `<tr class="${i < 3 && gain.total ? "cite" : ""}"><td><i>${u.modele in EMBLEMES ? svgEmbleme(u.modele) : ""}</i>${u.nom}</td><td>${hommes(Math.ceil(u.effectif / caracteristiques(u).groupe), partie.etat.echelle)} / ${hommes(Math.ceil(u.initial / caracteristiques(u).groupe), partie.etat.echelle)}</td><td>${hommes(u.faits.tues, partie.etat.echelle)}</td><td>${minutes(u.faits.combat)}</td><td>${minutes(u.faits.tenu)}</td><td>+${gain.total}${monte ? ` <b>${NIVEAUX[niveauDe(u.experience + gain.total)].nom}</b>` : ""}</td></tr>`;
   }).join("")}</tbody></table>`;
 }
 

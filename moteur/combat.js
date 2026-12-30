@@ -27,6 +27,9 @@ export const REGLES = {
   peurPoche: 0.0045,          // moral perdu par seconde quand on se bat sans aucune issue
   elan: { lourde: 30, archers: 0, legere: 60, cavalerie: 75 }, // secondes passées à poursuivre, sans ordre. Les archers restent et tirent
   calmePourRallier: 60,
+  effroi: { distance: 55, rangs: 0.012, courage: 0.0024 }, // des chevaux devant une bête inconnue, par seconde
+  furie: 3,                   // ce que les javelots troublent en plus chez des éléphants
+  pietines: 4,                // des éléphants en fuite bousculent les leurs bien plus que des hommes
 };
 
 /** « Première ligne lourde » devient « La première ligne lourde ». */
@@ -160,7 +163,7 @@ function choquer(attaquant, defenseur, dx, dy, cote) {
   if (elan < 1.5) return null;
   let brise = false;
   let impact = Math.min(1.5, elan / 2.3) * fiche(attaquant).masse * attaquant.cohesion;
-  if (fiche(attaquant).montee && fiche(defenseur).serree && !fiche(defenseur).montee && cote === "front" && defenseur.cohesion > 0.5) {
+  if (fiche(attaquant).montee && fiche(attaquant).effroi !== "elephants" && fiche(defenseur).serree && !fiche(defenseur).montee && cote === "front" && defenseur.cohesion > 0.5) {
     // Un cheval ne se jette pas sur une haie de lances en ordre : la charge se brise.
     impact *= 0.2;
     brise = true;
@@ -297,7 +300,7 @@ export function tirs(etat, dt, monde, tour) {
     const touches = (lanceurs * tir.touche * decouvert * couverture * abri * (0.6 + 0.8 * tirer(etat))) / protection(cible, secteur(cible, dx, dy));
     effets.push(() => {
       blesser(etat, cible, touches, [dx, dy], tour, u);
-      const gene = tir.trouble * decouvert * abri * (0.4 + 0.6 * couverture);
+      const gene = tir.trouble * decouvert * abri * (0.4 + 0.6 * couverture) * (tir.arme === "javelots" && fiche(cible).effroi === "elephants" ? REGLES.furie : 1);
       baisser(cible, "cohesion", gene);
       baisser(cible, "moral", gene * 0.55);
     });
@@ -324,7 +327,7 @@ export function derouter(etat, vainqueur, tour) {
 
 /** Effort, repos, ordre des rangs, puis la question : tient-on encore ? */
 export function etats(etat, dt, tour, monde) {
-  const paniques = [], cris = [];
+  const paniques = [], cris = [], betes = etat.unites.filter((u) => fiche(u).effroi);
   for (const u of etat.unites) {
     if (u.perdue) continue;
     const t = fiche(u);
@@ -398,7 +401,17 @@ export function etats(etat, dt, tour, monde) {
     // Des fuyards qui traversent une ligne amie la bousculent (Leuctres : Xénophon, Helléniques, 6.4.13).
     if (t.serree && !t.montee) for (const v of etat.unites) {
       if (v.camp !== u.camp || !v.fuite || v.perdue || Math.abs(v.x - u.x) + Math.abs(v.y - u.y) > (u.front + v.front) / 2 + 30 || distance(u, v) > (u.profondeur + v.profondeur) / 2 + 6) continue;
-      baisser(u, "cohesion", 0.03 * dt); baisser(u, "moral", 0.003 * dt);
+      const k = fiche(v).effroi === "elephants" ? REGLES.pietines : 1;
+      baisser(u, "cohesion", 0.03 * k * dt); baisser(u, "moral", 0.003 * k * dt);
+    }
+
+    // Les chevaux ne supportent pas les chameaux, ni les éléphants qu'ils n'ont jamais vus. Les leurs non plus.
+    if (t.montee && !t.effroi) {
+      const bete = betes.find((v) => !v.perdue && !t.habitue.includes(fiche(v).effroi) && Math.abs(v.x - u.x) + Math.abs(v.y - u.y) < 260 && distance(u, v) < REGLES.effroi.distance + (Math.min(u.front, 70) + Math.min(v.front, 70)) / 4);
+      if (bete) {
+        baisser(u, "cohesion", REGLES.effroi.rangs * dt); baisser(u, "moral", REGLES.effroi.courage * dt);
+        if (tour.t - (u.effroiVu ?? -Infinity) > 90) { u.effroiVu = tour.t; noter(tour, u, "effroi", `${sujet(u)} n'arrive plus à tenir ses chevaux devant les ${fiche(bete).effroi === "elephants" ? "éléphants" : "chameaux"}`); }
+      }
     }
 
     if (u.moral < u.rupture - (u.general ? GENERAL.rupture : 0) || u.effectif < u.initial * 0.25) {

@@ -1,6 +1,6 @@
 // Le menu : choisir une bataille, une carte, une armée, ou lire. Il ne connaît pas la partie :
 // il rend des choix, et c'est tout.
-import { NATIONS } from "../armees/index.js";
+import { armeeDe, NATIONS } from "../armees/index.js";
 import { BATAILLES } from "../batailles/index.js";
 import { carteAuHasard, CARTES, LIBRES } from "../cartes/index.js";
 import { FORCES } from "../ia/regles.js";
@@ -32,7 +32,9 @@ const ENTREES = {
   bibliotheque: { nom: "Bibliothèque", texte: "Les règles, les troupes, les récits.", icone: "consignes" },
 };
 
-const etat = { page: "titre", bataille: "cannes", cote: 0, rayon: "regles", nation: "grec", theme: null, hasard: 1 + Math.floor(Math.random() * 99999), troupes: { mienne: null, leur: null } };
+const etat = { page: "titre", bataille: "cannes", cote: 0, rayon: "regles", nation: "grec", theme: null, hasard: 1 + Math.floor(Math.random() * 99999), troupes: { mienne: null, leur: null }, armees: { mienne: null, leur: null } };
+/** L'armée choisie d'un côté : « grec/sparte ». */
+const cleArmee = (q, nation) => `${nation}/${etat.armees[q] ?? Object.keys(NATIONS[nation].armees)[0]}`;
 let signaler = () => {}, changement = () => {};
 
 /** `sons.jouer` pour les clics ; `quand` est appelé à chaque changement de page ou de choix. */
@@ -44,6 +46,7 @@ export function brancherMenu({ jouer, quand = () => {} }) {
   $("autres").innerHTML = `<button type="button" data-aller="reglages"><i>${svgIcone("reglages")}</i>Réglages</button><button type="button" id="origine"><i>${svgIcone("masques")}</i>Les jumeaux</button><button type="button" disabled title="En préparation"><i>${svgIcone("camp")}</i>Campagne</button>`;
   const cles = Object.keys(NATIONS);
   for (const [q, depart] of [["mienne", 0], ["leur", 2]]) document.querySelector(`[data-armee="${q}"]`).insertAdjacentHTML("beforeend", `<div class="rangee nations"><div>${cles.map((n, i) => bouton(q, n, NATIONS[n].nom, i === depart)).join("")}</div></div>
+    <div class="rangee variantes"><div></div></div><p class="sens-armee"></p>
     <div class="reglage"><span>Toute l'armée</span>${Object.entries(TREMPES).map(([k, t]) => `<button type="button" data-trempe="${k}" title="${t.texte}">${t.nom}</button>`).join("")}</div>
     <div class="entete"><span class="lu"></span><b>Expérience</b><b>Matériel</b></div><ol class="troupes"></ol>`);
   $("forces").innerHTML = Object.entries(FORCES).map(([k, f]) => bouton("force", k, f.nom, k === "rivale")).join("");
@@ -58,7 +61,7 @@ export function brancherMenu({ jouer, quand = () => {} }) {
       const b = e.target.closest("button");
       if (!b) return;
       signaler("choisir");
-      const nation = new FormData($("choix")).get(q), l = etat.troupes[q];
+      const nation = cleArmee(q, new FormData($("choix")).get(q)), l = etat.troupes[q];
       if (b.dataset.trempe) etat.troupes[q] = TREMPES[b.dataset.trempe].faire(nation);
       else { const { code, quoi, rang } = b.closest("[data-code]") ? { code: b.closest("[data-code]").dataset.code, ...b.dataset } : {}; if (!code) return; l[code] = { ...l[code], [quoi]: Number(rang) }; }
       montrer();
@@ -67,7 +70,9 @@ export function brancherMenu({ jouer, quand = () => {} }) {
     a.addEventListener("pointerover", (e) => { const b = e.target.closest("button[title]"); lire(b ? b.title : ""); });
   });
   $("choix").addEventListener("change", (e) => {
-    if (e.target.name === "mienne" || e.target.name === "leur") etat.troupes[e.target.name] = null;
+    if (e.target.name === "mienne" || e.target.name === "leur") etat.troupes[e.target.name] = etat.armees[e.target.name] = null;
+    const variante = e.target.name?.match(/^variante-(.+)$/)?.[1];
+    if (variante) { etat.armees[variante] = e.target.value; etat.troupes[variante] = null; }
     if (e.target.name === "carte" && e.target.value === "hasard") etat.hasard = 1 + Math.floor(Math.random() * 99999);
     if (e.target.name) signaler("choisir");
     montrer();
@@ -99,7 +104,7 @@ export function choixDuJoueur() {
   const commun = { joueur: f.get("joueur"), grade: Number(f.get("grade")), difficulte: f.get("difficulte"), force: f.get("force") };
   if (etat.page === "titre") return { ...commun, bataille: "ecole", cote: 0, grade: 3, difficulte: "facile", force: "apprentie" };
   if (etat.page === "histoire") return { ...commun, bataille: etat.bataille, cote: etat.cote };
-  return { ...commun, carte: f.get("carte") === "hasard" ? carteAuHasard(etat.hasard) : CARTES[f.get("carte")], mienne: f.get("mienne"), leur: f.get("leur"),
+  return { ...commun, carte: f.get("carte") === "hasard" ? carteAuHasard(etat.hasard) : CARTES[f.get("carte")], mienne: f.get("mienne"), leur: f.get("leur"), armees: { io: cleArmee("mienne", f.get("mienne")), ia: cleArmee("leur", f.get("leur")) },
     qualite: { io: etat.troupes.mienne, ia: etat.troupes.leur } };
 }
 
@@ -143,10 +148,14 @@ const TREMPES = {
 const crans = (quoi, table, v) => `<span class="crans ${quoi}">${table.map((t, i) => `<button type="button" data-quoi="${quoi}" data-rang="${i}" title="${quoi === "niveau" ? "Expérience" : "Matériel"} : ${t.nom.toLowerCase()}"${i <= v ? ' class="plein"' : ""} aria-pressed="${i === v}"></button>`).join("")}</span>`;
 
 function montrerArmee(q, nation) {
-  etat.troupes[q] ??= profil(nation);
+  const cle = cleArmee(q, nation), choisie = armeeDe(cle);
+  etat.troupes[q] ??= profil(cle);
   const a = document.querySelector(`[data-armee="${q}"]`), c = CAMPS[q === "mienne" ? "io" : "ia"];
   for (const [k, v] of [["--plaque", c.plaque], ["--sombre", c.cimier], ["--bord", c.casque]]) a.style.setProperty(k, v);
-  a.querySelector(".troupes").innerHTML = NATIONS[nation].bataille.map((t) => { const { niveau, materiel } = etat.troupes[q][t.code]; return `<li data-code="${t.code}"><i>${svgEmbleme(t.modele)}</i><b>${t.nom}</b>${crans("niveau", NIVEAUX, niveau)}${crans("materiel", MATERIELS, materiel)}</li>`; }).join("");
+  const v = a.querySelector(".variantes div");
+  if (v.dataset.cle !== cle) { v.dataset.cle = cle; v.innerHTML = Object.entries(NATIONS[nation].armees).map(([k, x]) => bouton(`variante-${q}`, k, x.nom, cle.endsWith(`/${k}`))).join(""); }
+  a.querySelector(".sens-armee").textContent = choisie.quoi;
+  a.querySelector(".troupes").innerHTML = choisie.bataille.map((t) => { const { niveau, materiel } = etat.troupes[q][t.code]; return `<li data-code="${t.code}"><i>${svgEmbleme(t.modele)}</i><b>${t.nom}</b>${crans("niveau", NIVEAUX, niveau)}${crans("materiel", MATERIELS, materiel)}</li>`; }).join("");
 }
 
 // ---------- Les batailles historiques ----------
@@ -205,11 +214,11 @@ function montrerTroupes() {
     const f = fiche({ modele: cle });
     return `<article><canvas width="520" height="220" data-modele="${cle}"></canvas><h3><i>${svgEmbleme(cle)}</i>${m.nom}</h3><p>${m.quoi}</p>
       <dl>${barre("Corps à corps", f.corps / 1.2)}${barre("Protection", f.protection / 1.2)}${barre("Courage", (1.6 - f.trempe) / 1.05)}${barre("Vitesse", f.course / 7.2)}${barre("Souffle", 0.0012 / f.essoufflement)}</dl>
-      <p class="tir">${f.tir ? `${f.tir.coups} volée${f.tir.coups > 1 ? "s" : ""} de ${MUNITIONS[f.tir.arme]}, jusqu'à ${f.tir.portee} m.` : "Ne lance rien."}</p></article>`;
+      <p class="tir">${f.tir ? `${f.tir.coups} volée${f.tir.coups > 1 ? "s" : ""} de ${MUNITIONS[f.tir.arme]}, jusqu'à ${f.tir.portee} m.` : "Ne lance rien."}${f.effroi ? " Affole les chevaux." : ""}${f.habitue.length ? " Ses chevaux connaissent les éléphants." : ""}</p></article>`;
   }).join("")}</div>`;
   for (const t of $("rayon").querySelectorAll("canvas")) {
     // De vraies figurines du jeu, vues de tout près.
-    const m = NATIONS[etat.nation].modeles[t.dataset.modele], u = creerUnite(`fiche-${t.dataset.modele}`, "io", t.dataset.modele, 0, 0, -Math.PI / 2 + 0.12, null, { hommes: m.type === "cavalerie" ? 100 : m.type === "legere" ? 150 : 270 });
+    const m = NATIONS[etat.nation].modeles[t.dataset.modele], u = creerUnite(`fiche-${t.dataset.modele}`, "io", t.dataset.modele, 0, 0, -Math.PI / 2 + 0.12, null, { hommes: m.groupe > 1 ? 40 : m.type === "cavalerie" ? 100 : m.type === "legere" ? 150 : 270 });
     Object.assign(u, { cohesion: 1, vitesse: 0 });
     const zoom = Math.min(16, 470 / u.front, 190 / (u.profondeur + 4));
     dessinerHommes(t.getContext("2d"), { zoom, angle: 0, versEcran: () => [255, 118] }, u, 2, CAMPS.io, 1, true);

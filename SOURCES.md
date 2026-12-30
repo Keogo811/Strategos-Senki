@@ -88,7 +88,7 @@ Bibliographie de départ : `docs/contexte.md`, partie 8.
 | Pierres efficaces jusqu'à 110 m | HYPOTHÈSE | portée discutée ; Végèce 2.23 parle de 600 pieds pour l'entraînement |
 | Les Numides montent sans mors | SOURCE | Tite-Live 35.11 ; Polybe 3.65 et 3.72 sur leur façon de se battre |
 | Grade « rab mahanet » | SOURCE | titre du général dans les inscriptions puniques ; les grades inférieurs sont inventés, faute de source |
-| Pas d'éléphants | choix | Hannibal n'en avait plus à Cannes. Zama et la Trébie attendront qu'on les code |
+| Pas d'éléphants dans l'armée de Cannes | choix | Hannibal n'en avait plus. Ils sont dans les armées de la Trébie et de Zama, voir plus bas |
 
 ## Profondeur, boue, brume et eau
 
@@ -212,3 +212,39 @@ En duel, le chef vaincu meurt environ une fois sur deux, le chef vainqueur une f
 | Quand une armée s'effondre, le film continue deux minutes et demie : c'est la poursuite | ÉQUILIBRAGE | les vaincus meurent surtout à ce moment-là ; durée de nous |
 
 Le passage de Végèce et celui de Frontin sont cités de mémoire, à vérifier.
+
+## Les nouvelles troupes, arc 11.6
+
+« Relu » : le passage a été relu dans une traduction en ligne. « De mémoire » : à vérifier. Tous les
+chiffres du combat (force, vitesse, courage) sont de nous, en comparant avec les troupes déjà là.
+
+| Troupe | Étiquette | Référence ou raison |
+|---|---|---|
+| Skirites à l'aile gauche de l'armée de Sparte | SOURCE | Thucydide 5.67, relu. Leur armement est discuté : nous en faisons des hoplites plus mobiles |
+| Bataillon sacré, 300 hommes | SOURCE | Plutarque, Pélopidas, 23 pour le nombre, relu ; 18 pour les couples, de mémoire |
+| Archers crétois et frondeurs de Rhodes | SOURCE | Thucydide 6.43 : 80 Crétois et 700 Rhodiens partent pour la Sicile, relu. Nous mettons plus de Crétois qu'il n'y en avait |
+| Les Rhodiens tirent plus loin, avec du plomb | SOURCE | Xénophon, Anabase, 3.3.16-17, de mémoire |
+| Hamippes, des coureurs mêlés aux cavaliers | SOURCE | Thucydide 5.57 et Xénophon, Helléniques, 7.5.23-24, de mémoire |
+| Cavaliers thessaliens | SOURCE | Hérodote 5.63 : mille d'entre eux battent un débarquement spartiate ; d'après R. Strootman, Talanta 42-43 |
+| Autant d'alliés que de Romains à pied, trois fois plus à cheval | SOURCE | Polybe 6.26, relu |
+| Extraordinarii : un cinquième des fantassins alliés, choisis | SOURCE | Polybe 6.26, relu |
+| Archers de Hiéron | SOURCE | Tite-Live 22.37 : mille archers et frondeurs, contre les Baléares et les Maures ; Polybe 3.75 : 500 Crétois, relus |
+| Volones, 8 000 esclaves armés après Cannes | SOURCE | Tite-Live 22.57, relu ; 24.14-16 pour Bénévent, de mémoire. Leur courage est une HYPOTHÈSE |
+| Cavaliers campaniens réputés | HYPOTHÈSE | réputation chez Tite-Live, passage à retrouver |
+| Mille lanciers aux grenades d'or | SOURCE | Hérodote 7.41, de mémoire |
+| Saces, Assyriens, Indiens : arcs, haches, massues, casques | SOURCE | Hérodote 7.63-65, relu |
+| Lydiens et Ioniens armés presque à la grecque | SOURCE | Hérodote 7.74 pour les Lydiens, relu. Nous les réunissons sous le nom d'Ionie |
+| Les Saces au centre à Marathon, et dans la ligne à Platées après les Indiens | SOURCE | Hérodote 6.113, de mémoire ; 9.31, relu |
+| Sagartiens et leur lasso | SOURCE | Hérodote 7.85, relu : 8 000 cavaliers. Dans le jeu, le lasso tue surtout des fuyards |
+| Les chameaux affolent les chevaux ; les Arabes sont placés en dernier | SOURCE | Hérodote 7.86-87, relu ; 1.80 pour Cyrus |
+| Citoyens de Carthage, boucliers blancs | SOURCE | Polybe 15.11 pour Zama, relu ; Plutarque, Timoléon, 27 pour les boucliers, de mémoire : c'est cent quarante ans plus tôt |
+| Ligures, Maures, Baléares et Gaulois en première ligne à Zama | SOURCE | Polybe 15.11, relu |
+| Les Maures sont des archers | HYPOTHÈSE | Tite-Live 22.37 dit seulement qu'ils se battent de loin |
+| Lusitaniens dans l'armée d'Hannibal | SOURCE | Tite-Live 21.43 et 21.57, de mémoire |
+| Cavaliers de Carthage à l'aile droite à Zama | SOURCE | Polybe 15.11, relu |
+| Éléphants devant les ailes à la Trébie, devant toute la ligne à Zama | SOURCE | Polybe 3.72 et 15.11, relus |
+| Des éléphants en fuite bousculent leur propre armée | SOURCE | Polybe 15.12, relu : ils se jettent sur les cavaliers numides de Carthage |
+| Les javelots les rendent fous | SOURCE | Polybe 15.12, relu : des javelots les chassent du champ ; chiffre de nous |
+| Un éléphant compte pour dix hommes, douze par troupe | ÉQUILIBRAGE | choisi par nous |
+| Les chevaux de Carthage ne craignent pas les éléphants | HYPOTHÈSE | ils vivent avec eux |
+| Une ligne en ordre arrête des éléphants une fois sur deux, et presque toujours si des vélites l'aident | ÉQUILIBRAGE | mesuré, voir `docs/equilibrage.md` |

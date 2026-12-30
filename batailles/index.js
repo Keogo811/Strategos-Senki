@@ -38,7 +38,7 @@ export const BATAILLES = {
             { code: "g2", modele: "sparabara", niveau: 0, nom: "2e troupe de l'aile gauche", rangs: 20, hommes: 3000 },
             { code: "g3", modele: "sparabara", niveau: 0, nom: "3e troupe de l'aile gauche", rangs: 20, hommes: 3000 },
             { code: "s1", modele: "immortels", niveau: 2, nom: "Garde perse du centre", rangs: 18, hommes: 3000, general: true },
-            { code: "s2", modele: "sparabara", niveau: 2, nom: "Ligne de Saces du centre", rangs: 20, hommes: 3000 },
+            { code: "s2", modele: "saces", niveau: 1, nom: "Ligne de Saces du centre", rangs: 12, hommes: 3000 },
             { code: "d1", modele: "sparabara", niveau: 0, nom: "1re troupe de l'aile droite", rangs: 20, hommes: 3000 },
             { code: "d2", modele: "sparabara", niveau: 0, nom: "2e troupe de l'aile droite", rangs: 20, hommes: 3000 },
             { code: "d3", modele: "takabara", niveau: 0, nom: "3e troupe de l'aile droite", rangs: 20, hommes: 3000, consignes: flanc },
@@ -84,14 +84,15 @@ export const BATAILLES = {
             { code: "s5", modele: "sparabara", nom: "2e ligne de Perses", rangs: 20, hommes: 10000 },
             { code: "s2", modele: "sparabara", nom: "Ligne de Mèdes", rangs: 25, hommes: 15000 },
             { code: "s3", modele: "sparabara", nom: "Ligne de Bactriens", rangs: 20, hommes: 10000 },
-            { code: "s4", modele: "sparabara", nom: "Ligne d'Indiens et de Saces", rangs: 25, hommes: 15000 },
+            { code: "s4", modele: "indiens", nom: "Ligne d'Indiens", rangs: 20, hommes: 7500 },
+            { code: "s6", modele: "saces", niveau: 2, nom: "Ligne de Saces", rangs: 20, hommes: 7500 },
             { code: "b2", modele: "hoplites", niveau: 0, nom: "Ligne des autres Grecs", rangs: 16, hommes: 10000, depart: { moral: 0.75 } },
             { code: "b1", modele: "hoplites", nom: "Ligne de Thébains", rangs: 16, hommes: 10000, consignes: flanc },
           ] },
           { code: "a1", modele: "asabari", nom: "1re troupe d'asabari", rangs: 6, hommes: 2500, devant: 20, droite: -318, consignes: esquive },
           { code: "a2", modele: "asabari", nom: "2e troupe d'asabari", rangs: 6, hommes: 2500, devant: -25, droite: -330, consignes: esquive },
           { code: "a3", modele: "asabari", nom: "3e troupe d'asabari", rangs: 6, hommes: 2500, devant: 20, droite: 318, consignes: esquive },
-          { code: "a4", modele: "asabari", nom: "4e troupe d'asabari", rangs: 6, hommes: 2500, devant: -25, droite: 330, consignes: esquive },
+          { code: "a4", modele: "cavalierssaces", niveau: 2, nom: "Troupe de cavaliers saces", rangs: 6, hommes: 2500, devant: -25, droite: 330, consignes: esquive },
         ] },
     ],
     recit: "La cavalerie perse coupe l'eau des Grecs, qui reculent de nuit et en désordre. Au matin, Mardonios croit à une fuite et traverse le fleuve. Les Spartiates, isolés, attendent sous les flèches, puis chargent. On se bat au mur d'osier, puis au corps à corps. Mardonios tombe, et son armée avec lui.",
@@ -139,7 +140,7 @@ export const BATAILLES = {
       { nation: "grec", nom: "Spartiates et alliés", chef: "Agis, roi de Sparte", plan: { nom: "avancer lentement, au son des flûtes", rythme: "assaut", cavalerie: "garde" }, defi: "Ta gauche sera débordée. Renforce-la avant le premier tour, pas pendant.",
         ...ouest, x: 500, y: 500, camp: [230, 520], zone: [200, 150, 700, 860], bataille: [
           { ligne: [
-            { code: "k1", modele: "peltastes", niveau: 2, nom: "Troupe de Skirites", rangs: 8, hommes: 600, consignes: flanc },
+            { code: "k1", modele: "skirites", niveau: 2, nom: "Troupe de Skirites", rangs: 8, hommes: 600, consignes: flanc },
             { code: "b1", modele: "hoplites", niveau: 3, nom: "1re ligne des hommes de Brasidas", hommes: 1000, consignes: flanc },
             { code: "b2", modele: "hoplites", niveau: 2, nom: "2e ligne des hommes de Brasidas", hommes: 1000 },
             ...[0, 1, 2, 3].map((i) => ({ code: `s${i + 1}`, modele: "spartiates", niveau: 2, hommes: 896, nom: `${i + 1}${i ? "e" : "re"} ligne de Spartiates`, general: i === 2 })),
@@ -178,7 +179,7 @@ export const BATAILLES = {
     camps: [
       { nation: "grec", nom: "Thébains", chef: "Épaminondas et Pélopidas", plan: { nom: "écraser la tête du serpent", rythme: "assaut", axe: "gauche", cavalerie: "cavaliers" }, defi: "Ta gauche est un bélier. Tout le reste doit seulement ne pas se battre.",
         ...ouest, x: 540, y: 500, camp: [150, 500], zone: [300, 120, 700, 880], bataille: [
-          { code: "b1", modele: "epilectes", niveau: 4, nom: "Troupe du Bataillon sacré", hommes: 300, devant: 12, droite: -254, consignes: flanc },
+          { code: "b1", modele: "sacre", niveau: 3, nom: "Troupe du Bataillon sacré", hommes: 300, devant: 12, droite: -254, consignes: flanc },
           { code: "t1", modele: "hoplites", niveau: 2, nom: "Colonne des Thébains", rangs: 50, hommes: 3700, devant: -26, droite: -216, general: true },
           ...[-150, -95, -40, 15].map((d, i) => ({ code: `m${i + 1}`, modele: "hoplites", nom: `${i + 1}${i ? "e" : "re"} ligne de Béotiens`, hommes: 500, devant: -45 - i * 22, droite: d, consignes: [["approche", "replier"]] })),
           { code: "c1", modele: "hippeis", niveau: 2, nom: "1re troupe d'hippeis", hommes: 350, devant: 60, droite: -230 },
@@ -248,12 +249,12 @@ export const BATAILLES = {
     camps: [
       { nation: "rome", nom: "Légions des deux consuls", chef: "Varron et Paul-Émile", plan: { nom: "percer au centre", rythme: "assaut", cavalerie: "garde" }, defi: "Tu as le nombre. Garde de la place autour de tes hommes, et surveille tes ailes.",
         ...ouest, x: 460, y: 500, camp: [140, 480], zone: [180, 90, 680, 840], bataille: [
-          { ligne: [1, 2, 3, 4].map((n) => ({ code: `h${n}`, modele: "hastati", niveau: 0, nom: `${n}${n > 1 ? "e" : "re"} ligne de hastati`, rangs: 14, hommes: 5500, consignes: releve })) },
+          { ligne: [1, 2, 3, 4].map((n) => ({ code: `h${n}`, modele: n === 1 || n === 4 ? "allies" : "hastati", niveau: 0, nom: n === 1 || n === 4 ? `${n === 1 ? "1re" : "2e"} ligne d'alliés` : `${n - 1}${n > 2 ? "e" : "re"} ligne de hastati`, rangs: 14, hommes: 5500, consignes: releve })) },
           { centre: 14, ligne: [1, 2, 3, 4].map((n) => ({ code: `p${n}`, modele: "principes", niveau: 0, nom: `${n}${n > 1 ? "e" : "re"} ligne de principes`, rangs: 14, hommes: 5500, devant: -52, consignes: prend })) },
           { ligne: [1, 2].map((n) => ({ code: `t${n}`, modele: "triarii", niveau: 2, nom: `${n}${n > 1 ? "e" : "re"} ligne de triarii`, rangs: 8, hommes: 5500, devant: -102, consignes: [["releve", "soutenir"], ["flanc", "face"]] })) },
           { ligne: [1, 2, 3].map((n) => ({ code: `v${n}`, modele: "velites", niveau: 0, nom: `${n}${n > 1 ? "e" : "re"} troupe de vélites`, rangs: 10, hommes: 5000, devant: 52, consignes: esquive })) },
           { code: "c1", modele: "equites", niveau: 0, nom: "Troupe des citoyens", rangs: 6, hommes: 2400, devant: -10, droite: 262 },
-          { code: "c2", modele: "equites", niveau: 0, nom: "Troupe des alliés", rangs: 8, hommes: 3600, devant: -10, droite: -262, general: true },
+          { code: "c2", modele: "cavaliersallies", niveau: 0, nom: "Troupe des alliés", rangs: 8, hommes: 3600, devant: -10, droite: -262, general: true },
         ] },
       { nation: "carthage", nom: "Armée d'Hannibal", chef: "Hannibal", plan: { nom: "le centre cède, les ailes se ferment", rythme: "avancer", ceder: true, cavalerie: "flanc" }, defi: "Que ton centre recule sans rompre. Tes Africains et ta cavalerie feront le reste.",
         ...est, x: 1050, y: 500, camp: [1460, 480], zone: [840, 90, 1420, 840], bataille: [

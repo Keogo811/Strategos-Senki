@@ -48,8 +48,8 @@ règles actuelles, sur dix batailles seulement (Grecs contre Grecs, plaine) : St
 Depuis l'arc 11.4, le vainqueur d'un duel perd environ 12 % de son armée, et le vaincu 43 %, contre 30 %
 avant (64 batailles, plans tirés au sort). Une troupe enfermée est anéantie 12 fois sur 12 ; attaquée de
 trois côtés, elle s'échappe 12 fois sur 12, en laissant plus d'un tiers des siens. Avec les plans de
-l'époque, le vrai vainqueur gagne, sur 24 batailles : Marathon 14, Platées 4, Délion 24, Mantinée 18,
-Leuctres 17, Trasimène 24, Cannes 16. À Platées, les Perses restent trop forts.
+l'époque et les troupes de l'arc 11.6, le vrai vainqueur gagne, sur 24 batailles : Marathon 15, Platées 5,
+Délion 24, Mantinée 22, Leuctres 16, Trasimène 24, Cannes 16. À Platées, les Perses restent trop forts.
 
 L'ordre est bon, l'écart entre deux niveaux voisins reste à confirmer : vingt batailles ne suffisent
 pas pour en être sûr.
@@ -82,3 +82,31 @@ Quatre erreurs trouvées en mesurant :
 - En duel, le vainqueur perd environ 10 % de ses hommes et le vaincu 30 %. Les sources disent rarement
   plus de 5 % pour le vainqueur.
 - Tout est mesuré avec des plans tirés au sort. Contre un humain, l'équilibre peut être différent.
+
+## Les treize armées, arc 11.6
+
+Chaque armée joue 40 batailles : dix contre l'armée de base de chaque nation, camps échangés, plans
+tirés au sort, sur la plaine nue. Toutes les troupes sont ordinaires, sans expérience ni matériel.
+
+| Armée | Victoires | Hommes perdus |
+|---|---|---|
+| Une cité grecque | 45 % | 32 % |
+| Sparte | 48 % | 34 % |
+| Athènes en Sicile | 28 % | 41 % |
+| Thèbes | 35 % | 43 % |
+| La légion | 48 % | 22 % |
+| Armée de consul | 73 % | 14 % |
+| L'armée des esclaves | 38 % | 29 % |
+| Les Perses | 40 % | 28 % |
+| Les peuples de l'Empire | 63 % | 22 % |
+| La garde du Roi | 48 % | 28 % |
+| Hannibal en Italie | 58 % | 19 % |
+| La Trébie | 75 % | 12 % |
+| Zama | 53 % | 24 % |
+
+Ces écarts sont voulus : Athènes en Sicile n'a presque pas de chevaux, l'armée de consul a tout. Avec
+leurs vrais niveaux, Sparte et Thèbes valent mieux que ces chiffres : leurs troupes sont des vétérans.
+
+Des éléphants seuls contre une ligne, 24 essais : ils percent les hastati 14 fois, les Gaulois 13 fois,
+les hoplites jamais. Deux lignes d'éléphants percent toujours deux lignes d'hoplites. Une ligne de
+hastati aidée de deux troupes de vélites les bat 24 fois sur 24 : c'est la leçon de Zama.

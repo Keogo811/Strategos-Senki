@@ -115,3 +115,7 @@ ces histoires ont été embellies par les anciens eux-mêmes.
 | Le camp vide | Frontin, 1.1.9 ; Tite-Live, 27.43-50 | relu |
 | Des arbres couchés dans la plaine | Frontin, 2.2.9 | relu |
 | La lune dans le dos | Frontin, 2.1.12 ; Plutarque, Pompée, 32 | relu |
+| Les éléphants se retournent | Polybe, 15.11-12 | relu |
+| Loin des chevaux | Hérodote, 7.86-87 | relu |
+| La corde des Sagartiens | Hérodote, 7.85 | relu |
+| Une tête contre la liberté | Tite-Live, 24.14-16 | à vérifier |
