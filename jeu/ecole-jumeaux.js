@@ -2,7 +2,7 @@
 // génération, ce qu'ils feraient devant la même situation, et on peut les faire apprendre ici.
 import { chargerCerveaux } from "../ia/cerveaux.js";
 import { BUTS } from "../ia/recompense.js";
-import { PLANS } from "../ia/regles.js";
+import { PLANS, sansMurs } from "../ia/regles.js";
 import { Instinct, lireEntree } from "../ia/reseau.js";
 import { CARTES } from "../cartes/index.js";
 import { armees, planterCamps } from "../moteur/armees.js";
@@ -93,7 +93,7 @@ function survoler(svg, e) {
 }
 
 function plans(q, x) {
-  const p = [...eleve(q).chances(x).p.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5), max = Math.max(0.3, p[0][1]);
+  const p = [...sansMurs(eleve(q).chances(x).p).entries()].sort((a, b) => b[1] - a[1]).slice(0, 5), max = Math.max(0.3, p[0][1]);
   return `<section class="avis ${q}"><header>${svgPortrait(q)}<div><b>${NOMS[q]}</b><span>${BUTS[q].but}</span></div></header><ol>${p.map(([i, v]) => `<li style="--v:${((100 * v) / max).toFixed(1)}%"><span>${PLANS[i].nom}</span><b>${pct(v)}</b></li>`).join("")}</ol></section>`;
 }
 const eleve = (q) => (etat.generation === Infinity && poidsDe(q) ? new Instinct(poidsDe(q), cerveaux.oeil) : cerveaux.instinct(q, etat.generation));

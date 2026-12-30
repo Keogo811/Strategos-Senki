@@ -1,7 +1,7 @@
 // L'observateur : ce que pense chaque général pendant que tu regardes, et ce que le coup d'œil
 // croit de l'issue. Rien ici ne change la bataille.
 import { chargerCerveaux } from "../ia/cerveaux.js";
-import { PLANS } from "../ia/regles.js";
+import { PLANS, sansMurs } from "../ia/regles.js";
 import { GENERAUX } from "../generaux/index.js";
 import { leCarnet, retenir } from "./carnet.js";
 import { svgPortrait } from "./visages.js";
@@ -41,7 +41,7 @@ function jauge(avis, tour, noms) {
 
 function general(p, camp, noms, tour) {
   const cle = p.generaux[camp], qui = p.cerveaux[camp], pense = (p.pensees[tour] ?? p.pensees[tour - 1])?.[camp], nom = cle ? GENERAUX[cle].nom : noms[camp];
-  const chances = pense?.chances && [...pense.chances.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const chances = pense?.chances && [...(p.etat.ouvrages?.some((o) => o.camp === camp) ? pense.chances : sansMurs(pense.chances)).entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
   return `<section class="${camp}"><header>${svgPortrait(cle ?? noms[camp].toLowerCase())}<div><b>${nom}</b><span>${qui}</span></div></header>
     <p class="projet">${pense ? majuscule(pense.plan) : "Regarde le terrain."}</p>
     ${chances ? `<ol>${chances.map(([i, v]) => `<li style="--v:${(100 * v).toFixed(1)}%"><span>${PLANS[i].nom}</span><b>${pct(v)}</b></li>`).join("")}</ol>` : ""}</section>`;
