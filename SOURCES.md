@@ -3,6 +3,7 @@
 - **SOURCE** : un texte ou une étude le dit, avec la référence précise.
 - **HYPOTHÈSE** : les historiens sont divisés ou muets ; on a choisi, et on dit pourquoi.
 - **ÉQUILIBRAGE** : c'est pour le jeu, pas pour l'histoire.
+- **UCHRONIE** : ça vient des livres de Keogo, et ce n'est jamais arrivé.
 
 Bibliographie de départ : `docs/contexte.md`, partie 8.
 
@@ -278,7 +279,7 @@ ou la précision des tirs, pendant quelques minutes, ou il fait arriver des renf
 | Exemple | Référence |
 |---|---|
 | Marathon : les Grecs courent sous les flèches | Hérodote 6.112, de mémoire |
-| Thermopyles : le sentier d'Éphialte, puis les Immortels dans le dos | Hérodote 7.213-218, de mémoire |
+| Thermopyles : le sentier d'Éphialtès, les feuilles mortes, puis les Immortels dans le dos | Hérodote 7.216-218, relu ; 7.213-215 et 7.219-225, de mémoire |
 | Gaugamèles : glisser vers la droite, puis Darius tourne son char | Arrien, Anabase, 3.13-14, de mémoire |
 | Carrhes : des tambours de peau et de bronze, puis l'acier découvert d'un coup | Plutarque, Crassus, 23-24, relu |
 | Carrhes : les chameaux chargés de flèches arrivent | Plutarque, Crassus, 25, relu |
@@ -286,6 +287,29 @@ ou la précision des tirs, pendant quelques minutes, ou il fait arriver des renf
 | Pharsale : la quatrième ligne vise les visages | Plutarque, César, 45, de mémoire ; César, Guerre civile, 3.93, de mémoire |
 
 La liste complète, avec la source de chacun, est dans `batailles/moments.js`.
+
+## Les Thermopyles, arc 19
+
+| Règle ou valeur | Étiquette | Référence ou raison |
+|---|---|---|
+| Le sentier part de l'Asopos, suit la crête et finit à Alpènes, derrière les Grecs. On y marche toute la nuit | SOURCE | Hérodote 7.216-217, relu (trad. Godley) |
+| Mille Phocidiens gardent ce sentier | SOURCE | Hérodote 7.217, relu |
+| Pas de vent, et le bruit des feuilles de chêne sous les pieds ; les Phocidiens courent s'armer | SOURCE | Hérodote 7.218, relu |
+| 300 Spartiates, 700 Thespiens, 400 Thébains, environ 3 100 Péloponnésiens, et les Locriens | SOURCE | Hérodote 7.202-203, de mémoire. Les mille périèques viennent de Diodore 11.4, de mémoire ; 1 000 Locriens aussi |
+| 30 000 Perses sur le terrain | HYPOTHÈSE | choisi par nous : le reste n'avait pas la place |
+| Un relief resserré : le passage, le sentier et les deux camps tiennent sur 1 600 m | ÉQUILIBRAGE | les fronts du jeu sont plus courts que les vrais, le terrain aussi |
+| Une trace qui redescend de la haute vallée au-dessus du mur | ÉQUILIBRAGE | inventée, pour qu'on puisse attaquer d'en haut |
+| La montagne se franchit par la pente en une vingtaine de minutes, à bout de souffle ; par la trace, en une douzaine, en ordre | ÉQUILIBRAGE | mêmes règles de pente que partout (Tobler), aucun mur invisible |
+| Sur un sentier, une troupe s'étire en colonne : seul compte le sol du chemin | HYPOTHÈSE | logique du terrain |
+| Les Grecs gagnent s'ils tiennent jusqu'au soir ; perdre leur camp ne suffit plus à les faire perdre | ÉQUILIBRAGE | l'ancienne règle, celle des sièges, donnait la victoire aux Perses contre une armée intacte |
+| « Première déviation » : Frondeuses de Gorgô, éléphants, charge du sixième jour, camp brûlé, Léonidas vivant | UCHRONIE | Krieg Senki, de Keogo, arc 2, actes 7.5 à 10. Effectifs choisis par nous |
+
+**Le soir d'une bataille.** Celui qui reste maître du terrain a gagné : il dresse un trophée, et l'autre demande
+une trêve pour ramasser ses morts (Thucydide 4.97-101 à Délion, de mémoire). Dans le jeu, il faut avoir 1,4 fois
+plus de forces encore debout que l'autre, en part de l'armée de départ (ÉQUILIBRAGE). En dessous, personne n'a gagné.
+
+Quand Ia joue les deux camps avec le plan des vrais généraux, douze fois de suite : les Perses passent neuf fois aux
+Thermopyles. Dans la version du livre, les Grecs prennent le camp ou brisent l'armée quatre fois.
 
 ## Le temps qu'il fait, arc 12
 

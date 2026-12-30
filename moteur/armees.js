@@ -14,10 +14,14 @@ export const PLACES = {
 export function ranger(camp, bataille, { x, y, cap }) {
   const c = Math.cos(cap), s = Math.sin(cap);
   // `devant` et `droite` se lisent depuis le général : l'armée d'en face est un vrai miroir.
-  return bataille.map(({ code, modele, nom, devant, droite, tourne = 0, general = false, consignes = [], attendu = false, ...plus }) => {
+  return bataille.map(({ code, modele, nom, devant, droite, tourne = 0, general = false, consignes = [], attendu = false, place = null, route = null, poste = false, ...plus }) => {
     const u = creerUnite(`${camp}-${code}`, camp, modele, x + c * devant - s * droite, y + s * devant + c * droite, cap + tourne, nom, plus);
     u.general = general;
     if (attendu) u.attendu = true;
+    // `place` : loin des autres, à un endroit précis. `route` : le chemin qu'elle suivra. `poste` : elle le garde.
+    if (place) { u.x = u.px = place[0]; u.y = u.py = place[1]; u.cap = place[2] ?? u.cap; }
+    if (route) u.route = route;
+    u.poste = poste;
     u.consignes = consignes.map(([si, alors]) => ({ si, alors, faite: false }));
     return u;
   });
@@ -101,7 +105,7 @@ export function reglesBataille(b, mien = 0) {
     ouvrages: (b.ouvrages ?? []).flatMap(([type, i, points, plus = {}]) => (type === "fort" ? construireFort(qui(i), points[0][0], points[0][1], plus.cote, plus.mur) : construire(type, i == null ? "roc" : qui(i), points, plus))),
     moments: (b.moments ?? []).map((m) => ({ ...m, camp: qui(m.camp) })),
     meteo: b.meteo ? { cle: b.meteo.cle, ...(b.meteo.pour != null && { pour: qui(b.meteo.pour) }) } : null,
-    siege: b.siege != null ? qui(b.siege) : null, ...(b.jour && { jour: b.jour }),
+    siege: b.siege != null ? qui(b.siege) : null, tenir: b.tenir != null ? qui(b.tenir) : null, ...(b.jour && { jour: b.jour }),
   };
 }
 

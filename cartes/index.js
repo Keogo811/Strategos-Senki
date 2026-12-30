@@ -118,10 +118,18 @@ export const CARTES = {
 
   thermopyles: {
     ...vide, cle: "thermopyles", nom: "Les Portes chaudes", texte: "La montagne à gauche, la mer à droite, et entre les deux la largeur d'un chariot.",
-    graine: 4800, base: 20, ondulation: 3, versant: 5, climat: "sec", nord: 1.571,
-    lac: [[-500, 130], [40, 190], [300, 250], [560, 330], [760, 400], [900, 432], [1010, 428], [1160, 360], [1330, 290], [1560, 260], [2200, 230], [2200, -600], [-500, -600]], eaux: [9, 9],
-    cretes: [{ points: [[-60, 1010], [260, 930], [560, 800], [780, 700], [930, 670], [1080, 690], [1270, 790], [1480, 900], [1700, 960]], montee: 96, largeur: 190 }],
-    bosses: [[1330, 430, 120, 70, 9]], bois: [[300, 820, 130, 60], [1400, 780, 110, 50]],
+    graine: 4800, base: 20, ondulation: 3, versant: 5, climat: "sec", nord: 0,
+    lac: [[-500, 130], [40, 160], [300, 200], [560, 260], [760, 332], [890, 370], [1000, 372], [1150, 306], [1330, 208], [1560, 175], [2200, 160], [2200, -600], [-500, -600]], eaux: [9, 9],
+    // Le mur au-dessus du passage, une haute vallée derrière lui, et le grand massif au sud.
+    cretes: [
+      { points: [[330, 960], [430, 830], [540, 730], [680, 650], [830, 612], [960, 596], [1100, 610], [1230, 660], [1330, 750], [1400, 880]], montee: 62, largeur: 165 },
+      { points: [[-120, 1090], [260, 1020], [600, 955], [900, 925], [1200, 950], [1500, 990], [1720, 1050]], montee: 118, largeur: 225 },
+    ],
+    talus: 0.3, rocaille: 13, soleil: 0.5, exageration: 1.7, plume: 0.45,
+    sentiers: [{ points: [[-30, 600], [90, 625], [230, 680], [390, 745], [540, 770], [700, 742], [860, 728], [1020, 738], [1170, 760], [1290, 770], [1390, 720], [1440, 630], [1452, 540], [1450, 450]], largeur: 16, raideur: 0.14 },
+      // Une trace de chèvres : de la haute vallée au-dessus du mur, puis en bas, dans le passage.
+      { points: [[1020, 737], [1052, 690], [1040, 640], [1062, 585], [1030, 535], [1068, 490], [1100, 440]], largeur: 10, raideur: 0.24 }],
+    bosses: [[1150, 372, 62, 36, 7]], bois: [[330, 850, 190, 60], [640, 850, 110, 42], [1010, 815, 130, 38], [1500, 780, 80, 90], [1200, 850, 100, 40]],
   },
   granique: {
     ...vide, cle: "granique", nom: "Le Granique", texte: "Une rivière vive entre deux berges raides. En face, la terre remonte.",

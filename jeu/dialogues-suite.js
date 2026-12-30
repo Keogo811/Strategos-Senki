@@ -4,18 +4,35 @@
 // parfois ils se souviennent qu'ils sont loin, à l'est, et que tout le monde est mort.
 
 export const SUITE_HISTOIRES = {
+  // Io était l'un des Trois Cents. Ici, ils jouent la version d'Hérodote : celle où personne ne rentre.
   thermopyles: {
     avant: [
-      [1, "Un million d'hommes, à en croire Hérodote."],
-      [0, "Hérodote comptait mal. Mais il comptait des gens."],
-      [1, "Rends tes armes."],
-      [0, "Viens les prendre. Tu savais que j'allais le dire."],
-      [1, "J'attendais que tu le dises. Tout le monde l'attend, depuis cinq cents ans."],
-      [0, "Sparte nous a élevés avec cette histoire. Elle oubliait toujours les Thespiens."],
+      ["ia", "Hérodote dit qu'il a appris leurs trois cents noms. Tous."],
+      ["io", "J'étais à la gauche du roi. Il ne lui en manque qu'un, et il n'a pas demandé pourquoi."],
+      ["ia", "Il t'a fait mourir avec les autres. C'est plus joli, dans un livre."],
+      ["io", "C'est surtout plus court."],
+      ["ia", "Alors jouons la sienne. Trois jours, un traître, et personne ne rentre."],
+      ["io", "D'accord. Mais on la joue jusqu'au bout. On ne se souvient pas à moitié."],
     ],
     fin: [
-      [[0, "Le soleil se couche. Je suis encore là."], [1, "Demain, il se relève."], [0, "Demain, ils n'auront plus besoin de moi."]],
-      [[1, "Il y a toujours un sentier."], [0, "Et toujours quelqu'un pour le montrer."], [1, "Tu lui en veux ?"], [0, "Non. J'aurais dû le payer plus cher."]],
+      [["ia", "Le soir tombe, et ils sont encore debout."], ["io", "Dans son livre, à cette heure-ci, il n'y a plus que des noms."], ["ia", "Dans le sien. Tu saignes un peu moins, dans le nôtre."]],
+      [["ia", "Voilà. C'est comme il l'a raconté."], ["io", "Presque. Il a oublié l'odeur."], ["ia", "Et le bruit des pierres, en haut. Personne ne les a entendues venir, celles-là."], ["io", "Moi, si."]],
+    ],
+  },
+  // Et ici, ils jouent leur souvenir (Krieg Senki, arc 2, actes 7.5 à 10).
+  deviation: {
+    avant: [
+      ["io", "Le sixième jour, on ne comptait plus. Le roi disait que c'était inutile."],
+      ["ia", "Il souriait. C'était plus inquiétant que les éléphants."],
+      ["io", "Il venait de comprendre que leur camp était vide. Je l'avais traversé la nuit, sans réveiller personne."],
+      ["ia", "Pendant ce temps, je gardais la montagne. Avec des veuves et des cailloux."],
+      ["io", "De bons cailloux."],
+      ["ia", "On recommence ? Le mur, le silence, le cri."],
+      ["io", "On recommence. Cette fois, je regarde où je mets le pied."],
+    ],
+    fin: [
+      [["", "Au loin, leur camp brûle encore."], ["io", "Il voulait mourir le lendemain. Il trouvait que ce serait un beau jour."], ["ia", "Et tu as dit non à un roi."], ["io", "Je lui ai dit que rentrer boire son vin ferait plus mal à Xerxès."], ["ia", "Mes yeux avaient insisté, ce soir-là. C'est tout."]],
+      [["ia", "Leur camp tient. Ce n'est pas comme ça que ça s'est passé."], ["io", "Alors on a mal joué."], ["ia", "Ou bien on a eu de la chance, la première fois."], ["io", "Ne le répète pas. J'ai une réputation."]],
     ],
   },
   granique: {

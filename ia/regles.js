@@ -42,9 +42,22 @@ export const PLANS = [
 
 /** Les ordres d'un camp pour un plan donné. Sert aussi à deviner ceux de l'autre. */
 export function appliquerPlan(etat, camp, plan) {
-  const ordres = new Map(), miennes = etat.unites.filter((u) => u.camp === camp && vaillante(u));
-  const ennemis = etat.unites.filter((u) => u.camp !== camp && vaillante(u)), campAdverse = etat.camps?.[camp === "io" ? "ia" : "io"], monCamp = etat.camps?.[camp];
+  const ordres = new Map(), ennemis = etat.unites.filter((u) => u.camp !== camp && vaillante(u)), miennes = etat.unites.filter((u) => u.camp === camp && vaillante(u) && !detachee(u));
+  const campAdverse = etat.camps?.[camp === "io" ? "ia" : "io"], monCamp = etat.camps?.[camp];
   if (!miennes.length) return ordres;
+
+  /** Une troupe envoyée au loin fait ce pour quoi on l'a envoyée, tant que personne ne vient la voir. */
+  function detachee(u) {
+    if (!(u.route || u.poste) || u.engage || ennemis.some((e) => distance(u, e) < 150)) return false;
+    if (u.poste) { ordres.set(u.id, { type: "tenir" }); return true; }
+    const fin = u.route[u.route.length - 1], but = u.ordre?.chemin?.[u.ordre.chemin.length - 1];
+    if (!but || Math.hypot(but[0] - fin[0], but[1] - fin[1]) > 5) {
+      // Elle a dû se battre en chemin : elle reprend sa route là où elle en était.
+      const ici = u.route.reduce((m, p, i) => (Math.hypot(p[0] - u.x, p[1] - u.y) < Math.hypot(u.route[m][0] - u.x, u.route[m][1] - u.y) ? i : m), 0);
+      ordres.set(u.id, { type: "marcher", chemin: u.route.slice(Math.min(ici + 1, u.route.length - 1)).map((p) => [...p]) });
+    }
+    return true;
+  }
   const ligne = miennes.filter(pieton), base = ligne.length ? ligne : miennes, pietons = ennemis.filter(pieton), cibles = pietons.length ? pietons : ennemis;
   const gx = moyenne(base, (u) => u.x), gy = moyenne(base, (u) => u.y);
   // Le front : de mon armée vers la leur, ou vers leur camp si je ne vois personne.
@@ -220,7 +233,7 @@ export function appliquerPlan(etat, camp, plan) {
  * tronçon le plus abîmé ; ses cavaliers attendent. Le défenseur ne sort pas de chez lui pour charger.
  */
 function selonLesMurs(etat, camp, ordres, plan) {
-  const monde = creerObstacles(etat.ouvrages), leurs = monde.murs.filter((o) => o.debout && o.camp !== camp && o.type !== "falaise");
+  const monde = creerObstacles(etat.ouvrages), leurs = monde.murs.filter((o) => o.debout && o.camp !== camp);
   const trouver = (id) => etat.unites.find((u) => u.id === id);
   for (const [id, o] of ordres) {
     const u = trouver(id), c = o.cible != null ? trouver(o.cible) : null, but = c ?? (o.chemin && { x: o.chemin[o.chemin.length - 1][0], y: o.chemin[o.chemin.length - 1][1] });
@@ -233,7 +246,7 @@ function selonLesMurs(etat, camp, ordres, plan) {
       ordres.set(id, appuyer && pas > 4 ? { type: "marcher", chemin: [[u.x + ((mur.x - u.x) / d) * pas, u.y + ((mur.y - u.y) / d) * pas]], cap: Math.atan2(c.y - u.y, c.x - u.x) } : { type: "tenir" });
       continue;
     }
-    if (mur?.type !== "falaise" && !leurs.some((m) => m === mur || (Math.abs(m.x - u.x) < 700 && croiseMur(u, but, m)))) continue;
+    if (!leurs.some((m) => m === mur || (Math.abs(m.x - u.x) < 700 && croiseMur(u, but, m)))) continue;
     const route = contournerMurs(monde, camp, u, but);
     if (route && route.length > 1) { ordres.set(id, { type: "marcher", chemin: route.map(([x, y]) => [borner(x, 30, 1570), borner(y, 30, 970)]) }); continue; }
     if (route || !leurs.length) continue;
@@ -318,6 +331,8 @@ export function evaluer(etat, camp, avecFin = true) {
     const murs = etat.ouvrages.filter((o) => OUVRAGES[o.type].bloque && o.camp === etat.siege), tombe = murs.length ? murs.reduce((s, o) => s + (o.debout ? 1 - o.solidite / o.max : 1), 0) / murs.length : 1;
     note += (camp === etat.siege ? 1 : -1) * (0.1 * (etat.temps / etat.jour) - 0.35 * Math.min(0.3, tombe));
   }
+  // Celui qui doit tenir jusqu'au soir gagne un peu à chaque heure.
+  else if (etat.tenir) note += (camp === etat.tenir ? 0.1 : -0.1) * (etat.temps / etat.jour);
   if (avecFin && etat.fin) note += etat.fin.vainqueur === camp ? 0.3 : -0.3;
   return note;
 }

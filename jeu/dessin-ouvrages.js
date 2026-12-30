@@ -81,7 +81,7 @@ export function dessinerOuvrages(ctx, vue, liste, camp, { dessus = false, temps 
   const z = vue.zoom;
   for (const o of liste) {
     const m = OUVRAGES[o.type];
-    if (!m || o.type === "falaise" || (m.forme === "point") !== dessus) continue;
+    if (!m || (m.forme === "point") !== dessus) continue;
     const [x, y] = vue.versEcran(o.x, o.y);
     if (hors(vue, x, y, 40 * z)) continue;
     const g = Number(String(o.id ?? "o0").slice(1)) || 0;

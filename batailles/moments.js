@@ -8,8 +8,17 @@ export const MOMENTS = {
   ],
   thermopyles: [
     { camp: 0, quand: { apres: 900, engages: 1 }, titre: "Ils font semblant de fuir", texte: "Les Spartiates tournent le dos tous ensemble, les Perses courent en criant, et les Spartiates se retournent.", source: "Hérodote, 7.211", siens: { qui: ["s1"], moral: 0.2, dure: 300, peur: 0.6 }, autres: { rangs: -0.15 } },
-    { camp: 1, quand: { apres: 3000 }, titre: "Le sentier d'Anopée", texte: "Un homme du pays, Éphialtès, a montré le chemin de la montagne. À l'aube, les Immortels descendent derrière les Grecs.", source: "Hérodote, 7.213-218", renforts: ["r1", "r2"], x: 1430, y: 620 },
-    { camp: 0, quand: { apres: 3040, troupe: "s1" }, titre: "Le dernier jour", texte: "Léonidas renvoie ceux qui veulent partir. Les autres restent, et sortent dans la partie large pour en tuer le plus possible.", source: "Hérodote, 7.219-225", siens: { qui: ["s1", "t1"], moral: 0.5, dure: 3600, peur: 0.35 } },
+    { camp: 1, quand: { apres: 1500 }, titre: "Le sentier d'Anopée", texte: "Un homme du pays, Éphialtès, montre le chemin de la montagne. À l'heure où l'on allume les lampes, les Immortels se mettent en route.", source: "Hérodote, 7.213-215", renforts: ["r1", "r2"], x: 230, y: 680 },
+    { camp: 1, quand: { pres: ["r1", "f1", 150] }, titre: "Les feuilles mortes", texte: "Il n'y a pas de vent. Les feuilles de chêne craquent sous des milliers de pieds, et les Phocidiens courent prendre leurs armes.", source: "Hérodote, 7.218", autres: { qui: ["f1"], rangs: -0.2, moral: -0.08 } },
+    { camp: 0, quand: { chezMoi: ["r1", [1360, 420, 1600, 700]], troupe: "s1" }, titre: "Le dernier jour", texte: "Léonidas renvoie ceux qui veulent partir. Les autres restent, et sortent dans la partie large pour en tuer le plus possible.", source: "Hérodote, 7.219-225", siens: { qui: ["s1", "t1"], moral: 0.5, dure: 3600, peur: 0.35 } },
+  ],
+  // Celle-ci n'est pas dans Hérodote : elle vient du livre de Keogo.
+  deviation: [
+    { camp: 1, quand: { apres: 0 }, titre: "Ils ont doublé la garde du sentier", texte: "Hier, les pierres les ont arrêtés. Aujourd'hui, les Immortels sont deux fois plus nombreux dans la montagne, et leur camp deux fois plus vide.", source: "Krieg Senki, arc 2, acte 10", renforts: ["r1", "r2"], x: 390, y: 745 },
+    { camp: 0, quand: { charge: 2 }, titre: "Pour Sparte", texte: "Les Perses attendaient un mur. Il y a un silence, puis un seul cri, et tout ce qui tient encore debout sort du défilé en courant.", source: "Krieg Senki, arc 2, acte 10", siens: { qui: "pietons", dure: 600, souffle: 0.5, peur: 0.5, elan: 1.3, moral: 0.15 }, autres: { qui: ["m1", "m2", "a1"], rangs: -0.2, moral: -0.1 } },
+    { camp: 0, quand: { pres: ["f1", "r1", 135] }, titre: "Les Frondeuses de Gorgô", texte: "De la terre de Sparte, durcie, piquée de silex. Les premiers rangs tombent en travers du chemin, et les suivants butent dessus.", source: "Krieg Senki, arc 2, actes 7.5 et 10", autres: { qui: ["r1", "r2"], rangs: -0.3, moral: -0.12 } },
+    { camp: 0, quand: { pres: ["s1", "e1", 70] }, titre: "Pied sur la bête", texte: "Léonidas demande une lance, puis une autre. Une dans chaque œil. Puis il monte dessus.", source: "Krieg Senki, arc 2, acte 9", siens: { moral: 0.12, dure: 300, peur: 0.5 }, autres: { qui: ["e1"], rangs: -0.4, moral: -0.6 } },
+    { camp: 1, quand: { camp: 0.45 }, titre: "Le camp brûle", texte: "Le grain, les outres, les chevaux lâchés dans les tentes. Ceux qui donnaient les ordres sont les premiers à courir.", source: "Krieg Senki, arc 2, acte 10", siens: { moral: -0.18, rangs: -0.15 } },
   ],
   platees: [
     { camp: 0, quand: { apres: 480, distance: 170 }, titre: "Les présages sont bons", texte: "Sous les flèches, les Spartiates attendaient, le bouclier posé à leurs pieds. Pausanias lève les yeux vers le temple d'Héra. Enfin.", source: "Hérodote, 9.61-62", siens: { qui: ["l1", "l2", "t1"], moral: 0.2, dure: 420, peur: 0.6, elan: 1.2, tirSubi: 0.75 } },

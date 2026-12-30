@@ -397,8 +397,9 @@ Tests de bon sens du simulateur :
 | 16 | Trois campagnes | une histoire entière se joue |
 | 17 | Mode réaliste | on a envie de placer son général au bon endroit |
 | 18 | Cartes, menu, documents | tout est relié depuis le menu |
-| 19 | Le cours en vrai : Keogo refait l'entraînement avec PyTorch | j'explique chaque couche |
-| 20 | Mise en ligne | jouable depuis un lien |
+| 19 | Les Thermopyles refaites, en deux versions ; un verdict juste ; le lien vers les livres | on passe par la montagne, et on sait pourquoi on a gagné ou perdu |
+| 20 | Le cours en vrai : Keogo refait l'entraînement avec PyTorch | j'explique chaque couche |
+| 21 | Mise en ligne | jouable depuis un lien |
 
 Points d'arrêt :
 - Après 3 : je joue un tour et je décide du format (tours, durée).
@@ -410,6 +411,17 @@ Le 30/12/2026, l'ancien plan (12 à 14 : cours et réseau, 15 : mise en ligne) a
 Plus tard : multijoueur, téléphone, la campagne de Pyrrhus ou de Vercingétorix.
 
 
+## 13 bis. IO ET IA DANS LES LIVRES
+
+Leurs livres sont en ligne : https://kriegsenki.keogo.workers.dev (Krieg Senki, de Keogo). Avant d'écrire une
+phrase des jumeaux sur une époque qu'ils ont vécue, lire l'arc qui en parle.
+
+Les Thermopyles (arc 2, Sparte, première partie, actes 7.5 à 10) : Io est l'un des Trois Cents, à la gauche de
+Léonidas. Il traque Éphialtès et traverse le camp perse, mal gardé. Ia mène les Frondeuses de Gorgô, qui
+arrêtent les Immortels dans le sentier. Le sixième jour, les Grecs chargent jusqu'au camp et le brûlent. Io est
+blessé au pied. Il convainc Léonidas de rentrer vivant : c'est la « première déviation » de cette histoire.
+Dans le jeu, « Thermopyles » suit Hérodote, et « Première déviation » suit le livre.
+
 ## 14. MA MÉTHODE
 
 - Une micro-étape à la fois, testable en moins d'une minute. Attendre mon « OK » ou
@@ -418,7 +430,7 @@ Plus tard : multijoueur, téléphone, la campagne de Pyrrhus ou de Vercingétori
 - Pas de compliments. Remets en question mes idées et les tiennes.
 - Chaque compromis en une phrase. Simple et fiable avant complexe. Zéro budget.
 - Un commit par arc : « Arc X : description ».
-- Arc 19 : d'abord le cours, puis je refais l'entraînement moi-même.
+- Arc 20 : d'abord le cours, puis je refais l'entraînement moi-même.
   À la fin, demande-moi d'expliquer avec mes mots.
 - Code : une branche et une pull request que je fusionne. Le réseau : mes commits.
 - AI_USAGE.md dit clairement ce que Claude a écrit, y compris le réseau.

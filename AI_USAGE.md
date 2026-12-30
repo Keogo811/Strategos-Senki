@@ -34,6 +34,7 @@
 | 16 | des campagnes avec gestion, décisions et histoire, pas que des batailles | moteur, trois campagnes, dialogues, cartes peintes, équilibrage, tests |
 | 17 | un mode réaliste | règle du retard des nouvelles, interface sans chiffres, tests |
 | 18 | des cartes en plus, des nouveautés | climats, cinq cartes, lauriers, menu, documents |
+| 19 | les bugs des Thermopyles, une bataille d'après son livre, la place d'Io parmi les Trois Cents, le lien vers ses livres | lecture des actes 7.5 à 10, terrain, sentiers, règles de victoire, dialogues, tests |
 
 Arcs 12 à 18 : faits en une nuit par Claude, à la demande de Keogo. Il n'a encore rien relu ni testé ; les
 décisions prises sans lui sont marquées « à valider par Keogo » dans [DECISIONS.md](DECISIONS.md).

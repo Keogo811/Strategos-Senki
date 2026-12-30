@@ -93,6 +93,13 @@ Format : choix, alternative, raison.
 | 30/12/2026 | Io et Ia ouvrent et ferment chaque campagne, et se taisent entre-temps | les faire commenter partout | ce sont leurs souvenirs de lecture ; le livre sur leur exil n'est pas écrit, on n'en dit presque rien | Claude, d'après Keogo |
 | 30/12/2026 | Réaliste : on voit autour de son général (260 m) ; le reste est montré là où le dernier cavalier l'a laissé, sans barres ni chiffres exacts | cacher seulement l'ennemi ; un bruit au hasard sur les positions | aucune règle nouvelle : on réutilise le temps des messagers, dans l'autre sens. Rien n'est faux, c'est seulement vieux | Claude, à valider par Keogo |
 | 30/12/2026 | En réaliste, Ia garde la vue normale | lui donner le même retard | elle deviendrait surtout plus faible ; à essayer plus tard | Claude, à valider par Keogo |
+| 30/12/2026 | Deux versions des Thermopyles : celle d'Hérodote et celle du livre, marquée « Uchronie » | une seule, mélangée | demande de Keogo ; on ne confond jamais l'histoire et le roman | Keogo |
+| 30/12/2026 | Dans la version d'Hérodote, Io et Ia rejouent une histoire qu'ils ont vécue autrement | deux commentateurs qui n'y étaient pas | Io était l'un des Trois Cents | Claude, d'après Keogo |
+| 30/12/2026 | Plus aucun mur invisible sur une carte : une montagne ralentit, fatigue et défait les rangs | des falaises infranchissables | Keogo : « les unités n'arrivent pas à traverser les montagnes » | Claude, d'après Keogo |
+| 30/12/2026 | Une armée intacte ne perd plus parce que son camp est pris, sauf si ce camp est tout l'enjeu, et c'est écrit avant la bataille | la règle des sièges partout | Keogo perdait avec 90 % de ses troupes | Claude, d'après Keogo |
+| 30/12/2026 | L'écran de fin dit pourquoi on a gagné ou perdu, et le but est affiché avant de commencer | « Ton armée s'est rompue » dans tous les cas | c'était faux une fois sur deux | Claude |
+| 30/12/2026 | Le soir, celui qui est resté maître du terrain a gagné | match nul dès que la nuit tombe | c'est ainsi que les Grecs comptaient | Claude, à valider par Keogo |
+| 30/12/2026 | Le lien vers Krieg Senki est dans le menu, l'histoire des jumeaux, la bibliothèque et la bataille du livre | un seul lien caché | demande de Keogo, pour comprendre les jumeaux | Keogo |
 
 Encore ouvert : un ou deux ordres normaux par unité et par tour (un seul noté pour
 l'instant), façon de monter en grade.

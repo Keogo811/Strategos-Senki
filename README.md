@@ -77,9 +77,14 @@ et les résultats, bons ou mauvais, dans [docs/equilibrage.md](docs/equilibrage.
 - [x] Arc 16 : trois campagnes ([règles](docs/campagne.md))
 - [x] Arc 17 : le mode réaliste
 - [x] Arc 18 : la neige, le sable, cinq cartes, un laurier par bataille gagnée
+- [x] Arc 19 : les Thermopyles refaites (la montagne se franchit), et leur version uchronique d'après le livre de Keogo
 - [ ] Mise en ligne
 
 Le plan complet est dans [docs/contexte.md](docs/contexte.md).
+
+## Les jumeaux
+
+Io et Ia viennent de **Krieg Senki**, les livres de Keogo, à lire en ligne : https://kriegsenki.keogo.workers.dev
 
 ## Licences
 

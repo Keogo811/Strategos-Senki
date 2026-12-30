@@ -3,6 +3,7 @@
 
 import { bouger, separer } from "./mouvement.js";
 import { active, baisser, blesser, derouter, etats, melees, noter, preparer, sujet, tirer, tirs } from "./combat.js";
+import { distance } from "./geometrie.js";
 import { fiche } from "./unites.js";
 import { LARGEUR, HAUTEUR } from "./relief.js";
 import { ennemisVisibles } from "./vision.js";
@@ -17,8 +18,8 @@ import { meteoDe, porteeVue } from "./meteo.js";
 
 export const PAS_TEMPS = 0.5;       // secondes
 
-export function creerBataille({ relief, unites, dureeTour, grade: cle = 4, graine = 1, brouillard = false, places = PLACES, echelle = 1, ouvrages = [], moments = [], meteo = null, siege = null, jour = JOUR, nations = null }) {
-  const etat = { relief, unites, grade: cle, dureeTour: dureeTour ?? grade(cle).duree, brouillard, places, echelle, tour: 0, temps: 0, rapports: [], grain: graine >>> 0, pouls: new Map(), contacts: new Map(), fin: null, camps: creerCamps(places), ouvrages: numeroter(ouvrages), moments: preparerMoments(moments), meteo, siege, jour, nations: nations ?? Object.fromEntries(["io", "ia"].map((c) => [c, unites.find((u) => u.camp === c)?.nation ?? "grec"])) };
+export function creerBataille({ relief, unites, dureeTour, grade: cle = 4, graine = 1, brouillard = false, places = PLACES, echelle = 1, ouvrages = [], moments = [], meteo = null, siege = null, tenir = null, jour = JOUR, nations = null }) {
+  const etat = { relief, unites, grade: cle, dureeTour: dureeTour ?? grade(cle).duree, brouillard, places, echelle, tour: 0, temps: 0, rapports: [], grain: graine >>> 0, pouls: new Map(), contacts: new Map(), fin: null, camps: creerCamps(places), ouvrages: numeroter(ouvrages), moments: preparerMoments(moments), meteo, siege, tenir, jour, nations: nations ?? Object.fromEntries(["io", "ia"].map((c) => [c, unites.find((u) => u.camp === c)?.nation ?? "grec"])) };
   for (const u of unites) preparer(u, etat);
   // Ceux qu'on attend encore : ils entreront avec un moment de la bataille.
   for (const u of unites) if (u.attendu) u.perdue = true;
@@ -40,6 +41,27 @@ function part(etat, camp) {
     if (active(u)) reste += poids;
   }
   return total ? reste / total : 0;
+}
+
+/** Ce qui reste debout, en comptant les morts : 1 pour une armée intacte. */
+function force(etat, camp) {
+  let total = 0, reste = 0;
+  for (const u of etat.unites) {
+    if (u.camp !== camp || u.attendu) continue;
+    const poids = fiche(u).poids * (u.initial / fiche(u).hommes);
+    total += poids;
+    if (active(u)) reste += poids * (u.effectif / u.initial);
+  }
+  return total ? reste / total : 0;
+}
+/**
+ * Le soir, qui est maître du terrain ? Chez les Grecs, celui qui y reste dresse un trophée, et l'autre doit
+ * demander une trêve pour ramasser ses morts : c'est lui, le vaincu. Entre les deux, personne n'a gagné.
+ */
+export const MAITRE = 1.4;
+export function maitreDuTerrain(etat) {
+  const io = force(etat, "io"), ia = force(etat, "ia");
+  return io > ia * MAITRE ? "io" : ia > io * MAITRE ? "ia" : null;
 }
 
 /** Une bataille antique se règle en deux ou trois heures (Végèce, 3.9). Après, la nuit sépare les armées. */
@@ -114,7 +136,11 @@ const photoOuvrages = (etat) => etat.ouvrages.map((o) => ({ id: o.id, x: o.x, y:
 
 /** Des renforts entrent là où on les attendait. */
 function accueillir(etat, codes, camp) {
-  for (const u of etat.unites) if (u.camp === camp && u.attendu && codes.some((c) => u.id === `${camp}-${c}`)) Object.assign(u, { attendu: false, perdue: false, px: u.x, py: u.y });
+  for (const u of etat.unites) if (u.camp === camp && u.attendu && codes.some((c) => u.id === `${camp}-${c}`)) {
+    Object.assign(u, { attendu: false, perdue: false, px: u.x, py: u.y });
+    // Des renforts ne tombent pas du ciel : ils ont une route, et ils la suivent tant qu'on ne leur dit rien d'autre.
+    if (u.route) u.ordre = { type: "marcher", chemin: u.route.map((p) => [...p]), etape: 0, fini: false };
+  }
 }
 
 const pose = (u) => ({
@@ -187,7 +213,7 @@ export function jouerTour(etat, ordres = new Map(), consignes = new Map()) {
   }
   etat.tour++;
   etat.temps += duree;
-  for (const u of etat.unites) { u.vitesse = 0; u.px = u.x; u.py = u.y; if (u.ordre?.fini) u.ordre = null; }
+  for (const u of etat.unites) { u.vitesse = 0; u.px = u.x; u.py = u.y; if (u.ordre?.fini) u.ordre = null; if (u.route && distance(u, { x: u.route[u.route.length - 1][0], y: u.route[u.route.length - 1][1] }) < 45) u.route = null; }
   const debout = debouts(etat);
   if (debout.length < 2) {
     etat.fin ??= { vainqueur: debout[0] ?? null, tour: etat.tour };
@@ -196,7 +222,11 @@ export function jouerTour(etat, ordres = new Map(), consignes = new Map()) {
   }
   // Un siège : la ville tombe avec sa place, et tient si elle tient jusqu'au soir.
   else if (etat.siege && etat.camps[etat.siege]?.effet) etat.fin ??= { vainqueur: etat.siege === "io" ? "ia" : "io", tour: etat.tour, place: true };
-  else if (etat.temps >= (etat.jour ?? JOUR)) etat.fin ??= { vainqueur: etat.siege ?? null, tour: etat.tour, nuit: true };
+  else if (etat.temps >= (etat.jour ?? JOUR)) {
+    // Le soir donne raison à celui qui devait tenir ; sinon, à celui qui est resté maître du terrain.
+    const gardien = etat.siege ?? etat.tenir ?? null;
+    etat.fin ??= { vainqueur: gardien ?? maitreDuTerrain(etat), tour: etat.tour, nuit: true, ...(!gardien && { terrain: true }) };
+  }
   return { images, prises, chantiers, pas: PAS_TEMPS, evenements: tour.evenements, morts: tour.morts, lancers: tour.lancers };
 }
 

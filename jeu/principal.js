@@ -24,6 +24,7 @@ import { Sons } from "./sons.js";
 import { svgIcone } from "./icones.js";
 import { apresBataille, avantBataille, Jumeaux, situationsJumeaux } from "./jumeaux.js";
 import { COMMENCEMENT, PREMIERE_LECON } from "./dialogues.js";
+import { SITE, versLeLivre } from "./livres.js";
 import { Musique } from "./musique.js";
 import { prologue } from "./prologue.js";
 import { decorDe } from "./decors.js";
@@ -454,7 +455,7 @@ function raconterOrigine() {
   regler({ origineVue: true });
   sons.demarrer(); musique.jouer("menu");
   jumeaux.commencer("Io");
-  prologue({ titre: "Strategos Senki", texte: COMMENCEMENT, nommer: (q) => q, decor: "exil", bouton: "Prendre place", suite: redessiner });
+  prologue({ titre: "Strategos Senki", texte: COMMENCEMENT, nommer: (q) => q, decor: "exil", bouton: "Prendre place", suite: redessiner, pied: `Leur vie est racontée dans ${versLeLivre(SITE, "Krieg Senki")}, les livres de Keogo.` });
 }
 
 function commencer(choix = choixDuJoueur()) {

@@ -20,10 +20,12 @@ export function creerEffets(relief, portee = () => relief.brume) {
   /** La ligne avance au pas de son aile la plus gênée. */
   function freinSol(u, direction) {
     const c = Math.cos(direction), s = Math.sin(direction), t = fiche(u);
+    // Sur un sentier, on ne marche pas en ligne : on s'étire en colonne, et seul compte le sol du chemin.
+    const colonne = !u.engage && relief.distancePiste?.(u.x, u.y) < 18;
     let pire = 1, montee = 0, travers = 0, bois = 0, eau = 0, boue = 0;
-    for (const [x, y] of points(u)) {
+    for (const [x, y] of colonne ? [[u.x, u.y]] : points(u)) {
       const [gx, gy] = relief.gradient(x, y);
-      const le_long = gx * c + gy * s, cote = Math.abs(-gx * s + gy * c);
+      const le_long = gx * c + gy * s, cote = colonne ? 0 : Math.abs(-gx * s + gy * c);
       const p = relief.profondeurEau(x, y), f = relief.foret(x, y), b = relief.marais(x, y);
       let v = allurePente(t.montee ? le_long * 1.25 : le_long);
       if (f > 0.5) v *= BOIS[u.type];

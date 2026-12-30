@@ -23,8 +23,6 @@ export const OUVRAGES = {
   rempart: { nom: "Rempart", forme: "ligne", travail: 6, largeur: 5, solidite: 24000, bloque: true, gene: 0.38, abri: 1.38, bois: true, texte: "Terre, pieux et créneaux, comme à Alésia. Sans machines, l'ouvrir prend longtemps." },
   muraille: { nom: "Muraille", forme: "ligne", travail: 40, largeur: 8, solidite: 400000, bloque: true, gene: 0.06, abri: 1.9, mur: true, texte: "Le mur d'une ville. À la main, on ne l'ouvre pas : il faut un bélier, des pierres ou une tour." },
   porte: { nom: "Porte", forme: "ligne", travail: 20, largeur: 6, solidite: 60000, bloque: true, gene: 0.1, abri: 1.7, mur: true, texte: "Le point faible de toutes les villes." },
-  // Un rocher ou un à-pic : à personne, pour personne. Le relief le montre déjà.
-  falaise: { nom: "Falaise", forme: "ligne", travail: 0, largeur: 4, solidite: Infinity, bloque: true, gene: 0, abri: 1, mur: true, texte: "On ne passe pas." },
   lys: { nom: "Trous à pieux", forme: "zone", travail: 2, rayon: 26, solidite: 1, cache: true, texte: "Des trous coniques, un pieu durci au feu au fond, des branches par-dessus. César les appelle des lys. L'ennemi ne les voit pas." },
   tour: { nom: "Tour de guet", forme: "point", travail: 5, rayon: 5, solidite: 14000, bois: true, oeil: 12, tir: { arme: "fleches", portee: 150, touche: 0.4, trouble: 0.004, cadence: 9 }, texte: "Des archers en hauteur. Elle voit loin, et par-dessus les bois." },
   scorpion: { nom: "Scorpion", forme: "point", machine: true, travail: 4, rayon: 3, solidite: 1500, bois: true, tir: { arme: "traits", portee: 330, touche: 0.7, trouble: 0.012, cadence: 14 }, texte: "Une grosse arbalète sur pied. Peu de morts, mais très loin, et personne ne veut rester devant." },

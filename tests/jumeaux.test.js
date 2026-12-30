@@ -18,9 +18,9 @@ const verifier = (texte, permis, ou) => {
 
 test("chaque vraie bataille a son dialogue d'avant, et deux fins", () => {
   for (const cle of Object.keys(BATAILLES)) {
-    verifier(HISTOIRES[cle].avant, [0, 1, ""], cle);
+    verifier(HISTOIRES[cle].avant, [0, 1, "io", "ia", ""], cle);
     assert.equal(HISTOIRES[cle].fin.length, 2);
-    for (const f of HISTOIRES[cle].fin) verifier(f, [0, 1, ""], cle);
+    for (const f of HISTOIRES[cle].fin) verifier(f, [0, 1, "io", "ia", ""], cle);
   }
 });
 

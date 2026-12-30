@@ -25,6 +25,7 @@ import { CAMPAGNES } from "../campagnes/index.js";
 import { derniereCampagne, resumeSauvegarde, sauvegarde } from "./campagne.js";
 import { regler, reglages } from "./reglages.js";
 import { hommes } from "./textes.js";
+import { lienArc, LIVRES, SITE, versLeLivre } from "./livres.js";
 
 const $ = (id) => document.getElementById(id);
 const majuscule = (t) => t[0].toUpperCase() + t.slice(1);
@@ -58,7 +59,7 @@ export function brancherMenu({ jouer, quand = () => {} }) {
   document.querySelectorAll(".retour").forEach((b) => { b.innerHTML = svgIcone("retour"); });
   for (const q of ["io", "ia"]) document.querySelector(`.jumeau.${q} .portrait`).innerHTML = svgPortrait(q, { rond: false });
   $("frise").innerHTML = svgFrise({ ...CAMPS.io }, { ...CAMPS.ia }, 4);
-  $("autres").innerHTML = `<button type="button" data-aller="reglages"><i>${svgIcone("reglages")}</i>Réglages</button><button type="button" id="origine"><i>${svgIcone("masques")}</i>Les jumeaux</button>`;
+  $("autres").innerHTML = `<button type="button" data-aller="reglages"><i>${svgIcone("reglages")}</i>Réglages</button><button type="button" id="origine"><i>${svgIcone("masques")}</i>Les jumeaux</button>${versLeLivre(SITE, `<i>${svgIcone("consignes")}</i>Les livres`)}`;
   const cles = Object.keys(NATIONS);
   for (const [q, depart] of [["mienne", 0], ["leur", 2]]) document.querySelector(`[data-armee="${q}"]`).insertAdjacentHTML("beforeend", `<div class="rangee nations"><div>${cles.map((n, i) => bouton(q, n, NATIONS[n].nom, i === depart)).join("")}</div></div>
     <div class="rangee variantes"><div></div></div><p class="sens-armee"></p>
@@ -71,7 +72,7 @@ export function brancherMenu({ jouer, quand = () => {} }) {
     + `<label class="hasard"><input type="radio" name="carte" value="hasard"><i>?</i><span>Terre inconnue</span></label>`;
   $("ciels").innerHTML = Object.entries(CIELS).map(([k, m]) => bouton("meteo", k, m.nom, k === "clair")).join("");
   $("chantiers").innerHTML = Object.entries(CHANTIERS).map(([k, [n]]) => bouton("travail", k, n, k === "0")).join("");
-  $("liste-batailles").innerHTML = Object.values(BATAILLES).sort((a, b) => a.an - b.an).map((b) => `<button type="button" data-bataille="${b.cle}"><i>${-b.an}</i><b>${b.nom}</b><span>${b.accroche}</span></button>`).join("");
+  $("liste-batailles").innerHTML = Object.values(BATAILLES).sort((a, b) => a.an - b.an).map((b) => `<button type="button" data-bataille="${b.cle}"><i>${-b.an}</i><b>${b.nom}${b.uchronie ? "<small>Uchronie</small>" : ""}</b><span>${b.accroche}</span></button>`).join("");
   // Un clic sur un cran règle une seule troupe. Le nom du niveau s'écrit au passage de la souris.
   document.querySelectorAll(".armee").forEach((a) => {
     const q = a.dataset.armee, lire = (t) => { a.querySelector(".lu").textContent = t; };
@@ -248,18 +249,28 @@ function montrerBataille() {
   p.querySelector("h3").textContent = b.nom;
   p.querySelector(".quand").textContent = `${majuscule(b.date)}, ${b.lieu}`;
   p.querySelector(".contexte").textContent = b.contexte;
-  $("cotes").innerHTML = b.camps.map((c, i) => `<button type="button" data-cote="${i}" aria-pressed="${i === etat.cote}">${generalNomme(c.chef) ? `<span class="medaille">${svgPortrait(generalNomme(c.chef))}</span>` : ""}<b>${c.nom}${reglages.lauriers[b.cle]?.includes(i) ? `<em class="laurier" title="Tu as déjà gagné de ce côté">${svgIcone("laurier")}</em>` : ""}</b><i>${c.chef}</i><em>${hommes(effectifReel(c))} hommes</em><span>${c.defi}</span></button>`).join("");
-  p.querySelector(".doute").innerHTML = `<b>Source</b> ${b.source}. <b>Prudence</b> ${b.doute}`;
+  $("cotes").innerHTML = b.camps.map((c, i) => `<button type="button" data-cote="${i}" aria-pressed="${i === etat.cote}">${generalNomme(c.chef) ? `<span class="medaille">${svgPortrait(generalNomme(c.chef))}</span>` : ""}<b>${c.nom}${reglages.lauriers[b.cle]?.includes(i) ? `<em class="laurier" title="Tu as déjà gagné de ce côté">${svgIcone("laurier")}</em>` : ""}</b><i>${c.chef}</i><em>${hommes(effectifReel(c))} ${b.uchronie ? "combattants" : "hommes"}</em><span>${c.defi}</span></button>`).join("");
+  p.querySelector(".doute").innerHTML = b.uchronie ? `<b>Uchronie</b> d'après ${versLeLivre(b.uchronie.lien, b.uchronie.livre)}, de Keogo (${b.uchronie.ou[0].toLowerCase()}${b.uchronie.ou.slice(1)}). ${b.doute}` : `<b>Source</b> ${b.source}. <b>Prudence</b> ${b.doute}`;
 }
 
 // ---------- La bibliothèque ----------
-const RAYONS = { regles: "Comment on gagne", generaux: "Les généraux", troupes: "Les troupes", anecdotes: "Les anciens racontent" };
+const RAYONS = { regles: "Comment on gagne", jumeaux: "Io et Ia", generaux: "Les généraux", troupes: "Les troupes", anecdotes: "Les anciens racontent" };
 
 function montrerRayon() {
   $("rayons").innerHTML = Object.entries(RAYONS).map(([k, n]) => `<button type="button" data-rayon="${k}" aria-pressed="${k === etat.rayon}">${n}</button>`).join("");
   if (etat.rayon === "regles") $("rayon").innerHTML = REGLES_DU_JEU();
+  else if (etat.rayon === "jumeaux") montrerLivres();
   else if (etat.rayon === "generaux") montrerGeneraux();
   else if (etat.rayon === "troupes") montrerTroupes(); else montrerAnecdotes();
+}
+
+/** Qui sont-ils ? Le jeu en dit peu : le reste est dans les livres de Keogo. */
+function montrerLivres() {
+  $("rayon").innerHTML = `<article class="livres"><div class="duo">${svgPortrait("io", { rond: false })}${svgPortrait("ia", { rond: false })}</div><div>
+    <h3>Io et Ia</h3><p>Deux jumeaux, arrachés à l'esclavage et offerts à Sparte. Ils y ont appris la guerre, puis ils ont vu monter Rome et Carthage, sans vieillir. Dans ce jeu, ils sont loin, à l'est, et ils se souviennent.</p>
+    <p>Leur histoire est écrite par Keogo et se lit en ligne, gratuitement, dans <b>Krieg Senki</b>.</p>
+    <ol>${LIVRES.map((l) => `<li><b>${l.numero}</b><div>${versLeLivre(lienArc(l.cle), l.titre)}<p>${l.texte}</p>${l.bataille ? `<button type="button" data-aller="histoire" data-bataille="${l.bataille}">Jouer ${BATAILLES[l.bataille].nom}</button>` : ""}</div></li>`).join("")}</ol>
+    <p>${versLeLivre(SITE, "Tous les arcs, sur Krieg Senki", "tout")}</p></div></article>`;
 }
 
 /** La galerie : un visage, une façon de gagner, et ce qui l'a perdu. */

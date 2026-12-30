@@ -124,6 +124,8 @@ function analyser(journal, t, camp, perdant) {
     : lourde ? `Tour ${n} : ${minuscule(sujet(u))} a cédé${fuites.length > 1 ? `, et ${fuites.length - 1} autre${fuites.length > 2 ? "s" : ""} troupe${fuites.length > 2 ? "s" : ""} avec elle` : ""}.`
     : `Tour ${n} : ${minuscule(sujet(u))} a perdu courage, sans fuir encore.`;
   const lecon = { tour: n, i: t.i, camp: perdant, mienne: perdant === camp, unite: u?.id ?? null, cause, fait, ...CAUSES[cause], oisives: cause === "reserve" ? oisives.map((x) => x.nom) : [], essai: null };
+  // Dans un siège, ou quand le camp est tout l'enjeu, le perdre n'est pas un malus : c'est la fin.
+  if (cause === "camp" && entree.avant.siege === perdant) lecon.regle = "Ici, tout se jouait à cet endroit. On peut gagner partout ailleurs et perdre quand même, si personne n'y est resté.";
   if (!u) return lecon;
 
   // L'essai : chaque idée est rejouée avec plusieurs hasards, comparée aux vrais ordres avec les mêmes.

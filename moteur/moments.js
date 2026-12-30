@@ -23,6 +23,10 @@ const QUAND = {
   troupeEngagee: (v, e, miens) => miens.some((u) => u.id.endsWith(`-${v}`) && valide(u) && u.engage),
   // Telle troupe, au contact de telle sorte d'ennemis.
   troupeContre: ([c, sorte], e, miens, autres) => { const u = miens.find((x) => x.id.endsWith(`-${c}`) && valide(x) && x.engage); return Boolean(u && choisir(autres, sorte).some((w) => valide(w) && distance(u, w) < 45 + (u.front + w.front) / 4)); },
+  // Telle troupe des miens, à moins de tant de mètres de telle troupe d'en face.
+  pres: ([a, b, d], e, miens, autres) => { const u = miens.find((x) => x.id.endsWith(`-${a}`) && valide(x)), w = autres.find((x) => x.id.endsWith(`-${b}`) && valide(x)); return Boolean(u && w && distance(u, w) < d); },
+  // Telle troupe d'en face est entrée dans ce rectangle.
+  chezMoi: ([b, [x0, y0, x1, y1]], e, miens, autres) => autres.some((w) => w.id.endsWith(`-${b}`) && valide(w) && w.x > x0 && w.x < x1 && w.y > y0 && w.y < y1),
   camp: (v, e, miens, autres, camp) => (e.camps?.[camp]?.prise ?? 0) > v,
   breche: (v, e) => (e.ouvrages ?? []).filter((o) => !o.debout && o.x1 != null).length >= v,
 };

@@ -1,28 +1,34 @@
 // La suite des batailles réelles : le défilé, Alexandre, Pyrrhus, Scipion, César. Mêmes règles que dans
 // index.js : `hommes` est le vrai nombre, `echelle` dit combien chacun en représente. Chiffres et doutes
-// sont justifiés dans SOURCES.md. `ouvrages` : [genre, camp, points]. `siege` : le camp qui tient la place.
+// sont justifiés dans SOURCES.md. `ouvrages` : [genre, camp, points]. `siege` : le camp qui tient la place, et perd avec elle.
+// `tenir` : le camp qui gagne s'il est encore debout le soir. `place`, `route`, `poste` : voir moteur/armees.js.
 
-const E = 0, O = Math.PI;
+const E = 0, O = Math.PI, S = Math.PI / 2;
 const flanc = [["flanc", "face"]], esquive = [["approche", "replier"]], releve = [["courage", "relever"]], prend = [["releve", "soutenir"], ["courage", "relever"]], soutien = [["voisine", "soutenir"], ["flanc", "face"]];
 const ouest = { fuite: [-1, 0], cap: E }, est = { fuite: [1, 0], cap: O };
 const n = (i) => `${i}${i === 1 ? "re" : "e"}`;
 
+/** Le sentier d'Anopée : il part de la plaine, passe derrière la montagne et redescend dans le dos des Grecs. */
+const ANOPEE = [[230, 680], [390, 745], [540, 770], [700, 742], [860, 728], [1020, 738], [1170, 760], [1290, 770], [1390, 720], [1440, 630], [1452, 540]];
+
 export const SUITE = {
   thermopyles: {
-    nom: "Thermopyles", echelle: 5, date: "août 480 av. J.-C.", an: -480, carte: "thermopyles", lieu: "Locride", jour: 5400, siege: 0,
-    accroche: "Un passage large comme une rue. Trois jours. Et un sentier que tu ne connais pas.",
-    contexte: "Xerxès descend vers Athènes. Les cités envoient sept mille hommes l'arrêter entre la montagne et la mer, là où le nombre ne sert à rien. Le roi Léonidas les commande, avec trois cents Spartiates qui ont tous un fils.",
+    nom: "Thermopyles", echelle: 5, date: "août 480 av. J.-C.", an: -480, carte: "thermopyles", lieu: "Locride", jour: 5400, tenir: 0,
+    accroche: "Un passage large comme une rue. Trois jours. Et un sentier dans la montagne.",
+    contexte: "Xerxès descend vers Athènes. Les cités envoient sept mille hommes l'arrêter entre la montagne et la mer, là où le nombre ne sert à rien. Le roi Léonidas les commande, avec trois cents Spartiates qui ont tous un fils. Mille Phocidiens gardent un sentier, là-haut.",
     camps: [
-      { nation: "grec", nom: "Les Grecs de Léonidas", chef: "Léonidas", plan: { nom: "tenir le passage", rythme: "attendre", cavalerie: "garde", defense: true }, defi: "Tu ne peux pas gagner. Tu peux durer. Fais tourner tes troupes dans le passage, et tiens jusqu'au soir.",
-        ...est, x: 925, y: 470, camp: [1330, 520], zone: [840, 380, 1500, 700], bataille: [
+      { nation: "grec", nom: "Les Grecs de Léonidas", chef: "Léonidas", plan: { nom: "tenir le passage", rythme: "attendre", cavalerie: "garde", defense: true }, defi: "Tiens jusqu'au soir, ou brise leur armée. Fais tourner tes troupes dans le passage, et surveille la montagne : le sentier descend derrière toi.",
+        ...est, x: 925, y: 396, camp: [1345, 385], zone: [820, 190, 1560, 830], bataille: [
           { code: "s1", modele: "spartiates", niveau: 4, materiel: 3, nom: "Ligne des Trois Cents et des périèques", hommes: 1300, rangs: 8, devant: 0, droite: 0, general: true, consignes: flanc },
-          { code: "t1", modele: "hoplites", niveau: 2, nom: "Ligne de Thespiens", hommes: 700, rangs: 8, devant: -60, droite: 8, consignes: soutien },
-          { code: "p1", modele: "hoplites", nom: "Ligne de Péloponnésiens", hommes: 2200, rangs: 10, devant: -120, droite: 0, consignes: soutien },
-          { code: "l1", modele: "hoplites", nom: "Ligne de Locriens et Phocidiens", hommes: 2000, rangs: 10, devant: -190, droite: 10, consignes: soutien },
-          { code: "b1", modele: "hoplites", niveau: 0, nom: "Ligne de Thébains", hommes: 400, rangs: 8, devant: -250, droite: -20, depart: { moral: 0.7 } },
+          { code: "t1", modele: "hoplites", niveau: 2, nom: "Ligne de Thespiens", hommes: 700, rangs: 8, devant: 0, droite: -25, consignes: flanc },
+          { code: "p1", modele: "hoplites", nom: "Ligne de Tégée et de Mantinée", hommes: 1400, rangs: 10, devant: -45, droite: 2, consignes: prend },
+          { code: "p2", modele: "hoplites", nom: "Ligne d'Arcadiens et de Corinthiens", hommes: 1700, rangs: 12, devant: -48, droite: -26, consignes: prend },
+          { code: "l1", modele: "hoplites", nom: "Ligne de Locriens", hommes: 1000, rangs: 8, devant: -130, droite: 0, consignes: soutien },
+          { code: "b1", modele: "hoplites", niveau: 0, nom: "Ligne de Thébains", hommes: 400, rangs: 8, devant: -165, droite: 0, depart: { moral: 0.7 } },
+          { code: "f1", modele: "hoplites", nom: "Ligne de Phocidiens", hommes: 1000, rangs: 8, devant: 0, droite: 0, place: [905, 729, O], poste: true, consignes: flanc },
         ] },
-      { nation: "perse", nom: "L'armée de Xerxès", chef: "Hydarnès", plan: { nom: "des vagues, sans arrêt", rythme: "assaut", cavalerie: "garde" }, defi: "Tu as le nombre, et il ne passe pas. Use-les par vagues, garde les Immortels pour le sentier.",
-        ...ouest, x: 470, y: 480, camp: [130, 560], zone: [60, 250, 640, 900], bataille: [
+      { nation: "perse", nom: "L'armée de Xerxès", chef: "Hydarnès", plan: { nom: "des vagues, sans arrêt", rythme: "assaut", cavalerie: "garde" }, defi: "Brise-les avant le soir. Le nombre ne passe pas de face : use-les par vagues, et compte sur les Immortels qui prendront le sentier.",
+        ...ouest, x: 470, y: 400, camp: [130, 420], zone: [50, 190, 640, 800], bataille: [
           { ligne: [
             { code: "m1", modele: "takabara", nom: "1re vague de Mèdes", hommes: 3500, rangs: 16 },
             { code: "m2", modele: "takabara", nom: "2e vague de Mèdes", hommes: 3500, rangs: 16 },
@@ -32,15 +38,47 @@ export const SUITE = {
           { code: "a2", modele: "sparabara", nom: "Troupe d'archers mèdes", hommes: 3500, rangs: 14, devant: -95, droite: 90 },
           { code: "i1", modele: "immortels", niveau: 3, materiel: 2, nom: "Troupe d'Immortels", hommes: 4000, rangs: 14, devant: -190, droite: 0, general: true, consignes: soutien },
           { code: "s1", modele: "saces", niveau: 2, nom: "Ligne de Saces", hommes: 2500, rangs: 12, devant: -190, droite: 130 },
-          { code: "r1", modele: "immortels", niveau: 3, materiel: 2, nom: "Troupe d'Immortels du sentier", hommes: 3000, rangs: 12, devant: 960, droite: 120, tourne: Math.PI, attendu: true },
-          { code: "r2", modele: "immortels", niveau: 3, materiel: 2, nom: "2e troupe du sentier", hommes: 3000, rangs: 12, devant: 960, droite: 40, tourne: Math.PI, attendu: true },
+          { code: "r1", modele: "immortels", niveau: 3, materiel: 2, nom: "Troupe d'Immortels du sentier", hommes: 3000, rangs: 24, devant: 0, droite: 0, place: [105, 630, 0.2], route: ANOPEE, attendu: true },
+          { code: "r2", modele: "immortels", niveau: 3, materiel: 2, nom: "2e troupe du sentier", hommes: 3000, rangs: 24, devant: 0, droite: 0, place: [40, 612, 0.2], route: ANOPEE, attendu: true },
         ] },
     ],
-    ouvrages: [["palissade", 0, [[1010, 430], [1010, 512]], { solidite: 12000 }], ["falaise", null, [[560, 700], [760, 585]]], ["falaise", null, [[760, 585], [900, 520]]], ["falaise", null, [[900, 520], [1040, 512]]], ["falaise", null, [[1040, 512], [1190, 580]]], ["falaise", null, [[1190, 580], [1330, 650]]]],
-    recit: "Deux jours, les Perses attaquent par vagues dans un passage de quinze mètres et meurent devant de longues lances. Le troisième, les Immortels passent par la montagne. Léonidas garde trois cents Spartiates, sept cents Thespiens et quatre cents Thébains, et les fait sortir du mur. On se bat avec des tronçons de lances, puis avec les mains.",
+    ouvrages: [["palissade", 0, [[1000, 368], [1000, 428]], { solidite: 12000 }]],
+    recit: "Deux jours, les Perses attaquent par vagues dans un passage étroit et meurent devant de longues lances. La nuit, un homme du pays, Éphialtès, montre aux Immortels le sentier de la montagne. Les Phocidiens qui le gardaient reculent sur un sommet. À l'aube, Léonidas renvoie presque tout le monde et reste avec les Spartiates, sept cents Thespiens et quatre cents Thébains. On se bat avec des tronçons de lances, puis avec les mains. Personne ne rentre, ou presque.",
     lecon: "Un terrain peut remplacer une armée, tant que personne n'en trouve la porte de derrière.",
     source: "Hérodote, 7.201-233",
-    doute: "Hérodote compte plus de deux millions de Perses. Nous en mettons 30 000 sur le terrain : les autres n'avaient pas la place. Le mur des Phocidiens existait ; sa hauteur est inconnue. Trois jours tiennent ici en une heure et demie.",
+    doute: "Hérodote compte plus de deux millions de Perses. Nous en mettons 30 000 sur le terrain : les autres n'avaient pas la place. Le mur des Phocidiens existait ; sa hauteur est inconnue. Le relief est resserré, et la trace qui redescend au-dessus du mur est de nous. Trois jours tiennent ici en une heure et demie.",
+  },
+  deviation: {
+    nom: "Première déviation", echelle: 2, date: "août 480 av. J.-C.", an: -480, carte: "thermopyles", lieu: "Les Thermopyles, dans une autre histoire", jour: 4500, siege: 1,
+    uchronie: { livre: "Krieg Senki", ou: "Arc 2, Sparte, actes 7.5 à 10", lien: "https://kriegsenki.keogo.workers.dev/acte.html#a2-1-10" },
+    accroche: "Le sixième jour, il n'y a plus de mur. Il y a une charge.",
+    contexte: "Les Trois Cents tiennent encore, avec Io à la gauche du roi. Éphialtès est mort trop tard : les Perses connaissent le sentier et y ont envoyé la moitié de leurs forces. Mais Ia est là-haut avec les Frondeuses de Gorgô, et Io a vu que leur camp était mal gardé. Léonidas sourit.",
+    camps: [
+      { nation: "grec", nom: "Les Grecs du sixième jour", chef: "Léonidas", plan: { nom: "la charge jusqu'au camp", rythme: "assaut", cavalerie: "garde" }, defi: "Ne tiens pas le passage : sors-en. Traverse leurs lignes et prends leur camp avant le soir. Tes Frondeuses retiennent ceux du sentier.",
+        ...est, x: 905, y: 398, camp: [1345, 385], zone: [820, 190, 1560, 830], bataille: [
+          { code: "s1", modele: "spartiates", niveau: 4, materiel: 3, nom: "Ligne des Trois Cents", hommes: 300, rangs: 8, devant: 0, droite: 0, general: true, consignes: flanc },
+          { code: "t1", modele: "hoplites", niveau: 3, nom: "Ligne de Thespiens", hommes: 600, rangs: 10, devant: -4, droite: -26 },
+          { code: "a1", modele: "hoplites", niveau: 2, nom: "Ligne d'Athéniens", hommes: 500, rangs: 10, devant: -45, droite: 10 },
+          { code: "b1", modele: "hoplites", niveau: 2, nom: "Ligne de Béotiens", hommes: 700, rangs: 10, devant: -48, droite: -28 },
+          { code: "p1", modele: "hoplites", niveau: 2, nom: "Ligne de Phocidiens", hommes: 500, rangs: 10, devant: -90, droite: -8 },
+          { code: "f1", modele: "rhodiens", niveau: 2, nom: "Troupe des Frondeuses de Gorgô", hommes: 440, rangs: 3, devant: 0, droite: 0, place: [905, 664, S], poste: true, consignes: esquive },
+        ] },
+      { nation: "perse", nom: "L'armée de Xerxès, coupée en deux", chef: "Hydarnès", plan: { nom: "des vagues, sans arrêt", rythme: "assaut", cavalerie: "garde" }, defi: "Garde ton camp jusqu'au soir. Tu croyais attaquer un mur, et c'est le mur qui vient. La moitié de ton armée est encore dans la montagne.",
+        ...ouest, x: 610, y: 372, camp: [150, 430], zone: [50, 190, 760, 800], bataille: [
+          { code: "m1", modele: "takabara", nom: "1re vague de Mèdes", hommes: 2000, rangs: 14, devant: 60, droite: -10, depart: { cohesion: 0.75 } },
+          { code: "m2", modele: "takabara", nom: "2e vague de Mèdes", hommes: 1800, rangs: 14, devant: -20, droite: 30 },
+          { code: "a1", modele: "sparabara", nom: "Troupe d'archers perses", hommes: 1600, rangs: 12, devant: -95, droite: 5 },
+          { code: "i1", modele: "immortels", niveau: 3, materiel: 2, nom: "Troupe d'Immortels", hommes: 1800, rangs: 12, devant: -200, droite: 40, general: true, consignes: soutien },
+          { code: "e1", modele: "elephantsinde", niveau: 1, nom: "Troupe d'éléphants", hommes: 120, devant: -150, droite: 120 },
+          { code: "g1", modele: "saces", niveau: 1, nom: "Garde du camp", hommes: 600, rangs: 6, devant: -420, droite: 60 },
+          { code: "r1", modele: "immortels", niveau: 3, materiel: 2, nom: "Troupe d'Immortels du sentier", hommes: 2000, rangs: 24, devant: 0, droite: 0, place: [430, 757, 0.35], route: ANOPEE, attendu: true },
+          { code: "r2", modele: "immortels", niveau: 3, materiel: 2, nom: "2e troupe du sentier", hommes: 2000, rangs: 24, devant: 0, droite: 0, place: [330, 723, 0.35], route: ANOPEE, attendu: true },
+        ] },
+    ],
+    recit: "Le cinquième jour, les Immortels s'engagent dans le sentier et les pierres des Frondeuses les y arrêtent. Le sixième, les Grecs quittent le passage et courent jusqu'au camp perse. Ils brûlent le grain, dispersent les chevaux, tuent un général dans sa tente. Il ne reste qu'une centaine d'hommes et de femmes debout, et Io ne marche plus. Léonidas voulait mourir le lendemain. Io lui propose mieux : rentrer vivant.",
+    lecon: "Un mur habitue l'ennemi à attaquer. Le jour où il avance, plus personne en face ne sait se défendre.",
+    source: "Krieg Senki, de Keogo",
+    doute: "C'est une uchronie : rien de ceci n'est arrivé. D'après Hérodote, Léonidas meurt au troisième jour. Il ne parle ni de frondeuses, ni d'éléphants. Nous avons réuni le cinquième et le sixième jour du livre, et les effectifs sont les nôtres.",
   },
 
   granique: {
@@ -271,7 +309,7 @@ export const SUITE = {
   },
 
   avaricum: {
-    nom: "Avaricum", echelle: 8, date: "avril 52 av. J.-C.", an: -52.6, carte: "avaricum", lieu: "Pays des Bituriges", siege: 1, jour: 7200,
+    ville: true, nom: "Avaricum", echelle: 8, date: "avril 52 av. J.-C.", an: -52.6, carte: "avaricum", lieu: "Pays des Bituriges", siege: 1, jour: 7200,
     accroche: "La plus belle ville de Gaule, un marais autour, et un seul côté par où entrer.",
     contexte: "Vercingétorix a brûlé vingt villes en un jour pour affamer César. Les Bituriges l'ont supplié d'épargner celle-ci. César y met le siège, avec des soldats qui n'ont plus de pain.",
     camps: [

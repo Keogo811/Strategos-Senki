@@ -1,6 +1,8 @@
 // Le poste de commandement : tout ce qui est écrit autour de la carte. Lit la partie, ne la change pas.
 import { fiche as caracteristiques } from "../moteur/unites.js";
 import { JOUR } from "../moteur/bataille.js";
+import { butDe, verdict } from "./verdict.js";
+import { versLeLivre } from "./livres.js";
 import { mur, MUNITIONS } from "../moteur/combat.js";
 import { experienceGagnee, MATERIELS, NIVEAUX, niveauDe } from "../moteur/qualite.js";
 import { NATIONS } from "../armees/index.js";
@@ -93,7 +95,7 @@ function general(partie, noms) {
 function troupes(partie, poses) {
   for (const b of $("troupes").querySelectorAll(".troupe")) {
     const u = poses.find((v) => v.id === b.dataset.id);
-    const r = u.perdue ? { texte: u.aneantie ? "anéantie" : "a quitté la bataille", valeur: 0 } : resume(u);
+    const r = u.attendu ? { texte: "pas encore là", valeur: 0 } : u.perdue ? { texte: u.aneantie ? "anéantie" : "a quitté la bataille", valeur: 0 } : resume(u);
     b.classList.toggle("fuite", Boolean(u.fuite));
     b.classList.toggle("perdue", Boolean(u.perdue));
     const choisie = String(partie.selection.has(u.id));
@@ -155,9 +157,9 @@ function fiche(partie, poses) {
 function conseil(partie) {
   const n = partie.selection.size;
   if (partie.etat.fin && partie.phase === "plan") return "";
-  if (partie.phase === "deploiement") return partie.chantier?.type ? "" : n ? "<b>Clic droit</b> : placer ici. <b>Clic droit glissé</b> : aligner. <b>G</b> : y mettre le général." : "Place ton armée. <b>Clique</b> sur une troupe, ou entoure-en plusieurs.";
+  if (partie.phase === "deploiement") return partie.chantier?.type ? "" : n ? "<b>Clic droit</b> : placer ici. <b>Clic droit glissé</b> : aligner. <b>G</b> : y mettre le général." : `<b>Ton but</b> : ${butDe(partie.etat, partie.camp, partie.bataille)}. Place ton armée : <b>clique</b> sur une troupe, ou entoure-en plusieurs.`;
   if (partie.phase === "film") return "";
-  const reste = Math.round((JOUR - partie.etat.temps) / 60);
+  const reste = Math.round(((partie.etat.jour ?? JOUR) - partie.etat.temps) / 60);
   if (!n && reste <= 24) return `<b>Le jour baisse.</b> Il reste ${reste} minutes avant la nuit.`;
   if (!n) {
     const libres = partie.etat.unites.filter((u) => partie.mienne(u) && !u.fuite && !u.perdue && !partie.ordreDe(u)).length;
@@ -212,11 +214,13 @@ function fin(partie, noms) {
   if (!montrer) return false;
   const pertes = (c) => etat.unites.filter((u) => u.camp === c).reduce((s, u) => s + u.initial - u.effectif, 0);
   const autre = partie.camp === "io" ? "ia" : "io";
-  ecrire($("fin").querySelector("h2"), partie.spectateur && etat.fin.vainqueur ? `L'armée d'${noms[etat.fin.vainqueur === "io" ? "ia" : "io"]} s'est rompue` : etat.fin.vainqueur === partie.camp ? `L'armée d'${noms[autre]} s'est rompue` : etat.fin.vainqueur ? "Ton armée s'est rompue" : etat.fin.nuit ? "La nuit sépare les armées" : "Les deux armées se sont rompues");
+  const dit = verdict(etat.fin, partie.camp, noms, { siege: etat.siege, tenir: etat.tenir, bataille: partie.bataille, spectateur: partie.spectateur });
+  ecrire($("fin").querySelector("h2"), dit.titre);
+  $("fin").querySelector(".raison").hidden = !dit.raison; ecrire($("fin").querySelector(".raison"), dit.raison);
   const v = $("fin").querySelector(".vrai"), b = partie.bataille;
   v.hidden = !b;
-  if (b) { ecrire(v.querySelector(".recit"), b.recit); ecrire(v.querySelector(".lecon"), b.lecon); ecrire(v.querySelector(".source"), b.source); }
-  ecrire($("fin").querySelector(".bilan"), partie.spectateur ? `En ${etat.fin.tour} tours, ${noms.io} a perdu ${hommes(pertes("io"), etat.echelle)} hommes, et ${noms.ia} ${hommes(pertes("ia"), etat.echelle)}.` : `En ${etat.fin.tour} tours, tu as perdu ${hommes(pertes(partie.camp), etat.echelle)} hommes, et ${noms[autre]} ${hommes(pertes(autre), etat.echelle)}.`);
+  if (b) { ecrire(v.querySelector("h3"), b.uchronie ? "Ce que raconte le livre" : "Ce qui s'est vraiment passé"); v.querySelector(".livre").innerHTML = b.uchronie ? versLeLivre(b.uchronie.lien, `Lire ${b.uchronie.livre}`) : ""; ecrire(v.querySelector(".recit"), b.recit); ecrire(v.querySelector(".lecon"), b.lecon); ecrire(v.querySelector(".source"), b.source); }
+  ecrire($("fin").querySelector(".bilan"), partie.spectateur ? `En ${etat.fin.tour} tour${etat.fin.tour > 1 ? "s" : ""}, ${noms.io} a perdu ${hommes(pertes("io"), etat.echelle)} hommes, et ${noms.ia} ${hommes(pertes("ia"), etat.echelle)}.` : `En ${etat.fin.tour} tour${etat.fin.tour > 1 ? "s" : ""}, tu as perdu ${hommes(pertes(partie.camp), etat.echelle)} hommes, et ${noms[autre]} ${hommes(pertes(autre), etat.echelle)}.`);
   if ($("bilan-troupes").dataset.cle !== String(etat.grain)) { $("bilan-troupes").dataset.cle = etat.grain; bilanTroupes(partie); }
   montrerLecon(partie);
   return true;
