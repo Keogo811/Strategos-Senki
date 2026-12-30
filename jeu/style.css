@@ -467,3 +467,4 @@ input[type="range"] { accent-color: var(--argile); cursor: pointer; }
 /* Un laurier par camp avec lequel on a gagné. */
 #liste-batailles button { position: relative; } #liste-batailles button em { position: absolute; right: 6px; top: 12px; display: flex; gap: 2px; } #liste-batailles button em i { width: 22px; height: 22px; padding: 0; color: #ffc81f; } #liste-batailles button[aria-pressed="true"] em i { color: var(--argile-fonce); }
 #cotes em.laurier { display: inline-block; width: 22px; height: 22px; margin: 0 0 0 9px; vertical-align: -3px; color: #ffc81f; } #cotes button[aria-pressed="true"] em.laurier { color: var(--argile-fonce); }
+@media (max-height: 960px) { #entrees:has(.reprise) button:not(.reprise) span { display: none; } #entrees:has(.reprise) button:not(.reprise) { grid-template-columns: 38px 1fr; } #entrees:has(.reprise) button:not(.reprise) i { grid-row: auto; width: 38px; height: 38px; padding: 8px; } }

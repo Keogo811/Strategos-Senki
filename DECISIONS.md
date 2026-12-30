@@ -81,6 +81,11 @@ Format : choix, alternative, raison.
 | 30/12/2026 | Les visages clignent et respirent, rien de plus | faire bouger les cheveux et la bouche | Keogo : « seulement si bien visuellement ». Le reste déformait son dessin | Claude, à valider par Keogo |
 | 30/12/2026 | Huit généraux simulés : un visage, une manière, une faille, des paroles | seulement des noms | demande de Keogo | Keogo |
 | 30/12/2026 | Ton général peut remplir les ordres que tu n'as pas donnés | jouer seul contre tous | aide à débuter, et montre comment il pense ; tu gardes la main | Claude, à valider par Keogo |
+| 30/12/2026 | Deux réseaux petits et séparés : juger une bataille, choisir un plan | un seul grand réseau qui donne les ordres | chacun se mesure, s'explique, et tourne dans le navigateur | Claude, à valider par Keogo |
+| 30/12/2026 | L'instinct apprend de rêves notés, pas de victoires | le renforcement pur | essayé d'abord : aucun progrès en huit générations | Claude |
+| 30/12/2026 | Io et Ia ont le même réseau et pas le même but : ses hommes pour Io, ceux d'en face pour Ia | deux réseaux différents | leur caractère vient d'une seule ligne, et on voit la différence | Claude, à valider par Keogo |
+| 30/12/2026 | Entraîné avec un PyTorch miniature écrit pour le projet ; les scripts prennent le vrai s'il est là | attendre d'avoir PyTorch | il n'était pas installable dans l'espace de travail de Claude | Claude |
+| 30/12/2026 | Les jumeaux peuvent apprendre dans le navigateur, et ce qu'ils y apprennent reste sur l'ordinateur | envoyer les parties quelque part | aucun serveur, aucune donnée qui sort | Claude, à valider par Keogo |
 | 30/12/2026 | Trois campagnes courtes et écrites, plutôt qu'un grand jeu de conquête | une carte du monde à conquérir | Keogo : « raconter une histoire, et pas que des batailles » ; une histoire a un début et une fin | Claude, à valider par Keogo |
 | 30/12/2026 | Cinq ressources seulement, une décision par quinzaine | impôts, bâtiments, villes à gérer | intuitif, et chaque choix se sent | Claude, à valider par Keogo |
 | 30/12/2026 | Après chaque choix, on peut lire ce qui s'est vraiment passé | un encart avant de choisir | on joue d'abord, on apprend ensuite | Claude, à valider par Keogo |
