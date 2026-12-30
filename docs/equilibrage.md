@@ -121,7 +121,7 @@ Chaque bataille est tirée au sort (carte, armées, ciel, parfois un mur ou un s
 | Élève Io contre un plan au hasard | 120 | 59 % ± 9 | 1 ms |
 | Élève Ia contre un plan au hasard | 120 | 62 % ± 9 | 1 ms |
 | Stratège jugé par le coup d'œil, contre Stratège | 52 | 55 % ± 13 | le même |
-| @@MAITRE@@
+| Maître contre Stratège | 24 | 54 % ± 20 | le même |
 
 Un nul compte pour une demi-victoire.
 
