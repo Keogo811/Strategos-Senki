@@ -79,8 +79,8 @@ Comparés sur les mêmes 1 186 leçons, chaque fois sur la part qu'ils n'ont pas
 Le témoin têtu est important. Sans lui, 35 aurait l'air d'un beau résultat pour Io. En vrai, avec si peu de
 leçons, il a surtout appris qu'attendre de pied ferme est rarement idiot. Ia, elle, a appris davantage.
 
-Les poids fournis ont 1 459 leçons, en 8 générations. Sur les six dernières, chaque fois avant de les apprendre, le
-plan d'Io vaut 3,8 points de plus qu'un plan au hasard (le têtu : 3,4), celui d'Ia 3,6 (le têtu : 1,6). Un point, c'est
+Les poids fournis ont 3 388 leçons, en 15 générations. Sur les six dernières, chaque fois avant de les apprendre, le
+plan d'Io vaut 4,4 points de plus qu'un plan au hasard (le têtu : 3,9), celui d'Ia 3,4 (le têtu : 0,9). Un point, c'est
 à peu près une chance de gagner sur cent. La courbe est dans « L'école des jumeaux », les batailles dans
 [equilibrage.md](equilibrage.md).
 
