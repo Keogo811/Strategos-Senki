@@ -115,7 +115,7 @@ export function decisions(c, e) {
   const l = c.lieux[e.lieu], d = dateDe(c, e.tour), reste = Math.max(0, RICHESSE * (l.richesse ?? 0) * (1 - (e.epuise[e.lieu] ?? 0)) * (d.hiver ? 0.45 : 1)), gain = Math.min(reste, 60 + 0.9 * hommesDe(e) / 1000 * 2) / Math.max(1, hommesDe(e) / 1000);
   const verts = actives(e).filter((t) => t.points < 250).length, blesses = e.armee.reduce((s, t) => s + t.blesses, 0);
   return [
-    { cle: "fourrager", nom: "Chercher du blé", effet: reste > 4 ? `Environ ${gain.toFixed(1).replace(".", ",")} quinzaine${gain >= 2 ? "s" : ""} de vivres. ${l.camp === "ami" ? "Tes alliés n'aimeront pas ça." : ""}` : "Il n'y a plus rien à prendre ici.", non: reste <= 4 },
+    { cle: "fourrager", nom: "Chercher du blé", effet: reste > 4 ? `${gain >= 1.5 ? `Environ ${(gain / 2).toFixed(1).replace(".", ",")} mois de vivres.` : gain >= 0.7 ? "Environ quinze jours de vivres." : "Quelques jours de vivres."} ${l.camp === "ami" ? "Tes alliés n'aimeront pas ça." : ""}` : "Il n'y a plus rien à prendre ici.", non: reste <= 4 },
     { cle: "reposer", nom: "Se reposer", effet: blesses > 200 ? `Des blessés reviennent (${(Math.round(blesses / 100) * 100).toLocaleString("fr-FR")} à soigner). Le courage remonte.` : "Le courage remonte.", non: false },
     { cle: "entrainer", nom: "Entraîner", effet: verts ? `${verts} troupe${verts > 1 ? "s" : ""} apprend${verts > 1 ? "ent" : ""} le métier. Les vétérans, eux, n'apprennent plus rien sans se battre.` : "Tes hommes n'ont plus rien à apprendre ici.", non: !verts },
     { cle: "eclairer", nom: "Envoyer des éclaireurs", effet: e.eclaire ? "C'est fait : à la prochaine bataille, tu arriveras le premier." : "À la prochaine bataille, tu choisis le terrain et tu as le temps de bâtir.", non: e.eclaire },
