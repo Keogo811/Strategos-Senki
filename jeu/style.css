@@ -29,7 +29,7 @@ svg { display: block; width: 100%; height: 100%; }
 #carte.tire { cursor: grabbing; }
 
 /* ---------- Accueil ---------- */
-#accueil { position: fixed; inset: 0; overflow: auto; background: radial-gradient(120% 90% at 50% 108%, #3a1f12, transparent 62%), var(--noir); transition: transform .8s cubic-bezier(.6, 0, .3, 1); }
+#accueil { position: fixed; inset: 0; overflow: auto; transition: transform .8s cubic-bezier(.6, 0, .3, 1); }
 #choix { min-height: 100%; display: flex; flex-direction: column; }
 #accueil legend { padding: 0; margin-bottom: 8px; font-size: 22px; font-weight: 700; }
 #accueil input[type="radio"] { position: absolute; opacity: 0; } .jumeau input { left: 50%; top: 40%; }
@@ -41,6 +41,9 @@ svg { display: block; width: 100%; height: 100%; }
 
 /* Le premier écran : le menu à gauche, une vraie bataille à droite, et les jumeaux de part et d'autre de la carte. */
 #accueil[data-page="titre"] { background: none; }
+#fond-menu { position: fixed; inset: 0; } #fond-menu::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgb(19 13 10 / .9), rgb(19 13 10 / .76)); } body:not(.accueil) #fond-menu { display: none; }
+#fond-menu:has(+ #accueil[data-page="titre"])::after { background: rgb(19 13 10 / .16); } .peint #fond-menu:has(+ #accueil[data-page="titre"]) { opacity: 0; visibility: hidden; transition: opacity 1.4s, visibility 0s 1.4s; }
+#bataille { position: sticky; top: 3vh; }
 .page[data-page="titre"] { position: relative; max-width: none; height: 100vh; padding: 0; overflow: clip; animation: none; --panneau: clamp(430px, 33vw, 560px); }
 #panneau { position: relative; z-index: 3; width: var(--panneau); height: 100vh; display: flex; flex-direction: column; overflow: hidden auto; padding: clamp(14px, 4.4vh, 48px) 46px 0 30px; background: radial-gradient(120% 60% at 30% 104%, #3a1f12, transparent 70%), var(--noir); box-shadow: 0 0 60px 10px rgb(23 16 13 / .8); }
 #panneau::after { content: ""; position: fixed; left: calc(var(--panneau) - 24px); top: 0; bottom: 0; width: 16px; background: var(--meandre); }
@@ -64,7 +67,7 @@ svg { display: block; width: 100%; height: 100%; }
 /* Au bas de la carte, chacun de son côté : on clique sur un visage pour prendre sa place. */
 .page[data-page="titre"]::after { content: ""; position: absolute; inset: 0 0 0 var(--panneau); pointer-events: none; background: linear-gradient(0deg, rgb(23 16 13 / .92), rgb(23 16 13 / .5) 22%, transparent 48%), linear-gradient(270deg, rgb(23 16 13 / .55), transparent 18%); }
 .jumeau { position: absolute; z-index: 2; bottom: 0; height: min(52vh, 33vw); cursor: pointer; animation: jumeau 1.1s .15s cubic-bezier(.2, .7, .2, 1) both; }
-.jumeau.io { aspect-ratio: 1392 / 1500; left: calc(var(--panneau) - 10px); --de: -140px; } .jumeau.ia { aspect-ratio: 1018 / 1500; right: -26px; --de: 140px; }
+.jumeau.io { aspect-ratio: 1392 / 1500; left: calc(var(--panneau) - 10px); --de: -140px; } .jumeau.ia { aspect-ratio: 1034 / 1500; right: -26px; --de: 140px; }
 @keyframes jumeau { from { opacity: 0; transform: translateX(var(--de)); } }
 .jumeau .portrait { position: absolute; inset: 0; filter: brightness(.68) saturate(.8); transition: filter .5s, transform .5s; transform-origin: bottom; }
 .jumeau:hover .portrait { filter: brightness(.9); } .jumeau:has(input:checked) .portrait { filter: none; transform: scale(1.05); }
@@ -98,11 +101,12 @@ svg { display: block; width: 100%; height: 100%; }
 #cotes button { padding: 11px 15px 14px; text-align: left; align-self: stretch; display: flex; flex-direction: column; box-shadow: inset 0 0 0 2px var(--argile-fonce); }
 #cotes b { font-size: 21px; line-height: 1.12; } #cotes i { margin: 1px 0 6px; font-size: 17px; color: var(--sable); } #cotes em { margin: 0 0 6px; font-style: normal; font-size: 23px; line-height: 1; color: var(--argile); } #cotes button[aria-pressed="true"] em { color: var(--argile-fonce); } #cotes span { font-size: 18px; line-height: 1.25; }
 #cotes button[aria-pressed="true"] { background: var(--os); color: var(--noir); box-shadow: none; } #cotes button[aria-pressed="true"] i { color: var(--argile-fonce); }
+a.dehors { color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: var(--argile); } a.dehors:hover { color: var(--argile); } a.dehors:focus-visible { outline: 3px solid var(--argile); outline-offset: 3px; }
 #bataille .doute { margin-top: 13px; font-size: 17px; line-height: 1.3; color: var(--sable); }
 
 .trois { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(26px, 2.8vw, 44px); align-items: start; }
 #accueil .terrain legend, .armee h3 { margin-bottom: 9px; font-size: 25px; line-height: 1; font-weight: 700; }
-#terrains { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 11px; }
+#terrains { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 11px; }
 #terrains label { position: relative; overflow: hidden; cursor: pointer; } #terrains img { display: block; width: 100%; height: auto; transition: transform .5s; } #terrains label:hover img { transform: scale(1.09); }
 #terrains .hasard i { display: grid; place-items: center; aspect-ratio: 1.6; font-size: 48px; font-style: normal; color: var(--argile); background: #2c1f18; }
 #terrains span { position: relative; display: block; padding: 3px 8px 5px; font-size: 16px; line-height: 1.15; background: var(--noir); }
@@ -130,8 +134,8 @@ svg { display: block; width: 100%; height: 100%; }
 .rangee input:checked + span { background: var(--os); color: var(--noir); font-weight: 700; box-shadow: none; }
 .rangee input:focus-visible + span { outline: 3px solid var(--argile); outline-offset: 2px; }
 .rangee p { margin-top: 7px; font-size: 18px; line-height: 1.28; color: var(--sable); }
-#depart { position: sticky; bottom: 0; padding: 12px max(60px, calc(50vw - 720px)) 16px; display: grid; grid-template-columns: auto auto auto 1fr; align-items: start; gap: 8px 26px; background: var(--noir); border-top: 3px solid var(--argile); }
-#depart .rangee { margin: 0; } #depart legend { font-size: 18px; margin-bottom: 3px; } #depart .rangee div { gap: 5px; flex-wrap: nowrap; } #depart .rangee span { padding: 3px 9px 5px; font-size: 17px; white-space: nowrap; }
+#depart { position: sticky; bottom: 0; padding: 12px max(60px, calc(50vw - 720px)) 16px; display: grid; grid-template-columns: max-content max-content minmax(210px, 1fr) max-content max-content; align-items: start; gap: 8px 24px; background: var(--noir); border-top: 3px solid var(--argile); }
+#depart .rangee { margin: 0; } #depart legend { font-size: 18px; margin-bottom: 3px; } #depart .rangee div { gap: 5px; flex-wrap: nowrap; } #depart .rangee.forces div { flex-wrap: wrap; } #depart .rangee span { padding: 3px 9px 5px; font-size: 17px; white-space: nowrap; }
 #depart .majeur { white-space: nowrap; justify-self: end; align-self: center; padding: 12px 24px 15px; } #depart p { grid-column: 1 / -1; font-size: 17px; line-height: 1.2; color: var(--sable); }
 
 #rayons { display: flex; gap: 8px; margin-left: 24px; }
@@ -156,21 +160,26 @@ svg { display: block; width: 100%; height: 100%; }
 body:not(.accueil) #accueil { transform: translateX(-102%); visibility: hidden; transition: transform .7s cubic-bezier(.6, 0, .3, 1), visibility 0s .7s; }
 
 /* ---------- Les jumeaux ---------- */
-#prologue { position: fixed; inset: 0; z-index: 6; display: grid; grid-template-columns: minmax(0, 1fr) minmax(480px, 720px) minmax(0, 1fr); background: var(--noir); cursor: pointer; transition: opacity .55s; }
+/* Un décor à hauteur d'homme, les jumeaux devant, leurs mots en bas. */
+.decor { position: absolute; inset: 0; overflow: hidden; background: #0d0907; } .decor > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .45s; } .decor.change > * { opacity: 0; }
+#prologue { position: fixed; inset: 0; z-index: 6; display: grid; grid-template-columns: minmax(0, 1fr) minmax(480px, 760px) minmax(0, 1fr); background: #0d0907; cursor: pointer; transition: opacity .55s; }
+#prologue::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgb(13 9 7 / .6), rgb(13 9 7 / .12) 24%, transparent 42%, rgb(13 9 7 / .55) 66%, rgb(13 9 7 / .92)); }
+#prologue > :is(.grand, .milieu) { position: relative; z-index: 1; }
 #prologue.part { opacity: 0; pointer-events: none; }
-#prologue .grand { align-self: end; justify-self: center; --large: min(33vw, 70vh); width: var(--large); opacity: .38; transition: opacity .5s, transform .5s; }
-#prologue .grand.io { justify-self: start; margin-left: -4vw; } #prologue .grand.ia { width: calc(var(--large) * 1018 / 1392); justify-self: end; margin-right: -4vw; }
-#prologue[data-voix="io"] .grand.io, #prologue[data-voix="ia"] .grand.ia { opacity: 1; transform: scale(1.025); transform-origin: bottom; }
-#prologue .milieu { display: flex; flex-direction: column; min-height: 0; padding: 7vh 0 5vh; }
-#prologue h2 { text-wrap: balance; text-align: center; font-size: clamp(44px, 5.2vw, 78px); font-weight: 400; line-height: 1; color: var(--argile); }
-#prologue .lieu { margin-top: 10px; text-align: center; font-size: 20px; color: var(--sable); }
+#prologue .grand { align-self: end; justify-self: center; --large: min(30vw, 64vh); width: var(--large); filter: brightness(.42) saturate(.7); transition: filter .5s, transform .5s; transform-origin: bottom; }
+#prologue .grand.io { justify-self: start; margin-left: -3vw; } #prologue .grand.ia { width: calc(var(--large) * 1034 / 1392); justify-self: end; margin-right: -3vw; }
+#prologue[data-voix="io"] .grand.io, #prologue[data-voix="ia"] .grand.ia { filter: drop-shadow(0 0 26px rgb(255 214 150 / .28)); transform: scale(1.04); }
+#prologue .milieu { display: flex; flex-direction: column; min-height: 0; padding: 6vh 0 4.5vh; }
+#prologue h2 { text-shadow: 0 2px 26px #0d0907, 0 0 4px #0d0907; text-wrap: balance; text-align: center; font-size: clamp(44px, 5.2vw, 78px); font-weight: 400; line-height: 1; color: var(--argile); }
+#prologue .lieu { text-shadow: 0 1px 12px #0d0907, 0 0 3px #0d0907; margin-top: 10px; text-align: center; font-size: 20px; color: var(--sable); }
 #prologue ol, .paroles { display: grid; gap: 13px; align-content: end; }
 #prologue ol { flex: 1; min-height: 0; overflow: hidden; margin: 4vh 0; }
 #prologue li, .paroles li { max-width: 82%; font-size: 24px; line-height: 1.28; }
-#prologue li { animation: parole .5s both; }
+#prologue li { animation: parole .5s both; text-shadow: 0 1px 10px #0d0907, 0 0 3px #0d0907; }
+#prologue li:not(:nth-last-child(-n+2)) { opacity: .5; }
 #prologue li.io, .paroles li.io { padding-left: 16px; border-left: 4px solid var(--rouge); }
 #prologue li.ia, .paroles li.ia { justify-self: end; padding-right: 16px; text-align: right; border-right: 4px solid #3a62c4; }
-#prologue li.recit, .paroles li.recit { justify-self: center; text-align: center; font-style: italic; color: var(--sable); }
+#prologue li.recit, .paroles li.recit { justify-self: center; text-align: center; font-style: italic; color: var(--sable); } #prologue li.recit { color: #f0dfba; }
 #prologue button { align-self: center; min-width: 310px; }
 @keyframes parole { from { opacity: 0; transform: translateY(9px); } }
 
@@ -271,7 +280,7 @@ body:not(.accueil) #accueil { transform: translateX(-102%); visibility: hidden; 
 
 /* ---------- Ordres, en bas ---------- */
 #bas { position: fixed; bottom: 0; left: calc(50% + 40px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
-#conseil { padding: 7px 20px 9px; font-size: 20px; white-space: nowrap; background: var(--vernis); }
+#conseil { max-width: min(760px, calc(100vw - 680px)); padding: 7px 20px 9px; text-align: center; font-size: 20px; line-height: 1.25; text-wrap: balance; background: var(--vernis); }
 #conseil b { color: #ffb184; }
 #ordres, #film { display: flex; background: var(--vernis); border-top: 3px solid var(--argile); }
 #ordres button { width: 116px; padding: 10px 6px 11px; display: grid; justify-items: center; }
@@ -328,7 +337,7 @@ input[type="range"] { accent-color: var(--argile); cursor: pointer; }
 #bulle { position: fixed; left: 0; top: 0; max-width: 320px; padding: 5px 13px 7px; font-size: 19px; line-height: 1.2; white-space: pre-line; pointer-events: none; background: var(--vernis); border-left: 5px solid var(--couleur-ordre, var(--sable)); }
 #fin { position: fixed; top: 0; left: calc(50% + 40px); transform: translateX(-50%); padding: 24px 44px 28px; text-align: center; background: var(--vernis); border-bottom: 3px solid var(--argile); }
 #fin h2 { font-size: 42px; line-height: 1.05; color: var(--argile); }
-#fin .bilan { margin: 8px 0 18px; font-size: 21px; }
+#fin .raison { margin-top: 8px; font-size: 23px; line-height: 1.28; text-wrap: balance; } #fin .bilan { margin: 8px 0 18px; font-size: 21px; } #fin .livre:empty { display: none; } #fin .livre { margin-top: 8px; }
 #fin { width: min(800px, calc(100vw - 744px)); min-width: 620px; max-height: 92vh; overflow: auto; }
 #fin .paroles { margin: 0 0 20px; text-align: left; } #fin .paroles li { font-size: 21px; }
 #fin .pied { position: sticky; bottom: -28px; margin: 0 -44px -28px; padding: 12px 44px 16px; background: var(--noir); border-top: 2px solid var(--argile-fonce); }
@@ -376,3 +385,95 @@ input[type="range"] { accent-color: var(--argile); cursor: pointer; }
   #liste-batailles button { padding: 4px 14px 7px 0; } #liste-batailles b { font-size: 22px; } #bataille .contexte, #cotes span { font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---------- Bâtir avant la bataille ---------- */
+#chantier { width: min(1020px, calc(100vw - 780px)); min-width: 560px; margin-bottom: 6px; padding: 9px 16px 11px; background: var(--vernis); border-bottom: 4px solid var(--argile); }
+#chantier header { display: flex; align-items: baseline; gap: 22px; } #chantier h2 { font-size: 24px; line-height: 1; } #chantier .reste { flex: 1; font-size: 18px; color: var(--sable); } #chantier .reste b { color: var(--os); }
+#chantier .reste i { display: inline-block; width: 120px; height: 9px; margin-left: 8px; background: linear-gradient(90deg, #ffc81f var(--v), rgb(255 255 255 / .16) var(--v)); }
+#defaire { font-size: 17px; color: var(--sable); border-bottom: 2px solid var(--argile-fonce); } #defaire:hover { color: var(--argile); }
+#chantier .pieces { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 6px; }
+#chantier .pieces button { flex: 1 1 72px; max-width: 128px; padding: 3px 4px 6px; text-align: center; line-height: 1.1; box-shadow: inset 0 0 0 2px var(--argile-fonce); }
+#chantier .pieces canvas { display: block; width: 100%; height: auto; background: #7d8048; } #chantier .pieces b { display: block; margin-top: 5px; font-size: 17px; font-weight: 400; } #chantier .pieces small { font-size: 16px; color: var(--sable); }
+#chantier .pieces button:hover:enabled { box-shadow: inset 0 0 0 2px var(--argile); } #chantier .pieces button[aria-pressed="true"] { background: var(--os); color: var(--noir); box-shadow: none; } #chantier .pieces button[aria-pressed="true"] small { color: var(--argile-fonce); } #chantier .pieces button:disabled { opacity: .4; }
+#chantier .sens { min-height: 2.5em; font-size: 17px; line-height: 1.25; color: var(--sable); }
+/* Un moment d'histoire : il passe une fois, on doit pouvoir le lire. */
+#instant { position: fixed; z-index: 6; top: 13vh; left: 50%; width: min(680px, 46vw); transform: translateX(-50%); padding: 16px 30px 18px; text-align: center; color: var(--noir); background: var(--os); border-top: 8px solid var(--qui, var(--argile)); border-bottom: 8px solid var(--qui, var(--argile)); animation: instant .7s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes instant { from { opacity: 0; transform: translateX(-50%) scaleX(.2); } }
+#instant h2 { font-size: 34px; line-height: 1.05; } #instant p { margin-top: 7px; font-size: 20px; line-height: 1.3; text-wrap: pretty; } #instant footer { margin-top: 8px; font-size: 17px; font-style: italic; color: var(--argile-fonce); }
+#meteo { align-self: flex-end; margin: 0 0 8px; padding: 3px 14px 5px; font-size: 18px; background: var(--vernis); border-right: 5px solid #9fc4d8; }
+.terrain .ciel { margin-top: 13px; } .terrain .ciel b { display: block; margin-bottom: 5px; font-size: 18px; } .terrain .ciel div { gap: 5px; } .terrain .ciel span { padding: 2px 10px 5px; font-size: 17px; }
+#sens-ciel { margin-top: 9px; font-size: 17px; line-height: 1.25; color: var(--sable); }
+.troupe b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Les visages vivent un peu ---------- */
+.portrait.mi .mi-clos, .portrait.ferme .clos { opacity: 1; }
+.portrait.entier { overflow: visible; transform-origin: 50% 100%; animation: respirer 3.1s ease-in-out infinite alternate; } .portrait.entier.ia { animation-duration: 2.7s; }
+@keyframes respirer { from { transform: scale(1, 1); } to { transform: scale(1.0015, 1.007); } }
+.portrait.plaque { overflow: hidden; } .plaque .souffle { transform-box: view-box; transform-origin: 50% 100%; animation: respirer 3.4s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .portrait.entier, .plaque .souffle { animation: none; } }
+
+/* ---------- Les généraux ---------- */
+.chefs { display: flex; flex-wrap: wrap; gap: 5px; } .chefs button { width: 44px; height: 44px; border-radius: 50%; opacity: .72; transition: opacity .2s, transform .2s; } .chefs button:hover { opacity: 1; transform: scale(1.12); } .chefs button[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 3px var(--noir), 0 0 0 6px var(--os); }
+.armee .chefs { margin-top: 8px; } .sens-chef { min-height: 3.7em; margin-top: 8px; font-size: 17px; line-height: 1.24; color: var(--sable); text-wrap: pretty; } .sens-chef b { color: var(--os); } .sens-chef i { color: #ffb184; }
+.onglets.chefs { gap: 12px; margin-bottom: 6px; } .onglets.chefs button { width: 74px; height: 74px; padding: 0; background: none; box-shadow: none; } .onglets.chefs button[aria-pressed="true"] { background: none; box-shadow: 0 0 0 3px var(--noir), 0 0 0 7px var(--os); }
+.grand-general { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 1.35fr); gap: 0 56px; align-items: end; } .grand-general .buste { align-self: center; display: flex; justify-content: center; } .grand-general .buste svg { width: auto; height: min(64vh, 600px); max-width: 100%; aspect-ratio: .8; background: radial-gradient(circle at 50% 42%, #6b3325, #2c1712 78%); border: 3px solid var(--argile); outline: 9px solid var(--noir); box-shadow: 0 0 0 12px var(--argile); margin: 14px; }
+.grand-general > div:last-child { align-self: center; padding: 20px 0 30px; } .grand-general h3 { font-size: 58px; font-weight: 400; line-height: 1; color: var(--argile); } #rayon .grand-general .devise { margin: 4px 0 16px; } .grand-general p { font-size: 20px; line-height: 1.36; }
+.grand-general blockquote { margin: 16px 0; padding-left: 18px; font-size: 25px; font-style: italic; line-height: 1.25; border-left: 5px solid var(--argile); }
+.grand-general dl div { margin-top: 11px; } .grand-general dt { font-weight: 700; font-size: 19px; } .grand-general dd { font-size: 19px; line-height: 1.32; color: var(--sable); }
+.siennes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; } .siennes button { padding: 5px 14px 8px; font-size: 19px; box-shadow: inset 0 0 0 2px var(--argile); } .siennes button:hover { background: var(--argile); color: var(--noir); } .grand-general .source { margin-top: 14px; font-size: 17px; font-style: italic; color: var(--sable); }
+#cotes .medaille { float: right; align-self: flex-end; width: 66px; height: 66px; margin: -2px -4px -66px 0; }
+#demander { display: flex; align-items: center; gap: 10px; padding: 5px 18px 5px 6px; font-size: 19px; background: var(--vernis); border-left: 5px solid var(--argile); } #demander i { width: 48px; height: 48px; } #demander:hover:enabled { background: #3a2419; } #demander:disabled { opacity: .55; }
+
+/* ---------- Observer : deux têtes qui pensent, et une aiguille entre les deux ---------- */
+.spectateur :is(#armee, #bilan-troupes) { display: none; }
+#regard { position: fixed; top: 0; left: 0; bottom: 0; width: 300px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; overflow: auto; background: var(--vernis); }
+#regard::after { content: ""; position: fixed; left: 300px; top: 0; bottom: 0; width: 3px; background: var(--argile); }
+#regard header { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; } #regard header svg { width: 52px; height: 52px; }
+#regard header b { display: block; font-size: 24px; line-height: 1; } #regard header span { font-size: 16px; color: var(--sable); }
+#regard .projet { margin: 8px 0 6px; font-size: 20px; line-height: 1.2; }
+#regard h3 { font-size: 20px; line-height: 1.1; } #regard .mene { color: var(--sable); }
+#regard .note, #ecole-jumeaux .note { font-size: 16px; line-height: 1.25; color: var(--sable); }
+#regard > svg { height: auto; margin: 6px 0; overflow: visible; } #regard svg .haut { fill: #d9483d; opacity: .16; } #regard svg .bas { fill: #5b83dc; opacity: .16; }
+#regard > svg line { stroke: var(--sable); stroke-opacity: .5; } #regard > svg path { fill: none; stroke: var(--os); stroke-width: 2; stroke-linejoin: round; } #regard > svg circle { fill: var(--os); stroke: var(--noir); stroke-width: 2; }
+#regard button { padding: 8px 12px 10px; text-align: left; box-shadow: inset 0 0 0 2px var(--argile); } #regard button:hover { color: var(--noir); background: var(--argile); }
+#regard ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; font-size: 17px; line-height: 1.2; } #regard li.io { border-left: 3px solid #d9483d; padding-left: 9px; } #regard li.ia { border-left: 3px solid #5b83dc; padding-left: 9px; }
+#regard ol, .avis ol { display: grid; gap: 4px; }
+#regard ol li, .avis li { position: relative; display: flex; justify-content: space-between; gap: 8px; padding: 2px 8px 4px; font-size: 16px; line-height: 1.2; }
+#regard ol li::before, .avis li::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v); opacity: .42; border-radius: 0 4px 4px 0; transition: width .4s; }
+#regard .io li::before, .avis.io li::before { background: #d9483d; } #regard .ia li::before, .avis.ia li::before { background: #5b83dc; }
+#regard ol li > *, .avis li > * { position: relative; } #regard ol b, .avis li b { font-weight: 400; white-space: nowrap; }
+
+/* ---------- L'école des jumeaux ---------- */
+#ecole-jumeaux { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 0 64px; align-items: start; padding-bottom: 5vh; }
+#ecole-jumeaux h3 { margin: 26px 0 8px; font-size: 28px; font-weight: 400; color: var(--argile); } #ecole-jumeaux .cahier:last-child h3 { margin-top: 0; }
+#ecole-jumeaux .chapeau { font-size: 21px; } #ecole-jumeaux figure { margin: 0; } #ecole-jumeaux figcaption { font-size: 16px; color: var(--sable); }
+#ecole-jumeaux figure svg { height: auto; touch-action: none; } #ecole-jumeaux svg text { font: 16px Cardo, serif; fill: var(--sable); } #ecole-jumeaux svg .bout { font-size: 19px; fill: var(--os); }
+#ecole-jumeaux .grille { stroke: var(--sable); stroke-opacity: .2; } #ecole-jumeaux .base { stroke-opacity: .7; } #ecole-jumeaux .marque { stroke: var(--argile); stroke-dasharray: 3 5; } #ecole-jumeaux .lu line { stroke: var(--os); } #ecole-jumeaux .lu rect { fill: var(--noir); stroke: var(--argile-fonce); } #ecole-jumeaux .lu text { fill: var(--os); }
+#ecole-jumeaux .curseur { margin-top: 14px; } #ecole-jumeaux .derniere { margin-top: 6px; color: var(--sable); }
+#ecole-jumeaux .gestes { display: flex; gap: 12px; margin-top: 12px; } #ecole-jumeaux .gestes button { padding: 7px 16px 10px; box-shadow: inset 0 0 0 2px var(--argile); } #ecole-jumeaux .gestes button:hover { color: var(--noir); background: var(--argile); }
+.deux-avis { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin: 16px 0; }
+.avis header { display: grid; grid-template-columns: 74px 1fr; gap: 14px; align-items: center; margin-bottom: 10px; } .avis header svg { width: 74px; height: 74px; } .avis header b { display: block; font-size: 26px; line-height: 1; } .avis header span { font-size: 17px; line-height: 1.15; display: block; color: var(--sable); }
+.avis li { font-size: 17px; }
+#ecole-jumeaux .majeur { margin-top: 18px; }
+@media (max-width: 1180px) { #ecole-jumeaux { grid-template-columns: 1fr; gap: 30px; } }
+#troupes:has(> li:nth-child(19)) .troupe b { font-size: 16px; }
+
+/* ---------- Réaliste : des mots, pas de barres ---------- */
+.realiste .troupe { --valeur: 0% !important; } .realiste #fiche dd i { display: none; }
+
+#entrees .reprise i { padding: 0; background: none; } #entrees .reprise:is(:hover, :focus-visible) i { background: none; }
+@media (max-height: 830px) { #entrees span { display: none; } #entrees i { width: 38px; height: 38px; padding: 8px; } #entrees button { grid-template-columns: 38px 1fr; align-items: center; } #entrees i { grid-row: auto; } #entrees .reprise span { display: block; grid-column: 2; } }
+
+/* Un laurier par camp avec lequel on a gagné. */
+#liste-batailles button { position: relative; } #liste-batailles button em { position: absolute; right: 6px; top: 12px; display: flex; gap: 2px; } #liste-batailles button em i { width: 22px; height: 22px; padding: 0; color: #ffc81f; } #liste-batailles button[aria-pressed="true"] em i { color: var(--argile-fonce); }
+#cotes em.laurier { display: inline-block; width: 22px; height: 22px; margin: 0 0 0 9px; vertical-align: -3px; color: #ffc81f; } #cotes button[aria-pressed="true"] em.laurier { color: var(--argile-fonce); }
+@media (max-height: 960px) { #entrees:has(.reprise) button:not(.reprise) span { display: none; } #entrees:has(.reprise) button:not(.reprise) { grid-template-columns: 38px 1fr; } #entrees:has(.reprise) button:not(.reprise) i { grid-row: auto; width: 38px; height: 38px; padding: 8px; } }
+
+/* Les livres de Keogo */
+#prologue .pied-livre { margin-top: 16px; text-align: center; font-size: 19px; color: #f0dfba; text-shadow: 0 1px 10px #0d0907, 0 0 3px #0d0907; } #prologue .pied-livre:empty { display: none; }
+#autres a { display: flex; align-items: center; gap: 7px; padding: 5px 0 8px; font-size: clamp(16px, 1.25vw, 19px); white-space: nowrap; color: var(--sable); text-decoration: none; } #autres a:hover { color: var(--argile); }
+#liste-batailles small { margin-left: 9px; padding: 1px 8px 3px; font-size: 15px; font-weight: 400; vertical-align: 3px; box-shadow: inset 0 0 0 2px var(--argile); }
+.livres { display: grid; grid-template-columns: minmax(280px, .8fr) minmax(0, 1.4fr); gap: 0 56px; align-items: end; } .livres .duo { display: flex; align-items: flex-end; } .livres .duo svg { width: 57.4%; height: auto; } .livres .duo svg + svg { width: 42.6%; }
+.livres > div:last-child { align-self: center; padding: 20px 0 30px; } .livres h3 { margin-bottom: 14px; font-size: 58px; font-weight: 400; line-height: 1; color: var(--argile); } .livres p { margin-top: 10px; font-size: 20px; line-height: 1.36; }
+.livres ol { margin: 22px 0 18px; } .livres li { display: grid; grid-template-columns: 74px 1fr; padding: 11px 0 13px; border-top: 1px solid var(--argile-fonce); } .livres li > b { padding-top: 3px; font-size: 19px; color: var(--argile); } .livres li a { font-size: 25px; font-weight: 700; } .livres li p { margin-top: 3px; font-size: 18px; color: var(--sable); }
+.livres li button { margin-top: 9px; padding: 4px 14px 7px; font-size: 18px; box-shadow: inset 0 0 0 2px var(--argile); } .livres li button:hover { background: var(--argile); color: var(--noir); }

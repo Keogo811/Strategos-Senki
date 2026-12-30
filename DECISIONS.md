@@ -69,6 +69,37 @@ Format : choix, alternative, raison.
 | 30/12/2026 | Plus de chants d'oiseaux pendant la bataille, seulement un vent qui monte et retombe | les baisser | insupportables à la longue | Keogo |
 | 29/12/2026 | Des dialogues écrits pour Io et pour Ia, tirés deux fois sur trois, en plus des anciens | réécrire tous les dialogues | plus proches de « Krieg Senki » : Io bref et froid, Ia joueuse et calculatrice. Aucune phrase n'est copiée des livres | Keogo, textes de Claude à relire par lui |
 | 29/12/2026 | Le menu est un panneau à gauche ; à droite, une vraie bataille se joue toute seule | la frise des soldats sur tout l'écran | les boutons du bas étaient cachés, et Keogo veut un avant-goût du jeu ; remplace la décision précédente sur le menu | Keogo |
+| 30/12/2026 | Les ouvrages ne donnent aucun bonus : ils bloquent, ralentissent, gênent celui qui se bat par-dessus | un pourcentage de défense | fidèle à la règle « aucun bonus magique », et on comprend ce qu'on voit | Claude, d'après Keogo |
+| 30/12/2026 | Les machines de siège ne sont pas des troupes : pas d'ordres, elles tirent et roulent seules si des fantassins les accompagnent | des unités à commander | demande de Keogo : « pas vraiment des unités » | Keogo |
+| 30/12/2026 | Bâtir se fait avant la bataille, avec un temps de travail pour mille hommes | construire pendant la bataille | une palissade demande des heures, pas des minutes | Claude, à valider par Keogo |
+| 30/12/2026 | Les moments d'histoire : une seule bataille, une seule fois, une source affichée | des capacités spéciales réutilisables | demande de Keogo : « pas récurrent, juste pour un événement historique » | Keogo |
+| 30/12/2026 | Le film ralentit quand un moment d'histoire arrive | un message qui passe vite | on doit pouvoir le lire sans perdre la bataille des yeux | Claude, à valider par Keogo |
+| 30/12/2026 | Un général est une façon de préférer des plans, jamais un pouvoir | des bonus par général | même règle que partout ; un plan d'Hannibal peut rater | Claude, d'après Keogo |
+| 30/12/2026 | Dans le duel libre, on choisit le ciel et le temps de bâtir ; Ia bâtit autant que toi | réservé aux batailles historiques | plus de variété, sans avantage caché | Claude, à valider par Keogo |
+| 30/12/2026 | Derrière les dialogues, un paysage ou une bataille vus à hauteur d'homme, avec un peu de vie | un fond sombre | demande de Keogo : « des yeux d'un soldat, comme Total War » | Keogo, images de Claude |
+| 30/12/2026 | Ces images sont calculées par un petit traceur de rayons écrit pour le projet, avec les modèles libres de 0 A.D. | une image générée, une photo, une vidéo | gratuit, cohérent d'une scène à l'autre, et la licence est claire | Claude, à valider par Keogo |
+| 30/12/2026 | Les visages clignent et respirent, rien de plus | faire bouger les cheveux et la bouche | Keogo : « seulement si bien visuellement ». Le reste déformait son dessin | Claude, à valider par Keogo |
+| 30/12/2026 | Huit généraux simulés : un visage, une manière, une faille, des paroles | seulement des noms | demande de Keogo | Keogo |
+| 30/12/2026 | Ton général peut remplir les ordres que tu n'as pas donnés | jouer seul contre tous | aide à débuter, et montre comment il pense ; tu gardes la main | Claude, à valider par Keogo |
+| 30/12/2026 | Deux réseaux petits et séparés : juger une bataille, choisir un plan | un seul grand réseau qui donne les ordres | chacun se mesure, s'explique, et tourne dans le navigateur | Claude, à valider par Keogo |
+| 30/12/2026 | L'instinct apprend de rêves notés, pas de victoires | le renforcement pur | essayé d'abord : aucun progrès en huit générations | Claude |
+| 30/12/2026 | Io et Ia ont le même réseau et pas le même but : ses hommes pour Io, ceux d'en face pour Ia | deux réseaux différents | leur caractère vient d'une seule ligne, et on voit la différence | Claude, à valider par Keogo |
+| 30/12/2026 | Entraîné avec un PyTorch miniature écrit pour le projet ; les scripts prennent le vrai s'il est là | attendre d'avoir PyTorch | il n'était pas installable dans l'espace de travail de Claude | Claude |
+| 30/12/2026 | Les jumeaux peuvent apprendre dans le navigateur, et ce qu'ils y apprennent reste sur l'ordinateur | envoyer les parties quelque part | aucun serveur, aucune donnée qui sort | Claude, à valider par Keogo |
+| 30/12/2026 | Trois campagnes courtes et écrites, plutôt qu'un grand jeu de conquête | une carte du monde à conquérir | Keogo : « raconter une histoire, et pas que des batailles » ; une histoire a un début et une fin | Claude, à valider par Keogo |
+| 30/12/2026 | Cinq ressources seulement, une décision par quinzaine | impôts, bâtiments, villes à gérer | intuitif, et chaque choix se sent | Claude, à valider par Keogo |
+| 30/12/2026 | Après chaque choix, on peut lire ce qui s'est vraiment passé | un encart avant de choisir | on joue d'abord, on apprend ensuite | Claude, à valider par Keogo |
+| 30/12/2026 | On peut confier une bataille à ses officiers : elle est vraiment jouée | un tirage au sort | aucune règle cachée | Claude, à valider par Keogo |
+| 30/12/2026 | Io et Ia ouvrent et ferment chaque campagne, et se taisent entre-temps | les faire commenter partout | ce sont leurs souvenirs de lecture ; le livre sur leur exil n'est pas écrit, on n'en dit presque rien | Claude, d'après Keogo |
+| 30/12/2026 | Réaliste : on voit autour de son général (260 m) ; le reste est montré là où le dernier cavalier l'a laissé, sans barres ni chiffres exacts | cacher seulement l'ennemi ; un bruit au hasard sur les positions | aucune règle nouvelle : on réutilise le temps des messagers, dans l'autre sens. Rien n'est faux, c'est seulement vieux | Claude, à valider par Keogo |
+| 30/12/2026 | En réaliste, Ia garde la vue normale | lui donner le même retard | elle deviendrait surtout plus faible ; à essayer plus tard | Claude, à valider par Keogo |
+| 30/12/2026 | Deux versions des Thermopyles : celle d'Hérodote et celle du livre, marquée « Uchronie » | une seule, mélangée | demande de Keogo ; on ne confond jamais l'histoire et le roman | Keogo |
+| 30/12/2026 | Dans la version d'Hérodote, Io et Ia rejouent une histoire qu'ils ont vécue autrement | deux commentateurs qui n'y étaient pas | Io était l'un des Trois Cents | Claude, d'après Keogo |
+| 30/12/2026 | Plus aucun mur invisible sur une carte : une montagne ralentit, fatigue et défait les rangs | des falaises infranchissables | Keogo : « les unités n'arrivent pas à traverser les montagnes » | Claude, d'après Keogo |
+| 30/12/2026 | Une armée intacte ne perd plus parce que son camp est pris, sauf si ce camp est tout l'enjeu, et c'est écrit avant la bataille | la règle des sièges partout | Keogo perdait avec 90 % de ses troupes | Claude, d'après Keogo |
+| 30/12/2026 | L'écran de fin dit pourquoi on a gagné ou perdu, et le but est affiché avant de commencer | « Ton armée s'est rompue » dans tous les cas | c'était faux une fois sur deux | Claude |
+| 30/12/2026 | Le soir, celui qui est resté maître du terrain a gagné | match nul dès que la nuit tombe | c'est ainsi que les Grecs comptaient | Claude, à valider par Keogo |
+| 30/12/2026 | Le lien vers Krieg Senki est dans le menu, l'histoire des jumeaux, la bibliothèque et la bataille du livre | un seul lien caché | demande de Keogo, pour comprendre les jumeaux | Keogo |
 
 Encore ouvert : un ou deux ordres normaux par unité et par tour (un seul noté pour
-l'instant), contenu du mode réaliste, façon de monter en grade.
+l'instant), façon de monter en grade.

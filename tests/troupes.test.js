@@ -14,7 +14,9 @@ test("chaque armée est complète : un général, des troupes de sa nation, un n
     assert.equal(bataille.filter((t) => t.general).length, 1, `${cle} : un seul général`);
     assert.equal(new Set(bataille.map((t) => t.code)).size, bataille.length, `${cle} : deux codes pareils`);
     assert.equal(new Set(bataille.map((t) => t.nom)).size, bataille.length, `${cle} : deux noms pareils`);
-    for (const t of bataille) assert.ok(t.modele in NATIONS[nation].modeles, `${cle} : ${t.modele}`);
+    for (const t of bataille) assert.ok(t.modele in MODELES, `${cle} : ${t.modele}`);
+    // Des mercenaires et des alliés, oui, mais le gros de l'armée est du pays.
+    assert.ok(bataille.some((t) => t.modele in NATIONS[nation].modeles), cle);
     assert.deepEqual(Object.keys(profil(cle)).sort(), bataille.map((t) => t.code).sort(), `${cle} : le profil`);
   }
   // La première armée d'une nation est son armée de base.

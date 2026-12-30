@@ -27,3 +27,14 @@
 | 11.4 | poursuite plus meurtrière, extermination dans une poche fermée, fuite par l'ouverture | recherche des issues, poursuite finale, chiffres, tests |
 | 11.5 | image des jumeaux et consignes de retouche, caractère de chacun, dialogues plus proches de ses livres, menu avec un avant-goût du jeu | quatre retouches et détourage de son image, dialogues, bataille du menu, tests |
 | 11.6 | plus de troupes historiques dans chaque camp, plus d'oiseaux, des jumeaux plus beaux | choix et fiches des 25 troupes, armées, éléphants et chameaux, enseignes, figurines, lecture des sources, tests |
+| 12 | d'autres nations, des généraux simulés, bâtir comme à Alésia, des buffs rares et historiques | nations, batailles, ouvrages, moments, ciel, chantier, sources, tests |
+| 13 | des paysages réalistes vus par un soldat pendant que la carte se charge | traceur de rayons, vingt scènes avec les modèles de 0 A.D., effets de lumière et de pluie, tests |
+| 14 | retouches sur Ia et Io, portraits animés si c'est beau, visages des généraux | retouches, paupières, huit portraits dessinés en code, conseil du général, tests |
+| 15 | « surtout l'IA et le PyTorch », voir Io et Ia apprendre, observer | données, mini_torch, deux réseaux, trois méthodes essayées, école, observateur, cours, mesures, tests |
+| 16 | des campagnes avec gestion, décisions et histoire, pas que des batailles | moteur, trois campagnes, dialogues, cartes peintes, équilibrage, tests |
+| 17 | un mode réaliste | règle du retard des nouvelles, interface sans chiffres, tests |
+| 18 | des cartes en plus, des nouveautés | climats, cinq cartes, lauriers, menu, documents |
+| 19 | les bugs des Thermopyles, une bataille d'après son livre, la place d'Io parmi les Trois Cents, le lien vers ses livres | lecture des actes 7.5 à 10, terrain, sentiers, règles de victoire, dialogues, tests |
+
+Arcs 12 à 18 : faits en une nuit par Claude, à la demande de Keogo. Il n'a encore rien relu ni testé ; les
+décisions prises sans lui sont marquées « à valider par Keogo » dans [DECISIONS.md](DECISIONS.md).

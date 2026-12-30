@@ -115,11 +115,110 @@ export const CARTES = {
     eaux: [22, 17], gues: [[250, 890, 34], [1350, 885, 34]],
     bosses: [[800, -20, 420, 110, 16]], bois: [[80, 90, 90, 50]],
   },
+
+  thermopyles: {
+    ...vide, cle: "thermopyles", nom: "Les Portes chaudes", texte: "La montagne à gauche, la mer à droite, et entre les deux la largeur d'un chariot.",
+    graine: 4800, base: 20, ondulation: 3, versant: 5, climat: "sec", nord: 0,
+    lac: [[-500, 130], [40, 160], [300, 200], [560, 260], [760, 332], [890, 370], [1000, 372], [1150, 306], [1330, 208], [1560, 175], [2200, 160], [2200, -600], [-500, -600]], eaux: [9, 9],
+    // Le mur au-dessus du passage, une haute vallée derrière lui, et le grand massif au sud.
+    cretes: [
+      { points: [[330, 960], [430, 830], [540, 730], [680, 650], [830, 612], [960, 596], [1100, 610], [1230, 660], [1330, 750], [1400, 880]], montee: 62, largeur: 165 },
+      { points: [[-120, 1090], [260, 1020], [600, 955], [900, 925], [1200, 950], [1500, 990], [1720, 1050]], montee: 118, largeur: 225 },
+    ],
+    talus: 0.3, rocaille: 13, soleil: 0.5, exageration: 1.7, plume: 0.45,
+    sentiers: [{ points: [[-30, 600], [90, 625], [230, 680], [390, 745], [540, 770], [700, 742], [860, 728], [1020, 738], [1170, 760], [1290, 770], [1390, 720], [1440, 630], [1452, 540], [1450, 450]], largeur: 16, raideur: 0.14 },
+      // Une trace de chèvres : de la haute vallée au-dessus du mur, puis en bas, dans le passage.
+      { points: [[1020, 737], [1052, 690], [1040, 640], [1062, 585], [1030, 535], [1068, 490], [1100, 440]], largeur: 10, raideur: 0.24 }],
+    bosses: [[1150, 372, 62, 36, 7]], bois: [[330, 850, 190, 60], [640, 850, 110, 42], [1010, 815, 130, 38], [1500, 780, 80, 90], [1200, 850, 100, 40]],
+  },
+  granique: {
+    ...vide, cle: "granique", nom: "Le Granique", texte: "Une rivière vive entre deux berges raides. En face, la terre remonte.",
+    graine: 334, base: 28, ondulation: 5, versant: 13, climat: "sec",
+    cours: [[830, -260], [800, -110], [780, 40], [815, 190], [790, 340], [760, 490], [790, 640], [820, 780], [785, 920], [800, 1060], [810, 1260]],
+    eaux: [24, 18], gues: [[800, 110, 55], [806, 265, 55], [768, 440, 60], [782, 610, 60], [812, 760, 55], [790, 900, 50]],
+    bosses: [[1240, 480, 260, 400, 17]], bois: [[220, 160, 110, 70], [1420, 860, 120, 60]],
+  },
+  gaugameles: {
+    ...vide, cle: "gaugameles", nom: "La plaine de Gaugamèles", texte: "Rien. Darius a fait enlever jusqu'aux buissons.",
+    graine: 331, base: 32, ondulation: 2.5, climat: "aride", bosses: [[60, 200, 260, 200, 16], [40, 820, 240, 190, 14]],
+  },
+  heraclee: {
+    ...vide, cle: "heraclee", nom: "Les bords du Siris", texte: "Une plaine au bord d'un fleuve, entre Pandosie et Héraclée.",
+    graine: 280, base: 28, ondulation: 5, versant: 12, climat: "sec", nord: -0.4,
+    cours: [[-260, 60], [-90, 90], [120, 70], [360, 105], [600, 80], [850, 110], [1100, 82], [1350, 112], [1600, 80], [1850, 100]], eaux: [23, 18], gues: [[480, 92, 40], [975, 98, 40], [1230, 98, 34]],
+    bosses: [[260, 900, 240, 140, 16], [1340, 900, 240, 140, 16]], bois: [[110, 280, 80, 60], [1490, 760, 90, 70]],
+  },
+  zama: {
+    ...vide, cle: "zama", nom: "La plaine de Zama", texte: "Une plaine africaine, sèche et ouverte. L'eau est du côté de Scipion.",
+    graine: 202, base: 34, ondulation: 4, climat: "aride", bosses: [[90, 500, 200, 260, 14], [1510, 500, 210, 280, 15], [820, 1010, 420, 90, 14]], bois: [[210, 140, 80, 50]],
+  },
+  cynoscephales: {
+    ...vide, cle: "cynoscephales", nom: "Les Têtes de chien", texte: "Une crête cassée, des bosses et des ravins. Le pire endroit du monde pour une phalange.",
+    graine: 197, base: 28, ondulation: 9, climat: "vert", brume: 300,
+    cretes: [{ points: [[760, -40], [800, 180], [770, 380], [830, 560], [790, 760], [850, 1040]], montee: 38, largeur: 250 }],
+    bosses: [[610, 250, 100, 85, 16], [640, 640, 110, 90, 18], [980, 170, 100, 80, 15], [1000, 800, 120, 95, 17], [560, 860, 100, 80, 14]], bois: [[420, 130, 80, 60], [1180, 620, 90, 70]],
+  },
+  carrhes: {
+    ...vide, cle: "carrhes", nom: "Le désert de Carrhes", texte: "Ni arbre, ni colline, ni ruisseau. Un guide a juré que c'était le bon chemin.",
+    graine: 53, base: 30, ondulation: 5, climat: "aride",
+  },
+  avaricum: {
+    ...vide, cle: "avaricum", nom: "Avaricum", texte: "Une ville entourée d'eau et de marais. Un seul côté est à sec, et il est fermé par un mur.",
+    graine: 5201, base: 26, ondulation: 4, versant: 8, climat: "vert",
+    lac: [[930, -500], [900, 120], [990, 205], [1180, 190], [1420, 215], [1560, 330], [1575, 520], [1560, 690], [1400, 795], [1160, 810], [990, 795], [900, 880], [930, 1500], [2300, 1500], [2300, -500]], eaux: [10, 10],
+    marais: [[790, 90, 150, 90], [790, 915, 150, 85]], bosses: [[1290, 500, 200, 190, 9]], bois: [[180, 130, 130, 80], [220, 880, 130, 70], [480, 110, 90, 55]],
+  },
+  gergovie: {
+    ...vide, cle: "gergovie", nom: "Le plateau de Gergovie", texte: "Trois cents mètres au-dessus de la plaine. Un petit mur à mi-pente, la ville tout en haut.",
+    graine: 5202, base: 26, ondulation: 6, climat: "vert",
+    bosses: [[1290, 480, 500, 440, 68], [300, 180, 130, 100, 24], [1290, 480, 230, 210, -9]], bois: [[620, 130, 130, 75], [640, 880, 120, 70], [150, 820, 100, 80]],
+  },
+  alesia: {
+    ...vide, cle: "alesia", nom: "La plaine sous Alésia", texte: "À l'est, la ville sur son mont. À l'ouest, une plaine de trois mille pas. Entre les deux, César a creusé.",
+    graine: 5203, base: 28, ondulation: 4, versant: 8, climat: "vert",
+    bosses: [[1500, 500, 330, 420, 58], [90, 60, 260, 150, 34], [120, 960, 260, 150, 30]], bois: [[60, 260, 70, 60], [1240, 60, 90, 45], [330, 930, 100, 45]],
+  },
+  pharsale: {
+    ...vide, cle: "pharsale", nom: "La plaine de Pharsale", texte: "L'Énipée protège un côté. De l'autre, rien n'arrête des chevaux.",
+    graine: 48, base: 30, ondulation: 4, versant: 11, climat: "sec",
+    cours: [[-260, 130], [-90, 100], [130, 125], [370, 92], [610, 125], [860, 95], [1100, 128], [1350, 98], [1600, 122], [1850, 100]], eaux: [23, 18], gues: [[740, 110, 30]],
+    bosses: [[1500, 940, 240, 130, 26], [120, 940, 230, 120, 20]], bois: [[1300, 210, 80, 45], [250, 215, 80, 45]],
+  },
+  oasis: {
+    ...vide, cle: "oasis", nom: "L'oasis", texte: "De l'eau pour une seule armée, et du sable pour les deux.",
+    graine: 211, base: 30, ondulation: 7, versant: 14, climat: "desert",
+    lac: [[742, 432], [800, 412], [858, 432], [882, 500], [858, 568], [800, 588], [742, 568], [718, 500]], eaux: [10, 10],
+    cretes: [{ points: [[330, -40], [380, 240], [330, 520]], montee: 13, largeur: 165 }, { points: [[1270, 1040], [1220, 760], [1270, 480]], montee: 13, largeur: 165 }],
+    bois: [[665, 420, 60, 80], [935, 580, 60, 80], [800, 350, 110, 36], [800, 650, 110, 36]],
+  },
+  dunes: {
+    ...vide, cle: "dunes", nom: "Les dunes", texte: "Entre deux vagues de sable, une troupe entière disparaît.",
+    graine: 223, base: 26, ondulation: 5, climat: "desert",
+    cretes: [{ points: [[520, 40], [580, 260], [520, 470]], montee: 16, largeur: 180 }, { points: [[1080, 960], [1020, 740], [1080, 530]], montee: 16, largeur: 180 }, { points: [[780, 560], [830, 760], [770, 1000]], montee: 14, largeur: 165 }, { points: [[820, 440], [770, 240], [830, 0]], montee: 14, largeur: 165 }],
+  },
+  col: {
+    ...vide, cle: "col", nom: "Le col enneigé", texte: "La neige efface les chemins, pas les traces. On passe par le milieu, ou on monte.",
+    graine: 227, base: 34, ondulation: 7, climat: "neige",
+    bosses: [[800, 60, 420, 190, 52], [800, 940, 420, 190, 52], [420, 520, 110, 90, 12], [1180, 480, 110, 90, 12]],
+    bois: [[560, 300, 100, 55], [1040, 700, 100, 55], [240, 180, 110, 70], [1360, 820, 110, 70]],
+  },
+  deuxgues: {
+    ...vide, cle: "deuxgues", nom: "Les deux gués", texte: "Une rivière large et basse, une hauteur sur chaque rive. Celui qui traverse a les pieds froids.",
+    graine: 229, base: 26, ondulation: 6, versant: 13, climat: "sec",
+    cours: [[840, -260], [800, -100], [760, 60], [800, 220], [850, 360], [800, 500], [750, 640], [800, 780], [840, 940], [800, 1100], [760, 1260]], eaux: [22, 17], gues: [[770, 130, 46], [830, 870, 46], [800, 500, 30]],
+    bosses: [[560, 330, 150, 120, 24], [1040, 670, 150, 120, 24]], bois: [[640, 760, 80, 60], [960, 240, 80, 60], [260, 700, 110, 70], [1340, 300, 110, 70]],
+  },
+  trebie: {
+    ...vide, cle: "trebie", nom: "La Trébie", texte: "Un matin de décembre. La rivière monte à la poitrine, et il neige.",
+    graine: 233, base: 26, ondulation: 5, versant: 9, climat: "neige",
+    cours: [[1010, -260], [1040, -80], [1000, 100], [1050, 280], [1010, 460], [1060, 640], [1015, 820], [1050, 1000], [1010, 1260]], eaux: [20, 17], gues: [[1005, 120, 60], [1040, 300, 60], [1012, 470, 70], [1056, 640, 60], [1020, 830, 60]],
+    bois: [[640, 880, 70, 40], [700, 130, 80, 45], [1350, 220, 120, 70], [250, 820, 110, 70]],
+  },
 };
 for (const c of Object.values(CARTES)) for (const [k, v] of Object.entries(vide)) c[k] ??= v;
 
 /** Cartes proposées pour un duel libre, et cartes des vraies batailles. */
-export const LIBRES = ["vallee", "plaine", "fleuve", "defile", "crete", "marais", "rivage", "foret", "collines"];
+export const LIBRES = ["vallee", "plaine", "fleuve", "defile", "crete", "marais", "rivage", "foret", "collines", "col", "oasis", "dunes", "deuxgues"];
 
 /** Une carte tirée au sort. Les deux moitiés se répondent : personne n'est avantagé. */
 export function carteAuHasard(graine) {

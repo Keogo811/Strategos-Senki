@@ -1,10 +1,17 @@
 // Le poste de commandement : tout ce qui est écrit autour de la carte. Lit la partie, ne la change pas.
 import { fiche as caracteristiques } from "../moteur/unites.js";
 import { JOUR } from "../moteur/bataille.js";
+import { butDe, verdict } from "./verdict.js";
+import { versLeLivre } from "./livres.js";
 import { mur, MUNITIONS } from "../moteur/combat.js";
 import { experienceGagnee, MATERIELS, NIVEAUX, niveauDe } from "../moteur/qualite.js";
 import { NATIONS } from "../armees/index.js";
+import { GENERAUX } from "../generaux/index.js";
+import { svgPortrait } from "./visages.js";
 import { CAMPS } from "./dessin-unites.js";
+import { mettreAJourChantier } from "./chantier.js";
+import { estimer } from "./realiste.js";
+import { METEOS } from "../moteur/meteo.js";
 import { consignesOuvertes, mettreAJourConsignes, phrase } from "./consignes.js";
 import { EMBLEMES, svgEmbleme } from "./emblemes.js";
 import { svgIcone } from "./icones.js";
@@ -15,10 +22,10 @@ const $ = (id) => document.getElementById(id);
 const ecrire = (el, texte) => { if (el.textContent !== texte) el.textContent = texte; };
 const style = (el, cle, v) => { if (el.style.getPropertyValue(cle) !== v) el.style.setProperty(cle, v); };
 
-export function construire(partie, noms, { choisir, ordonner, montrer, centrer, consigner, commander }) {
+export function construire(partie, noms, { choisir, ordonner, montrer, centrer, consigner, commander, conseiller }) {
   const c = CAMPS[partie.camp];
   for (const [k, v] of [["--couleur-camp", c.plaque], ["--plaque", c.plaque], ["--sombre", c.cimier], ["--bord", c.casque]]) document.documentElement.style.setProperty(k, v);
-  $("titre-armee").textContent = `${noms[partie.camp]}, ${partie.etat.places[partie.camp].nom ?? NATIONS[partie.etat.unites.find((u) => partie.mienne(u)).nation].nom}`;
+  $("titre-armee").textContent = `${noms[partie.camp]}, ${(partie.etat.places[partie.camp].nom ?? "").replace(/^L(?=[ea]s? |')/, "l") || NATIONS[partie.etat.nations[partie.camp]].nom}`;
   $("troupes").style.setProperty("--nombre", partie.etat.unites.filter((u) => partie.mienne(u)).length);
   $("troupes").replaceChildren(...partie.etat.unites.filter((u) => partie.mienne(u)).map((u) => {
     const li = document.createElement("li"), b = document.createElement("button");
@@ -33,6 +40,9 @@ export function construire(partie, noms, { choisir, ordonner, montrer, centrer, 
     li.append(b);
     return li;
   }));
+  const cle = partie.generaux?.io, conseil = $("demander");
+  conseil.innerHTML = cle ? `<i>${svgPortrait(cle)}</i><span>Que ferait ${GENERAUX[cle].nom} ?</span>` : "";
+  conseil.onclick = () => { conseil.blur(); conseiller(); };
   $("commander").onclick = () => { $("commander").blur(); commander(); };
   $("ordres").replaceChildren(...Object.entries(ORDRES).map(([type, o], i) => {
     const b = document.createElement("button");
@@ -85,7 +95,7 @@ function general(partie, noms) {
 function troupes(partie, poses) {
   for (const b of $("troupes").querySelectorAll(".troupe")) {
     const u = poses.find((v) => v.id === b.dataset.id);
-    const r = u.perdue ? { texte: u.aneantie ? "anéantie" : "a quitté la bataille", valeur: 0 } : resume(u);
+    const r = u.attendu ? { texte: "pas encore là", valeur: 0 } : u.perdue ? { texte: u.aneantie ? "anéantie" : "a quitté la bataille", valeur: 0 } : resume(u);
     b.classList.toggle("fuite", Boolean(u.fuite));
     b.classList.toggle("perdue", Boolean(u.perdue));
     const choisie = String(partie.selection.has(u.id));
@@ -125,7 +135,8 @@ function fiche(partie, poses) {
   const tir = seul && caracteristiques(seul).tir;
   const munitions = !tir ? "" : `, ${seul.coups ? `${seul.coups} volée${seul.coups > 1 ? "s" : ""} de ${MUNITIONS[tir.arme]}` : `plus de ${MUNITIONS[tir.arme]}`}`;
   const osier = seul && mur(seul) ? ", derrière le mur d'osier" : "";
-  ecrire(f.querySelector(".effectif"), `${seul ? combien(seul.effectif, caracteristiques(seul), partie.etat.echelle) : `${hommes(somme("effectif"), partie.etat.echelle)} hommes`} sur ${hommes(seul ? Math.ceil(seul.initial / caracteristiques(seul).groupe) : somme("initial"), partie.etat.echelle)}${munitions}${osier}`);
+  if (partie.realiste) ecrire(f.querySelector(".effectif"), `${estimer(somme("effectif") * (partie.etat.echelle ?? 1))}${seul?.rapporte ? `, d'après un cavalier parti il y a ${seul.rapporte} secondes` : ""}`);
+  else ecrire(f.querySelector(".effectif"), `${seul ? combien(seul.effectif, caracteristiques(seul), partie.etat.echelle) : `${hommes(somme("effectif"), partie.etat.echelle)} hommes`} sur ${hommes(seul ? Math.ceil(seul.initial / caracteristiques(seul).groupe) : somme("initial"), partie.etat.echelle)}${munitions}${osier}`);
   const q = f.querySelector(".qualite");
   q.hidden = !seul;
   if (seul) ecrire(q, `${NIVEAUX[seul.niveau].nom}, matériel ${MATERIELS[seul.materiel].nom.toLowerCase()}${seul.rangs !== caracteristiques(seul).rangs ? `, ${seul.rangs} rangs` : ""}`);
@@ -146,12 +157,13 @@ function fiche(partie, poses) {
 function conseil(partie) {
   const n = partie.selection.size;
   if (partie.etat.fin && partie.phase === "plan") return "";
-  if (partie.phase === "deploiement") return n ? "<b>Clic droit</b> : placer ici. <b>Clic droit glissé</b> : aligner. <b>G</b> : y mettre le général." : "Place ton armée. <b>Clique</b> sur une troupe, ou entoure-en plusieurs.";
+  if (partie.phase === "deploiement") return partie.chantier?.type ? "" : n ? "<b>Clic droit</b> : placer ici. <b>Clic droit glissé</b> : aligner. <b>G</b> : y mettre le général." : `<b>Ton but</b> : ${butDe(partie.etat, partie.camp, partie.bataille)}. Place ton armée : <b>clique</b> sur une troupe, ou entoure-en plusieurs.`;
   if (partie.phase === "film") return "";
-  const reste = Math.round((JOUR - partie.etat.temps) / 60);
+  const reste = Math.round(((partie.etat.jour ?? JOUR) - partie.etat.temps) / 60);
   if (!n && reste <= 24) return `<b>Le jour baisse.</b> Il reste ${reste} minutes avant la nuit.`;
   if (!n) {
     const libres = partie.etat.unites.filter((u) => partie.mienne(u) && !u.fuite && !u.perdue && !partie.ordreDe(u)).length;
+    if (partie.realiste && partie.etat.tour === 1) return "<b>Ce qui est pâle, tu ne le vois pas.</b> Un cavalier te l'a raconté, et il a mis du temps à venir.";
     return libres ? `<b>${libres} troupe${libres > 1 ? "s" : ""} sans ordre.</b> Clique sur une troupe pour la commander.` : "Tous tes ordres sont donnés. <b>Lance le tour.</b>";
   }
   if (partie.type === "charger") return "<b>Clic droit sur un ennemi</b> pour l'attaquer.";
@@ -202,11 +214,13 @@ function fin(partie, noms) {
   if (!montrer) return false;
   const pertes = (c) => etat.unites.filter((u) => u.camp === c).reduce((s, u) => s + u.initial - u.effectif, 0);
   const autre = partie.camp === "io" ? "ia" : "io";
-  ecrire($("fin").querySelector("h2"), etat.fin.vainqueur === partie.camp ? `L'armée d'${noms[autre]} s'est rompue` : etat.fin.vainqueur ? "Ton armée s'est rompue" : etat.fin.nuit ? "La nuit sépare les armées" : "Les deux armées se sont rompues");
+  const dit = verdict(etat.fin, partie.camp, noms, { siege: etat.siege, tenir: etat.tenir, bataille: partie.bataille, spectateur: partie.spectateur });
+  ecrire($("fin").querySelector("h2"), dit.titre);
+  $("fin").querySelector(".raison").hidden = !dit.raison; ecrire($("fin").querySelector(".raison"), dit.raison);
   const v = $("fin").querySelector(".vrai"), b = partie.bataille;
   v.hidden = !b;
-  if (b) { ecrire(v.querySelector(".recit"), b.recit); ecrire(v.querySelector(".lecon"), b.lecon); ecrire(v.querySelector(".source"), b.source); }
-  ecrire($("fin").querySelector(".bilan"), `En ${etat.fin.tour} tours, tu as perdu ${hommes(pertes(partie.camp), etat.echelle)} hommes, et ${noms[autre]} ${hommes(pertes(autre), etat.echelle)}.`);
+  if (b) { ecrire(v.querySelector("h3"), b.uchronie ? "Ce que raconte le livre" : "Ce qui s'est vraiment passé"); v.querySelector(".livre").innerHTML = b.uchronie ? versLeLivre(b.uchronie.lien, `Lire ${b.uchronie.livre}`) : ""; ecrire(v.querySelector(".recit"), b.recit); ecrire(v.querySelector(".lecon"), b.lecon); ecrire(v.querySelector(".source"), b.source); }
+  ecrire($("fin").querySelector(".bilan"), partie.spectateur ? `En ${etat.fin.tour} tour${etat.fin.tour > 1 ? "s" : ""}, ${noms.io} a perdu ${hommes(pertes("io"), etat.echelle)} hommes, et ${noms.ia} ${hommes(pertes("ia"), etat.echelle)}.` : `En ${etat.fin.tour} tour${etat.fin.tour > 1 ? "s" : ""}, tu as perdu ${hommes(pertes(partie.camp), etat.echelle)} hommes, et ${noms[autre]} ${hommes(pertes(autre), etat.echelle)}.`);
   if ($("bilan-troupes").dataset.cle !== String(etat.grain)) { $("bilan-troupes").dataset.cle = etat.grain; bilanTroupes(partie); }
   montrerLecon(partie);
   return true;
@@ -253,9 +267,30 @@ function anecdote(partie) {
   b.querySelector(".source").textContent = a.source;
 }
 
+/** Un moment d'histoire : ce qui s'est passé ce jour-là, et qui le raconte. */
+function instant(partie, noms) {
+  const m = partie.phase === "film" ? partie.instant : null, b = $("instant");
+  b.hidden = !m;
+  if (!m || b.dataset.titre === m.titre) return;
+  b.dataset.titre = m.titre;
+  b.style.setProperty("--qui", CAMPS[m.camp].plaque);
+  b.innerHTML = `<h2>${m.titre}</h2><p>${m.texte}</p><footer>${m.source}</footer>`;
+}
+
+/** Le temps qu'il fait, s'il change quelque chose. */
+function temps(partie) {
+  const m = METEOS[partie.etat.meteo?.cle], b = $("meteo");
+  b.hidden = !m || m === METEOS.clair;
+  if (b.hidden) return;
+  const pour = partie.etat.meteo.pour;
+  ecrire(b, `${m.nom}${pour ? (pour === partie.camp ? ", dans ton dos" : ", dans tes yeux") : ""}`); b.title = m.texte;
+}
+
 export function mettreAJour(partie, noms, poses, { vue, sons, centrer }) {
   const { phase, etat, film } = partie, plan = phase === "plan", enFilm = phase === "film";
-  const finie = fin(partie, noms);
+  const finie = fin(partie, noms), enCampagne = Boolean(partie.bataille?.campagne);
+  ecrire($("recommencer"), enCampagne ? "Reprendre la campagne" : "Revenir au menu");
+  ecrire($("quitter"), enCampagne ? "Revenir à la campagne" : "Revenir à l'accueil");
   troupes(partie, poses);
   fiche(partie, poses);
   general(partie, noms);
@@ -263,17 +298,22 @@ export function mettreAJour(partie, noms, poses, { vue, sons, centrer }) {
   mettreAJourConsignes(partie);
   nouvelles(partie, noms, centrer);
   anecdote(partie);
+  instant(partie, noms);
+  temps(partie);
+  mettreAJourChantier(partie);
   const c = conseil(partie);
-  $("conseil").hidden = !c || consignesOuvertes() || Boolean(partie.ecole?.partie);
+  $("conseil").hidden = !c || partie.spectateur || consignesOuvertes() || Boolean(partie.ecole?.partie);
   if ($("conseil").dataset.texte !== c) { $("conseil").dataset.texte = c; $("conseil").innerHTML = c; }
-  $("ordres").hidden = !plan || finie;
+  $("ordres").hidden = !plan || finie || partie.spectateur;
   if (!plan) $("fiche-ordre").hidden = true;
   for (const b of $("ordres").children) b.setAttribute("aria-pressed", String(b.dataset.type ? b.dataset.type === partie.type : consignesOuvertes()));
   $("film").hidden = !enFilm;
-  $("lancer").hidden = enFilm || finie;
+  $("lancer").hidden = enFilm || finie || (partie.spectateur && partie.auto);
   $("lancer").disabled = partie.enAttente;
-  ecrire($("lancer"), partie.enAttente ? `${noms[partie.camp === "io" ? "ia" : "io"]} réfléchit…` : plan ? `Lancer le tour ${etat.tour + 1}` : "Commencer la bataille");
+  ecrire($("lancer"), partie.enAttente ? `${noms[partie.camp === "io" ? "ia" : "io"]} réfléchit…` : partie.spectateur ? "Tour suivant" : plan ? `Lancer le tour ${etat.tour + 1}` : "Commencer la bataille");
   $("revoir").hidden = !plan || !film;
+  $("demander").hidden = partie.spectateur || !plan || finie || !partie.generaux?.io;
+  $("demander").disabled = Boolean(partie.conseil);
   if (enFilm) {
     ecrire($("pause"), partie.pause ? "Reprendre" : "Pause");
     ecrire($("vitesse"), `Vitesse × ${partie.rythme}`);

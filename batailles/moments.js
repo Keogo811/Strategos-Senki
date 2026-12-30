@@ -1,0 +1,79 @@
+// Les moments d'une bataille : ce qui n'est arrivé qu'une fois, et que les livres racontent encore.
+// Chacun attend une situation (`quand`), dure quelques minutes et cite sa source. Voir moteur/moments.js.
+// `camp` : 0 ou 1, l'ordre des camps dans la bataille. `siens` et `autres` : sur qui ça pèse.
+
+export const MOMENTS = {
+  marathon: [
+    { camp: 0, quand: { distance: 235 }, titre: "Au pas de course", texte: "Personne n'a jamais vu des Grecs courir vers l'ennemi. Les Perses les croient fous. Les flèches tombent derrière eux.", source: "Hérodote, 6.112", siens: { qui: "pietons", dure: 200, souffle: 0.4, tirSubi: 0.55, peur: 0.75, elan: 1.2 } },
+  ],
+  thermopyles: [
+    { camp: 0, quand: { apres: 900, engages: 1 }, titre: "Ils font semblant de fuir", texte: "Les Spartiates tournent le dos tous ensemble, les Perses courent en criant, et les Spartiates se retournent.", source: "Hérodote, 7.211", siens: { qui: ["s1"], moral: 0.2, dure: 300, peur: 0.6 }, autres: { rangs: -0.15 } },
+    { camp: 1, quand: { apres: 1500 }, titre: "Le sentier d'Anopée", texte: "Un homme du pays, Éphialtès, montre le chemin de la montagne. À l'heure où l'on allume les lampes, les Immortels se mettent en route.", source: "Hérodote, 7.213-215", renforts: ["r1", "r2"], x: 230, y: 680 },
+    { camp: 1, quand: { pres: ["r1", "f1", 150] }, titre: "Les feuilles mortes", texte: "Il n'y a pas de vent. Les feuilles de chêne craquent sous des milliers de pieds, et les Phocidiens courent prendre leurs armes.", source: "Hérodote, 7.218", autres: { qui: ["f1"], rangs: -0.2, moral: -0.08 } },
+    { camp: 0, quand: { chezMoi: ["r1", [1360, 420, 1600, 700]], troupe: "s1" }, titre: "Le dernier jour", texte: "Léonidas renvoie ceux qui veulent partir. Les autres restent, et sortent dans la partie large pour en tuer le plus possible.", source: "Hérodote, 7.219-225", siens: { qui: ["s1", "t1"], moral: 0.5, dure: 3600, peur: 0.35 } },
+  ],
+  // Celle-ci n'est pas dans Hérodote : elle vient du livre de Keogo.
+  deviation: [
+    { camp: 1, quand: { apres: 0 }, titre: "Ils ont doublé la garde du sentier", texte: "Hier, les pierres les ont arrêtés. Aujourd'hui, les Immortels sont deux fois plus nombreux dans la montagne, et leur camp deux fois plus vide.", source: "Krieg Senki, arc 2, acte 10", renforts: ["r1", "r2"], x: 390, y: 745 },
+    { camp: 0, quand: { charge: 2 }, titre: "Pour Sparte", texte: "Les Perses attendaient un mur. Il y a un silence, puis un seul cri, et tout ce qui tient encore debout sort du défilé en courant.", source: "Krieg Senki, arc 2, acte 10", siens: { qui: "pietons", dure: 600, souffle: 0.5, peur: 0.5, elan: 1.3, moral: 0.15 }, autres: { qui: ["m1", "m2", "a1"], rangs: -0.2, moral: -0.1 } },
+    { camp: 0, quand: { pres: ["f1", "r1", 135] }, titre: "Les Frondeuses de Gorgô", texte: "De la terre de Sparte, durcie, piquée de silex. Les premiers rangs tombent en travers du chemin, et les suivants butent dessus.", source: "Krieg Senki, arc 2, actes 7.5 et 10", autres: { qui: ["r1", "r2"], rangs: -0.3, moral: -0.12 } },
+    { camp: 0, quand: { pres: ["s1", "e1", 70] }, titre: "Pied sur la bête", texte: "Léonidas demande une lance, puis une autre. Une dans chaque œil. Puis il monte dessus.", source: "Krieg Senki, arc 2, acte 9", siens: { moral: 0.12, dure: 300, peur: 0.5 }, autres: { qui: ["e1"], rangs: -0.4, moral: -0.6 } },
+    { camp: 1, quand: { camp: 0.45 }, titre: "Le camp brûle", texte: "Le grain, les outres, les chevaux lâchés dans les tentes. Ceux qui donnaient les ordres sont les premiers à courir.", source: "Krieg Senki, arc 2, acte 10", siens: { moral: -0.18, rangs: -0.15 } },
+  ],
+  platees: [
+    { camp: 0, quand: { apres: 480, distance: 170 }, titre: "Les présages sont bons", texte: "Sous les flèches, les Spartiates attendaient, le bouclier posé à leurs pieds. Pausanias lève les yeux vers le temple d'Héra. Enfin.", source: "Hérodote, 9.61-62", siens: { qui: ["l1", "l2", "t1"], moral: 0.2, dure: 420, peur: 0.6, elan: 1.2, tirSubi: 0.75 } },
+  ],
+  delion: [
+    { camp: 1, quand: { engages: 4, troupeEngagee: "t1" }, titre: "Une deuxième armée ?", texte: "Deux escadrons sortent de derrière la colline. L'aile athénienne qui gagnait croit voir arriver une autre armée.", source: "Thucydide, 4.96", autres: { qui: ["h4", "h5", "h6", "h7"], moral: -0.2, rangs: -0.1 } },
+  ],
+  mantinee: [
+    { camp: 0, quand: { distance: 260 }, titre: "Les flûtes", texte: "Les autres courent et crient. Les Spartiates avancent lentement, au son des flûtes, pour arriver ensemble.", source: "Thucydide, 5.70", siens: { qui: ["s1", "s2", "s3", "s4", "s5"], rangs: 0.2, dure: 480, peur: 0.7, souffle: 0.6 } },
+    { camp: 0, quand: { engages: 3 }, titre: "Deux officiers ont dit non", texte: "Agis ordonne de boucher le trou à gauche. Deux polémarques refusent de bouger. Ils seront jugés pour lâcheté.", source: "Thucydide, 5.71-72", siens: { qui: ["k1", "b1"], moral: -0.12, rangs: -0.15 } },
+  ],
+  leuctres: [
+    { camp: 0, quand: { distance: 230, troupe: "b1" }, titre: "Pélopidas n'attend pas", texte: "Les Spartiates essaient de s'étirer pour déborder la colonne. Le Bataillon sacré part en courant avant qu'ils aient fini.", source: "Plutarque, Vie de Pélopidas, 23", siens: { qui: ["b1"], dure: 240, allure: 1.2, souffle: 0.5, elan: 1.35, peur: 0.7 }, autres: { qui: ["s1", "s2", "s3", "s4"], rangs: -0.14 } },
+  ],
+  granique: [
+    { camp: 0, quand: { chef: "engage" }, titre: "Cleitos", texte: "Un cavalier perse lève son sabre au-dessus du casque fendu d'Alexandre. Cleitos le Noir lui coupe le bras.", source: "Arrien, 1.15 ; Plutarque, Alexandre, 16", siens: { qui: "cavaliers", moral: 0.18, dure: 300, peur: 0.6 } },
+  ],
+  gaugameles: [
+    { camp: 0, quand: { apres: 240, distance: 330 }, titre: "Glisser vers la droite", texte: "Alexandre avance en biais. Darius étire sa ligne pour le suivre. Entre sa gauche et son centre, un trou s'ouvre.", source: "Arrien, 3.13-14", autres: { qui: ["b1", "b2"], rangs: -0.2 }, siens: { qui: ["c1", "c2"], dure: 600, souffle: 0.6, elan: 1.15 } },
+    { camp: 0, quand: { chefs: 130 }, titre: "Darius tourne son char", texte: "Le roi des rois voit la poussière venir droit sur lui. D'après Arrien, il est le premier à faire demi-tour.", source: "Arrien, 3.14 ; les tablettes de Babylone racontent autrement : ses hommes l'auraient abandonné", autres: { moral: -0.24 }, siens: { moral: 0.15 } },
+  ],
+  heraclee: [
+    { camp: 0, quand: { engages: 3, apres: 480 }, titre: "Les armes du roi", texte: "Mégaclès portait l'armure de Pyrrhus. On promène sa tête, l'armée croit le roi mort. Pyrrhus parcourt les lignes, tête nue, la main tendue.", source: "Plutarque, Vie de Pyrrhus, 16-17", siens: { moral: 0.14, dure: 300, peur: 0.75 } },
+    { camp: 0, quand: { engages: 4, apres: 900, troupe: "e1" }, titre: "Des bœufs de Lucanie", texte: "C'est le nom que les Romains leur donneront. Leurs chevaux n'attendent pas de connaître le nom.", source: "Pline, 8.16 ; Plutarque, Vie de Pyrrhus, 17", siens: { qui: ["e1", "e2"], moral: 0.2, dure: 420, peur: 0.6 }, autres: { qui: "cavaliers", moral: -0.12, rangs: -0.2 } },
+  ],
+  trasimene: [
+    { camp: 1, quand: { distance: 190 }, titre: "Ils ne les ont pas vus", texte: "Le brouillard monte du lac. Les cris viennent de partout à la fois. Pas le temps de mettre un casque.", source: "Tite-Live, 22.4-5", autres: { rangs: -0.3, moral: -0.08 } },
+  ],
+  cannes: [
+    { camp: 1, quand: { engages: 3 }, titre: "Le Vulturne", texte: "Un vent du sud se lève derrière les Carthaginois. Toute la poussière de la plaine part dans les yeux des Romains.", source: "Tite-Live, 22.46", autres: { dure: 1500, tirFait: 0.6, peur: 1.12 } },
+  ],
+  zama: [
+    { camp: 0, quand: { distance: 300, troupe: "v1" }, titre: "Les trompettes", texte: "Quatre-vingts éléphants chargent. D'un seul coup, toutes les trompettes romaines. Une partie des bêtes fait demi-tour.", source: "Polybe, 15.12", autres: { qui: "elephants", moral: -0.2, rangs: -0.35 } },
+    { camp: 0, quand: { apres: 3000 }, titre: "Laelius et Massinissa reviennent", texte: "La cavalerie avait disparu derrière l'horizon. Elle revient, et elle revient par-derrière.", source: "Polybe, 15.14", renforts: ["k1", "k2"], x: 1480, y: 300 },
+  ],
+  cynoscephales: [
+    { camp: 0, quand: { engages: 4, apres: 500 }, titre: "Un tribun dont on a perdu le nom", texte: "L'aile droite a déjà gagné. Un tribun regarde à gauche, prend vingt manipules, et les jette dans le dos de la phalange.", source: "Polybe, 18.26", siens: { qui: ["p3", "t2"], dure: 480, allure: 1.25, souffle: 0.5, elan: 1.25, moral: 0.15 } },
+  ],
+  carrhes: [
+    { camp: 1, quand: { distance: 420 }, titre: "Les tambours et la soie", texte: "Des tambours d'airain, un bruit entre la bête et le tonnerre. Puis les couvertures tombent, et l'acier brille.", source: "Plutarque, Vie de Crassus, 23-24", autres: { moral: -0.12 } },
+    { camp: 1, quand: { apres: 1500 }, titre: "Les chameaux", texte: "Crassus attendait que les flèches manquent. Un convoi de chameaux en apporte d'autres.", source: "Plutarque, Vie de Crassus, 25", siens: { qui: "tireurs", coups: true }, autres: { moral: -0.1 } },
+  ],
+  avaricum: [
+    { camp: 1, quand: { apres: 2400 }, titre: "Le feu par-dessous", texte: "Les Bituriges connaissent les mines de fer. Ils creusent sous la terrasse romaine et y mettent le feu.", source: "César, Guerre des Gaules, 7.24", brule: ["belier", "tourmobile"], siens: { moral: 0.1 } },
+    { camp: 0, quand: { apres: 4200 }, titre: "La pluie", texte: "Un orage. Sur le mur, les gardes s'abritent. César fait avancer ses légions sans un bruit.", source: "César, Guerre des Gaules, 7.27", siens: { qui: "pietons", moral: 0.15, dure: 1200, allure: 1.15, tirSubi: 0.5, elan: 1.2, peur: 0.7 }, autres: { rangs: -0.25 } },
+  ],
+  gergovie: [
+    { camp: 1, quand: { engages: 4, apres: 700 }, titre: "Une épaule nue", texte: "Les cavaliers éduens arrivent en renfort, l'épaule droite découverte : c'est le signe des alliés. Personne ne le voit. On crie que c'est l'ennemi.", source: "César, Guerre des Gaules, 7.50", autres: { moral: -0.17, rangs: -0.1 } },
+  ],
+  alesia: [
+    { camp: 1, quand: { apres: 900 }, titre: "L'armée de secours", texte: "Quarante peuples. La plaine à l'ouest se couvre d'hommes. Du haut d'Alésia, on pleure de joie.", source: "César, Guerre des Gaules, 7.75-79", renforts: ["x1", "x2", "x3", "x4", "x5", "x6", "xc"], siens: { moral: 0.12 }, x: 130, y: 500 },
+    { camp: 0, quand: { apres: 3300, fuitesMax: 6 }, titre: "Le manteau rouge", texte: "On reconnaît de loin la couleur que César porte les jours de bataille. Il descend lui-même avec les dernières cohortes.", source: "César, Guerre des Gaules, 7.87-88", siens: { moral: 0.2, dure: 900, peur: 0.55, souffle: 0.6, elan: 1.15 } },
+  ],
+  pharsale: [
+    { camp: 0, quand: { distance: 240 }, titre: "Crastinus", texte: "« Suivez-moi, vous qui étiez de ma compagnie. » Il part le premier avec cent vingt volontaires. Il ne reviendra pas.", source: "César, Guerre civile, 3.91", siens: { qui: ["x1"], moral: 0.12, dure: 300, elan: 1.25, peur: 0.7 } },
+    { camp: 0, quand: { troupeContre: ["q1", "cavaliers"] }, titre: "Visez le visage", texte: "Les jeunes nobles de Pompée n'ont jamais vu une pique devant leurs yeux. Ils tournent la tête, puis le cheval.", source: "Plutarque, Vie de César, 45", autres: { qui: "cavaliers", moral: -0.75, rangs: -0.5 } },
+  ],
+};

@@ -2,3 +2,9 @@ node_modules/
 __pycache__/
 .venv/
 *.log
+essai-*.html
+entrainement/travail/
+__pycache__/
+entrainement/__pycache__/
+entrainement/travail/
+donnees/

@@ -1,28 +1,37 @@
 import { creerRelief } from "../moteur/relief.js";
 import { creerBataille } from "../moteur/bataille.js";
 import { BATAILLES } from "../batailles/index.js";
-import { CARTES } from "../cartes/index.js";
-import { armees, armeesBataille, assecher, planterCamps } from "../moteur/armees.js";
+import { ARMEES } from "../armees/index.js";
+import { carteAuHasard, CARTES, LIBRES } from "../cartes/index.js";
+import { armees, armeesBataille, assecher, planterCamps, reglesBataille } from "../moteur/armees.js";
+import { porteeVue } from "../moteur/meteo.js";
+import { TROUSSES } from "../moteur/ouvrages.js";
 import { creerEffets } from "../moteur/terrain.js";
 import { fiche } from "../moteur/unites.js";
-import { choisirGeneral, seDeployer } from "../ia/regles.js";
+import { choisirGeneral, FORCES, seDeployer } from "../ia/regles.js";
+import { batirSeul } from "../ia/chantier.js";
 import { nommerGeneral } from "../moteur/general.js";
+import { doctrineDe, GENERAUX, generalNomme, posteDe } from "../generaux/index.js";
 import { filmer, preparerLecon } from "../ia/lecon.js";
 import { creerAdversaire } from "./adversaire.js";
 import { dessinerCamp, nommerCamp } from "./dessin-camps.js";
 import { Vue } from "./vue.js";
 import { Fond } from "./fond.js";
 import { Partie } from "./partie.js";
+import { PartieRealiste } from "./realiste.js";
 import { Commandes } from "./commandes.js";
 import { Sons } from "./sons.js";
 import { svgIcone } from "./icones.js";
 import { apresBataille, avantBataille, Jumeaux, situationsJumeaux } from "./jumeaux.js";
 import { COMMENCEMENT, PREMIERE_LECON } from "./dialogues.js";
+import { SITE, versLeLivre } from "./livres.js";
 import { Musique } from "./musique.js";
 import { prologue } from "./prologue.js";
+import { decorDe } from "./decors.js";
+import { animerVisages } from "./visages.js";
 import { remplirManuel } from "./manuel.js";
 import { dessinerSignes } from "./signes.js";
-import { brancherMenu, choixDuJoueur, ouvrirPage, pageDuMenu } from "./menu.js";
+import { brancherMenu, eteindreMenu, choixDuJoueur, ouvrirPage, pageDuMenu } from "./menu.js";
 import { choisirAnecdote } from "./anecdotes.js";
 import { brancherConsignes, ouvrirConsignes } from "./consignes.js";
 import { regler, reglages } from "./reglages.js";
@@ -32,12 +41,24 @@ import {
   choisirPalettes, dessinerEnseigne, dessinerLancers, dessinerMorts, dessinerOrdre, dessinerPoussiere, dessinerSelection, dessinerUnite, placerEnseignes,
 } from "./dessin-unites.js";
 import { commencerImage } from "./figurines.js";
+import { dessinerOuvrages, dessinerTirs } from "./dessin-ouvrages.js";
+import { dessinerCiel } from "./ciel.js";
+import { brancherChantier } from "./chantier.js";
+import { brancherCampagne, campagneOuverte, fermerCampagne, ouvrirCampagne, rapporter, reprendre, sauvegarde } from "./campagne.js";
+import { resumer } from "../campagnes/moteur.js";
+import { brancherRegard, mettreAJourRegard } from "./regard.js";
+import { arreterEcole, brancherEcoleJumeaux } from "./ecole-jumeaux.js";
+import { poidsDe } from "./carnet.js";
 import { dessinerCavaliers, dessinerRoutes } from "./messagers.js";
 import { dessinerMontres, Ecole } from "./ecole.js";
 import { ECOLE } from "../batailles/ecole.js";
 import { Demo } from "./demo.js";
 
 const $ = (id) => document.getElementById(id);
+/** La nation d'un camp, et pas celle de sa première troupe : il y a des mercenaires partout. */
+const nationDe = (p, camp) => p.etat.nations?.[camp] ?? "grec";
+// Quatre voix enregistrées pour neuf peuples : chacun crie comme son plus proche voisin.
+const CRIS = { macedoine: "grec", epire: "grec", cesar: "rome", gaule: "carthage", parthes: "perse" };
 const toile = $("carte"), ctx = toile.getContext("2d");
 const options = new URLSearchParams(location.search);
 const sons = new Sons(), musique = new Musique(), jumeaux = new Jumeaux();
@@ -48,26 +69,49 @@ const vue = new Vue(relief);
 let noms = { io: "Io", ia: "Ia" }, demande = 0, avant = 0, densite = 1, accueil = true, dernierT = 0;
 let partie = nouvellePartie({ difficulte: "facile" }), commandes = null, voile = null;
 
-const fond = new Fond(relief, { pret: () => { quandPret?.(); quandPret = null; redessiner(); } });
+const fond = new Fond(relief, { pret: () => { quandPret?.(); quandPret = null; if (!peint) { peint = true; quandMenuPret(); } redessiner(); } });
+let peint = false;
+/** Le paysage du menu s'efface quand une bataille se joue enfin derrière lui. */
+function quandMenuPret(essais = 0) {
+  if (!demo?.partie && essais < 60 && accueil) return void setTimeout(() => quandMenuPret(essais + 1), 500);
+  document.body.classList.add("peint");
+  setTimeout(() => { if (pageDuMenu() === "titre") eteindreMenu(); }, 1500);
+}
 
-function nouvellePartie({ difficulte, grade = 4, mienne = "grec", leur = "grec", armees: voulues = { io: mienne, ia: leur }, bataille = null, cote = 0, qualite = {}, force = "rivale" }) {
+function nouvellePartie({ difficulte, grade = 4, mienne = "grec", leur = "grec", armees: voulues = { io: mienne, ia: leur }, bataille = null, cote = 0, qualite = {}, force = "rivale", meteo = null, travail = 0, generaux = null, place = "general", generation, joueur = "Io", donnee = null }) {
   // ?duree=180 essaie des tours plus longs, sans toucher au code.
-  const duree = Number(options.get("duree")), ecole = bataille === "ecole", b = ecole ? ECOLE : BATAILLES[bataille];
+  const duree = Number(options.get("duree")), ecole = bataille === "ecole", b = donnee ?? (ecole ? ECOLE : BATAILLES[bataille]);
   const { unites, places: prevues, echelle } = b ? armeesBataille(b, cote) : { unites: armees(voulues, undefined, qualite) };
   const places = planterCamps(relief, prevues);
   const etat = creerBataille({
     relief, unites: assecher(unites, relief, places), places, grade, echelle, brouillard: difficulte !== "facile", graine: (Math.random() * 4294967296) >>> 0,
-    ...(duree >= 20 && duree <= 600 && { dureeTour: duree }),
+    nations: b ? { io: b.camps[cote].nation, ia: b.camps[1 - cote].nation } : { io: mienne, ia: leur },
+    ...(b ? reglesBataille(b, cote) : meteo && { meteo: { cle: meteo, pour: Math.random() < 0.5 ? "io" : "ia" } }), ...(duree >= 20 && duree <= 600 && { dureeTour: duree }),
   });
   if (!b) { // dans une vraie bataille, elle garde le déploiement et le chef historiques
     seDeployer(etat, "ia");
-    nommerGeneral(etat, choisirGeneral(etat, "ia", Math.random()));
+    nommerGeneral(etat, choisirGeneral(etat, "ia", posteDe(generaux?.ia) ?? Math.random()));
+    if (generaux?.io) nommerGeneral(etat, choisirGeneral(etat, "io", posteDe(generaux.io)));
+    if (travail && !accueil) batirSeul(etat, "ia", travail, Math.random());
   }
-  const adversaire = accueil ? { penser: () => ({ ordres: new Map() }) } : creerAdversaire({ carte: relief.carte, relief, effets, force });
+  // Un jumeau qui a appris joue avec son propre réseau, et avec ce qu'il a retenu dans ce navigateur.
+  const jumeauDe = (camp) => ((camp === "io") === (joueur === "Io") ? "io" : "ia"), eleveDe = (camp) => ({ qui: jumeauDe(camp), generation, poids: generation === undefined ? poidsDe(jumeauDe(camp)) : null });
+  const cerveau = (camp) => creerAdversaire({ carte: relief.carte, relief, effets, force, camp, doctrine: doctrineDe(generaux?.[camp]), eleve: eleveDe(camp) });
+  const adversaire = accueil ? { penser: () => ({ ordres: new Map() }) } : cerveau("ia");
   // Pendant la leçon, son premier tour est écrit d'avance : ses lignes avancent, ses frondeurs restent seuls.
   const lecon = { penser: (e) => (e.tour > 0 ? adversaire.penser(e) : { ordres: new Map(e.unites.filter((u) => u.camp === "ia").map((u) => [u.id, u.type === "lourde" ? { type: "marcher", etape: 0, chemin: [[u.x - 120, u.y]] } : { type: "tenir", etape: 0 }])) }), arreter: () => adversaire.arreter?.() };
-  const p = new Partie(etat, ecole && !accueil ? lecon : adversaire);
+  const p = new (difficulte === "realiste" && !accueil && !ecole && place !== "observateur" ? PartieRealiste : Partie)(etat, ecole && !accueil ? lecon : adversaire);
+  p.generaux = generaux ?? {};
+  if (place === "observateur" && !accueil && !ecole) {
+    const appris = FORCES[force].apprend, quoi = `${FORCES[force].nom}${appris && generation !== undefined ? `, génération ${generation}` : ""}`;
+    p.autre = cerveau("io");
+    p.cerveaux = { io: quoi, ia: quoi };
+    p.eleves = Object.fromEntries(["io", "ia"].map((c) => [c, appris && !generaux?.[c] ? jumeauDe(c) : null]));
+  }
   p.bataille = ecole ? null : b ?? null; p.cote = cote;
+  const moi = b?.camps[cote];
+  const heures = moi ? moi.travail : travail;
+  if (heures && !accueil && !p.spectateur) p.chantier = { trousse: TROUSSES[moi?.trousse ?? "campagne"], travail: heures, reste: heures, type: null };
   return p;
 }
 
@@ -104,20 +148,23 @@ function dessiner(dt, maintenant) {
   ctx.fillRect(0, 0, vue.largeur, vue.hauteur);
   const fondu = fond.dessiner(ctx, vue, densite) | commencerImage();
 
-  const poses = partie.poses(), temps = enFilm ? partie.film.t : 0;
+  const poses = partie.poses(), temps = enFilm ? partie.film.t : 0, ouvrages = partie.ouvrages(), horloge = maintenant / 1000;
+  dessinerOuvrages(ctx, vue, ouvrages, partie.camp, { temps: horloge, tout: Boolean(partie.etat.fin) });
   const montrees = poses.filter((u) => partie.visible(u));
   dessinerMorts(ctx, vue, partie.morts, Infinity);
   if (partie.film) dessinerMorts(ctx, vue, partie.film.morts, enFilm ? temps : Infinity);
   const camps = Object.entries(partie.camps());
-  for (const [c, k] of camps) dessinerCamp(ctx, vue, k, c, partie.etat.unites.find((u) => u.camp === c).nation, { prise: k.prise, pris: k.pris, temps: maintenant / 1000 });
+  for (const [c, k] of camps) dessinerCamp(ctx, vue, k, c, nationDe(partie, c), { prise: k.prise, pris: k.pris, temps: maintenant / 1000 });
   if (enFilm) for (const u of montrees) dessinerPoussiere(ctx, vue, u, temps);
   // Les fuyards d'abord : ils passent sous ceux qui tiennent.
   // Qui tire en ce moment ? On le voit au geste des hommes.
   const tireurs = enFilm ? new Set(partie.film.lancers.filter((l) => l.t <= temps + 2 && l.t > temps - 3).map((l) => l.de)) : null;
-  for (const u of [...montrees].sort((a, b) => b.fuite - a.fuite)) { u.tire = tireurs?.has(u.id); dessinerUnite(ctx, vue, u, temps, densite); }
+  for (const u of [...montrees].sort((a, b) => b.fuite - a.fuite)) { u.tire = tireurs?.has(u.id); ctx.globalAlpha = u.rapporte ? 0.62 : 1; dessinerUnite(ctx, vue, u, temps, densite); }
+  ctx.globalAlpha = 1;
 
-  if (partie.etat.brouillard || touches.has("v")) dessinerOmbre();
-  for (const [c, k] of camps) nommerCamp(ctx, vue, k, c, { prise: k.prise, pris: k.pris, mien: c === partie.camp, nom: c === partie.camp ? "Ton camp" : `Camp d'${noms[c]}` });
+  dessinerOuvrages(ctx, vue, ouvrages, partie.camp, { dessus: true, temps: horloge, changer: redessiner });
+  if ((partie.etat.brouillard && !partie.spectateur) || touches.has("v")) dessinerOmbre();
+  for (const [c, k] of camps) nommerCamp(ctx, vue, k, c, { prise: k.prise, pris: k.pris, mien: c === partie.camp, nom: c === partie.camp && !partie.spectateur ? "Ton camp" : `Camp d'${noms[c]}` });
   if (partie.phase === "deploiement") dessinerZone();
   if (partie.phase === "plan" && !partie.etat.fin) {
     for (const u of poses) {
@@ -129,7 +176,8 @@ function dessiner(dt, maintenant) {
   if (partie.phase === "plan" && !partie.etat.fin) dessinerRoutes(ctx, vue, partie);
   if (!enFilm) for (const u of partie.choisies) dessinerSelection(ctx, vue, u);
   if (enFilm) dessinerCavaliers(ctx, vue, partie.film.messages, poses, temps, partie.rythme);
-  if (enFilm) dessinerLancers(ctx, vue, partie.film.lancers, montrees, temps);
+  if (enFilm) { dessinerLancers(ctx, vue, partie.film.lancers, montrees, temps); dessinerTirs(ctx, vue, partie.film.lancers, ouvrages, poses, temps); }
+  const vivant = dessinerCiel(ctx, vue, partie.etat.meteo?.cle, horloge, { calme });
 
   const apercu = commandes.apercu, survolee = apercu?.sur?.id;
   const places = (commandes.enseignes = placerEnseignes(vue, montrees, commandes.enseignes));
@@ -138,9 +186,9 @@ function dessiner(dt, maintenant) {
     if (reglages.enseignes === "cachees" && u.id !== survolee && !partie.selection.has(u.id)) continue;
     dessinerEnseigne(ctx, vue, u, places.get(u.id), {
       discrete: reglages.enseignes !== "pleines",
-      choisie: partie.selection.has(u.id) && !enFilm, survolee: u.id === survolee, nom: u.id === survolee ? u.nom : null,
+      choisie: partie.selection.has(u.id) && !enFilm, survolee: u.id === survolee, nom: u.id === survolee ? `${u.nom}${u.rapporte ? `, il y a ${u.rapporte} s` : ""}` : null, pale: Boolean(u.rapporte),
       // Le courage de l'ennemi ne se lit que sur ses rangs, sauf en facile.
-      etat: mienne || !partie.etat.brouillard, temps: enFilm ? temps : null,
+      etat: !partie.realiste && (mienne || partie.spectateur || !partie.etat.brouillard), temps: enFilm ? temps : null,
     });
   }
   if (enFilm) { dessinerSignes(ctx, vue, partie.film.nouvelles, temps, partie.rythme, partie.camp); sonoriser(poses, temps); }
@@ -148,7 +196,8 @@ function dessiner(dt, maintenant) {
   commandes.dessiner(ctx);
   bulle(apercu);
   mettreAJour(partie, noms, poses, { vue, sons, centrer });
-  return bouge || fondu || (enFilm && !partie.pause) || (Boolean(partie.montres) && !calme);
+  mettreAJourRegard(partie, noms);
+  return bouge || fondu || vivant || (enFilm && !partie.pause) || (Boolean(partie.montres) && !calme);
 }
 
 let demo = null, paire = false;
@@ -167,7 +216,7 @@ function dessinerDemo(dt, maintenant) {
   if (!p) return Boolean(fondu);
   const t = p.film.t, poses = p.poses();
   dessinerMorts(ctx, vue, p.morts, Infinity); dessinerMorts(ctx, vue, p.film.morts, t);
-  for (const [c, k] of Object.entries(p.camps())) dessinerCamp(ctx, vue, k, c, p.etat.unites.find((u) => u.camp === c).nation, { prise: k.prise, pris: k.pris, temps: maintenant / 1000 });
+  for (const [c, k] of Object.entries(p.camps())) dessinerCamp(ctx, vue, k, c, nationDe(p, c), { prise: k.prise, pris: k.pris, temps: maintenant / 1000 });
   for (const u of poses) dessinerPoussiere(ctx, vue, u, t);
   const tireurs = new Set(p.film.lancers.filter((l) => l.t <= t + 2 && l.t > t - 3).map((l) => l.de));
   for (const u of [...poses].sort((a, b) => b.fuite - a.fuite)) { u.tire = tireurs.has(u.id); dessinerUnite(ctx, vue, u, t, densite); }
@@ -186,7 +235,7 @@ function dessinerOmbre() {
   if (voile?.source !== o) {
     const t = new OffscreenCanvas(o.cols, o.rangs), c = t.getContext("2d"), image = c.createImageData(o.cols, o.rangs);
     // Dans la brume, ce qu'on ne voit pas est blanc ; ailleurs, c'est l'ombre.
-    const [rouge, vert, bleu, cache] = Number.isFinite(relief.brume) ? [214, 218, 210, 205] : [24, 19, 30, 150];
+    const [rouge, vert, bleu, cache] = Math.min(relief.brume ?? Infinity, porteeVue(partie.etat)) < 330 ? [214, 218, 210, 205] : [24, 19, 30, 150];
     for (let i = 0; i < o.vu.length; i++) { image.data[i * 4] = rouge; image.data[i * 4 + 1] = vert; image.data[i * 4 + 2] = bleu; image.data[i * 4 + 3] = o.vu[i] ? 0 : cache; }
     c.putImageData(image, 0, 0);
     // Un léger flou : le regard des hommes n'a pas de bord en escalier.
@@ -294,7 +343,7 @@ function alerteDe(e) {
 function sonsDe(e) {
   const u = partie.unite(e.id), cavalier = u?.type === "cavalerie";
   switch (e.type) {
-    case "assaut": return cavalier ? [["cheval", 0]] : [[`cri-${u?.nation ?? "grec"}`, 0]];
+    case "assaut": return cavalier ? [["cheval", 0]] : [[`cri-${CRIS[u?.nation] ?? u?.nation ?? "grec"}`, 0]];
     case "choc": return [[cavalier ? "choc-cavalerie" : "choc", 0]];
     case "flanc": return [["choc", 0]];
     case "brisee": return [["choc-cavalerie", 0], ["cheval", 0.7]];
@@ -304,8 +353,12 @@ function sonsDe(e) {
     case "aneantie": return [["deroute", 0]];
     case "debacle": return [["deroute", 0], ["victoire", 1.1], ["deroute", 2.2]];
     case "rallie": return [["ordre", 0]];
-    case "chefmort": return [["deroute", 0], [`cri-${u?.nation ?? "grec"}`, 0.9]];
+    case "chefmort": return [["deroute", 0], [`cri-${CRIS[u?.nation] ?? u?.nation ?? "grec"}`, 0.9]];
     case "camp": return [["deroute", 0], ["victoire", 1.2]];
+    case "breche": return [["choc-cavalerie", 0], ["choc", 0.35], ["victoire", 1.1]];
+    case "ruine": return [["choc", 0], ["choc", 0.4]];
+    case "piege": return [["blesse", 0], ["cheval", 0.3], ["blesse", 0.6]];
+    case "moment": return [["victoire", 0], [`cri-${CRIS[nationDe(partie, e.camp)] ?? nationDe(partie, e.camp)}`, 0.7]];
     default: return [];
   }
 }
@@ -313,7 +366,8 @@ function sonsDe(e) {
 function finDuFilm() {
   dernierT = 0;
   sons.ambiance({ pres: presence() });
-  const { fin } = partie.etat, nation = partie.etat.unites.find((u) => partie.mienne(u)).nation;
+  const { fin } = partie.etat, nation = nationDe(partie, partie.camp);
+  if (partie.spectateur) return finDuTourObserve(fin, nation);
   if (!fin) { musique.jouer(nation); parler(situationsJumeaux(partie, aEcran), 700); surveiller(); return; }
   const gagne = fin.vainqueur === partie.camp;
   if (partie.finie) return;
@@ -322,9 +376,27 @@ function finDuFilm() {
   musique.jouer(gagne ? "victoire" : "defaite");
   clearTimeout(attenteParole);
   jumeaux.taire();
-  const texte = apresBataille({ bataille: partie.bataille?.cle, gagnant: !fin.vainqueur ? null : gagne ? partie.cote : 1 - partie.cote, gagne, joueur: noms[partie.camp] });
+  // Un laurier par camp : une bataille gagnée des deux côtés est vraiment comprise.
+  const cle = partie.bataille?.campagne ? null : partie.bataille?.cle;
+  if (gagne && cle) regler({ lauriers: { ...reglages.lauriers, [cle]: [...new Set([...(reglages.lauriers[cle] ?? []), partie.cote])] } });
+  const texte = apresBataille({ bataille: partie.bataille?.campagne ? null : partie.bataille?.cle, gagnant: !fin.vainqueur ? null : gagne ? partie.cote : 1 - partie.cote, gagne, joueur: noms[partie.camp] });
   enseigner(partie, gagne);
   $("fin").querySelector(".paroles").innerHTML = texte.map(([q, t]) => `<li class="${jumeaux.nommer(q) || "recit"}">${t}</li>`).join("");
+}
+
+/** En observateur, le tour suivant part tout seul, le temps de respirer. */
+function finDuTourObserve(fin, nation) {
+  if (!fin) { musique.jouer(nation); return enchainer(); }
+  if (partie.finie) return;
+  partie.finie = true;
+  sons.jouer("victoire", { force: 0.9 }); musique.jouer("victoire");
+  $("fin").querySelector(".paroles").innerHTML = "";
+}
+let suivant = 0;
+function enchainer(delai = 1500) {
+  clearTimeout(suivant);
+  const p = partie;
+  if (p.spectateur && p.auto && !accueil) suivant = setTimeout(() => { if (p === partie && p.auto && p.phase === "plan" && !p.etat.fin) lancer(); }, delai);
 }
 
 function centrer(x, y) { vue.x = x; vue.y = y; vue.zoom = Math.max(vue.zoom, 1.5); vue.limiter(); redessiner(); }
@@ -349,7 +421,7 @@ async function lancer() {
   if (!(await jouee.lancer()) || jouee !== partie) return;
   // Une phrase a pu commencer pendant qu'Ia finissait de réfléchir : le film ne doit pas la garder.
   clearTimeout(attenteParole); jumeaux.taire();
-  if (deploiement) { partie.selection.clear(); parler([{ quand: "debut" }]); }
+  if (deploiement) { partie.selection.clear(); if (partie.spectateur) enchainer(900); else parler([{ quand: "debut" }]); }
   sons.jouer("tour");
   surveiller();
   redessiner();
@@ -383,22 +455,34 @@ function raconterOrigine() {
   regler({ origineVue: true });
   sons.demarrer(); musique.jouer("menu");
   jumeaux.commencer("Io");
-  prologue({ titre: "Strategos Senki", texte: COMMENCEMENT, nommer: (q) => q, bouton: "Prendre place", suite: redessiner });
+  prologue({ titre: "Strategos Senki", texte: COMMENCEMENT, nommer: (q) => q, decor: "exil", bouton: "Prendre place", suite: redessiner, pied: `Leur vie est racontée dans ${versLeLivre(SITE, "Krieg Senki")}, les livres de Keogo.` });
 }
 
 function commencer(choix = choixDuJoueur()) {
+  origineObservee = choix.origine ?? null;
   sons.demarrer();
+  // Dans une vraie bataille, César est César des deux côtés de la table.
+  const vraie = BATAILLES[choix.bataille];
+  if (vraie) choix.generaux = Object.fromEntries([["io", choix.cote], ["ia", 1 - choix.cote]].map(([c, i]) => [c, generalNomme(vraie.camps[i].chef)]));
   if (choix.bataille === "ecole") return commencerEcole(choix);
   const b = BATAILLES[choix.bataille], carte = b ? CARTES[b.carte] : choix.carte, pret = dresser(carte);
   musique.jouer(b ? b.camps[choix.cote].nation : choix.mienne);
-  jumeaux.commencer(choix.joueur, b ? choix.cote : null);
+  jumeaux.commencer(choix.joueur, b ? choix.cote : null, choix.generaux);
   if (!reglages.jumeaux || options.has("bataille") || options.has("carte")) return pret.then(() => entrer(choix));
   prologue({
     titre: b ? b.nom : carte.nom, lieu: b ? b.date[0].toUpperCase() + b.date.slice(1) : carte.texte,
     texte: avantBataille({ bataille: choix.bataille, carte: carte.cle, mienne: choix.mienne, leur: choix.leur, joueur: choix.joueur }),
-    nommer: (q) => jumeaux.nommer(q), pret, bouton: "Entrer dans la bataille", suite: () => entrer(choix),
+    decor: decorDe({ bataille: choix.bataille, nation: choix.mienne, meteo: choix.meteo }), nommer: (q) => jumeaux.nommer(q), pret, bouton: choix.place === "observateur" ? "Regarder la bataille" : "Entrer dans la bataille", suite: () => entrer(choix),
   });
 }
+
+/** Io contre Ia, l'un appris contre l'autre, sur un champ de bataille tiré au sort. */
+function observerJumeaux({ generation }) {
+  const carte = Math.random() < 0.3 ? carteAuHasard(1 + Math.floor(Math.random() * 99999)) : CARTES[LIBRES[Math.floor(Math.random() * LIBRES.length)]], io = armeeAuHasard(), ia = armeeAuHasard();
+  commencer({ origine: "jumeaux", joueur: "Io", grade: 3, difficulte: "normal", force: "eleve", place: "observateur", generation: Number.isFinite(generation) ? generation : undefined, carte, mienne: io.split("/")[0], leur: ia.split("/")[0], armees: { io, ia }, generaux: {}, qualite: {} });
+}
+const armeeAuHasard = () => ARMEES[Math.floor(Math.random() * ARMEES.length)];
+let origineObservee = null;
 
 /** La première bataille : l'autre jumeau t'apprend les gestes, sur une plaine sans piège. */
 function commencerEcole(choix) {
@@ -414,14 +498,25 @@ function commencerEcole(choix) {
   jumeaux.commencer(choix.joueur, null);
   const pret = dresser(carte);
   if (!reglages.jumeaux || options.has("bataille")) return pret.then(suite);
-  prologue({ titre: ECOLE.nom, lieu: "Une plaine, neuf troupes, rien à perdre", texte: PREMIERE_LECON, nommer: (q) => jumeaux.nommer(q), pret, bouton: "Apprendre à commander", suite });
+  prologue({ titre: ECOLE.nom, lieu: "Une plaine, neuf troupes, rien à perdre", texte: PREMIERE_LECON, decor: "phalange", nommer: (q) => jumeaux.nommer(q), pret, bouton: "Apprendre à commander", suite });
+}
+
+/** Une bataille de campagne : la même table, mais avec ton armée à toi, ses morts et ses vétérans. */
+function livrerCampagne(b, { difficulte, force, general }) {
+  const carte = CARTES[b.carte], pret = dresser(carte), choix = { joueur: "Io", grade: 3, difficulte, force, donnee: b, bataille: null, cote: 0, generaux: { io: general, ia: generalNomme(b.camps[1].chef) }, mienne: b.camps[0].nation, leur: b.camps[1].nation };
+  $("campagne").hidden = true;
+  musique.jouer(b.camps[0].nation);
+  jumeaux.commencer("Io", null, choix.generaux);
+  const parole = doctrineDe(general) && GENERAUX[general].paroles.debut;
+  prologue({ titre: b.nom, lieu: b.date[0].toUpperCase() + b.date.slice(1), texte: [["", b.camps[0].defi || `${b.camps[1].nom}, ${b.camps[1].chef}.`], ...(parole ? [["", `${GENERAUX[general].nom} : « ${parole[Math.floor(Math.random() * parole.length)]} »`]] : [])], decor: b.decor, nommer: (q) => jumeaux.nommer(q), pret, bouton: "Entrer dans la bataille", suite: () => entrer(choix) });
 }
 
 function entrer(choix) {
   const { joueur } = choix, autre = joueur === "Io" ? "Ia" : "Io";
   noms = { io: joueur, ia: autre };
   choisirPalettes(joueur);
-  partie.ia.arreter?.();
+  partie.ia.arreter?.(); partie.conseiller?.arreter(); partie.autre?.arreter();
+  arreterEcole();
   demo?.arreter(); demo = null;
   accueil = false;
   partie = commandes.partie = nouvellePartie(choix);
@@ -439,16 +534,20 @@ function entrer(choix) {
     centrer,
     consigner: () => { basculerConsignes(); redessiner(); },
     commander: () => { placerGeneral(); redessiner(); },
+    conseiller: demanderConseil,
   });
   ouvrirConsignes(false);
   accueil = false;
   commandes.actif = true;
   document.body.classList.remove("accueil");
+  eteindreMenu();
   $("poste").hidden = false;
   cadrer();
   if (options.has("test")) window.jeu = { get partie() { return partie; }, jumeaux, musique, vue, sons, fond, commandes, redessiner };
   redessiner();
   const chef = partie.etat.unites.find((u) => partie.mienne(u) && u.general);
+  document.body.classList.toggle("spectateur", partie.spectateur); document.body.classList.toggle("realiste", partie.realiste);
+  if (partie.spectateur) { lancer(); return; }
   if (choix.bataille !== "ecole") parler([{ quand: "deploiement", cible: aEcran(chef.x, chef.y) }], 2600);
 }
 
@@ -473,7 +572,9 @@ function parler(situations, delai = 500) {
   clearTimeout(attenteParole);
   const p = partie, phase = p.phase;
   attenteParole = setTimeout(() => {
-    if (accueil || p !== partie || partie.phase !== phase || partie.ecole?.partie) return;
+    if (accueil || p !== partie || p.spectateur || partie.phase !== phase || partie.ecole?.partie) return;
+    const g = jumeaux.motDuGeneral(situations);
+    if (g) return jumeaux.dire(g);
     const d = jumeaux.choisir(situations);
     if (d) jumeaux.dire(d.texte, { main: d.main, cible: d.cible });
   }, delai);
@@ -481,7 +582,7 @@ function parler(situations, delai = 500) {
 
 /** En plein combat, une phrase courte, et jamais deux de suite. */
 function crier(e) {
-  if (partie.ecole?.partie || e.type !== "chefmort" && performance.now() - jumeaux.dernier < 14000) return;
+  if (partie.spectateur || partie.ecole?.partie || e.type !== "chefmort" && performance.now() - jumeaux.dernier < 14000) return;
   const mien = e.camp === partie.camp;
   const quand = { fuite: mien ? "mafuite" : "safuite", flanc: mien ? "monflanc" : "sonflanc", general: mien ? "mongeneral" : "songeneral", chefmort: mien ? "mamort" : "samort", camp: mien ? "moncamp" : "soncamp", choc: "choc", poche: mien ? "mapoche" : "sapoche", aneantie: mien ? "maperte" : "saperte" }[e.type];
   const d = quand && jumeaux.choisir([{ quand }], { film: true });
@@ -491,7 +592,14 @@ function crier(e) {
 /** Le joueur ne fait plus rien depuis longtemps : l'autre s'impatiente, une seule fois. */
 function surveiller() {
   clearTimeout(veille);
-  if (!accueil && partie.phase === "plan" && !partie.etat.fin) veille = setTimeout(() => parler([{ quand: "attente" }], 0), 75000);
+  if (!accueil && !partie.spectateur && partie.phase === "plan" && !partie.etat.fin) veille = setTimeout(() => parler([{ quand: "attente" }], 0), 75000);
+}
+
+/** La bataille est finie, ou abandonnée : la campagne reprend sa place. */
+function revenirEnCampagne() {
+  const p = partie, r = p.etat.fin ? resumer(p.etat, "io") : null;
+  quitter("campagnes"); eteindreMenu();
+  if (r) rapporter(r); else reprendre();
 }
 
 /** Retour au menu, sans recharger la page : la musique et les réglages restent. */
@@ -500,7 +608,7 @@ function quitter(page = "titre") {
   partie.ecole?.arreter(false);
   commandes.actif = false; commandes.touches.clear();
   sons.ambiance();
-  clearTimeout(attenteParole); clearTimeout(veille);
+  clearTimeout(attenteParole); clearTimeout(veille); clearTimeout(suivant);
   jumeaux.taire();
   musique.jouer("menu");
   document.body.classList.add("accueil");
@@ -525,6 +633,21 @@ function placerGeneral() {
   if (partie.phase !== "deploiement" || partie.choisies.length !== 1 || u.general) return;
   if (nommerGeneral(partie.etat, u)) sons.jouer("ordre");
 }
+/** « Que ferait Hannibal ? » Ton général remplit les ordres que tu n'as pas donnés. Tu gardes la main. */
+async function demanderConseil() {
+  const p = partie, cle = p.generaux.io;
+  if (!cle || p.phase !== "plan" || p.etat.fin || p.conseil) return;
+  p.conseil = "attente"; redessiner();
+  p.conseiller ??= creerAdversaire({ carte: relief.carte, relief, effets, force: "rivale", camp: "io", doctrine: doctrineDe(cle) });
+  const avis = await p.conseiller.penser(p.etat);
+  if (p !== partie || p.phase !== "plan") { p.conseil = null; return; }
+  let n = 0;
+  for (const [id, ordre] of avis.ordres) { const u = p.unite(id); if (u && !u.fuite && !u.perdue && !p.brouillons.has(id) && ordre) { p.donner(u, ordre); n++; } }
+  p.conseil = "donne";
+  jumeaux.dire([["mongeneral", n ? `Mon plan : ${avis.plan?.nom ?? "tenir"}. Change ce que tu veux.` : "Tu as déjà tout ordonné. Je n'ai rien à ajouter."]]);
+  sons.jouer("ordre"); redessiner();
+}
+
 function changerMusique() { regler({ musique: !reglages.musique }); musique.appliquer(); }
 function changerEnseignes() { const l = ["pleines", "discretes", "cachees"]; regler({ enseignes: l[(l.indexOf(reglages.enseignes) + 1) % 3] }); }
 
@@ -562,9 +685,17 @@ function brancher() {
   clic("enseignes", changerEnseignes);
   clic("replier-nouvelles", () => regler({ nouvelles: !reglages.nouvelles }));
   clic("consignes", basculerConsignes);
+  brancherRegard(() => partie, { choisir: () => sons.jouer("choisir"), changer: (auto) => { if (auto) enchainer(200); redessiner(); } });
+  brancherEcoleJumeaux({ jouer: (n) => sons.jouer(n), regarder: observerJumeaux });
+  brancherChantier(() => partie, () => { sons.jouer("choisir"); redessiner(); });
   brancherConsignes(() => partie, () => { sons.jouer("choisir"); redessiner(); });
-  clic("recommencer", () => quitter(partie.ecole ? "titre" : partie.bataille ? "histoire" : "duel"));
-  clic("quitter", () => quitter());
+  brancherCampagne({ son: (n) => sons.jouer(n), musique: (n) => musique.jouer(n), livrer: livrerCampagne, quitter: () => { fermerCampagne(); quitter("campagnes"); } });
+  $("choix").addEventListener("click", (e) => { const b = e.target.closest("[data-campagne]"); if (!b) return;
+    // Recommencer efface la partie en cours : on le demande deux fois.
+    if ("neuve" in b.dataset && sauvegarde(b.dataset.campagne)?.fin === null && !b.dataset.sur) { b.dataset.sur = "oui"; b.textContent = "Effacer et recommencer ?"; return void sons.jouer("choisir"); }
+    sons.demarrer(); sons.jouer("tour"); eteindreMenu(); ouvrirCampagne(b.dataset.campagne, { neuve: "neuve" in b.dataset, difficulte: reglages.visionCampagne, force: reglages.forceCampagne }); });
+  clic("recommencer", () => partie.bataille?.campagne ? revenirEnCampagne() : quitter(origineObservee ? origineObservee : partie.ecole ? "titre" : partie.bataille ? "histoire" : "duel"));
+  clic("quitter", () => (campagneOuverte() ? revenirEnCampagne() : quitter()));
   $("lecon").addEventListener("click", (e) => {
     const quoi = e.target.dataset.voir, l = partie.lecon;
     if (!quoi) return;
@@ -591,6 +722,7 @@ function brancher() {
 }
 
 remplirManuel();
+animerVisages();
 sons.regler(reglages.volume);
 brancherMenu({ jouer: (nom, plus) => sons.jouer(nom, plus), quand: () => { if (sons.volume !== reglages.volume) sons.regler(reglages.volume); musique.appliquer(); redessiner(); } });
 brancher();
@@ -604,5 +736,5 @@ if (options.has("bataille") || options.has("carte")) {
   const commun = { joueur: options.get("joueur") ?? "Io", grade: Number(options.get("grade")) || 3, difficulte: options.get("vision") ?? "normal" };
   const mienne = options.get("mienne") ?? "grec", leur = options.get("leur") ?? "perse";
   commencer(options.has("bataille") ? { ...commun, bataille: options.get("bataille"), cote: Number(options.get("cote")) || 0 }
-    : { ...commun, carte: CARTES[options.get("carte")] ?? CARTES.vallee, mienne: mienne.split("/")[0], leur: leur.split("/")[0], armees: { io: mienne, ia: leur } });
+    : { ...commun, carte: CARTES[options.get("carte")] ?? CARTES.vallee, mienne: mienne.split("/")[0], leur: leur.split("/")[0], armees: { io: mienne, ia: leur }, meteo: options.get("meteo"), travail: Number(options.get("travail")) || 0 });
 }

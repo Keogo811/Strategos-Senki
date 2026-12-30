@@ -7,6 +7,7 @@
 <meta name="description" content="Jeu de stratégie antique vu du haut. Deux généraux planifient, puis regardent.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="jeu/style.css">
+<link rel="stylesheet" href="jeu/campagne.css">
 <script type="module" src="jeu/principal.js"></script>
 </head>
 <body class="accueil">
@@ -14,6 +15,7 @@
 
 <div id="mains" aria-hidden="true"></div>
 
+<div id="fond-menu" aria-hidden="true"></div>
 <main id="accueil">
   <form id="choix">
     <section class="page" data-page="titre">
@@ -27,6 +29,11 @@
       <p id="demo" title="Une vraie bataille, avec les règles du jeu"></p>
       <label class="jumeau io"><input type="radio" name="joueur" value="Io" checked><span class="portrait"></span><span class="nom"><b>Io</b><i></i></span></label>
       <label class="jumeau ia"><input type="radio" name="joueur" value="Ia"><span class="portrait"></span><span class="nom"><b>Ia</b><i></i></span></label>
+    </section>
+
+    <section class="page large" data-page="campagnes" hidden>
+      <header><button type="button" class="retour" data-aller="titre" aria-label="Revenir au menu"></button><h2>Campagnes</h2></header>
+      <div id="campagnes"></div>
     </section>
 
     <section class="page large" data-page="histoire" hidden>
@@ -46,10 +53,16 @@
     <section class="page large" data-page="duel" hidden>
       <header><button type="button" class="retour" data-aller="titre" aria-label="Revenir au menu"></button><h2>Duel libre</h2></header>
       <div class="trois">
-        <fieldset class="terrain"><legend>Le terrain</legend><div id="terrains"></div><p id="sens-terrain"></p></fieldset>
+        <fieldset class="terrain"><legend>Le terrain</legend><div id="terrains"></div><p id="sens-terrain"></p>
+          <div class="rangee ciel"><b>Le ciel</b><div id="ciels"></div></div><div class="rangee ciel"><b>Avant, on bâtit</b><div id="chantiers"></div></div><p id="sens-ciel"></p></fieldset>
         <section class="armee" data-armee="mienne"><h3>Ton armée</h3></section>
         <section class="armee" data-armee="leur"><h3>En face</h3></section>
       </div>
+    </section>
+
+    <section class="page large" data-page="jumeaux" hidden>
+      <header><button type="button" class="retour" data-aller="titre" aria-label="Revenir au menu"></button><h2>L'école des jumeaux</h2></header>
+      <div id="ecole-jumeaux"></div>
     </section>
 
     <section class="page large" data-page="bibliotheque" hidden>
@@ -65,19 +78,31 @@
 
     <footer id="depart" hidden>
       <fieldset class="rangee"><legend>Ton grade</legend><div id="grades"></div></fieldset>
-      <fieldset class="rangee"><legend>Tu vois</legend>
-        <div><label><input type="radio" name="difficulte" value="facile"><span>Tout</span></label><label title="Le reste du terrain est dans l'ombre"><input type="radio" name="difficulte" value="normal" checked><span>Ce que voient tes troupes</span></label></div>
+      <fieldset class="rangee"><legend>Ta vue</legend>
+        <div><label title="Toute la carte, tout le temps"><input type="radio" name="difficulte" value="facile"><span>Tout</span></label><label title="Le reste du terrain est dans l'ombre"><input type="radio" name="difficulte" value="normal" checked><span>Tes troupes</span></label><label title="Tu vois autour de ton général. Le reste, des cavaliers te le racontent, avec du retard et sans chiffres exacts."><input type="radio" name="difficulte" value="realiste"><span>Réaliste</span></label></div>
       </fieldset>
-      <fieldset class="rangee"><legend>En face</legend><div id="forces"></div></fieldset>
+      <fieldset class="rangee forces"><legend>En face</legend><div id="forces"></div></fieldset>
+      <fieldset class="rangee"><legend>Ta place</legend>
+        <div><label title="Tu donnes les ordres"><input type="radio" name="place" value="general" checked><span>Général</span></label><label title="Chaque camp est commandé par son général, ou par un jumeau. Toi, tu regardes."><input type="radio" name="place" value="observateur"><span>Observateur</span></label></div>
+      </fieldset>
       <button id="jouer" class="majeur">Livrer bataille</button>
       <p><span id="sens-grade"></span> <span id="sens-force"></span></p>
     </footer>
   </form>
 </main>
 
+<section id="campagne" hidden aria-label="Campagne">
+  <div id="fond-campagne"><div id="monde"></div></div>
+  <header id="haut-campagne"><div id="temps-qui-passe"></div><div id="ressources"></div>
+    <nav><button type="button" data-tiroir="armee">L'armée</button><button type="button" data-tiroir="carnet">Le carnet</button><button type="button" data-centrer>Recentrer</button><button type="button" data-quitter>Menu</button></nav></header>
+  <aside id="ici" aria-live="polite"></aside>
+  <aside id="tiroir" hidden></aside>
+</section>
+<section id="recit" hidden aria-live="polite"><div class="decor" aria-hidden="true"></div><div class="page-recit"></div></section>
+
 <section id="prologue" hidden aria-live="polite">
   <span class="grand io"></span>
-  <div class="milieu"><h2></h2><p class="lieu"></p><ol></ol><button class="majeur"></button></div>
+  <div class="milieu"><h2></h2><p class="lieu"></p><ol></ol><button class="majeur"></button><p class="pied-livre"></p></div>
   <span class="grand ia"></span>
 </section>
 
@@ -112,6 +137,7 @@
       <button id="son" title="Couper ou remettre le son (M)" aria-label="Couper ou remettre le son"></button>
       <button id="aide">Menu</button>
     </div>
+    <p id="meteo" hidden></p>
     <section id="nouvelles" hidden><button id="replier-nouvelles" aria-expanded="true" title="Replier ou déplier la liste (N)"><h2></h2><i></i></button><ol></ol></section>
     <section id="histoire" hidden>
       <button id="fermer-histoire" aria-label="Fermer l'anecdote">×</button>
@@ -119,7 +145,13 @@
     </section>
   </aside>
 
+  <aside id="regard" hidden aria-label="Ce que pensent les deux généraux"></aside>
+  <section id="instant" hidden aria-live="polite"></section>
   <div id="bas">
+    <section id="chantier" hidden aria-label="Ouvrages à bâtir avant la bataille">
+      <header><h2>Bâtir</h2><p class="reste" title="Heures de travail pour mille hommes">Il reste <b></b> de travail <i></i></p><button type="button" id="defaire">Défaire le dernier</button></header>
+      <div class="pieces"></div><p class="sens"></p>
+    </section>
     <section id="panneau-consignes" hidden aria-label="Consignes données d'avance">
       <button id="fermer-consignes" aria-label="Fermer les consignes">×</button>
       <h2></h2>
@@ -138,12 +170,13 @@
     </section>
   </div>
   <div id="decision">
+    <button id="demander" hidden></button>
     <button id="revoir" hidden>Revoir le tour</button>
     <button id="lancer" class="majeur"></button>
   </div>
   <section id="fiche-ordre" hidden><h3></h3><p class="effet"></p><p class="pour"></p><p class="prix"></p></section>
   <p id="bulle" hidden></p>
-  <section id="fin" hidden><h2></h2><p class="bilan"></p><ol class="paroles"></ol><section id="lecon" hidden></section><div class="vrai" hidden><h3>Ce qui s'est vraiment passé</h3><p class="recit"></p><p class="lecon"></p><p class="source"></p></div><div id="bilan-troupes"></div><div class="pied"><button id="recommencer" class="majeur">Revenir au menu</button></div></section>
+  <section id="fin" hidden><h2></h2><p class="raison" hidden></p><p class="bilan"></p><ol class="paroles"></ol><section id="lecon" hidden></section><div class="vrai" hidden><h3>Ce qui s'est vraiment passé</h3><p class="recit"></p><p class="lecon"></p><p class="source"></p><p class="livre"></p></div><div id="bilan-troupes"></div><div class="pied"><button id="recommencer" class="majeur">Revenir au menu</button></div></section>
 </div>
 
 <dialog id="manuel">

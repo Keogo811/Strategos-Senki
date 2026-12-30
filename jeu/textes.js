@@ -53,9 +53,13 @@ export const EVENEMENTS = {
   assaut: { titre: "" },
   camp: { titre: "Camp pris !" },
   nouvelle: { titre: "Le camp est perdu !" },
+  breche: { titre: "Brèche !" },
+  ruine: { titre: "Détruit" },
+  piege: { titre: "Un piège !" },
+  moment: { titre: "" },
 };
 /** Un bon ou un mauvais fait, pour celui à qui il arrive. */
-export const BON = new Set(["percee", "rallie", "choc"]);
+export const BON = new Set(["percee", "rallie", "choc", "moment"]);
 
 /** Des consignes toutes prêtes, par sorte de troupe : un clic suffit. */
 export const MODELES_CONSIGNES = {

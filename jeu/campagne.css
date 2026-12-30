@@ -1,0 +1,87 @@
+/* La campagne : une carte peinte sur toute la table, l'armée dessus, et la parole au premier plan. */
+
+/* ---------- Choisir sa campagne ---------- */
+#campagnes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 44px; padding-bottom: 5vh; }
+.affiche { display: flex; flex-direction: column; }
+.affiche .vignette { position: relative; height: clamp(190px, 32vh, 330px); overflow: hidden; background-size: 190%; background-position: 45% 40%; box-shadow: inset 0 -90px 70px -30px rgb(13 9 7 / .9); border-bottom: 3px solid var(--argile); transition: background-size .9s cubic-bezier(.2, .7, .2, 1); }
+.affiche:hover .vignette { background-size: 205%; }
+.affiche .vignette span { position: absolute; right: 2%; bottom: 0; height: 96%; aspect-ratio: .82; filter: drop-shadow(0 0 18px rgb(13 9 7 / .8)); } .affiche .vignette svg { position: absolute; inset: 0; width: 100%; height: 100%; mask: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
+.affiche h3 { margin-top: 16px; font-size: 34px; font-weight: 400; line-height: 1.05; color: var(--argile); } .affiche .quand { margin-bottom: 8px; color: var(--sable); }
+.affiche .repris { margin-top: 10px; padding-left: 12px; border-left: 3px solid var(--argile); color: var(--sable); }
+.affiche .gestes { display: flex; align-items: center; gap: 18px; margin-top: auto; padding-top: 16px; } .affiche .gestes button:not(.majeur) { text-decoration: underline; text-underline-offset: 4px; color: var(--sable); } .affiche .gestes button:not(.majeur):hover { color: var(--os); }
+#campagnes > .rangee { align-self: start; margin: 0; } #campagnes > .note { align-self: end; color: var(--sable); }
+
+/* ---------- La carte ---------- */
+#campagne { position: fixed; inset: 0; z-index: 4; background: #1c3a4a; }
+#fond-campagne { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; } #fond-campagne:active { cursor: grabbing; }
+#monde { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; } #monde.glisse { transition: transform 1s cubic-bezier(.35, 0, .2, 1); }
+#monde img { display: block; user-select: none; transition: filter 1.2s; } #monde > svg { position: absolute; inset: 0; overflow: visible; }
+/* L'hiver enlève la couleur du monde. */
+#campagne.hiver #monde img { filter: saturate(.42) brightness(1.16) contrast(.94); }
+#monde > svg path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+#monde .ombre path { stroke: rgb(23 16 13 / .5); stroke-width: 6; }
+#monde .routes path { stroke: #cbb78d; stroke-width: 2.4; stroke-dasharray: 1 9; transition: stroke .3s; } #monde .routes .faite { stroke: var(--rouge); stroke-dasharray: none; stroke-width: 3; }
+#monde .routes .ouverte { stroke: var(--os); stroke-width: 3.6; stroke-dasharray: 3 9; animation: route 1.6s linear infinite; } #monde .routes .visee { stroke: #ffc81f; stroke-width: 5; }
+@keyframes route { to { stroke-dashoffset: -12; } }
+#monde .lieu { position: absolute; width: 0; height: 0; cursor: default; transform: scale(var(--loupe)); }
+#monde .lieu i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--sable); border: 3px solid var(--noir); transition: transform .25s, background .25s; }
+#monde .lieu.ennemi i { background: #7d8fc9; } #monde .lieu.ami i { background: #d9675a; }
+#monde .lieu b { position: absolute; left: 16px; top: -15px; white-space: nowrap; font-size: 19px; font-weight: 400; color: var(--os); text-shadow: 0 0 5px var(--noir), 0 0 5px var(--noir), 0 0 9px var(--noir); opacity: .82; }
+#monde .lieu.gauche b { left: auto; right: 16px; } #monde .lieu:is(.haut, .bas) b { top: -44px; left: 0; transform: translateX(-50%); } #monde .lieu.bas b { top: 11px; }
+#monde .lieu.vu b, #monde .lieu.la b, #monde .lieu.ici b { opacity: 1; }
+#monde .lieu.la { cursor: pointer; } #monde .lieu.la::before { content: ""; position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; } #monde .lieu.la i { background: var(--os); transform: scale(1.35); animation: appel 1.8s ease-in-out infinite; } #monde .lieu.la b { font-weight: 700; font-size: 21px; }
+#monde .lieu.la:is(:hover, .visee, :focus-visible) i { background: #ffc81f; transform: scale(1.7); } #monde .lieu:focus-visible { outline: none; }
+@keyframes appel { 50% { box-shadow: 0 0 0 9px rgb(255 244 214 / .26); } }
+#monde .lieu.ici { z-index: 2; } #monde .lieu.ici b { color: #ffc81f; top: -94px; left: 0; right: auto; transform: translateX(-50%); font-weight: 700; }
+#pion { position: absolute; z-index: 3; width: 0; height: 0; transform: scale(var(--loupe)); transition: left 1s cubic-bezier(.4, 0, .3, 1), top 1s cubic-bezier(.4, 0, .3, 1); pointer-events: none; }
+#pion span { position: absolute; left: -36px; top: -58px; width: 72px; height: 72px; filter: drop-shadow(0 7px 5px rgb(13 9 7 / .65)); } #pion::before { content: ""; position: absolute; left: -9px; top: 6px; border: 9px solid transparent; border-top: 12px solid var(--noir); border-bottom: 0; }
+
+/* ---------- Le haut : le temps, et ce qu'on possède ---------- */
+#haut-campagne { position: absolute; z-index: 2; left: 0; right: 0; top: 0; min-height: 64px; display: flex; align-items: stretch; gap: 0 16px; padding: 0 12px 0 22px; background: var(--vernis); border-bottom: 3px solid var(--argile); }
+#temps-qui-passe { align-self: center; min-width: 214px; white-space: nowrap; } #temps-qui-passe b { display: block; font-size: 21px; font-weight: 400; line-height: 1.1; } #temps-qui-passe span { font-size: 16px; color: var(--sable); }
+#ressources { display: flex; gap: 2px; } #ressources div { position: relative; display: grid; grid-template-columns: 26px auto; gap: 0 9px; align-items: center; padding: 9px 11px 11px; cursor: help; }
+#ressources i { grid-row: span 2; width: 26px; height: 26px; color: var(--argile); } #ressources span { font-size: 15px; line-height: 1; color: var(--sable); } #ressources b { font-size: 21px; line-height: 1.1; white-space: nowrap; }
+#ressources em { position: absolute; left: 14px; right: 14px; bottom: 5px; height: 3px; background: linear-gradient(90deg, var(--os) var(--v), rgb(217 195 154 / .25) var(--v)); }
+#ressources .alarme b, #ressources .alarme i { color: #ff8a6a; animation: alarme 1.4s ease-in-out infinite; } @keyframes alarme { 50% { opacity: .5; } }
+#haut-campagne nav { display: flex; margin-left: auto; } #haut-campagne nav button { padding: 0 11px 3px; font-size: 18px; white-space: nowrap; } #haut-campagne nav button:hover { color: var(--argile); } #haut-campagne [aria-pressed="true"] { box-shadow: inset 0 -4px 0 var(--argile); }
+
+/* ---------- Le lieu : où l'on est, et ce qu'on peut y faire ---------- */
+#ici, #tiroir { position: absolute; top: 64px; bottom: 0; width: 392px; padding: 20px 22px 26px; overflow: auto; background: rgb(23 16 13 / .975); }
+#ici { left: 0; border-right: 3px solid var(--argile); } #tiroir { right: 0; width: 470px; border-left: 3px solid var(--argile); animation: tiroir .35s cubic-bezier(.2, .7, .2, 1); } @keyframes tiroir { from { transform: translateX(60px); opacity: 0; } }
+#ici h2, #tiroir h2 { font-size: 34px; font-weight: 400; line-height: 1.05; color: var(--argile); } #ici h3 { margin: 20px 0 7px; font-size: 21px; }
+#ici > p { margin-top: 7px; } #ici .avis-campagne { padding: 7px 0 9px 12px; border-left: 3px solid var(--argile); line-height: 1.25; } #ici .terre { font-size: 17px; color: var(--sable); }
+.gestes { display: grid; gap: 6px; } #campagne .gestes { margin: 0; }
+.geste { display: grid; gap: 1px; padding: 8px 13px 10px; text-align: left; background: rgb(255 244 214 / .06); transition: background .18s; }
+.geste b { font-size: 20px; line-height: 1.15; } .geste span { font-size: 16.500px; line-height: 1.22; color: var(--sable); } .geste em { font-size: 16px; font-style: normal; color: var(--argile); }
+.geste:hover:enabled, .geste:focus-visible { background: var(--argile); color: var(--noir); } .geste:hover:enabled :is(span, em), .geste:focus-visible :is(span, em) { color: var(--noir); } .geste:disabled { opacity: .5; } .geste.fort { background: var(--argile); color: var(--noir); }
+#tiroir header { display: flex; justify-content: space-between; align-items: start; } #tiroir header button { width: 40px; font-size: 32px; line-height: 1; }
+#tiroir .troupes { display: grid; margin-top: 12px; } #tiroir .troupes li { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 10px 0 12px; border-top: 1px solid rgb(217 195 154 / .28); }
+#tiroir .troupes i { width: 40px; height: 40px; } #tiroir .troupes b { display: block; line-height: 1.15; } #tiroir .troupes span { display: block; font-size: 16px; line-height: 1.25; color: var(--sable); } #tiroir .troupes em { display: block; font-size: 16px; line-height: 1.2; } #tiroir .perdue { opacity: .55; }
+#tiroir .actes { display: grid; gap: 5px; max-width: 128px; } #tiroir .actes button { padding: 4px 9px 6px; font-size: 16px; line-height: 1.1; box-shadow: inset 0 0 0 2px var(--argile); } #tiroir .actes button:hover { background: var(--argile); color: var(--noir); }
+#tiroir .but { margin: 12px 0; padding-left: 12px; border-left: 3px solid var(--argile); } #tiroir .carnet { display: grid; gap: 11px; } #tiroir .carnet b { display: block; font-size: 16px; font-weight: 400; color: var(--argile); }
+
+/* ---------- Le récit : un paysage, des voix, un choix ---------- */
+#recit { position: fixed; inset: 0; z-index: 7; background: #0d0907; animation: recit .5s; } @keyframes recit { from { opacity: 0; } }
+#recit .decor { position: absolute; inset: 0; }
+#recit::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(13 9 7 / .1), rgb(13 9 7 / .3) 34%, rgb(13 9 7 / .93) 82%); pointer-events: none; }
+.page-recit { position: absolute; z-index: 1; left: 50%; bottom: 0; width: min(1000px, 94vw); max-height: 100%; padding: 5vh 0 5vh; overflow: auto; transform: translateX(-50%); scrollbar-width: thin; }
+.page-recit header { display: flex; align-items: end; gap: 18px; margin-bottom: 14px; } .page-recit h2 { font-size: clamp(38px, 4.4vw, 62px); font-weight: 400; line-height: 1; color: var(--argile); text-shadow: 0 2px 22px #0d0907, 0 0 4px #0d0907; text-wrap: balance; }
+.page-recit .visage { flex: none; width: 104px; height: 104px; } .page-recit .visage + .visage { margin-left: -34px; }
+.page-recit p { max-width: 62ch; text-shadow: 0 1px 8px #0d0907; } .page-recit .quand { margin: -6px 0 14px; color: var(--sable); }
+.dits { display: grid; gap: 11px; } .dits li { max-width: 64ch; font-size: 23px; line-height: 1.32; text-shadow: 0 1px 8px #0d0907, 0 0 3px #0d0907; animation: parole .6s calc(var(--i) * .28s) both; }
+@keyframes parole { from { opacity: 0; transform: translateY(10px); } }
+.dits b { margin-right: 10px; font-size: 19px; color: var(--argile); } .dits .io b { color: #ee7a6e; } .dits .ia b { color: #93b0f2; } .dits .toi b { color: #ffc81f; } .dits .recit { color: #f0dfba; }
+.choix { display: grid; gap: 8px; margin-top: 24px; animation: parole .6s calc(var(--i, 0) * .28s + .15s) both; }
+.choix button { padding: 11px 20px 14px; font-size: 21px; line-height: 1.22; text-align: left; background: rgb(23 16 13 / .84); box-shadow: inset 0 0 0 2px var(--argile); transition: background .18s; } .choix button span { display: block; font-size: 17px; color: var(--sable); }
+.choix button:hover:enabled, .choix .majeur { background: var(--argile); color: var(--noir); } .choix button:hover:enabled span { color: var(--noir); } .choix button:disabled { opacity: .55; box-shadow: inset 0 0 0 2px var(--argile-fonce); } .choix .majeur { justify-self: start; padding: 12px 34px 15px; font-size: 23px; }
+.choisi { margin-bottom: 14px; padding-left: 14px; border-left: 3px solid var(--argile); color: var(--sable); }
+.change { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 18px 0 0; padding: 0; list-style: none; font-size: 19px; } .change li::before { content: "•"; margin-right: 8px; } .change .bon::before { content: "▲"; font-size: 14px; color: #9fd07a; } .change .mal::before { content: "▼"; font-size: 14px; color: #ff8a6a; }
+.page-recit .vrai { margin-top: 18px; padding: 10px 16px 13px; max-width: 74ch; background: rgb(255 244 214 / .09); } .page-recit .vrai summary { cursor: pointer; font-weight: 700; } .page-recit .vrai p { margin-top: 6px; } .page-recit .source { font-size: 17px; font-style: italic; color: var(--sable); }
+.face { display: grid; grid-template-columns: 1fr minmax(120px, 260px) 1fr; gap: 20px; align-items: center; margin: 8px 0 16px; } .face b { display: block; font-size: 24px; line-height: 1.1; } .face span { color: var(--sable); } .face > :last-child { text-align: right; } .face em { height: 12px; background: linear-gradient(90deg, #d9483d calc(var(--v) - 2px), var(--noir) calc(var(--v) - 2px) calc(var(--v) + 2px), #5b83dc calc(var(--v) + 2px)); }
+.oeil { margin-top: 10px; color: var(--sable); } .attente { font-size: 24px; animation: alarme 2.4s ease-in-out infinite; }
+.compte { display: flex; flex-wrap: wrap; gap: 14px 44px; margin: 14px 0 18px; } .compte dt { font-size: 17px; color: var(--sable); } .compte dd { font-size: 34px; line-height: 1.1; } .deuil { margin-top: 8px; color: var(--sable); }
+.en-campagne #prologue { z-index: 8; }
+
+@media (max-width: 1300px) { #ici { width: 340px; } #temps-qui-passe { min-width: 190px; } #temps-qui-passe b { font-size: 19px; } #ressources div { padding: 9px 8px 11px; } #haut-campagne { gap: 0 12px; padding: 0 12px; } #haut-campagne nav button { padding: 0 9px 3px; font-size: 17px; } #ressources b { font-size: 18px; } }
+@media (max-width: 1000px) { #campagnes { grid-template-columns: 1fr; } #haut-campagne { flex-wrap: wrap; } #ressources { flex-wrap: wrap; } #ici { top: auto; right: 0; width: auto; height: 46vh; border: 0; border-top: 3px solid var(--argile); } #tiroir { top: 0; width: 100vw; z-index: 2; } }
+@media (prefers-reduced-motion: reduce) { #campagne *, #recit * { animation: none !important; transition: none !important; } }

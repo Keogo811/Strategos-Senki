@@ -1,6 +1,7 @@
 // Io et Ia : leurs visages, leurs mains sur la carte, leurs voix écrites.
 import { BATAILLE, DUELS, FINS, HISTOIRES, TERRAINS } from "./dialogues.js";
 import { DUELS_INTIMES, FINS_INTIMES, INTIMES } from "./dialogues-jumeaux.js";
+import { GENERAUX } from "../generaux/index.js";
 import { reglages } from "./reglages.js";
 import { svgPortrait } from "./visages.js";
 
@@ -36,8 +37,11 @@ export class Jumeaux {
   }
 
   /** Io est toujours à gauche, Ia à droite : deux visages qui se regardent. */
-  commencer(joueur, cote = null) {
-    this.joueur = joueur.toLowerCase(); this.cote = cote; this.vues.clear(); this.taire();
+  commencer(joueur, cote = null, generaux = null) {
+    this.joueur = joueur.toLowerCase(); this.cote = cote; this.vues.clear(); this.taire(); this.dits = new Set();
+    // Les généraux simulés, rangés sous le jumeau qui les a choisis.
+    const autre = this.joueur === "io" ? "ia" : "io";
+    this.generaux = { [this.joueur]: generaux?.io ?? null, [autre]: generaux?.ia ?? null };
     $("scene").innerHTML = `<span class="visage io">${svgPortrait("io")}</span><p aria-live="polite"><b></b><span></span></p><span class="visage ia">${svgPortrait("ia")}</span>`;
   }
 
@@ -46,6 +50,8 @@ export class Jumeaux {
     const autre = this.joueur === "io" ? "ia" : "io";
     if (qui === "moi") return this.joueur;
     if (qui === "autre") return autre;
+    if (qui === "mongeneral") return this.joueur;
+    if (qui === "songeneral") return autre;
     if (qui === 0 || qui === 1) return qui === this.cote ? this.joueur : autre;
     return qui;
   }
@@ -68,8 +74,13 @@ export class Jumeaux {
     s.hidden = false;
     s.dataset.voix = nom || "recit";
     s.classList.toggle("bref", f.bref);
-    const p = s.querySelector("p");
-    p.querySelector("b").textContent = nom ? (nom === "io" ? "Io" : "Ia") : "";
+    const p = s.querySelector("p"), chef = /general$/.test(qui) ? this.generaux[nom] : null;
+    // Quand un général parle, son visage prend la place du jumeau qui l'a choisi.
+    for (const q of ["io", "ia"]) {
+      const v = s.querySelector(`.visage.${q}`), voulu = q === nom && chef ? chef : q;
+      if ((v.dataset.qui ?? q) !== voulu) { v.dataset.qui = voulu; v.innerHTML = svgPortrait(voulu); }
+    }
+    p.querySelector("b").textContent = chef ? GENERAUX[chef].nom : nom ? (nom === "io" ? "Io" : "Ia") : "";
     p.querySelector("span").textContent = phrase;
     p.style.animation = "none"; void p.offsetWidth; p.style.animation = "";
     this.minuterie = setTimeout(() => this.suivant(), temps(phrase) * (f.bref ? 0.85 : 1));
@@ -108,6 +119,18 @@ export class Jumeaux {
       m.classList.remove("entre"); m.classList.add("sort");
       setTimeout(() => { if (m.classList.contains("sort")) m.hidden = true; }, 650);
     }
+  }
+
+  /** Ce qu'un des deux généraux dirait maintenant, une seule fois par bataille et par occasion. */
+  motDuGeneral(situations) {
+    const autre = this.joueur === "io" ? "ia" : "io", QUAND = { debut: ["debut", "debut"], jegagne: ["avantage", "danger"], jeperds: ["danger", "avantage"] };
+    for (const { quand } of situations) for (const [i, qui] of [[1, "songeneral"], [0, "mongeneral"]]) {
+      const cle = this.generaux?.[i ? autre : this.joueur], occasion = QUAND[quand]?.[i];
+      if (!cle || !occasion || this.dits.has(qui + occasion)) continue;
+      this.dits.add(qui + occasion);
+      return [[qui, unDe(GENERAUX[cle].paroles[occasion])]];
+    }
+    return null;
   }
 
   /** Choisit un échange jamais entendu dans cette partie, pour la première situation qui en a un. */

@@ -14,13 +14,16 @@ function eclairer(angle) {
   LUMIERE = tourner([-0.62, -0.55, 0.62]);
   APPOINT = tourner([-0.9, 0.3, 0.7]);
 }
-const EXAGERATION = 3.6; // pour l'ombrage seulement, pas pour les calculs du jeu
+const EXAGERATION = 3.6; // pour l'ombrage seulement, pas pour les calculs du jeu. Une vraie montagne en demande moins.
 
-// Trois climats : l'herbe des vallées, l'été grec, la plaine brûlée du mois d'août.
+// Cinq climats : l'herbe des vallées, l'été grec, la plaine brûlée du mois d'août, la neige et le sable.
+// `arbres` : les houppiers et leur touche de lumière ; `nu` : le sol raide ; `rides` : le vent sur le sable.
 const CLIMATS = {
   vert: { PRE: [104, 116, 66], HERBE: [141, 139, 82], PAILLE: [184, 163, 106] },
   sec: { PRE: [126, 126, 72], HERBE: [163, 149, 90], PAILLE: [193, 168, 110] },
   aride: { PRE: [166, 148, 92], HERBE: [190, 164, 106], PAILLE: [205, 178, 120] },
+  neige: { PRE: [176, 184, 186], HERBE: [204, 210, 212], PAILLE: [224, 228, 230], nu: [142, 136, 130], boue: [150, 156, 156], arbres: ["#3c4a3c", "#46543f", "#39473d", "#4a5546"], touche: "rgba(232,238,242,.72)", sousBois: [120, 130, 128] },
+  desert: { PRE: [196, 166, 112], HERBE: [212, 182, 126], PAILLE: [226, 198, 142], nu: [186, 146, 98], arbres: ["#5c6b34", "#66743a", "#53622f", "#6d7a40"], touche: "rgba(186,190,108,.5)", sousBois: [138, 130, 74], rides: 1 },
 };
 const BOUE = [96, 92, 62];
 const ROCHE = [167, 148, 119];
@@ -41,7 +44,7 @@ function teinter(c, cible, t) {
 }
 
 /** Ombre portée : on remonte vers le soleil et on cherche ce qui le cache. */
-function ombresPortees({ altitudes: h, cols, rangs, pas }) {
+function ombresPortees({ altitudes: h, cols, rangs, pas, carte: { soleil = 0.2 } }) {
   const sortie = new Float32Array(cols * rangs);
   const n = Math.sqrt(LUMIERE[0] ** 2 + LUMIERE[1] ** 2);
   const dx = LUMIERE[0] / n, dy = LUMIERE[1] / n;
@@ -50,7 +53,7 @@ function ombresPortees({ altitudes: h, cols, rangs, pas }) {
     for (let k = 2; k < 60; k++) {
       const x = Math.round(c + dx * k), y = Math.round(r + dy * k);
       if (x < 0 || y < 0 || x >= cols || y >= rangs) break;
-      const depasse = h[y * cols + x] - h[r * cols + c] - k * pas * 0.2;
+      const depasse = h[y * cols + x] - h[r * cols + c] - k * pas * soleil;
       if (depasse > 0) ombre = Math.max(ombre, Math.min(1, depasse / 7));
     }
     sortie[r * cols + c] = ombre;
@@ -88,9 +91,22 @@ export function peindreRelief(relief, angle = 0) {
   eclairer(angle);
   const L = Math.round(relief.largeur * FINESSE), H = Math.round(relief.hauteur * FINESSE);
   const { cols, rangs, pas, graine } = relief;
-  const { PRE, HERBE, PAILLE } = CLIMATS[relief.carte.climat] ?? CLIMATS.vert;
+  const { PRE, HERBE, PAILLE, nu = null, boue: vase = BOUE, sousBois = [58, 66, 38], rides = 0 } = CLIMATS[relief.carte.climat] ?? CLIMATS.vert;
+  const exagere = relief.carte.exageration ?? EXAGERATION, plume = relief.carte.plume ?? 1;
   const h = new Float32Array(L * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < L; x++) h[y * L + x] = relief.altitude((x + 0.5) / FINESSE, (y + 0.5) / FINESSE);
+
+  // Une pente rocheuse n'est pas lisse : des arêtes et des fissures, pour la lumière seulement.
+  const roc = relief.carte.rocaille ? new Float32Array(L * H) : null;
+  if (roc) for (let y = 0; y < H; y++) for (let x = 0; x < L; x++) {
+    const mx = (x + 0.5) / FINESSE, my = (y + 0.5) / FINESSE, i = y * L + x;
+    const raide = passage(0.13, 0.32, relief.pente(mx, my)) * passage(9, 18, relief.distancePiste(mx, my));
+    if (!raide) continue;
+    const vx = mx + 14 * bruitCouches(mx / 50, my / 50, graine + 321, 3), vy = my + 14 * bruitCouches(mx / 50, my / 50, graine + 323, 3);
+    const arete = (e, sel, n) => 1 - Math.abs(bruitCouches(vx / e, vy / e, graine + sel, n)) * 2.4;
+    roc[i] = raide * (4.2 * arete(46, 325, 3) + 1.5 * arete(15, 327, 2));
+    h[i] += roc[i];
+  }
 
   const gx = new Float32Array(L * H), gy = new Float32Array(L * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < L; x++) {
@@ -116,7 +132,7 @@ export function peindreRelief(relief, angle = 0) {
     const i = y * L + x;
     const mx = (x + 0.5) / FINESSE, my = (y + 0.5) / FINESSE;
     const cg = mx / pas, rg = my / pas;
-    const alt = h[i], sx = gx[i], sy = gy[i];
+    const alt = h[i] - (roc?.[i] ?? 0), sx = gx[i], sy = gy[i];
     const pente = Math.sqrt(sx * sx + sy * sy);
     const eau = Math.max(0, lireGrille(relief.bords, cols, rangs, cg, rg) + DEMI_LIT); // 0 : au large, DEMI_LIT : la rive
     const riviere = Math.abs(lireGrille(relief.distances, cols, rangs, cg, rg)) < DEMI_LIT + 12;
@@ -127,9 +143,15 @@ export function peindreRelief(relief, angle = 0) {
     c[0] = PRE[0]; c[1] = PRE[1]; c[2] = PRE[2];
     teinter(c, HERBE, passage(26, 46, haut));
     teinter(c, PAILLE, passage(42, 78, haut));
-    teinter(c, TERRE, 0.45 * passage(0.16, 0.34, pente + tache * 0.05));
-    teinter(c, ROCHE, 0.6 * passage(0.24, 0.42, pente + tache * 0.1));
+    teinter(c, nu ?? TERRE, 0.45 * passage(0.16, 0.34, pente + tache * 0.05));
+    teinter(c, nu ?? ROCHE, 0.6 * passage(0.24, 0.42, pente + tache * 0.1));
     teinter(c, PRE, 0.4 * (1 - passage(15, 110, eau + tache * 40)));
+    // Dans la montagne, le maquis tient partout où la roche laisse un peu de terre.
+    if (roc) {
+      const maquis = passage(-0.06, 0.26, bruitCouches(mx / 34, my / 34, graine + 331, 4)) * passage(0.05, 0.14, pente) * (1 - passage(0.42, 0.95, pente));
+      teinter(c, [96, 104, 56], 0.6 * maquis);
+      teinter(c, [56, 66, 36], 0.72 * passage(0.3, 0.7, maquis) * passage(0.14, 0.3, bruitCouches(mx / 6.5, my / 6.5, graine + 333, 3)));
+    }
 
     // Les coups de plume suivent la pente, plus marqués quand elle est raide.
     let trait = 0;
@@ -144,22 +166,33 @@ export function peindreRelief(relief, angle = 0) {
     const herbe = (bruit(mx / 1.7, my / 3.4, graine + 71) * 0.5 + tache * 0.7) * 0.055;
 
     // Lumière principale, lumière d'appoint, ombre portée, creux et bosses.
-    const nx = -sx * EXAGERATION, ny = -sy * EXAGERATION, n = Math.sqrt(nx * nx + ny * ny + 1);
+    const nx = -sx * exagere, ny = -sy * exagere, n = Math.sqrt(nx * nx + ny * ny + 1);
     const direct = Math.max(0, (nx * LUMIERE[0] + ny * LUMIERE[1] + LUMIERE[2]) / n) / LUMIERE[2];
     const doux = Math.max(0, (nx * APPOINT[0] + ny * APPOINT[1] + APPOINT[2]) / n) / APPOINT[2];
     const ombre = lireGrille(ombres, cols, rangs, cg, rg);
     const bosse = borner((alt - lireGrille(moyenne, cols, rangs, cg, rg)) / 9, -1, 1);
     let clair = 0.2 + 0.56 * direct * (1 - 0.5 * ombre) + 0.24 * doux;
-    clair *= 1 + 0.13 * bosse + herbe + trait * 0.34;
+    clair *= 1 + 0.13 * bosse + herbe + trait * 0.34 * plume;
+    // Le vent dessine des rides en travers des dunes.
+    if (rides) clair *= 1 + 0.05 * rides * Math.sin((mx * 0.86 + my * 0.5) / 2.3 + 5 * bruitCouches(mx / 60, my / 60, graine + 207, 3)) * passage(DEMI_LIT + 6, DEMI_LIT + 60, eau);
 
     // Le sol d'un bois est sombre, même entre les arbres.
     const bois = relief.foret(mx, my);
-    if (bois) { teinter(c, [58, 66, 38], 0.55 * bois); clair *= 1 - 0.2 * bois; }
+    if (bois) { teinter(c, sousBois, 0.55 * bois); clair *= 1 - 0.2 * bois; }
+
+    // Le sentier : de la terre battue et des cailloux clairs, un bord d'ombre du côté du talus.
+    const piste = relief.distancePiste(mx, my) + bruit(mx / 9, my / 9, graine + 311) * 1.6;
+    if (piste < 14) {
+      const sol = 1 - passage(3.4, 5.6, piste);
+      teinter(c, bruit(mx / 1.8, my / 1.8, graine + 313) > 0.25 ? [214, 192, 146] : [188, 160, 114], 0.86 * sol);
+      clair += (1.02 - clair) * 0.72 * sol;
+      clair *= 1 - 0.2 * (1 - passage(0, 1.6, Math.abs(piste - 5.4)));
+    }
 
     // Le marais : de la boue sombre, des flaques qui brillent, des touffes de roseaux.
     const boue = relief.marais(mx, my);
     if (boue) {
-      teinter(c, BOUE, 0.72 * boue);
+      teinter(c, vase, 0.72 * boue);
       const flaque = passage(0.12, 0.3, bruitCouches(mx / 26, my / 15, graine + 171, 3)) * boue;
       teinter(c, [104, 124, 116], 0.8 * flaque);
       clair += (0.95 - clair) * 0.5 * boue;
@@ -195,8 +228,8 @@ export function peindreRelief(relief, angle = 0) {
         const q = alt / ecart, d = Math.abs(q - Math.round(q)) * ecart / parPixel;
         return 1 - passage(epais * 0.4, epais, d);
       };
-      const force = passage(0.012, 0.05, pente);
-      teinter(c, ENCRE, Math.max(0.26 * ligne(5, 1.4), 0.5 * ligne(25, 2.2)) * force);
+      const force = passage(0.012, 0.05, pente) * (roc ? 1 - 0.75 * passage(0.1, 0.25, pente) : 1);
+      teinter(c, ENCRE, Math.max((roc ? 0.26 * passage(0.2, 0.1, pente) : 0.26) * ligne(5, 1.4), 0.5 * ligne(25, 2.2)) * force);
     }
 
     const o = i * 4;
@@ -221,13 +254,13 @@ function planterArbres(ctx, relief, angle) {
     const x = (c + 0.1 + a * 0.8) * ecart, y = (r + 0.1 + b * 0.8) * ecart;
     if (relief.foret(x, y) > 0.35 + k * 0.4) arbres.push([x * FINESSE, y * FINESSE, (3.6 + k * 2.6) * FINESSE, k]);
   }
-  const teintes = ["#47532b", "#3d4a28", "#535c30", "#4a4f2a"];
+  const { arbres: teintes = ["#47532b", "#3d4a28", "#535c30", "#4a4f2a"], touche = "rgba(156,156,86,.42)" } = CLIMATS[relief.carte.climat] ?? CLIMATS.vert;
   ctx.fillStyle = "rgba(20,18,16,.38)";
   for (const [x, y, t] of arbres) { ctx.beginPath(); ctx.arc(x + t * ox, y + t * oy, t, 0, 7); ctx.fill(); }
   for (const [x, y, t, k] of arbres) {
     ctx.fillStyle = teintes[Math.floor(k * 4)];
     ctx.beginPath(); ctx.arc(x, y, t, 0, 7); ctx.fill();
-    ctx.fillStyle = "rgba(156,156,86,.42)";
+    ctx.fillStyle = touche;
     for (let i = 0; i < 4; i++) {
       const a = 3.4 + i * 0.55 + k - angle, d = t * (0.3 + 0.12 * i);
       ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, t * 0.3, 0, 7); ctx.fill();

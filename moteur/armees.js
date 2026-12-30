@@ -2,6 +2,7 @@
 import { armeeDe } from "../armees/index.js";
 import { creerUnite, MODELES } from "./unites.js";
 import { borner } from "./geometrie.js";
+import { construire, construireFort } from "./ouvrages.js";
 import { MATERIELS, NIVEAUX } from "./qualite.js";
 
 /** Où chaque camp se déploie : [x min, y min, x max, y max], et de quel côté il s'enfuit. */
@@ -10,12 +11,17 @@ export const PLACES = {
   ia: { zone: [960, 40, 1560, 960], fuite: [1, 0], camp: [1450, 560], x: 1090, y: 505, cap: 0.16 - Math.PI },
 };
 
-function ranger(camp, bataille, { x, y, cap }) {
+export function ranger(camp, bataille, { x, y, cap }) {
   const c = Math.cos(cap), s = Math.sin(cap);
   // `devant` et `droite` se lisent depuis le général : l'armée d'en face est un vrai miroir.
-  return bataille.map(({ code, modele, nom, devant, droite, tourne = 0, general = false, consignes = [], ...plus }) => {
+  return bataille.map(({ code, modele, nom, devant, droite, tourne = 0, general = false, consignes = [], attendu = false, place = null, route = null, poste = false, ...plus }) => {
     const u = creerUnite(`${camp}-${code}`, camp, modele, x + c * devant - s * droite, y + s * devant + c * droite, cap + tourne, nom, plus);
     u.general = general;
+    if (attendu) u.attendu = true;
+    // `place` : loin des autres, à un endroit précis. `route` : le chemin qu'elle suivra. `poste` : elle le garde.
+    if (place) { u.x = u.px = place[0]; u.y = u.py = place[1]; u.cap = place[2] ?? u.cap; }
+    if (route) u.route = route;
+    u.poste = poste;
     u.consignes = consignes.map(([si, alors]) => ({ si, alors, faite: false }));
     return u;
   });
@@ -90,6 +96,17 @@ function deployer(liste, echelle) {
 export function armeesBataille(b, mien = 0) {
   const places = { io: b.camps[mien], ia: b.camps[1 - mien] };
   return { places, echelle: b.echelle, unites: ["io", "ia"].flatMap((camp) => ranger(camp, deployer(places[camp].bataille, b.echelle), places[camp])) };
+}
+
+/** Ce que cette bataille a de particulier : ouvrages, moments, temps qu'il fait, siège. À passer à creerBataille. */
+export function reglesBataille(b, mien = 0) {
+  const qui = (i) => (i === mien ? "io" : "ia");
+  return {
+    ouvrages: (b.ouvrages ?? []).flatMap(([type, i, points, plus = {}]) => (type === "fort" ? construireFort(qui(i), points[0][0], points[0][1], plus.cote, plus.mur) : construire(type, i == null ? "roc" : qui(i), points, plus))),
+    moments: (b.moments ?? []).map((m) => ({ ...m, camp: qui(m.camp) })),
+    meteo: b.meteo ? { cle: b.meteo.cle, ...(b.meteo.pour != null && { pour: qui(b.meteo.pour) }) } : null,
+    siege: b.siege != null ? qui(b.siege) : null, tenir: b.tenir != null ? qui(b.tenir) : null, ...(b.jour && { jour: b.jour }),
+  };
 }
 
 /** Combien d'hommes étaient vraiment là. */

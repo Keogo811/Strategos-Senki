@@ -1,10 +1,12 @@
 // La musique du jeu libre 0 A.D. (voir musiques/LICENCE.md). Deux morceaux se fondent l'un dans
 // l'autre. Elle baisse pendant les combats : on doit entendre les hommes, pas l'orchestre.
 import { reglages } from "./reglages.js";
+import { cultureDe } from "../armees/index.js";
 
 const LISTES = {
-  menu: ["menu", "menu-2"], grec: ["grec", "grec-2"], rome: ["rome", "rome-2"], perse: ["perse", "perse-2"], carthage: ["carthage", "carthage-2"],
-  combat: ["combat", "combat-2"], victoire: ["victoire"], defaite: ["defaite"],
+  menu: ["menu", "menu-2"], grec: ["grec", "grec-2"], rome: ["rome", "rome-2"], cesar: ["rome-3", "rome"], macedoine: ["macedoine", "macedoine-2"], epire: ["macedoine-2", "macedoine"], gaule: ["gaule", "gaule-2"], campagne: ["campagne", "campagne-2"], siege: ["siege", "siege-2"], exil: ["exil"],
+  perse: ["perse", "perse-2"], carthage: ["carthage", "carthage-2"],
+  parthes: ["perse-2", "perse"], combat: ["combat", "combat-2"], victoire: ["victoire"], defaite: ["defaite"],
 };
 const FONDU = 2.2; // secondes
 
@@ -14,6 +16,7 @@ export class Musique {
   /** Change d'ambiance. La même ambiance continue sans coupure. */
   jouer(liste, { niveau = 1 } = {}) {
     this.niveau = niveau;
+    if (!LISTES[liste]) liste = cultureDe(liste);
     if (liste === this.liste && this.piste) return this.appliquer();
     this.liste = liste;
     if (!reglages.musique) return;

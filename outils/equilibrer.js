@@ -19,6 +19,7 @@ const terrain = (cle) => { if (!reliefs.has(cle)) { const relief = creerRelief(C
 /** Joue une bataille entière entre deux Ia. */
 export function jouer({ relief, effets, unites, places, graine, force = "plans", tours = 40, pareils = null, plans = null }) {
   const etat = creerBataille({ relief, unites, graine, grade: 3, brouillard: Boolean(relief), ...(places && { places }) });
+  etat.leger = true;
   // Les plans se rencontrent dans tous les ordres, au fil des graines.
   const suivre = (p) => ({ penser: (e, c) => ({ ordres: appliquerPlan(e, c, p), consignes: [] }) }), tirer = (k) => suivre(PLANS[k % PLANS.length]);
   const ia = plans ? { io: suivre(plans.io), ia: suivre(plans.ia) } : pareils ? { io: suivre(pareils), ia: suivre(pareils) } : force === "plans" ? { io: tirer(graine), ia: tirer(Math.floor(graine / PLANS.length) + graine * 5) } : { io: creerIa({ camp: "io", force, graine }), ia: creerIa({ camp: "ia", force, graine: graine + 1 }) };

@@ -5,6 +5,7 @@ import { angleCourt, borner, distance } from "../moteur/geometrie.js";
 import { copierOrdre, jouerTour } from "../moteur/bataille.js";
 import { nouveauxFaits } from "../moteur/qualite.js";
 import { fiche } from "../moteur/unites.js";
+import { contournerMurs, creerObstacles, OUVRAGES } from "../moteur/ouvrages.js";
 
 const vaillante = (u) => !u.fuite && !u.perdue;
 const elephants = (u) => fiche(u).effroi === "elephants";
@@ -16,7 +17,10 @@ const moyenne = (l, f) => l.reduce((s, x) => s + f(x), 0) / (l.length || 1);
  * Un plan tient en quelques mots :
  * rythme : "assaut", "avancer" (jusqu'à portée), "attendre" ou "monter" (vers la hauteur la plus proche) ;
  * axe : l'aile qui attaque pendant que le reste se refuse ; ceder : le centre recule exprès ;
- * cavalerie : "cavaliers", "flanc", "garde" ou "camp".
+ * cavalerie : "cavaliers", "flanc", "garde", "camp" ou "coin" (droit sur leur général, dès que les lignes se tiennent) ;
+ * refuser : les ailes attaquent, le centre attend (Scipion à Ilipa) ;
+ * elephants : "tard" (gardés jusqu'à ce que les lignes se tiennent, comme Pyrrhus) ;
+ * defense : rester derrière ses ouvrages.
  */
 export const PLANS = [
   { nom: "toute la ligne à l'assaut", rythme: "assaut", cavalerie: "cavaliers" },
@@ -31,13 +35,29 @@ export const PLANS = [
   { nom: "fixer de face, frapper de côté", rythme: "avancer", cavalerie: "flanc" },
   { nom: "le camp ennemi d'abord", rythme: "avancer", cavalerie: "camp" },
   { nom: "percer au centre", rythme: "assaut", axe: "centre", cavalerie: "garde" },
+  { nom: "les ailes d'abord, le centre attend", rythme: "assaut", refuser: true, cavalerie: "cavaliers" },
+  { nom: "fixer la ligne, et la cavalerie sur leur général", rythme: "avancer", axe: "droite", cavalerie: "coin" },
+  { nom: "tenir les ouvrages", rythme: "attendre", cavalerie: "garde", defense: true },
 ];
 
 /** Les ordres d'un camp pour un plan donné. Sert aussi à deviner ceux de l'autre. */
 export function appliquerPlan(etat, camp, plan) {
-  const ordres = new Map(), miennes = etat.unites.filter((u) => u.camp === camp && vaillante(u));
-  const ennemis = etat.unites.filter((u) => u.camp !== camp && vaillante(u)), campAdverse = etat.camps?.[camp === "io" ? "ia" : "io"], monCamp = etat.camps?.[camp];
+  const ordres = new Map(), ennemis = etat.unites.filter((u) => u.camp !== camp && vaillante(u)), miennes = etat.unites.filter((u) => u.camp === camp && vaillante(u) && !detachee(u));
+  const campAdverse = etat.camps?.[camp === "io" ? "ia" : "io"], monCamp = etat.camps?.[camp];
   if (!miennes.length) return ordres;
+
+  /** Une troupe envoyée au loin fait ce pour quoi on l'a envoyée, tant que personne ne vient la voir. */
+  function detachee(u) {
+    if (!(u.route || u.poste) || u.engage || ennemis.some((e) => distance(u, e) < 150)) return false;
+    if (u.poste) { ordres.set(u.id, { type: "tenir" }); return true; }
+    const fin = u.route[u.route.length - 1], but = u.ordre?.chemin?.[u.ordre.chemin.length - 1];
+    if (!but || Math.hypot(but[0] - fin[0], but[1] - fin[1]) > 5) {
+      // Elle a dû se battre en chemin : elle reprend sa route là où elle en était.
+      const ici = u.route.reduce((m, p, i) => (Math.hypot(p[0] - u.x, p[1] - u.y) < Math.hypot(u.route[m][0] - u.x, u.route[m][1] - u.y) ? i : m), 0);
+      ordres.set(u.id, { type: "marcher", chemin: u.route.slice(Math.min(ici + 1, u.route.length - 1)).map((p) => [...p]) });
+    }
+    return true;
+  }
   const ligne = miennes.filter(pieton), base = ligne.length ? ligne : miennes, pietons = ennemis.filter(pieton), cibles = pietons.length ? pietons : ennemis;
   const gx = moyenne(base, (u) => u.x), gy = moyenne(base, (u) => u.y);
   // Le front : de mon armée vers la leur, ou vers leur camp si je ne vois personne.
@@ -66,6 +86,7 @@ export function appliquerPlan(etat, camp, plan) {
     if (plan.axe === "droite") return r > 0.55;
     if (plan.axe === "centre") return r > 0.2 && r < 0.8;
     if (plan.ceder) return r <= 0.2 || r >= 0.8;
+    if (plan.refuser) return r <= 0.31 || r >= 0.69;
     return true;
   };
   // La tête de ligne ne court pas seule : on avance à peu près de front.
@@ -97,6 +118,7 @@ export function appliquerPlan(etat, camp, plan) {
       const chevaux = proche(u, ennemis.filter((e) => e.type === "cavalerie" && distance(u, e) < 260 && !fiche(e).habitue.includes("elephants")));
       const c = chevaux ?? viser(u, cibles);
       if (!c) ordres.set(u.id, aller(u, ax * 130, ay * 130));
+      else if (plan.elephants === "tard" && !chevaux && !miennes.some((v) => v.engage && pieton(v))) ordres.set(u.id, { type: "tenir" });
       else if (plan.rythme === "attendre" && distance(u, c) > 240) ordres.set(u.id, { type: "tenir" });
       else ordres.set(u.id, { type: distance(u, c) < 190 ? "charger" : "marcher", cible: c.id });
       continue;
@@ -148,7 +170,7 @@ export function appliquerPlan(etat, camp, plan) {
     else if (plan.rythme === "avancer") ordres.set(u.id, d < 80 ? { type: "charger", cible: c.id } : aller(u, ax * Math.min(170, d - 75), ay * Math.min(170, d - 75)));
     else ordres.set(u.id, { type: d < 210 ? "charger" : "marcher", cible: c.id });
   }
-  return ordres;
+  return etat.ouvrages?.length ? selonLesMurs(etat, camp, ordres, plan) : ordres;
 
   /** Toute la ligne se décale ensemble vers le sol le plus haut des environs. */
   function hauteur(u) {
@@ -171,6 +193,13 @@ export function appliquerPlan(etat, camp, plan) {
     if (plan.cavalerie === "camp" && campAdverse && !campAdverse.pris && !u.general && !(c && distance(u, c) < 170)) {
       const pillard = proche(campAdverse, miennes.filter((v) => v.type === "cavalerie"));
       if (pillard === u) return { type: "marcher", chemin: contourner(u, campAdverse) };
+    }
+    if (plan.cavalerie === "coin" && f.serree && droite(u) * (plan.axe === "gauche" ? -1 : 1) > 0) {
+      // Alexandre : attendre que les lignes se tiennent, puis entrer par le premier trou, droit sur le chef.
+      const chef = ennemis.find((e) => e.general), tenus = premieres.filter((v) => v.engage).length;
+      const prise = proche(u, ennemis.filter((e) => pieton(e) && e.engage && Math.abs(angleCourt(Math.atan2(u.y - e.y, u.x - e.x) - e.cap)) > 0.9));
+      if (tenus && chef && distance(u, chef) < 330 && !ennemis.some((e) => e !== chef && fiche(e).serree && !e.engage && Math.abs(droite(e) - (droite(u) + droite(chef)) / 2) < 45 && devant(e) > devant(u) && devant(e) < devant(chef))) return { type: "charger", cible: chef.id };
+      if (tenus && prise && distance(u, prise) < 380) return { type: "charger", cible: prise.id };
     }
     // On n'attaque pas des cavaliers collés à leur infanterie : c'est elle qu'on aurait sur le côté.
     const couverts = c && !c.engage && distance(u, c) > 70 && ennemis.some((e) => e.type === "lourde" && !e.engage && distance(e, c) < 85);
@@ -199,6 +228,42 @@ export function appliquerPlan(etat, camp, plan) {
   }
 }
 
+/**
+ * Devant des ouvrages, un plan de plaine ne suffit plus. L'attaquant cherche un passage, sinon il va au
+ * tronçon le plus abîmé ; ses cavaliers attendent. Le défenseur ne sort pas de chez lui pour charger.
+ */
+function selonLesMurs(etat, camp, ordres, plan) {
+  const monde = creerObstacles(etat.ouvrages), leurs = monde.murs.filter((o) => o.debout && o.camp !== camp);
+  const trouver = (id) => etat.unites.find((u) => u.id === id);
+  for (const [id, o] of ordres) {
+    const u = trouver(id), c = o.cible != null ? trouver(o.cible) : null, but = c ?? (o.chemin && { x: o.chemin[o.chemin.length - 1][0], y: o.chemin[o.chemin.length - 1][1] });
+    if (!u || !but || u.engage) continue;
+    const mur = monde.entre(u, but);
+    if (mur && mur.camp === camp) {
+      // Mon mur est entre nous. On n'ouvre pas la porte, sauf pour frapper quelqu'un qui tourne déjà le dos.
+      if (!plan.defense && plan.rythme === "assaut" && c?.fuite) continue;
+      const appuyer = c && c.bute && !fiche(u).montee, d = Math.hypot(mur.x - u.x, mur.y - u.y) || 1, pas = Math.max(0, d - u.profondeur / 2 - 0.6);
+      ordres.set(id, appuyer && pas > 4 ? { type: "marcher", chemin: [[u.x + ((mur.x - u.x) / d) * pas, u.y + ((mur.y - u.y) / d) * pas]], cap: Math.atan2(c.y - u.y, c.x - u.x) } : { type: "tenir" });
+      continue;
+    }
+    if (!leurs.some((m) => m === mur || (Math.abs(m.x - u.x) < 700 && croiseMur(u, but, m)))) continue;
+    const route = contournerMurs(monde, camp, u, but);
+    if (route && route.length > 1) { ordres.set(id, { type: "marcher", chemin: route.map(([x, y]) => [borner(x, 30, 1570), borner(y, 30, 970)]) }); continue; }
+    if (route || !leurs.length) continue;
+    if (fiche(u).montee) { ordres.set(id, Math.hypot(but.x - u.x, but.y - u.y) < 260 ? { type: "tenir" } : { type: "marcher", chemin: [[u.x + (but.x - u.x) * 0.3, u.y + (but.y - u.y) * 0.3]] }); continue; }
+    // Aucun passage : l'endroit le plus facile, sans oublier la distance. Un trou commencé vaut mieux que deux.
+    const faible = leurs.reduce((m, w) => { const cout = distance(u, w) + Math.log10(1 + w.solidite) * 60 + (OUVRAGES[w.type].mur ? 200 : 0) - 160 * (1 - w.solidite / (w.max || 1)); return !m || cout < m.cout ? { w, cout } : m; }, null).w;
+    const tireur = fiche(u).tir && u.coups && !fiche(u).serree, d = distance(u, faible) || 1;
+    if (tireur) { const p = fiche(u).tir.portee * 0.75; ordres.set(id, d < p + 10 ? { type: "tenir" } : { type: "marcher", chemin: [[u.x + ((faible.x - u.x) / d) * (d - p), u.y + ((faible.y - u.y) / d) * (d - p)]] }); continue; }
+    const pousse = OUVRAGES[faible.type].mur && proche(u, etat.ouvrages.filter((w) => w.debout && w.camp === camp && OUVRAGES[w.type].avance && !w.posee));
+    // On ne prend pas une muraille à la main : on pousse les machines, et on attend la brèche.
+    if (pousse) ordres.set(id, distance(u, pousse) < 45 ? { type: "tenir" } : { type: "marcher", chemin: [[pousse.x - ((faible.x - u.x) / d) * 30, pousse.y - ((faible.y - u.y) / d) * 30]], cap: Math.atan2(faible.y - u.y, faible.x - u.x) });
+    else ordres.set(id, { type: d < 160 ? "charger" : "marcher", chemin: [[borner(faible.x + ((faible.x - u.x) / d) * 40, 30, 1570), borner(faible.y + ((faible.y - u.y) / d) * 40, 30, 970)]] });
+  }
+  return ordres;
+}
+const croiseMur = (a, b, m) => { const c = (x, y, X, Y, p, q) => (X - x) * (q - y) - (Y - y) * (p - x); return c(m.x1, m.y1, m.x2, m.y2, a.x, a.y) > 0 !== c(m.x1, m.y1, m.x2, m.y2, b.x, b.y) > 0 && c(a.x, a.y, b.x, b.y, m.x1, m.y1) > 0 !== c(a.x, a.y, b.x, b.y, m.x2, m.y2) > 0; };
+
 /** Ce qu'Ia sait d'une troupe ennemie : ce qu'on voit d'en face. Ni ses ordres, ni son courage exact. */
 function estimer(u) {
   const rangs = u.cohesion ?? 1;
@@ -206,9 +271,9 @@ function estimer(u) {
 }
 
 /** Une copie pour rêver : rien de ce qui s'y passe ne touche la vraie bataille. */
-function rever(etat, camp, dureeTour, graine) {
+export function rever(etat, camp, dureeTour, graine) {
   return {
-    ...etat, dureeTour, grain: graine, rapports: [], pouls: new Map(), contacts: new Map(), brouillard: false,
+    ...etat, dureeTour, grain: graine, rapports: [], pouls: new Map(), contacts: new Map(), brouillard: false, leger: true, moments: [], ouvrages: etat.ouvrages?.map((o) => ({ ...o })),
     camps: etat.camps && Object.fromEntries(Object.entries(etat.camps).map(([k, c]) => [k, { ...c }])),
     unites: etat.unites.map((u) => { const v = u.camp === camp ? { ...u, consignes: u.consignes.map((c) => ({ ...c })), ordre: copierOrdre(u.ordre), attente: null, reflexe: null } : estimer(u); v.faits = nouveauxFaits(); return v; }),
   };
@@ -225,7 +290,8 @@ export function choisirGeneral(etat, camp, hasard = 0) {
   const centre = meilleur(lourdes, (u) => recul(u) * 0.8 - distance(u, { x: cx, y: cy }));
   const elite = meilleur(lourdes, (u) => (2 - fiche(u).trempe) * fiche(u).corps * 100 - distance(u, { x: cx, y: cy }) * 0.05);
   const cavaliers = meilleur(miennes.filter((u) => u.type === "cavalerie"), (u) => fiche(u).corps + fiche(u).masse);
-  return hasard < 0.5 ? centre : hasard < 0.88 ? elite : cavaliers ?? centre;
+  // Les Parthes n'ont pas de fantassins : leur général est à cheval, forcément.
+  return (hasard < 0.5 ? centre : hasard < 0.88 ? elite : cavaliers ?? centre) ?? cavaliers ?? miennes[0];
 }
 
 /** Avant la bataille : glisser toute l'armée vers le meilleur sol de sa zone. */
@@ -260,6 +326,13 @@ export function evaluer(etat, camp, avecFin = true) {
   }
   let note = s[camp] / (s.io + s.ia);
   if (etat.camps?.io) { const autre = camp === "io" ? "ia" : "io"; note += 0.07 * ((etat.camps[autre].pris ? 1 : 0.4 * etat.camps[autre].prise) - (etat.camps[camp].pris ? 1 : 0.4 * etat.camps[camp].prise)); }
+  if (etat.siege) {
+    // Chaque heure passée derrière un mur est une petite victoire ; chaque brèche, une petite défaite.
+    const murs = etat.ouvrages.filter((o) => OUVRAGES[o.type].bloque && o.camp === etat.siege), tombe = murs.length ? murs.reduce((s, o) => s + (o.debout ? 1 - o.solidite / o.max : 1), 0) / murs.length : 1;
+    note += (camp === etat.siege ? 1 : -1) * (0.1 * (etat.temps / etat.jour) - 0.35 * Math.min(0.3, tombe));
+  }
+  // Celui qui doit tenir jusqu'au soir gagne un peu à chaque heure.
+  else if (etat.tenir) note += (camp === etat.tenir ? 0.1 : -0.1) * (etat.temps / etat.jour);
   if (avecFin && etat.fin) note += etat.fin.vainqueur === camp ? 0.3 : -0.3;
   return note;
 }
@@ -271,7 +344,14 @@ export const FORCES = {
   apprentie: { nom: "Novice", texte: "En face, on change d'avis et on oublie des troupes.", plans: 0, oubli: 0.2 },
   rivale: { nom: "Adversaire", texte: "En face, on imagine quatre plans, mais on hésite.", plans: 4, hesitation: 0.12, oubli: 0.1 },
   stratege: { nom: "Stratège", texte: "En face, on imagine six plans, et trois réponses à chacun.", plans: 6, hesitation: 0.02, oubli: 0 },
+  // Ces deux-là ont appris en se battant l'un contre l'autre (voir entrainement/ et docs/cours-reseau.md).
+  eleve: { nom: "Élève", texte: "En face, un réseau de neurones joue comme il a appris. Il ne réfléchit pas : il sent.", plans: 0, oubli: 0, seul: true, apprend: true },
+  maitre: { nom: "Maître", texte: "L'instinct propose, l'imagination essaie, et un deuxième réseau juge.", plans: 6, hesitation: 0.01, oubli: 0, apprend: true },
 };
+/** Sans mur à tenir, « tenir les ouvrages » et « attendre de pied ferme » sont le même plan : on additionne leurs chances. */
+export const sansMurs = (p) => { const q = Float32Array.from(p); q[2] += q[14]; q[14] = 0; return q; };
+/** Un juge qui a appris, corrigé d'un quart par les règles écrites : il ne se laisse pas endormir par un camp pillé. */
+export const juge = (oeil) => (e, camp) => (e.fin ? (e.fin.vainqueur === camp ? 1.2 : e.fin.vainqueur ? -0.2 : 0.35) : 0.75 * oeil.juger(e, camp) + 0.25 * evaluer(e, camp));
 const PAS_REVE = 120; // secondes entre deux ordres, dans sa tête
 // Ce que l'autre pourrait faire : l'assaut, l'approche, l'attente. Avec l'assaut seul, elle attendait
 // toujours, et perdait contre quiconque avançait sans charger.
@@ -281,9 +361,13 @@ const REPONSES = [PLANS[0], PLANS[1], PLANS[2]];
  * Une adversaire pour toute une bataille. Elle se souvient de ce qu'elle a vu disparaître.
  * `penser(etatConnu)` rend { ordres, consignes, plan }.
  */
-export function creerIa({ camp = "ia", force = "rivale", graine = 1 } = {}) {
-  const { plans, hesitation = 0, oubli } = FORCES[force], memoire = new Map();
-  let grain = graine >>> 0, dernier = null;
+export function creerIa({ camp = "ia", force = "rivale", graine = 1, doctrine = null, noteur = null, instinct = null, instinctAdverse = null } = {}) {
+  const { plans, hesitation = 0, oubli, seul = false } = FORCES[force], memoire = new Map(), autre = camp === "io" ? "ia" : "io";
+  // `noteur` : qui juge la fin d'un rêve. Les règles écrites, ou un réseau qui a appris (voir reseau.js).
+  const juger = noteur ?? evaluer;
+  let grain = graine >>> 0, dernier = null, chances = null;
+  /** Les plans du plus au moins probable, selon ce qu'un instinct a appris (voir reseau.js). */
+  const dInstinct = (qui, etat, c) => { const p = qui.devant(etat, c); return { p, ordre: [...p.keys()].sort((a, b) => p[b] - p[a]).map((i) => PLANS[i]) }; };
   const hasard = () => { grain = (Math.imul(grain, 1664525) + 1013904223) >>> 0; return grain / 4294967296; };
 
   function penser(connu) {
@@ -292,20 +376,35 @@ export function creerIa({ camp = "ia", force = "rivale", graine = 1 } = {}) {
     for (const u of connu.unites) if (u.camp !== camp) memoire.set(u.id, { u: { ...u }, tour: connu.tour });
     const souvenirs = [...memoire.values()].filter((m) => !vus.has(m.u.id) && connu.tour - m.tour <= 2 && !m.u.fuite && !m.u.perdue).map((m) => m.u);
     const etat = { ...connu, unites: [...connu.unites, ...souvenirs] };
+    const intuition = instinct && dInstinct(instinct, etat, camp);
+    chances = intuition ? Array.from(intuition.p) : null;
+    // L'élève joue comme il a appris, sans rien imaginer : on voit son instinct tout nu.
+    if (seul && intuition) {
+      if (dernier && etat.tour % 3) return rendre(etat, dernier, null);
+      let x = hasard(), i = 0;
+      const vif = intuition.p.map((v) => v ** 1.6), s = vif.reduce((a, v) => a + v, 0);
+      while (i < vif.length - 1 && (x -= vif[i] / s) > 0) i++;
+      return rendre(etat, PLANS[i], null);
+    }
     // Novice : un plan au hasard, et une fois sur trois il en change.
     if (!plans) return rendre(etat, dernier && hasard() < 0.65 ? dernier : PLANS[Math.floor(hasard() * PLANS.length)], null);
     // On essaie toujours le plan en cours : changer d'avis à chaque tour épuise une armée.
     // Dans une vraie bataille, le plan du vrai général est toujours sur la table.
-    const candidats = [...new Set([dernier, connu.places?.[camp]?.plan, PLANS[0], PLANS[2], PLANS[3], PLANS[1], PLANS[6], PLANS[4], PLANS[5]])].filter(Boolean).slice(0, plans);
-    const autre = camp === "io" ? "ia" : "io", duree = connu.tour === 0 ? 1200 : 480; // la première décision se rêve jusqu'au bout
+    // Un général historique pense d'abord à ce qu'il a toujours fait (voir generaux/).
+    const murs = etat.ouvrages?.some((o) => o.camp === camp && o.debout && OUVRAGES[o.type].bloque) ? PLANS[14] : null;
+    // Avec un instinct, on n'essaie que ce qu'il souffle, et on prête à l'autre ce que son instinct lui soufflerait.
+    const suite = intuition ? intuition.ordre.slice(0, plans) : [PLANS[0], PLANS[2], PLANS[3], PLANS[1], PLANS[6], PLANS[4], PLANS[5]];
+    const candidats = [...new Set([dernier, connu.places?.[camp]?.plan, murs, ...(doctrine?.plans ?? []), ...suite])].filter(Boolean).slice(0, plans);
+    const duree = connu.tour === 0 ? 1200 : 480; // la première décision se rêve plus loin
+    const reponses = instinct ? [...new Set([...dInstinct(instinctAdverse ?? instinct, etat, autre).ordre.slice(0, 2), PLANS[0], PLANS[1]])].slice(0, 3) : REPONSES;
     const noter = (p) => {
-      const vues = REPONSES.map((reponse, r) => {
+      const vues = reponses.map((reponse, r) => {
         const reve = rever(etat, camp, PAS_REVE, 1000 + r * 77 + connu.tour);
         // Quelques minutes d'avance : chacun suit son plan et l'adapte à ce qu'il voit.
         for (let k = 0; k < duree / PAS_REVE && !reve.fin; k++) jouerTour(reve, new Map([...appliquerPlan(reve, camp, p), ...appliquerPlan(reve, autre, reponse)]));
-        return evaluer(reve, camp);
+        return juger(reve, camp);
       });
-      return { p, nom: p.nom, note: 0.7 * moyenne(vues, (v) => v) + 0.3 * Math.min(...vues) + (p === dernier ? 0.035 : 0) + hasard() * hesitation };
+      return { p, nom: p.nom, note: 0.7 * moyenne(vues, (v) => v) + 0.3 * Math.min(...vues) + (p === dernier ? 0.035 : 0) + (doctrine?.plans.includes(p) ? doctrine.foi ?? 0.03 : 0) + (intuition && PLANS.includes(p) ? 0.12 * intuition.p[PLANS.indexOf(p)] : 0) + hasard() * hesitation };
     };
     const notes = candidats.map(noter).sort((x, y) => y.note - x.note);
     return rendre(etat, notes[0].p, notes);
@@ -321,7 +420,7 @@ export function creerIa({ camp = "ia", force = "rivale", graine = 1 } = {}) {
     }
     const ordres = appliquerPlan(etat, camp, plan);
     if (etat.tour) for (const id of [...ordres.keys()]) if (hasard() < oubli) ordres.delete(id);
-    return { ordres, consignes, plan: plan.nom, notes };
+    return { ordres, consignes, plan: plan.nom, notes, chances };
   }
   return { penser, get plan() { return dernier?.nom ?? null; } };
 }

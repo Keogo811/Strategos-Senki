@@ -390,21 +390,38 @@ Tests de bon sens du simulateur :
 | 10 | Journal et leçon | je comprends pourquoi j'ai perdu |
 | 11 | Batailles automatiques, équilibrage, Cannes | les tests de bon sens passent |
 | 11.1 à 11.6 | Général au choix, vrais effectifs, un homme pour un homme, leçon jouée, poche et poursuite, portraits, dialogues, menu, nouvelles troupes | un nouveau joueur comprend le délai des ordres |
-| 12 | Cours et code : données et PyTorch | j'explique chaque couche |
-| 13 | Cours et code : réseau dans le navigateur | mêmes nombres qu'en Python |
-| 14 | Ia avec réseau contre Ia avec règles | le résultat est écrit, bon ou mauvais |
-| 15 | Beauté, son, README, mise en ligne | jouable depuis un lien |
+| 12 | Cinq nations, huit généraux, ouvrages et sièges, ciel, moments d'histoire | on assiège Alésia |
+| 13 | Décors vus par les yeux d'un soldat | plus jamais d'écran vide |
+| 14 | Portraits retouchés et animés, visages des généraux | Keogo reconnaît ses jumeaux |
+| 15 | Deux réseaux de neurones, école des jumeaux, observateur, cours | mêmes nombres qu'en Python, et le résultat contre les règles est écrit, bon ou mauvais |
+| 16 | Trois campagnes | une histoire entière se joue |
+| 17 | Mode réaliste | on a envie de placer son général au bon endroit |
+| 18 | Cartes, menu, documents | tout est relié depuis le menu |
+| 19 | Les Thermopyles refaites, en deux versions ; un verdict juste ; le lien vers les livres | on passe par la montagne, et on sait pourquoi on a gagné ou perdu |
+| 19.1 | Les huit généraux repeints d'après des marbres antiques. Les jumeaux restent le dessin de Keogo | Keogo reconnaît chaque général |
+| 20 | Le cours en vrai : Keogo refait l'entraînement avec PyTorch | j'explique chaque couche |
+| 21 | Mise en ligne | jouable depuis un lien |
 
 Points d'arrêt :
 - Après 3 : je joue un tour et je décide du format (tours, durée).
 - Après 5 : si regarder la bataille n'est pas prenant, on corrige avant d'avancer.
-- Après 14 : si le réseau n'apporte rien, on le dit.
+- Après 15 : si le réseau n'apporte rien, on le dit.
 
-Rythme visé : arc 15 en moins d'une semaine, version avancée mais pas finie.
+Le 30/12/2026, l'ancien plan (12 à 14 : cours et réseau, 15 : mise en ligne) a été remplacé par celui-ci.
 
-Plus tard : autres armées (Carthage, Macédoniens), multijoueur, téléphone,
-campagne, chars.
+Plus tard : multijoueur, téléphone, la campagne de Pyrrhus ou de Vercingétorix.
 
+
+## 13 bis. IO ET IA DANS LES LIVRES
+
+Leurs livres sont en ligne : https://kriegsenki.keogo.workers.dev (Krieg Senki, de Keogo). Avant d'écrire une
+phrase des jumeaux sur une époque qu'ils ont vécue, lire l'arc qui en parle.
+
+Les Thermopyles (arc 2, Sparte, première partie, actes 7.5 à 10) : Io est l'un des Trois Cents, à la gauche de
+Léonidas. Il traque Éphialtès et traverse le camp perse, mal gardé. Ia mène les Frondeuses de Gorgô, qui
+arrêtent les Immortels dans le sentier. Le sixième jour, les Grecs chargent jusqu'au camp et le brûlent. Io est
+blessé au pied. Il convainc Léonidas de rentrer vivant : c'est la « première déviation » de cette histoire.
+Dans le jeu, « Thermopyles » suit Hérodote, et « Première déviation » suit le livre.
 
 ## 14. MA MÉTHODE
 
@@ -414,7 +431,7 @@ campagne, chars.
 - Pas de compliments. Remets en question mes idées et les tiennes.
 - Chaque compromis en une phrase. Simple et fiable avant complexe. Zéro budget.
 - Un commit par arc : « Arc X : description ».
-- Arcs 12 à 14 : d'abord le cours, puis le code complet, puis je fais les commits.
+- Arc 20 : d'abord le cours, puis je refais l'entraînement moi-même.
   À la fin, demande-moi d'expliquer avec mes mots.
 - Code : une branche et une pull request que je fusionne. Le réseau : mes commits.
 - AI_USAGE.md dit clairement ce que Claude a écrit, y compris le réseau.

@@ -11,6 +11,7 @@ export const HAUTEUR = 1000;
 export const PAS = 4;
 export const DEMI_LIT = 9; // demi-largeur de l'eau
 const SEC = 9999;            // « distance à l'eau » quand il n'y en a pas
+const LOIN = 60;             // au-delà, un sentier ne change plus rien
 
 const COLS = LARGEUR / PAS + 1;
 const RANGS = HAUTEUR / PAS + 1;
@@ -96,7 +97,38 @@ function altitudeBrute(x, y, loin, carte) {
     const bouts = 0.72 + 0.28 * bosse(Math.abs(c.avance - 0.5) * 1.6);
     h += montee * bouts * bosse(Math.abs(c.distance) / largeur);
   }
+  // La roche : des arêtes et des ravins, seulement là où la montagne est déjà haute.
+  if (carte.rocaille) {
+    const arete = 1 - Math.abs(bruitCouches(wx / 130, wy / 130, graine + 301, 4)) * 2;
+    h += carte.rocaille * passage(10, 48, h - carte.base) * (arete - 0.35);
+  }
   return h;
+}
+
+/**
+ * Un sentier de montagne : des générations de pieds et de mulets ont adouci la pente. On garde le profil
+ * du sol, lissé pour que jamais plus de `raideur` mètres ne montent par mètre, et on pose le chemin dessus.
+ * Remplit `pistes` : la distance de chaque point au sentier le plus proche.
+ */
+function tracerSentiers(h, pistes, sentiers) {
+  for (const { points, largeur = 14, raideur = 0.12 } of sentiers) {
+    const ligne = tracerCours([points[0], ...points, points[points.length - 1]]), pas = 6, trace = [ligne[0]];
+    for (const p of ligne) { const q = trace[trace.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) >= pas) trace.push(p); }
+    let profil = trace.map(([x, y]) => h[borner(Math.round(y / PAS), 0, RANGS - 1) * COLS + borner(Math.round(x / PAS), 0, COLS - 1)]);
+    // On entaille, on ne remblaie pas : un chemin de chevriers n'a jamais été construit sur une digue.
+    for (let i = 1; i < profil.length; i++) profil[i] = Math.min(profil[i], profil[i - 1] + raideur * pas);
+    for (let i = profil.length - 2; i >= 0; i--) profil[i] = Math.min(profil[i], profil[i + 1] + raideur * pas);
+    profil = profil.map((_, i) => { let s = 0, n = 0; for (let k = -4; k <= 4; k++) if (profil[i + k] != null) { s += profil[i + k]; n++; } return s / n; });
+    for (let i = 0; i < trace.length; i++) {
+      const [px, py] = trace[i], portee = largeur / 2 + 30;
+      for (let r = Math.max(0, Math.floor((py - portee) / PAS)); r <= Math.min(RANGS - 1, Math.ceil((py + portee) / PAS)); r++)
+        for (let c = Math.max(0, Math.floor((px - portee) / PAS)); c <= Math.min(COLS - 1, Math.ceil((px + portee) / PAS)); c++) {
+          const d = Math.hypot(c * PAS - px, r * PAS - py), j = r * COLS + c;
+          if (d < pistes.distance[j]) { pistes.distance[j] = d; pistes.sol[j] = profil[i]; pistes.large[j] = largeur; }
+        }
+    }
+  }
+  for (let i = 0; i < h.length; i++) if (pistes.distance[i] < LOIN) h[i] = melanger(pistes.sol[i], h[i], passage(pistes.large[i] / 2, pistes.large[i] / 2 + 28, pistes.distance[i]));
 }
 
 /** Des gouttes d'eau creusent des ravines et déposent la terre plus bas. */
@@ -221,8 +253,15 @@ export function creerRelief({ gouttes = 14000, ...choix } = {}) {
   const intact = altitudes.slice();
   eroder(altitudes, graine, gouttes);
   for (let i = 0; i < altitudes.length; i++) altitudes[i] = melanger(intact[i], altitudes[i], 0.45);
-  tasser(altitudes, 0.24, 60);
+  tasser(altitudes, carte.talus ?? 0.24, carte.rocaille ? 220 : 60);
   altitudes = lisser(altitudes, 1, 2);
+  // Un sentier, s'il y en a : une distance de plus à connaître, pour marcher, dessiner et planter les arbres.
+  let pistes = null;
+  if (carte.sentiers?.length) {
+    pistes = { distance: new Float64Array(COLS * RANGS).fill(LOIN), sol: new Float64Array(COLS * RANGS), large: new Float64Array(COLS * RANGS) };
+    tracerSentiers(altitudes, pistes, carte.sentiers);
+    altitudes = lisser(altitudes, 1, 1);
+  }
 
   // Le lit passe en dernier : l'eau descend toujours vers l'aval.
   if (cours || rive) for (let i = 0; i < altitudes.length; i++) {
@@ -269,7 +308,10 @@ export function creerRelief({ gouttes = 14000, ...choix } = {}) {
     }
     return v;
   };
-  const foret = (x, y) => tache(carte.bois, x, y, 131);
+  /** Distance au milieu du sentier le plus proche, en mètres. */
+  const distancePiste = (x, y) => (pistes ? lire(pistes.distance, x, y) : LOIN);
+  // On ne plante pas d'arbres sur un chemin.
+  const foret = (x, y) => tache(carte.bois, x, y, 131) * (pistes ? passage(8, 17, distancePiste(x, y)) : 1);
   /** 1 dans la boue, 0 sur la terre ferme. */
   const marais = (x, y) => tache(carte.marais, x, y, 157);
   /** Altitude du point stocké le plus proche : moins fine, mais bien plus rapide. */
@@ -281,7 +323,7 @@ export function creerRelief({ gouttes = 14000, ...choix } = {}) {
 
   return {
     graine, carte, brume: carte.brume, nord: carte.nord, largeur: LARGEUR, hauteur: HAUTEUR, pas: PAS, cols: COLS, rangs: RANGS,
-    altitudes, distances, avances, bords, cours, altitude, gradient, pente, distanceRiviere, dansEau,
+    altitudes, distances, avances, bords, cours, altitude, distancePiste, gradient, pente, distanceRiviere, dansEau,
     gues, gue, profondeurEau, foret, foretRapide, hauteurRapide, marais, bordEau,
   };
 }

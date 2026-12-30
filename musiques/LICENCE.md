@@ -15,6 +15,12 @@ Ce qui a été modifié : le volume a été égalisé, et les fichiers convertis
 | rome, rome-2 | Juno Protect You, Elysian Fields |
 | perse, perse-2 | Eastern Dreams, Sands of Time |
 | carthage, carthage-2 | Mediterranean Waves, Peaks of Atlas |
+| rome-3 | Roman Ingenuity |
+| macedoine, macedoine-2 | Rise of Macedon, The Hellespont |
+| gaule, gaule-2 | Celtic Pride, Cisalpine Gaul |
+| campagne, campagne-2 | The Road Ahead, Expedition |
+| siege, siege-2 | Red Dawn, Harsh Lands Rugged People |
+| exil | Midwinter |
 | combat, combat-2 | Taiko 1, Taiko 2 |
 | victoire, defaite | You are Victorious!, Dried Tears |
 

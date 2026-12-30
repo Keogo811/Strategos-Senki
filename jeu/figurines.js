@@ -66,6 +66,31 @@ const FIGURINES = {
   maures: { rayon: 1.5, tete: "tresses", bouclier: "aucun", arme: "arc", tunique: LIN, peau: PEAU_SOMBRE },
   puniques: { rayon: 1.78, tete: "thrace", bouclier: "rond", arme: "lance", tunique: "manteau", armure: FER, cape: true, cheval: true },
   elephants: { rayon: 6.4, elephant: true, tete: "thrace", bouclier: "aucun", arme: "lance", tunique: "clair" },
+
+  phalangites: { rayon: 1.75, tete: "phrygien", bouclier: "pelte", arme: "sarisse", tunique: LIN },
+  hypaspistes: { rayon: 1.95, tete: "phrygien", bouclier: "aspis", motif: "soleil", arme: "lance", tunique: "manteau", armure: BRONZE, cape: true },
+  compagnons: { rayon: 1.85, tete: "beotien", bouclier: "aucun", arme: "lance", tunique: "manteau", armure: LIN, cape: true, cheval: true, robes: 1, tapis: true },
+  prodromoi: { rayon: 1.72, tete: "petase", bouclier: "aucun", arme: "sarisse", tunique: "clair", cheval: true },
+  agrianes: { rayon: 1.55, tete: "bonnet", bouclier: "rond", arme: "javelots", tunique: "#8b6b4a" },
+  molosses: { rayon: 1.82, tete: "phrygien", bouclier: "pelte", arme: "sarisse", tunique: "manteau", armure: BRONZE },
+  tarentins: { rayon: 1.72, tete: "chalcidien", bouclier: "rond", arme: "javelots", tunique: "clair", cheval: true },
+  samnites: { rayon: 1.85, tete: "plumes", bouclier: "oval", arme: "javelots", tunique: "manteau", armure: BRONZE },
+  elephantsinde: { rayon: 7.1, elephant: true, tete: "thrace", bouclier: "aucun", arme: "lance", tunique: "clair", tour: true },
+
+  guerriers: { rayon: 1.95, tete: "blond", bouclier: "oval", arme: "epee", tunique: "#7d6a45" },
+  soldures: { rayon: 1.98, tete: "ailettes", bouclier: "oval", arme: "epee", tunique: "manteau", armure: FER, cape: true },
+  noblesgaulois: { rayon: 1.82, tete: "ailettes", bouclier: "oval", arme: "lance", tunique: "manteau", armure: FER, cape: true, cheval: true },
+  archersgaulois: { rayon: 1.5, tete: "chevelu", bouclier: "aucun", arme: "arc", tunique: "#8a7a52", carquois: true },
+  gesates: { rayon: 1.95, tete: "blond", bouclier: "oval", arme: "epee", tunique: "peau" },
+  chars: { rayon: 4.6, char: true, tete: "blond", bouclier: "oval", arme: "javelots", tunique: "manteau" },
+  sueves: { rayon: 1.95, tete: "noeud", bouclier: "oval", arme: "lance", tunique: "#6d5a45" },
+  cavaliersgermains: { rayon: 1.8, tete: "noeud", bouclier: "oval", arme: "lance", tunique: "#6d5a45", cheval: true, petit: true },
+
+  legionnaires: { rayon: 1.9, tete: "montefortino", bouclier: "scutum", motif: "ailes", arme: "glaive", tunique: "manteau", armure: FER },
+  dixieme: { rayon: 1.95, tete: "crin", bouclier: "scutum", motif: "ailes", arme: "glaive", tunique: "manteau", armure: FER, cape: true },
+
+  archersmontes: { rayon: 1.72, tete: "tiare", bouclier: "aucun", arme: "arc", tunique: "or", cheval: true, petit: true, carquois: true },
+  cataphractes: { rayon: 1.95, tete: "ecailles", bouclier: "aucun", arme: "lance", tunique: FER, armure: "#8c9196", cheval: true, caparacon: true },
 };
 export const figurine = (u) => FIGURINES[u.modele] ?? FIGURINES[u.type];
 const TAILLE = 0.3; // un hoplite et son bouclier : un peu plus d'un mètre de large
@@ -122,10 +147,16 @@ const BOUCLIERS = {
     trait(c, [[x + 0.1, -1.3], [x + 0.1, 0.6]], camp.casque, 0.12);
     ellipse(c, x + 0.12, -0.35, 0.2, 0.3, BRONZE, 0.07);
   },
+  pelte(c, f, camp, x) { ellipse(c, x - 0.05, -0.36, 0.7, 0.73, BRONZE, 0.12); ellipse(c, x - 0.05, -0.36, 0.54, 0.57, camp.manteau, 0); for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; trait(c, [[x - 0.05 + Math.cos(a) * 0.14, -0.36 + Math.sin(a) * 0.14], [x - 0.05 + Math.cos(a) * 0.42, -0.36 + Math.sin(a) * 0.42]], "#fff1c4", 0.08); } },
   aucun() {},
 };
 
 const TETES = {
+  phrygien(c, f, camp) { ellipse(c, 0, 0, 0.42, 0.38, BRONZE, 0.1); ellipse(c, 0.16, 0, 0.24, 0.16, "#f0c66a", 0.07); trait(c, [[-0.4, 0], [0.1, 0]], camp.cimier, 0.12); },
+  ailettes(c, f, camp) { ellipse(c, 0, 0, 0.42, 0.38, FER, 0.1); trait(c, [[-0.05, -0.3], [-0.55, -0.62]], "#f2ead2", 0.16); trait(c, [[-0.05, 0.3], [-0.55, 0.62]], "#f2ead2", 0.16); ellipse(c, 0, 0, 0.13, 0.13, BRONZE, 0.05); },
+  noeud(c) { ellipse(c, 0, 0, 0.4, 0.36, "#b98a45", 0.1); ellipse(c, -0.12, 0.32, 0.17, 0.15, "#d8a95c", 0.07); },
+  montefortino(c, f, camp) { ellipse(c, 0, 0, 0.42, 0.39, BRONZE, 0.1); ellipse(c, -0.05, 0, 0.12, 0.12, camp.cimier, 0.05); trait(c, [[-0.36, -0.24], [-0.46, 0], [-0.36, 0.24]], BRONZE, 0.12); },
+  ecailles(c) { ellipse(c, 0, 0, 0.42, 0.38, "#9aa0a4", 0.1); ellipse(c, -0.04, 0, 0.18, 0.16, "#d9dcdc", 0.06); },
   corinthien(c, f, camp) {
     ellipse(c, 0, 0, 0.44, 0.4, BRONZE, 0.1);
     ellipse(c, -0.2, 0, 0.72, 0.17, camp.cimier, 0.09); trait(c, [[-0.8, 0], [0.42, 0]], ENCRE, 0.05);
@@ -203,9 +234,29 @@ function dessinerElephant(c, camp, pose, variante) {
 }
 
 /** `pose` : 0 et 1 pour la marche, 2 pour le coup porté, 3 pour la fuite sans bouclier. */
+/** Un char de guerre : deux chevaux de front, un cocher assis, un noble debout derrière. */
+function dessinerChar(c, f, camp, pose, variante) {
+  c.save(); c.scale(0.42, 0.42);
+  const pas = pose === 1 ? 1 : pose === 0 ? -1 : 0.4;
+  trait(c, [[-1.6, 0], [2.2, 0]], ENCRE, 0.3); trait(c, [[-1.6, 0], [2.2, 0]], BOIS, 0.17);
+  for (const y of [-0.85, 0.85]) {
+    const [robe, crin] = ROBES[(variante + (y > 0 ? 1 : 0)) % 4];
+    c.save(); c.translate(1.5, y);
+    for (const [x, k, s] of [[0.9, -0.36, 1], [0.9, 0.36, -1], [-1, -0.36, -1], [-1, 0.36, 1]]) trait(c, [[x, k * 0.8], [x + 0.42 * pas * s, k]], crin, 0.22);
+    forme(c, "M1.2 -.42C.6 -.6-.8 -.65-1.35 -.46C-1.75 -.3-1.75 .3-1.35 .46C-.8 .65 .6 .6 1.2 .42C1.6 .34 2 .26 2.3 .22C2.6 .18 2.7 .1 2.7 0C2.7 -.1 2.6 -.18 2.3 -.22C2 -.26 1.6 -.34 1.2 -.42z", robe, 0.12);
+    trait(c, [[1, 0], [2, 0]], crin, 0.18); c.restore();
+  }
+  for (const y of [-1.15, 1.15]) { forme(c, `M-2.4 ${y - 0.13}H-.7V${y + 0.13}H-2.4z`, "#3b2614", 0.1); }
+  forme(c, "M-2.3 -.95H-.75V.95H-2.3z", camp.manteau, 0.12); forme(c, "M-2.1 -.78H-.9V.78H-2.1z", "#a87a45", 0.08);
+  c.restore();
+  c.save(); c.translate(-0.42, 0.1); c.scale(0.4, 0.4); dessinerHomme(c, { ...f, char: false, cheval: false }, camp, pose === 3 ? 3 : 2, variante); c.restore();
+  c.save(); c.translate(-0.24, -0.16); c.scale(0.34, 0.34); dessinerHomme(c, { tete: "chevelu", bouclier: "aucun", arme: "", tunique: "clair" }, camp, 0, variante); c.restore();
+}
+
 function dessinerHomme(c, f, camp, pose, variante) {
   const pas = pose === 1 ? 1 : pose === 0 ? -1 : 0.4, frappe = pose === 2, fuit = pose === 3;
-  if (f.elephant) return dessinerElephant(c, camp, pose, variante);
+  if (f.elephant) { dessinerElephant(c, camp, pose, variante); if (f.tour) { forme(c, "M-.62 -.34H.12V.34H-.62z", "#9a6a35", 0.05); trait(c, [[-0.62, -0.11], [0.12, -0.11]], "#5d3b1c", 0.025); trait(c, [[-0.62, 0.11], [0.12, 0.11]], "#5d3b1c", 0.025); for (const [x, y] of [[-0.42, -0.15], [-0.1, 0.14], [-0.38, 0.16]]) { ellipse(c, x, y, 0.1, 0.09, camp.clair, 0.025); ellipse(c, x, y, 0.055, 0.05, FER, 0.02); } } return; }
+  if (f.char) return dessinerChar(c, f, camp, pose, variante);
   const peau = f.peau ?? PEAU;
   const teintes = { clair: camp.clair, manteau: camp.manteau, or: camp.dore, peau, "lin borde": LIN };
   const tunique = teintes[f.tunique] ?? f.tunique;
@@ -220,6 +271,7 @@ function dessinerHomme(c, f, camp, pose, variante) {
     forme(c, "M1.35 -.5C.7 -.72-.9 -.78-1.5 -.55C-1.95 -.35-1.95 .35-1.5 .55C-.9 .78 .7 .72 1.35 .5C1.75 .4 2 .32 2.35 .27C2.75 .22 3 .12 3 0C3 -.12 2.75 -.22 2.35 -.27C2 -.32 1.75 -.4 1.35 -.5z", robe, 0.12);
     trait(c, [[1.1, 0], [2.2, 0]], crin, 0.2);
     for (const y of [-0.2, 0.2]) trait(c, [[2.25, y], [2.12, y * 1.7]], robe, 0.14);
+    if (f.caparacon) { forme(c, "M2.300 -.34C1.200 -.62 .4 -.74-1.500 -.66C-1.950 -.4-1.950 .4-1.500 .66C.4 .74 1.200 .62 2.300 .34C2.600 .2 2.600 -.2 2.300 -.34z", "#a3a8ab", 0.1); for (let i = 0; i < 6; i++) trait(c, [[-1.4 + i * 0.55, -0.56], [-1.3 + i * 0.55, 0], [-1.4 + i * 0.55, 0.56]], "#6b7074", 0.07); }
     if (f.tapis) { forme(c, "M.6 -.66L-.9 -.7V.7L.6 .66z", camp.manteau, 0.08); trait(c, [[0.5, -0.6], [0.5, 0.6]], camp.casque, 0.1); trait(c, [[-0.8, -0.62], [-0.8, 0.62]], camp.casque, 0.1); }
     c.restore();
     c.translate(-0.15, 0); c.scale(0.86, 0.86);
@@ -236,6 +288,7 @@ function dessinerHomme(c, f, camp, pose, variante) {
   const main = frappe ? 0.95 : 0.35, y = 0.74;
   if (fuit) { trait(c, [[0, 0.65], [0.5, 0.95]], peau, 0.24); trait(c, [[0, -0.65], [0.5, -0.95]], peau, 0.24); }
   else {
+    if (f.arme === "sarisse") hampe(c, (f.cheval ? -1.2 : -0.9) + main * 0.5, 3.15 + main * 0.4, y, 0.3, 0.12);
     if (f.arme === "lance") hampe(c, (f.cheval ? -1.2 : -1.35) + main, (f.cheval ? 2.7 : 2.35) + main, y);
     trait(c, [[0, 0.62], [main, y]], ENCRE, 0.36); trait(c, [[0, 0.62], [main, y]], peau, 0.24);
     if (f.arme === "javelots") { if (!frappe) { hampe(c, -0.9, 1.35, y + 0.1, 0.24, 0.1); hampe(c, -1, 1.2, y - 0.14, 0.24, 0.1); } else hampe(c, 0.1, 2.3, y, 0.24, 0.1); }

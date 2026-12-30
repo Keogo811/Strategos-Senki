@@ -110,3 +110,30 @@ leurs vrais niveaux, Sparte et Thèbes valent mieux que ces chiffres : leurs tro
 Des éléphants seuls contre une ligne, 24 essais : ils percent les hastati 14 fois, les Gaulois 13 fois,
 les hoplites jamais. Deux lignes d'éléphants percent toujours deux lignes d'hoplites. Une ligne de
 hastati aidée de deux troupes de vélites les bat 24 fois sur 24 : c'est la leçon de Zama.
+
+## Le réseau contre les règles, arc 15
+
+Chaque bataille est tirée au sort (carte, armées, ciel, parfois un mur ou un siège) et jouée deux fois, places
+échangées. « ± » : la marge à 95 %. Si l'écart à 50 % est plus petit que la marge, on ne sait pas.
+
+| Qui contre qui | Batailles | Résultat | Temps pour penser |
+|---|---|---|---|
+| Élève Io contre un plan au hasard | 400 | 63 % ± 5 | 1 ms |
+| Élève Ia contre un plan au hasard | 400 | 61 % ± 5 | 1 ms |
+| Stratège jugé par le coup d'œil, contre Stratège | 52 | 55 % ± 13 | le même |
+| Maître contre Stratège | 48 | 54 % ± 14 | le même |
+
+Un nul compte pour une demi-victoire.
+
+Ce que ça veut dire :
+
+- **L'instinct a appris quelque chose** : sans rien simuler, il bat un plan au hasard, dans les deux caractères.
+- **Il ne progresse presque plus.** Entre 2 000 et 3 400 leçons, la courbe s'aplatit, et une tout autre méthode (des
+  centaines d'arbres de décision) bute au même endroit. Ce n'est donc plus le nombre de leçons qui manque.
+- **Il reste loin d'un joueur qui réfléchit.** Il choisit un plan parmi quinze, il ne déplace pas une troupe.
+- **Le Maître et le Stratège sont à égalité**, aux marges près. Le réseau remplace les règles écrites à la main sans
+  rien perdre ; on ne peut pas dire qu'il fait mieux.
+- Une première version du Maître rêvait deux fois moins longtemps : 44 % ± 17 contre le Stratège, en quatre fois moins de temps.
+
+Pour aller plus loin, il faudrait lui montrer autre chose (où sont les troupes, qui déborde qui), ou lui laisser donner
+des ordres troupe par troupe au lieu d'un plan parmi quinze.

@@ -8,10 +8,15 @@ const TENTES = {
   grec: () => Array.from({ length: 13 }, (_, i) => { const a = i * 2.4, d = 6 + 6.6 * Math.sqrt(i); return [Math.cos(a) * d, Math.sin(a) * d, 7.5, 6, a]; }),
   perse: () => [[0, 0, 15, 12, 0], ...Array.from({ length: 9 }, (_, i) => { const a = (i * Math.PI * 2) / 9 + 0.2; return [Math.cos(a) * 23, Math.sin(a) * 21, 9, 7.5, a + 1.57]; })],
   carthage: () => Array.from({ length: 14 }, (_, i) => [(i % 5) * 12.5 - 25 + hasardCase(i, 1, 3) * 6, Math.floor(i / 5) * 15 - 15 + hasardCase(i, 2, 3) * 6, 8, 6, hasardCase(i, 3, 3) * 3]),
+  // Des huttes rondes de branches, sans rues, et les chariots autour.
+  gaule: () => Array.from({ length: 12 }, (_, i) => { const a = i * 2.4 + 0.4, d = 7 + 6.4 * Math.sqrt(i); return [Math.cos(a) * d, Math.sin(a) * d * 0.9, 7, 7, a]; }),
 };
+/** Chaque nation campe comme son peuple parent. */
+const FACON = { macedoine: "grec", epire: "grec", cesar: "rome", parthes: "perse" };
 const memoire = new Map();
 
 export function dessinerCamp(ctx, vue, c, camp, nation, { prise = 0, pris = false, temps = 0 }) {
+  nation = FACON[nation] ?? nation;
   const [x, y] = vue.versEcran(c.x, c.y), z = vue.zoom, couleurs = CAMPS[camp];
   if (x < -90 * z || y < -90 * z || x > vue.largeur + 90 * z || y > vue.hauteur + 90 * z) return;
   if (!memoire.has(nation)) memoire.set(nation, TENTES[nation]());
