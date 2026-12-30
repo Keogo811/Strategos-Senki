@@ -67,6 +67,31 @@ Quatre erreurs trouvées en mesurant :
 - Imaginer douze plans au lieu de six n'apportait rien : 6 - 8, puis 14 - 11, puis 9 - 11 selon la
   version, pour bien plus de calcul. Cette version est retirée.
 
+## Arc 20 : les nouvelles armées
+
+Chaque armée contre dix armées de référence, six batailles à chaque fois, plaine nue, plans tirés au sort. Une soixantaine de
+batailles par ligne : un écart de dix points ne veut rien dire.
+
+| Armée | Victoires | Armée | Victoires |
+|---|---|---|---|
+| Alexandre | 76 % | Arioviste | 73 % |
+| Pompée | 75 % | Marbod | 63 % |
+| Ausculum | 74 % | Pharsale | 57 % |
+| César en Gaule | 69 % | Marius | 44 % |
+| Pyrrhus dans le Péloponnèse | 67 % | Arminius | 43 % |
+| Parthes de Pacorus | 65 % | Suréna | 43 % |
+| Philippe II | 64 % | Nisibe | 41 % |
+| Héraclée | 61 % | Persée | 33 % |
+| | | Cimbres et Teutons | 27 % |
+| | | Philippe V | 24 % |
+
+Arminius perd en plaine et gagne dans ses bois, comme dans les textes. Les derniers rois de Macédoine sont faibles loin d'un sol
+plat et d'une bonne cavalerie : contre Rome seule, ils gagnent quatre à cinq fois sur six.
+
+Les quatre batailles, huit parties, chacun suivant le plan de l'époque : Sardes, Cyrus 5 - 3 ; Aix, Marius 3 - 5 ; Chéronée,
+Philippe 7 - 0 ; Teutobourg, Arminius 8 - 0. Les vaincus peuvent gagner en changeant de plan : à Chéronée, les cités à l'assaut
+gagnent 3 fois sur 3, et à Teutobourg les légions qui foncent sur le mur gagnent 2 fois sur 3.
+
 ## Ce qui a changé pendant cet arc
 
 - **La cohue.** Une troupe avec des amis collés devant et derrière, et l'ennemi sur le côté, se bat

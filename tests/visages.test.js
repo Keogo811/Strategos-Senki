@@ -5,7 +5,7 @@ import { BATAILLES } from "../batailles/index.js";
 import { GENERAUX, generalNomme } from "../generaux/index.js";
 import { origineVisage, PEINTS, svgPortrait } from "../jeu/visages.js";
 
-test("les huit généraux ont un visage, son origine est dite, et chaque dessin a ses propres découpes", () => {
+test("les quatorze généraux ont un visage, son origine est dite, et chaque dessin a ses propres découpes", () => {
   assert.deepEqual([...PEINTS].sort(), Object.keys(GENERAUX).sort());
   for (const cle of PEINTS) assert.match(origineVisage(cle), /^Visage .{20,130}\.$/, cle);
   for (const cle of PEINTS) for (const rond of [true, false]) {
@@ -23,6 +23,6 @@ test("chaque portrait a son image et ses deux paupières", () => {
 });
 
 test("on retrouve les généraux dans leurs batailles", () => {
-  assert.equal(generalNomme("Hannibal"), "hannibal"); assert.equal(generalNomme("Épaminondas et Pélopidas"), "epaminondas"); assert.equal(generalNomme("Varron et Paul-Émile"), null);
-  for (const cle of ["alexandre", "pyrrhus", "hannibal", "scipion", "cesar", "vercingetorix", "epaminondas", "surena"]) assert.ok(Object.values(BATAILLES).some((b) => b.camps.some((c) => generalNomme(c.chef) === cle)), cle);
+  assert.equal(generalNomme("Hannibal"), "hannibal"); assert.equal(generalNomme("Épaminondas et Pélopidas"), "epaminondas"); assert.equal(generalNomme("Varron et Paul-Émile"), null); assert.equal(generalNomme("Philippe V"), null);
+  for (const cle of PEINTS) assert.ok(Object.values(BATAILLES).some((b) => b.camps.some((c) => generalNomme(c.chef) === cle)), cle);
 });

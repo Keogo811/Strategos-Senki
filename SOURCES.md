@@ -335,7 +335,7 @@ Thermopyles. Dans la version du livre, les Grecs prennent le camp ou brisent l'a
 | Parthes : neuf archers à cheval pour un cavalier cuirassé | SOURCE | Plutarque, Crassus, 21, relu en partie ; l'estimation courante est de dix mille cavaliers |
 | Effectifs des onze batailles | SOURCE | cités dans `batailles/suite.js`, avec un champ `doute` pour ce qui est discuté |
 
-## Les huit généraux, arc 12
+## Les généraux, arcs 12 et 20
 
 Chaque général est une façon de choisir un plan, pas un pouvoir : il préfère certains plans et leur fait
 plus ou moins confiance quand l'Ia les essaie dans sa tête. Alexandre cherche le coin, Hannibal le double
@@ -354,10 +354,21 @@ donc ces visages restent des HYPOTHÈSES. Les photos et leurs licences sont dans
 | Pyrrhus | le marbre de Naples qu'on dit être le sien, rasé, casque couronné de chêne. Les cornes de bouc : Plutarque, Pyrrhus, 11, de mémoire |
 | Hannibal | le buste de Capoue, attribution discutée. L'œil perdu dans les marais de l'Arno : Polybe 3.79 et Tite-Live 22.2, de mémoire ; l'œil droit d'après Cornélius Népos. Le bandeau est imaginé, à la demande de Keogo |
 | Scipion | une tête de Copenhague : la légende de la photo propose son nom avec un point d'interrogation. Rasé de près : Pline, Histoire naturelle, 7.211, de mémoire. Le manteau blanc est imaginé |
-| César | un buste antique, tête nue. Front dégarni et visage maigre : Suétone, César, 45, de mémoire ; monnaies de 44 |
+| César | le marbre des musées du Vatican, tête nue. Front dégarni et visage maigre : Suétone, César, 45, de mémoire ; monnaies de 44 |
 | Vercingétorix | imaginé : le portrait de 0 A.D. La moustache vient des images du XIXe siècle, les monnaies le montrent sans |
 | Épaminondas | imaginé : le Xénophon de 0 A.D., avec son casque |
 | Suréna | la statue du prince de Shami, un Parthe, pas forcément lui. Le visage fardé et la raie au milieu : Plutarque, Crassus, 24, relu |
+| Cyrus | imaginé : aucun portrait de lui n'existe. La couronne crénelée est celle des rois perses sur les reliefs, plus jeunes que lui |
+| Léonidas | imaginé. Le marbre de Sparte qu'on appelle « Léonidas » n'est pas lui non plus |
+| Philippe II | un marbre de Copenhague. L'œil droit perdu devant Méthone : Démosthène, Sur la couronne, 67, et Diodore, 16.34, de mémoire. La forme de la cicatrice est imaginée |
+| Marius | le « Marius » de Munich : le nom n'a aucune preuve |
+| Pompée | le marbre de Copenhague, reconnu grâce aux monnaies de son fils. La mèche relevée : Plutarque, Pompée, 2, de mémoire |
+| Arminius | un jeune barbare du Capitole, appelé « Arminius » au XIXe siècle sans raison solide. Cheveux roux et yeux bleus : Tacite, Germanie, 4 |
+
+Le caractère des six généraux de l'arc 20 est une HYPOTHÈSE, comme pour les autres : Cyrus cherche ce qui annule la
+meilleure troupe d'en face (Hérodote, 1.80), Léonidas tient un passage (7.211), Philippe recule pour déchirer une ligne
+(Polyen, 4.2.2), Marius attend sur une hauteur (Plutarque, Marius, 15-20), Pompée mise tout sur sa cavalerie (César, Guerre
+civile, 3.86) et Arminius attaque une colonne en marche (Dion Cassius, 56.19-21).
 
 ## Les campagnes, arc 16
 
@@ -375,3 +386,37 @@ Les événements viennent des auteurs anciens, cités de mémoire à chaque réc
 | Blessés qui reviennent : 50 % après une victoire, 20 % après une défaite | HYPOTHÈSE | le vainqueur garde le terrain et ramasse ses blessés |
 | L'armée de secours d'Alésia ramenée à 59 000 hommes | ÉQUILIBRAGE | César, 7.76, donne 240 000 fantassins et 8 000 cavaliers ; chiffre très discuté |
 | Une grande troupe se bat en plusieurs corps | ÉQUILIBRAGE | sinon une troupe de huit mille hommes n'a que deux flancs, et tombe d'un coup |
+
+## Les troupes et les batailles de l'arc 20
+
+« Lu » : le passage a été relu pour cet arc. « De mémoire » : cité sans avoir été rouvert. Une fiche chiffrée reste toujours de
+l'ÉQUILIBRAGE : aucun texte ancien ne donne le courage d'une troupe sur une échelle.
+
+| Règle ou troupe | Statut | Source ou raison |
+|---|---|---|
+| Framée : fer étroit et court, elle pique ou se lance ; peu d'épées, presque pas de cuirasses | SOURCE | Tacite, Germanie, 6, lu |
+| Ils se rangent par familles et par parentés, en coin | SOURCE | Germanie, 6-7, lu |
+| Cent coureurs par canton se battent au milieu des chevaux | SOURCE | Germanie, 6, lu ; César, Guerre des Gaules, 1.48, de mémoire |
+| Lances énormes des Chérusques, gênantes dans les bois | SOURCE | Tacite, Annales, 2.14 et 2.21, de mémoire |
+| Les Chattes gardent leurs rangs, portent leurs vivres, ne se coupent les cheveux qu'après avoir tué | SOURCE | Germanie, 30-31, lu |
+| Les Haries : boucliers noirs, corps peints, de nuit | SOURCE | Germanie, 43, lu. On discute de savoir s'il s'agit d'un peuple ou d'une image |
+| Les Tenctères, meilleurs cavaliers de Germanie | SOURCE | Germanie, 32, lu |
+| La suite d'un chef lui survit dans la honte | SOURCE | Germanie, 13-14, lu |
+| Les Suèves montent sans selle et trouvent la selle honteuse | SOURCE | César, Guerre des Gaules, 4.2, de mémoire |
+| Casques à gueule de bête et cuirasses des cavaliers cimbres | SOURCE | Plutarque, Marius, 25, de mémoire. À Verceil, un an après Aix |
+| Les Ambrons chantent leur nom en avançant | SOURCE | Plutarque, Marius, 19, de mémoire |
+| Alouettes : une légion levée en Gaule, casque à plumes | SOURCE | Suétone, César, 24, de mémoire. Le casque est une HYPOTHÈSE tirée du nom |
+| Deux mille rappelés chez Pompée | SOURCE | César, Guerre civile, 3.88, de mémoire : ils étaient dispersés dans les rangs, nous les gardons ensemble |
+| Antesignani : jeunes, rapides, mêlés aux chevaux | SOURCE | Guerre civile, 3.84, de mémoire |
+| Archers d'Iturée | SOURCE | Guerre d'Afrique, 20, de mémoire |
+| Boucliers d'argent : aucun n'a moins de soixante ans | SOURCE | Plutarque, Eumène, 16, de mémoire ; Diodore, 19.41. Chiffre sans doute gonflé |
+| Boucliers de bronze et peltastes du roi | SOURCE | Polybe, 2.66 et 18.24 ; Tite-Live, 42.51 et 44.41, de mémoire |
+| Thraces à la rhomphaia, tuniques noires, boucliers clairs | SOURCE | Plutarque, Paul-Émile, 18, de mémoire |
+| Agéma, Chaoniens, Tarentins aux boucliers blancs, Étoliens | SOURCE | Denys d'Halicarnasse, 20.1-3, lu ; Plutarque, Pyrrhus, 28 et 30, de mémoire |
+| Chameaux cuirassés parthes | SOURCE | Hérodien, 4.14-15, de mémoire. Vers 217 ap. J.-C. : la seule troupe parthe aussi tardive |
+| Cavaliers cuirassés d'Arménie | SOURCE | Plutarque, Crassus, 19, de mémoire |
+| Sardes : les chameaux affolent la cavalerie lydienne | SOURCE | Hérodote, 1.80, de mémoire. Effectifs inventés |
+| Chéronée : la retraite feinte de Philippe, l'aile d'Alexandre | SOURCE | Polyen, 4.2.2 ; Diodore, 16.86, de mémoire. Les historiens discutent les deux |
+| Aix : trois mille hommes cachés derrière les Teutons | SOURCE | Plutarque, Marius, 20 ; Frontin, 2.4.6, de mémoire |
+| Teutobourg : un mur de terre entre le bois et le marais | HYPOTHÈSE | fouilles de Kalkriese, dont le lien avec la bataille est probable mais discuté |
+| Teutobourg finit au soir : ce qui tient encore est sauvé | ÉQUILIBRAGE | la vraie bataille a duré trois ou quatre jours |

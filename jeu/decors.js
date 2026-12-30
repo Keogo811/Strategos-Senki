@@ -29,9 +29,9 @@ export const DECORS = {
 
 const BATAILLES = {
   marathon: "marathon", thermopyles: "defile", deviation: "defile", platees: "phalange", delion: "phalange", mantinee: "phalange", leuctres: "phalange", granique: "riviere", gaugameles: "piques", heraclee: "elephants", trebie: "alpes",
-  trasimene: "brouillard", cannes: "legion", zama: "elephants", cynoscephales: "piques", carrhes: "cavaliers", avaricum: "siege", gergovie: "gaule", alesia: "rempart", pharsale: "legion", ecole: "phalange",
+  trasimene: "brouillard", cannes: "legion", zama: "elephants", cynoscephales: "piques", carrhes: "cavaliers", avaricum: "siege", gergovie: "gaule", alesia: "rempart", pharsale: "legion", sardes: "cavaliers", cheronee: "phalange", aix: "legion", teutobourg: "embuscade", ecole: "phalange",
 };
-const NATIONS = { grec: "phalange", perse: "marathon", macedoine: "piques", epire: "elephants", rome: "legion", carthage: "elephants", gaule: "gaule", cesar: "rempart", parthes: "cavaliers" };
+const NATIONS = { grec: "phalange", perse: "marathon", macedoine: "piques", epire: "elephants", rome: "legion", carthage: "elephants", gaule: "gaule", cesar: "rempart", parthes: "cavaliers", germains: "embuscade" };
 const CIELS = { neige: "alpes", brouillard: "brouillard", pluie: "embuscade", chaleur: "cavaliers" };
 export const decorDe = ({ bataille, nation, meteo } = {}) => BATAILLES[bataille] ?? CIELS[meteo] ?? NATIONS[nation] ?? "camp";
 
