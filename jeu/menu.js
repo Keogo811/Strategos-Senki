@@ -42,7 +42,7 @@ const VUES = { facile: "Tu vois toute la carte.", normal: "Tu vois ce que voient
 const ENTREES = {
   ecole: { nom: "Première bataille", texte: "Apprends en jouant, en cinq minutes.", icone: "general" },
   campagnes: { nom: "Campagnes", texte: "Hannibal, César, Alexandre. Une armée, une route.", icone: "camp" },
-  histoire: { nom: "Batailles historiques", texte: "Marathon, Gaugamèles, Cannes, Alésia…", icone: "laurier" },
+  histoire: { nom: "Batailles historiques", texte: "Marathon, Cannes, Alésia… et celles du livre.", icone: "laurier" },
   duel: { nom: "Duel libre", texte: "Une carte, deux armées, ton plan.", icone: "choc" },
   jumeaux: { nom: "L'école des jumeaux", texte: "Io et Ia apprennent à se battre. Regarde.", icone: "masques" },
   bibliotheque: { nom: "Bibliothèque", texte: "Les règles, les troupes, les récits.", icone: "consignes" },
@@ -235,6 +235,12 @@ function animerPlan(b, cote) {
   mouvement = requestAnimationFrame(peindre);
 }
 
+/** Le visage de celui qui commande : un général du jeu, ou les jumeaux quand la bataille vient de leurs livres. */
+function visageDuChef(chef) {
+  const g = generalNomme(chef), q = g ? [g] : /^Io et Ia/.test(chef) ? ["io", "ia"] : /^I[oa]\b/.test(chef) ? [chef.slice(0, 2).toLowerCase()] : [];
+  return q.map((x) => `<span class="medaille">${svgPortrait(x)}</span>`).join("");
+}
+
 function montrerBataille() {
   const b = BATAILLES[etat.bataille], p = $("bataille");
   document.querySelectorAll("#liste-batailles button").forEach((x) => {
@@ -249,7 +255,7 @@ function montrerBataille() {
   p.querySelector("h3").textContent = b.nom;
   p.querySelector(".quand").textContent = `${majuscule(b.date)}, ${b.lieu}`;
   p.querySelector(".contexte").textContent = b.contexte;
-  $("cotes").innerHTML = b.camps.map((c, i) => `<button type="button" data-cote="${i}" aria-pressed="${i === etat.cote}">${generalNomme(c.chef) ? `<span class="medaille">${svgPortrait(generalNomme(c.chef))}</span>` : ""}<b>${c.nom}${reglages.lauriers[b.cle]?.includes(i) ? `<em class="laurier" title="Tu as déjà gagné de ce côté">${svgIcone("laurier")}</em>` : ""}</b><i>${c.chef}</i><em>${hommes(effectifReel(c))} ${b.uchronie ? "combattants" : "hommes"}</em><span>${c.defi}</span></button>`).join("");
+  $("cotes").innerHTML = b.camps.map((c, i) => `<button type="button" data-cote="${i}" aria-pressed="${i === etat.cote}">${visageDuChef(c.chef)}<b>${c.nom}${reglages.lauriers[b.cle]?.includes(i) ? `<em class="laurier" title="Tu as déjà gagné de ce côté">${svgIcone("laurier")}</em>` : ""}</b><i>${c.chef}</i><em>${hommes(effectifReel(c))} ${b.uchronie ? "combattants" : "hommes"}</em><span>${c.defi}</span></button>`).join("");
   p.querySelector(".doute").innerHTML = b.uchronie ? `<b>Uchronie</b> d'après ${versLeLivre(b.uchronie.lien, b.uchronie.livre)}, de Keogo (${b.uchronie.ou[0].toLowerCase()}${b.uchronie.ou.slice(1)}). ${b.doute}` : `<b>Source</b> ${b.source}. <b>Prudence</b> ${b.doute}`;
 }
 
@@ -269,7 +275,7 @@ function montrerLivres() {
   $("rayon").innerHTML = `<article class="livres"><div class="duo">${svgPortrait("io", { rond: false })}${svgPortrait("ia", { rond: false })}</div><div>
     <h3>Io et Ia</h3><p>Deux jumeaux, arrachés à l'esclavage et offerts à Sparte. Ils y ont appris la guerre, puis ils ont vu monter Rome et Carthage, sans vieillir. Dans ce jeu, ils sont loin, à l'est, et ils se souviennent.</p>
     <p>Leur histoire est écrite par Keogo et se lit en ligne, gratuitement, dans <b>Krieg Senki</b>.</p>
-    <ol>${LIVRES.map((l) => `<li><b>${l.numero}</b><div>${versLeLivre(lienArc(l.cle), l.titre)}<p>${l.texte}</p>${l.bataille ? `<button type="button" data-aller="histoire" data-bataille="${l.bataille}">Jouer ${BATAILLES[l.bataille].nom}</button>` : ""}</div></li>`).join("")}</ol>
+    <ol>${LIVRES.map((l) => `<li><b>${l.numero}</b><div>${versLeLivre(lienArc(l.cle), l.titre)}<p>${l.texte}</p>${(l.batailles ?? []).map((k) => `<button type="button" data-aller="histoire" data-bataille="${k}">Jouer « ${BATAILLES[k].nom} »</button>`).join("")}</div></li>`).join("")}</ol>
     <p>${versLeLivre(SITE, "Tous les arcs, sur Krieg Senki", "tout")}</p></div></article>`;
 }
 
