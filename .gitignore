@@ -3,3 +3,5 @@ __pycache__/
 .venv/
 *.log
 essai-*.html
+entrainement/travail/
+__pycache__/
