@@ -7,9 +7,9 @@ let garde = null;
 
 /** Rend { oeil, instinct(qui, generation?), generations, histoire, avec }. */
 export function chargerCerveaux(lire = parFetch) {
-  return (garde ??= Promise.all([lire("coup-d-oeil"), lire("instincts")]).then(([o, i]) => ({
-    oeil: new CoupDoeil(o), noteOeil: o.note, histoire: i.histoire, avec: i.avec, generations: i.io.map((x) => x.generation), poids: i,
+  return (garde ??= Promise.all([lire("coup-d-oeil"), lire("instincts")]).then(([o, i]) => { const oeil = new CoupDoeil(o); return {
+    oeil, noteOeil: o.note, histoire: i.histoire, avec: i.avec, generations: i.io.map((x) => x.generation), poids: i,
     /** Toujours une copie neuve : l'école peut la corriger sans abîmer celle du jeu. */
-    instinct: (qui, generation = Infinity) => new Instinct(i[qui].reduce((m, x) => (x.generation <= generation ? x : m), i[qui][0])),
-  })).catch((e) => { garde = null; throw e; }));
+    instinct: (qui, generation = Infinity) => new Instinct(i[qui].reduce((m, x) => (x.generation <= generation ? x : m), i[qui][0]), oeil),
+  }; }).catch((e) => { garde = null; throw e; }));
 }

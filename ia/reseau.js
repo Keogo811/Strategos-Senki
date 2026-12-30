@@ -3,7 +3,7 @@
 //
 // 1. Le coup d'œil (« qui va gagner ? ») : chaque troupe passe dans le même petit réseau, on additionne
 //    les réponses par camp, puis on compare les deux sommes. Peu importe l'ordre ou le nombre des troupes.
-// 2. L'instinct (« quel plan ? ») : la situation en une ligne, un chiffre par plan. Io et Ia ont chacun
+// 2. L'instinct (« quel plan ? ») : la situation, et ce que le coup d'œil en a retenu ; un chiffre par plan. Io et Ia ont chacun
 //    le leur, et il peut continuer d'apprendre dans le navigateur (voir ia/reves.js et jeu/fil-ecole.js).
 import { lireEtat, lireSituation, N_TROUPE } from "./traits.js";
 
@@ -34,6 +34,10 @@ export function passer(c, x, depart = 0, relu = true) {
   }
   return y;
 }
+
+/** Plus petit : il mise tout sur son plan préféré. Plus grand : il hésite. */
+export const NETTETE = 0.03;
+const court = (v) => Math.round(v * 1e4) / 1e4;
 
 /** Tirer un plan au sort, selon ses chances. */
 export const tirer = (p, hasard) => { let x = hasard(); for (let i = 0; i < p.length; i++) if ((x -= p[i]) <= 0) return i; return p.length - 1; };
@@ -67,13 +71,25 @@ export class CoupDoeil {
   juger(etat, camp) { return this.chance(lireEtat(etat, camp)); }
 }
 
+/** Ce que l'instinct regarde : la situation en 32 nombres, et les deux résumés du coup d'œil. */
+export function lireEntree(etat, camp, oeil) {
+  const e = lireEtat(etat, camp), morceaux = [lireSituation(etat, camp), oeil.resumer(e.moi), oeil.resumer(e.lui), e.bataille], x = new Float32Array(morceaux.reduce((s, m) => s + m.length, 0));
+  let n = 0;
+  for (const m of morceaux) { x.set(m, n); n += m.length; }
+  return x;
+}
+
 export class Instinct {
-  constructor({ couches, plans, generation = 0, lecons = 0 }) { this.couches = couches.map(couche); this.plans = plans ?? this.couches[this.couches.length - 1].sorties; this.generation = generation; this.lecons = lecons; }
+  /** `norme` : la moyenne et l'écart de chaque nombre d'entrée, mesurés sur les leçons. `oeil` : le coup d'œil. */
+  constructor({ couches, norme, plans, generation = 0, lecons = 0 }, oeil = null) {
+    this.couches = couches.map(couche); this.plans = plans ?? this.couches[this.couches.length - 1].sorties; this.generation = generation; this.lecons = lecons; this.oeil = oeil;
+    this.norme = { moyenne: Float32Array.from(norme.moyenne), ecart: Float32Array.from(norme.ecart) };
+  }
 
   /** Les chances de chaque plan. `temperature` : 1 comme appris, plus haut il hésite, plus bas il s'entête. */
   chances(x, temperature = 1) {
-    const passages = [x];
-    let y = x;
+    let y = Float32Array.from(x, (v, i) => (v - this.norme.moyenne[i]) / this.norme.ecart[i]);
+    const passages = [y];
     this.couches.forEach((c, i) => { y = passer(c, y, 0, i < this.couches.length - 1); passages.push(y); });
     let max = -Infinity;
     for (const v of y) max = Math.max(max, v / temperature);
@@ -81,18 +97,19 @@ export class Instinct {
     for (let i = 0; i < p.length; i++) p[i] /= s;
     return { p, passages };
   }
-  devant(etat, camp, temperature) { return this.chances(lireSituation(etat, camp), temperature).p; }
+  devant(etat, camp, temperature) { return this.chances(lireEntree(etat, camp, this.oeil), temperature).p; }
 
   /**
-   * Apprendre des rêves : rapprocher ses chances de celles que les rêves ont montrées. C'est la descente
-   * de gradient, écrite à la main. `lecons` : [{ x, cible }], où `cible` donne une chance par plan.
+   * Apprendre des rêves : donner plus de chances aux plans mieux notés que les autres. C'est la descente de
+   * gradient, écrite à la main. `lecons` : [{ x, notes }], une note par plan. `nettete` : comme dans generations.py.
    */
-  apprendre(lecons, pas = 0.02) {
+  apprendre(lecons, pas = 0.02, nettete = NETTETE) {
     const grads = this.couches.map((c) => ({ w: new Float32Array(c.w.length), b: new Float32Array(c.b.length) }));
-    for (const { x, cible } of lecons) {
+    for (const { x, notes } of lecons) {
       const { p, passages } = this.chances(x);
-      // Ce que chaque sortie aurait dû dire de plus, ou de moins.
-      let erreur = Float32Array.from(p, (v, i) => cible[i] - v);
+      // Ce que chaque sortie aurait dû dire de plus, ou de moins : l'avantage du plan, corrigé de l'entropie.
+      const gain = notes.map((v, i) => v - nettete * Math.log(p[i] + 1e-9)), attendu = gain.reduce((a, v, i) => a + v * p[i], 0);
+      let erreur = Float32Array.from(p, (v, i) => (v * (gain[i] - attendu)) / nettete);
       for (let k = this.couches.length - 1; k >= 0; k--) {
         const c = this.couches[k], entree = passages[k], g = grads[k], amont = new Float32Array(c.entrees);
         for (let j = 0; j < c.sorties; j++) {
@@ -108,5 +125,5 @@ export class Instinct {
     const n = lecons.length || 1;
     this.couches.forEach((c, k) => { for (let i = 0; i < c.w.length; i++) c.w[i] += (pas * grads[k].w[i]) / n; for (let i = 0; i < c.b.length; i++) c.b[i] += (pas * grads[k].b[i]) / n; });
   }
-  exporter() { return { couches: this.couches.map((c) => ({ entrees: c.entrees, sorties: c.sorties, poids: ecrirePoids(c.w), biais: ecrirePoids(c.b) })), plans: this.plans, generation: this.generation, lecons: this.lecons }; }
+  exporter() { return { norme: { moyenne: Array.from(this.norme.moyenne, court), ecart: Array.from(this.norme.ecart, court) }, couches: this.couches.map((c) => ({ entrees: c.entrees, sorties: c.sorties, poids: ecrirePoids(c.w), biais: ecrirePoids(c.b) })), plans: this.plans, generation: this.generation, lecons: this.lecons }; }
 }
