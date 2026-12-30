@@ -1,6 +1,6 @@
 // Ce que tes jumeaux ont appris chez toi : leurs poids, et la courbe de leurs progrès. Gardé dans ce
 // navigateur, et nulle part ailleurs. Sans stockage, l'école marche quand même, mais oublie tout en partant.
-const CLE = "strategos-ecole", vide = () => ({ poids: null, courbe: [], lecons: 0 });
+const CLE = "strategos-ecole-2", vide = () => ({ poids: null, courbe: [], lecons: 0 });
 let carnet = vide();
 try { carnet = { ...vide(), ...JSON.parse(localStorage.getItem(CLE) ?? "{}") }; } catch { /* un carnet neuf */ }
 
@@ -11,9 +11,9 @@ const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(carnet)); 
 export function inscrire(lecon, poids) {
   carnet.poids = poids; carnet.lecons++;
   let d = carnet.courbe.at(-1);
-  if (!d || d.n >= 5) carnet.courbe.push((d = { n: 0, io: [0, 0], ia: [0, 0] }));
+  if (!d || d.n >= 5) carnet.courbe.push((d = { n: 0, io: [0], ia: [0] }));
   d.n++;
-  for (const q of ["io", "ia"]) { d[q][0] += lecon[q].choisi; d[q][1] += lecon[q].possible; }
+  for (const q of ["io", "ia"]) d[q][0] += lecon[q].choisi;
   if (carnet.courbe.length > 240) carnet.courbe.splice(0, carnet.courbe.length - 240);
   garder();
 }
