@@ -43,6 +43,12 @@ export function brancherCampagne(services) {
   boite.addEventListener("click", surClic);
   boite.addEventListener("pointerover", (ev) => survoler(ev.target.closest("[data-vers]")?.dataset.vers ?? null));
   brancherCarte();
+  // Au clavier : 1, 2, 3 pour choisir, Entrée pour continuer.
+  addEventListener("keydown", (ev) => {
+    if (!c || $("recit").hidden || ev.repeat || ev.target.closest?.("input, textarea")) return;
+    const b = /^[1-9]$/.test(ev.key) ? $("recit").querySelectorAll(".choix button")[Number(ev.key) - 1] : ev.key === "Enter" && !ev.target.closest?.("button") ? $("recit").querySelector("[data-suite]") : null;
+    if (b && !b.disabled) { ev.preventDefault(); b.click(); }
+  });
 }
 export const campagneOuverte = () => Boolean(c);
 export function ouvrirCampagne(cle, { neuve = false, difficulte = "normal", force = "rivale" } = {}) {

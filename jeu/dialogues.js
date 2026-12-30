@@ -143,7 +143,7 @@ export const TERRAINS = {
   col: [[["autre", "La neige garde les traces."], ["moi", "Alors tu verras très bien par où je suis passé."], ["autre", "Trop tard, comme toujours."]]],
   oasis: [[["moi", "Une mare, douze palmiers. Et tu veux te battre pour ça."], ["autre", "J'ai soif."], ["moi", "Tu n'as jamais soif. Tu veux que j'aie soif, moi."]]],
   dunes: [[["autre", "Compte mes troupes."], ["moi", "J'en vois quatre."], ["autre", "Voilà."]]],
-  deuxgues: [[["moi", "Deux gués, et un troisième au milieu, plus étroit."], ["autre", "Le troisième, c'est pour les gens pressés."], ["moi", "Je ne suis jamais en retard, donc jamais pressé."]]],
+  deuxgues: [[["moi", "Deux gués, et un troisième au milieu, plus étroit."], ["autre", "Le troisième, c'est pour les gens pressés."], ["moi", "Alors il est pour toi."]]],
   foret: [[["moi", "On ne voit pas à cent pas."], ["autre", "Toi, non."]]],
   collines: [[["autre", "Sept collines. Laquelle est la bonne ?"], ["moi", "Celle que tu regardes en ce moment."], ["autre", "Je les regarde toutes."]]],
   hasard: [[["autre", "Je ne connais pas cet endroit."], ["moi", "Moi non plus. Pour une fois, personne n'a lu la fin."]]],

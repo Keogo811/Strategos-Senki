@@ -43,7 +43,7 @@ import { commencerImage } from "./figurines.js";
 import { dessinerOuvrages, dessinerTirs } from "./dessin-ouvrages.js";
 import { dessinerCiel } from "./ciel.js";
 import { brancherChantier } from "./chantier.js";
-import { brancherCampagne, campagneOuverte, fermerCampagne, ouvrirCampagne, rapporter, reprendre } from "./campagne.js";
+import { brancherCampagne, campagneOuverte, fermerCampagne, ouvrirCampagne, rapporter, reprendre, sauvegarde } from "./campagne.js";
 import { resumer } from "../campagnes/moteur.js";
 import { brancherRegard, mettreAJourRegard } from "./regard.js";
 import { arreterEcole, brancherEcoleJumeaux } from "./ecole-jumeaux.js";
@@ -689,7 +689,10 @@ function brancher() {
   brancherChantier(() => partie, () => { sons.jouer("choisir"); redessiner(); });
   brancherConsignes(() => partie, () => { sons.jouer("choisir"); redessiner(); });
   brancherCampagne({ son: (n) => sons.jouer(n), musique: (n) => musique.jouer(n), livrer: livrerCampagne, quitter: () => { fermerCampagne(); quitter("campagnes"); } });
-  $("choix").addEventListener("click", (e) => { const b = e.target.closest("[data-campagne]"); if (!b) return; sons.demarrer(); sons.jouer("tour"); eteindreMenu(); ouvrirCampagne(b.dataset.campagne, { neuve: "neuve" in b.dataset, difficulte: reglages.visionCampagne, force: reglages.forceCampagne }); });
+  $("choix").addEventListener("click", (e) => { const b = e.target.closest("[data-campagne]"); if (!b) return;
+    // Recommencer efface la partie en cours : on le demande deux fois.
+    if ("neuve" in b.dataset && sauvegarde(b.dataset.campagne)?.fin === null && !b.dataset.sur) { b.dataset.sur = "oui"; b.textContent = "Effacer et recommencer ?"; return void sons.jouer("choisir"); }
+    sons.demarrer(); sons.jouer("tour"); eteindreMenu(); ouvrirCampagne(b.dataset.campagne, { neuve: "neuve" in b.dataset, difficulte: reglages.visionCampagne, force: reglages.forceCampagne }); });
   clic("recommencer", () => partie.bataille?.campagne ? revenirEnCampagne() : quitter(origineObservee ? origineObservee : partie.ecole ? "titre" : partie.bataille ? "histoire" : "duel"));
   clic("quitter", () => (campagneOuverte() ? revenirEnCampagne() : quitter()));
   $("lecon").addEventListener("click", (e) => {
