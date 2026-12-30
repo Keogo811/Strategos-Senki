@@ -76,4 +76,25 @@ export const MOMENTS = {
     { camp: 0, quand: { distance: 240 }, titre: "Crastinus", texte: "« Suivez-moi, vous qui étiez de ma compagnie. » Il part le premier avec cent vingt volontaires. Il ne reviendra pas.", source: "César, Guerre civile, 3.91", siens: { qui: ["x1"], moral: 0.12, dure: 300, elan: 1.25, peur: 0.7 } },
     { camp: 0, quand: { troupeContre: ["q1", "cavaliers"] }, titre: "Visez le visage", texte: "Les jeunes nobles de Pompée n'ont jamais vu une pique devant leurs yeux. Ils tournent la tête, puis le cheval.", source: "Plutarque, Vie de César, 45", autres: { qui: "cavaliers", moral: -0.75, rangs: -0.5 } },
   ],
+  sardes: [
+    { camp: 0, quand: { distance: 150, troupe: "h1" }, titre: "L'odeur", texte: "Les chevaux de Lydie s'arrêtent net, puis reculent. Ils n'ont jamais vu ça, et surtout, ils n'ont jamais senti ça.", source: "Hérodote, 1.80", autres: { qui: "cavaliers", rangs: -0.22, moral: -0.1 } },
+    { camp: 1, quand: { apres: 900, engages: 2 }, titre: "À terre", texte: "Les Lydiens comprennent qu'ils n'ont plus de chevaux. Ils sautent, plantent leurs lances devant eux, et continuent à pied.", source: "Hérodote, 1.80", siens: { moral: 0.14, dure: 480, peur: 0.7 } },
+  ],
+  cheronee: [
+    { camp: 0, quand: { engages: 2, apres: 420 }, titre: "Jusqu'en Macédoine !", texte: "Philippe recule d'un pas, puis d'un autre. En face, le général Stratoclès hurle de ne plus les lâcher. Les citoyens courent, et leur ligne n'est plus une ligne.", source: "Polyen, Ruses de guerre, 4.2.2", autres: { qui: ["a1", "a2"], rangs: -0.2, fatigue: 0.1 }, siens: { qui: ["y1", "p4"], dure: 420, souffle: 0.6, peur: 0.7 } },
+    { camp: 0, quand: { apres: 780, troupe: "c1" }, titre: "Un garçon de dix-huit ans", texte: "Il veut que son père le voie. D'après Plutarque, il entre le premier dans le bataillon sacré.", source: "Diodore, 16.86 ; Plutarque, Vie d'Alexandre, 9", siens: { qui: ["c1", "t1"], moral: 0.18, dure: 480, elan: 1.25, souffle: 0.6, peur: 0.6 } },
+    { camp: 1, quand: { troupeEngagee: "s1", apres: 1200 }, titre: "Aucun ne se retourne", texte: "Cent cinquante couples, dit-on. Ils ont juré. Le soir, Philippe s'arrêtera devant eux et pleurera.", source: "Plutarque, Vie de Pélopidas, 18", siens: { qui: ["s1"], moral: 0.4, dure: 1200, peur: 0.35 } },
+  ],
+  aix: [
+    { camp: 1, quand: { distance: 420 }, titre: "Le bruit", texte: "Ils frappent tous ensemble sur leurs boucliers. Les Romains ont passé six jours à s'habituer à ce bruit, derrière leur palissade. C'était le but.", source: "Plutarque, Vie de Marius, 16 et 19", siens: { moral: 0.08, dure: 300, elan: 1.12 }, autres: { dure: 300, peur: 0.85 } },
+    { camp: 0, quand: { engages: 3 }, titre: "D'en haut", texte: "« Attendez. Attendez. Maintenant. » Les javelots partent de la pente quand les autres n'ont plus de souffle.", source: "Plutarque, Vie de Marius, 20", autres: { qui: "pietons", fatigue: 0.12, rangs: -0.12 } },
+    { camp: 0, quand: { apres: 1500, engages: 2 }, titre: "Marcellus sort des bois", texte: "Trois mille hommes ont passé la nuit dans un ravin, sans feu. Ils arrivent en courant, et en criant pour cent mille.", source: "Plutarque, Vie de Marius, 20-21 ; Frontin, 2.4.6", renforts: ["m1"], autres: { moral: -0.14 }, siens: { qui: ["m1"], dure: 600, elan: 1.2, souffle: 0.6 }, x: 1330, y: 300 },
+  ],
+  teutobourg: [
+    { camp: 1, quand: { distance: 210 }, titre: "Leur guide", texte: "Hier encore, il chevauchait à côté de Varus. Les Romains reconnaissent la voix qui donne l'ordre, là-haut. Elle parle très bien latin.", source: "Dion Cassius, 56.19 ; Velleius Paterculus, 2.118", autres: { rangs: -0.08, moral: -0.05 }, siens: { qui: "pietons", dure: 300, elan: 1.1, souffle: 0.8 } },
+    { camp: 1, quand: { apres: 900 }, titre: "La pluie redouble", texte: "Les boucliers boivent l'eau et pèsent double. Le sol colle aux clous des semelles. Les autres sont nus, et chez eux.", source: "Dion Cassius, 56.21", autres: { qui: "pietons", dure: 1800, souffle: 1.15, tirFait: 0.75, allure: 0.94 } },
+    { camp: 1, quand: { apres: 1500 }, titre: "Numonius Vala s'en va", texte: "« Un homme d'ordinaire calme et honnête. » Il laisse l'infanterie et part avec les cavaliers vers le Rhin. Il n'arrivera pas.", source: "Velleius Paterculus, 2.119", autres: { qui: ["k1"], moral: -0.8, rangs: -0.5 } },
+    { camp: 1, quand: { apres: 2100, fuitesEnnemies: 2 }, titre: "Ceux qui hésitaient", texte: "Des villages entiers attendaient de voir qui gagnerait. Maintenant, ils voient. Ils arrivent surtout pour le butin.", source: "Dion Cassius, 56.21", renforts: ["y1", "y2"], x: 780, y: 720 },
+    { camp: 0, quand: { fuites: 4, troupe: "g1" }, titre: "Autour des aigles", texte: "Il ne reste que des morceaux de légions. Chacun se serre autour de son enseigne et n'attend plus d'ordre.", source: "Tacite, Annales, 1.61", siens: { moral: 0.16, dure: 900, peur: 0.6 } },
+  ],
 };

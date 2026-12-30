@@ -22,8 +22,8 @@ Options dans l'adresse : `?graine=7` dessine une variante du même terrain, et
 ## Jouer
 
 - **Campagnes** : Hannibal, César ou Alexandre. Une armée, une route, du pain, des choix, et des batailles.
-- **Batailles historiques** : dix-huit, de Marathon à Pharsale, des deux côtés.
-- **Duel libre** : treize terrains, neuf nations, huit généraux, le ciel, et le temps de bâtir.
+- **Batailles historiques** : vingt-deux, de Sardes à Teutobourg, des deux côtés. Et les Thermopyles comme dans le livre.
+- **Duel libre** : treize terrains, dix nations, quatorze généraux, le ciel, et le temps de bâtir.
 - **L'école des jumeaux** : ce qu'Io et Ia ont appris, et de quoi les faire apprendre chez toi.
 
 Une bataille se joue ainsi :
@@ -80,6 +80,7 @@ et les résultats, bons ou mauvais, dans [docs/equilibrage.md](docs/equilibrage.
 - [x] Arc 19 : les Thermopyles refaites (la montagne se franchit), et leur version uchronique d'après le livre de Keogo
 - [x] Arc 19.1 : les huit généraux repeints à l'encre d'après des marbres antiques
 - [x] Arc 19.2 : le menu pour bâtir se range et ne cache plus la carte
+- [x] Arc 20 : les Germains, vingt-cinq troupes, dix armées, quatre batailles et six généraux de plus
 - [ ] Mise en ligne
 
 Le plan complet est dans [docs/contexte.md](docs/contexte.md).

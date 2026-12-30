@@ -399,8 +399,10 @@ Tests de bon sens du simulateur :
 | 18 | Cartes, menu, documents | tout est relié depuis le menu |
 | 19 | Les Thermopyles refaites, en deux versions ; un verdict juste ; le lien vers les livres | on passe par la montagne, et on sait pourquoi on a gagné ou perdu |
 | 19.1 | Les huit généraux repeints d'après des marbres antiques. Les jumeaux restent le dessin de Keogo | Keogo reconnaît chaque général |
-| 20 | Le cours en vrai : Keogo refait l'entraînement avec PyTorch | j'explique chaque couche |
-| 21 | Mise en ligne | jouable depuis un lien |
+| 19.2 | Le menu pour bâtir se range | rien ne cache la carte quand on place ses troupes |
+| 20 | Les Germains. Des troupes propres à César, à la Macédoine, à l'Épire et aux Parthes. Sardes, Chéronée, Aix, Teutobourg. Cyrus, Léonidas, Philippe II, Marius, Pompée, Arminius | chaque nation se joue autrement |
+| 21 | Le cours en vrai : Keogo refait l'entraînement avec PyTorch | j'explique chaque couche |
+| 22 | Mise en ligne | jouable depuis un lien |
 
 Points d'arrêt :
 - Après 3 : je joue un tour et je décide du format (tours, durée).

@@ -58,7 +58,7 @@ const $ = (id) => document.getElementById(id);
 /** La nation d'un camp, et pas celle de sa première troupe : il y a des mercenaires partout. */
 const nationDe = (p, camp) => p.etat.nations?.[camp] ?? "grec";
 // Quatre voix enregistrées pour neuf peuples : chacun crie comme son plus proche voisin.
-const CRIS = { macedoine: "grec", epire: "grec", cesar: "rome", gaule: "carthage", parthes: "perse" };
+const CRIS = { macedoine: "grec", epire: "grec", cesar: "rome", gaule: "carthage", germains: "carthage", parthes: "perse" };
 const toile = $("carte"), ctx = toile.getContext("2d");
 const options = new URLSearchParams(location.search);
 const sons = new Sons(), musique = new Musique(), jumeaux = new Jumeaux();

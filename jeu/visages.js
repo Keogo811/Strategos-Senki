@@ -10,14 +10,20 @@ const JUMEAUX = {
 };
 /** Les généraux ont en plus une `plaque` (le cadrage du grand portrait) et `origine` : d'où vient ce visage. */
 const GENERAUX = {
+  cyrus: { taille: [900, 953], rond: [439.4, 534.6, 432.1], paupieres: [240.2, 409.4, 260, 93.7], plaque: [65.9, 7.3, 755.7, 944.7], origine: "Visage imaginé, repris du jeu libre 0\u00a0A.D. et repassé à l'encre. La couronne vient des reliefs perses." },
+  leonidas: { taille: [900, 900], rond: [439.4, 448.2, 443.8], paupieres: [290, 313.4, 308.3, 93.7], plaque: [80.6, 0, 719.9, 900], origine: "Visage imaginé, repris du jeu libre 0\u00a0A.D. et repassé à l'encre." },
+  epaminondas: { taille: [900, 900], rond: [457, 413.1, 413.1], paupieres: [302.3, 365.6, 283.9, 108.1], plaque: [61.5, 0, 719.8, 900], origine: "Visage imaginé, repris du jeu libre 0\u00a0A.D. et repassé à l'encre." },
+  philippe: { taille: [900, 1111], rond: [492.2, 525.5, 512.2], paupieres: [528.8, 353.9, 132.4, 88.5], plaque: [13.3, 6.7, 878, 1097.6], origine: "Visage repeint d'après un marbre de Copenhague. Le nez est reconstruit, la cicatrice vient des textes." },
   alexandre: { taille: [900, 1211], rond: [450, 588.5, 530.8], paupieres: [206.9, 388.5, 393.1, 101.5], plaque: [34.6, 19.2, 830.8, 1038.5], origine: "Visage repeint d'après un marbre antique du British Museum." },
   pyrrhus: { taille: [900, 1199], rond: [456.6, 574.5, 570.8], paupieres: [408, 445.6, 316.7, 100.2], plaque: [4.4, 7.4, 891.2, 1113.6], origine: "Visage repeint d'après un marbre de Naples qu'on dit être le sien. Les cornes viennent de Plutarque." },
   hannibal: { taille: [900, 1114], rond: [438.7, 511.8, 467.9], paupieres: [337, 286.6, 116.2, 84.8], plaque: [43.9, 21.9, 804.2, 1005.3], origine: "Visage repeint d'après le buste de Capoue, qu'on lui attribue sans certitude. Le bandeau est imaginé." },
   scipion: { taille: [900, 1178], rond: [435.1, 544.8, 495.3], paupieres: [334.7, 337.5, 343.2, 101.9], plaque: [0, 31.8, 813.7, 1016.7], origine: "Visage repeint d'après une tête romaine de Copenhague, peut-être la sienne. Le nez, cassé, est reconstruit." },
-  cesar: { taille: [900, 1429], rond: [460, 608.4, 556.5], paupieres: [255.2, 494.9, 471.9, 110.6], plaque: [0, 3.7, 900, 1124.8], origine: "Visage repeint d'après un buste antique." },
+  marius: { taille: [900, 1118], rond: [459, 539, 514.7], paupieres: [227.4, 265, 265.7, 116.2], plaque: [8.3, 10.4, 883.3, 1103.8], origine: "Visage repeint d'après un marbre de Munich appelé « Marius », sans preuve. Le nez, cassé, est reconstruit." },
+  pompee: { taille: [900, 1122], rond: [489.1, 519.5, 519.5], paupieres: [332.6, 343.4, 327.2, 94.5], plaque: [8.1, 8.1, 883.8, 1104.4], origine: "Visage repeint d'après le marbre de Copenhague, le portrait le plus sûr de Pompée." },
+  cesar: { taille: [900, 1429], rond: [460, 608.4, 556.5], paupieres: [255.2, 494.9, 471.9, 110.6], plaque: [0, 3.7, 900, 1124.8], origine: "Visage repeint d'après le César des musées du Vatican." },
   surena: { taille: [900, 1060], rond: [445.5, 534.7, 505], paupieres: [470.8, 283.7, 308.9, 155.9], plaque: [44.6, 22.3, 816.8, 1021], origine: "Visage repeint d'après la statue d'un prince parthe trouvée à Shami, en Iran. Aucun portrait de lui n'est sûr." },
   vercingetorix: { taille: [900, 900], rond: [430.7, 413.1, 413.1], paupieres: [238.2, 365.6, 322.6, 109], plaque: [72.1, 0, 719.8, 900], origine: "Visage imaginé, repris du jeu libre 0\u00a0A.D. et repassé à l'encre." },
-  epaminondas: { taille: [900, 900], rond: [457, 413.1, 413.1], paupieres: [302.3, 365.6, 283.9, 108.1], plaque: [61.5, 0, 719.8, 900], origine: "Visage imaginé, repris du jeu libre 0\u00a0A.D. et repassé à l'encre." },
+  arminius: { taille: [900, 1104], rond: [447.1, 535, 513], paupieres: [198.6, 330.5, 240.4, 118.7], plaque: [13.9, 7.3, 872.1, 1089.8], origine: "Visage repeint d'après un marbre romain qu'on a longtemps pris pour lui. Aucun portrait de lui n'est sûr." },
 };
 const IMAGES = { ...JUMEAUX, ...GENERAUX };
 /** Les généraux qui ont un portrait. */

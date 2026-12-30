@@ -72,7 +72,7 @@ export function brancherMenu({ jouer, quand = () => {} }) {
     + `<label class="hasard"><input type="radio" name="carte" value="hasard"><i>?</i><span>Terre inconnue</span></label>`;
   $("ciels").innerHTML = Object.entries(CIELS).map(([k, m]) => bouton("meteo", k, m.nom, k === "clair")).join("");
   $("chantiers").innerHTML = Object.entries(CHANTIERS).map(([k, [n]]) => bouton("travail", k, n, k === "0")).join("");
-  $("liste-batailles").innerHTML = Object.values(BATAILLES).sort((a, b) => a.an - b.an).map((b) => `<button type="button" data-bataille="${b.cle}"><i>${-b.an}</i><b>${b.nom}${b.uchronie ? "<small>Uchronie</small>" : ""}</b><span>${b.accroche}</span></button>`).join("");
+  $("liste-batailles").innerHTML = Object.values(BATAILLES).sort((a, b) => a.an - b.an).map((b) => `<button type="button" data-bataille="${b.cle}"><i>${b.an > 0 ? `an ${b.an}` : Math.floor(-b.an)}</i><b>${b.nom}${b.uchronie ? "<small>Uchronie</small>" : ""}</b><span>${b.accroche}</span></button>`).join("");
   // Un clic sur un cran règle une seule troupe. Le nom du niveau s'écrit au passage de la souris.
   document.querySelectorAll(".armee").forEach((a) => {
     const q = a.dataset.armee, lire = (t) => { a.querySelector(".lu").textContent = t; };

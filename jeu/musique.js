@@ -4,7 +4,7 @@ import { reglages } from "./reglages.js";
 import { cultureDe } from "../armees/index.js";
 
 const LISTES = {
-  menu: ["menu", "menu-2"], grec: ["grec", "grec-2"], rome: ["rome", "rome-2"], cesar: ["rome-3", "rome"], macedoine: ["macedoine", "macedoine-2"], epire: ["macedoine-2", "macedoine"], gaule: ["gaule", "gaule-2"], campagne: ["campagne", "campagne-2"], siege: ["siege", "siege-2"], exil: ["exil"],
+  menu: ["menu", "menu-2"], grec: ["grec", "grec-2"], rome: ["rome", "rome-2"], cesar: ["rome-3", "rome"], macedoine: ["macedoine", "macedoine-2"], epire: ["macedoine-2", "macedoine"], gaule: ["gaule", "gaule-2"], germains: ["gaule-2", "gaule"], campagne: ["campagne", "campagne-2"], siege: ["siege", "siege-2"], exil: ["exil"],
   perse: ["perse", "perse-2"], carthage: ["carthage", "carthage-2"],
   parthes: ["perse-2", "perse"], combat: ["combat", "combat-2"], victoire: ["victoire"], defaite: ["defaite"],
 };

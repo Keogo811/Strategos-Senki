@@ -35,6 +35,61 @@ export const SUITE_HISTOIRES = {
       [["ia", "Leur camp tient. Ce n'est pas comme ça que ça s'est passé."], ["io", "Alors on a mal joué."], ["ia", "Ou bien on a eu de la chance, la première fois."], ["io", "Ne le répète pas. J'ai une réputation."]],
     ],
   },
+  sardes: {
+    avant: [
+      [1, "J'ai interrogé l'oracle. Si je t'attaque, je détruirai un grand empire."],
+      [0, "Il a dit lequel ?"],
+      [1, "Je n'ai pas pensé à demander."],
+      [0, "Tu as les meilleures lances à cheval de toute l'Asie. Moi, j'ai des chameaux."],
+      [1, "Des chameaux. Contre ma cavalerie."],
+      [0, "Un cheval qui n'en a jamais senti ne s'approche pas. Respire bien."],
+    ],
+    fin: [
+      [[0, "Un grand empire est tombé."], [1, "Le mien."], [0, "Tu vois, l'oracle avait raison. Ils ont toujours raison, après."]],
+      [[1, "Sardes tient. J'enverrai encore de l'or à Delphes."], [0, "Sans Cyrus, pas de Darius. Sans Darius, pas de Xerxès."], ["io", "Pas de Thermopyles."], ["ia", "On serait restés à la maison, alors. Comme c'est étrange."]],
+    ],
+  },
+  cheronee: {
+    avant: [
+      [0, "Athènes et Thèbes dans le même camp. Il aura fallu ma visite."],
+      [1, "Tu prenais le nord ville par ville. Nous, on en parlait."],
+      [0, "Vous en parliez très bien."],
+      [1, "Au bout de ma ligne, il y a trois cents Thébains, deux par deux. Ils ne reculent pas."],
+      [0, "Au bout de la mienne, il y a mon fils. Dix-huit ans. Il n'écoute personne."],
+    ],
+    fin: [
+      [[0, "J'ai reculé d'un pas, puis d'un autre. Athènes a crié victoire."], [1, "Et on t'a suivi."], [0, "C'est tout ce que je demandais."], ["", "À l'autre aile, trois cents hommes sont couchés là où ils se tenaient."]],
+      [[1, "Les cités ont gagné. Elles vont pouvoir recommencer à se battre entre elles."], [0, "Et le garçon de dix-huit ans ?"], [1, "Il est rentré avec son père. L'Asie attendra quelqu'un d'autre. Ou personne."]],
+    ],
+  },
+  aix: {
+    avant: [
+      [1, "On a défilé six jours devant ton camp. On a demandé à tes soldats s'ils avaient un mot pour leurs femmes."],
+      [0, "Je les ai laissés sur le rempart. Pour qu'ils vous regardent."],
+      [1, "Ils avaient peur."],
+      [0, "Le premier jour. Le sixième, ils s'ennuyaient."],
+      [1, "Il n'y a pas d'eau sur ta colline."],
+      [0, "Il y en a en bas, chez toi. Je leur ai dit le prix."],
+    ],
+    fin: [
+      [[0, "On raconte que les gens d'ici ont bordé leurs vignes avec les os."], [1, "Et que la récolte a été très bonne, l'année d'après."], [0, "Plutarque note vraiment tout."]],
+      [[1, "La route de l'Italie est ouverte, avec les chariots et les enfants."], [0, "Ils demandaient de la terre depuis dix ans. Le Sénat n'a jamais répondu."], [1, "Ils viennent chercher la réponse."]],
+    ],
+  },
+  teutobourg: {
+    avant: [
+      [1, "Par ici. Je connais un raccourci."],
+      [0, "Tu as servi chez nous. Tu portes l'anneau des chevaliers. Hier, tu as dîné à ma table."],
+      [1, "C'était très bon."],
+      [0, "Il pleut, le chemin a la largeur d'un chariot, et je ne vois plus la tête de ma colonne."],
+      [1, "Moi, je la vois."],
+      ["", "Quelque part dans les arbres, quelqu'un se met à chanter contre son bouclier."],
+    ],
+    fin: [
+      [[0, "Trois légions rentrent au camp. Elles sentent la vase, mais elles rentrent."], [1, "Alors, dans cent ans, on parle latin jusqu'à l'Elbe."], [0, "Et personne ne connaît le nom d'Arminius."]],
+      [[1, "Dix-sept, dix-huit, dix-neuf. Rome ne redonnera jamais ces trois numéros."], [0, "Auguste se cogne la tête contre une porte. Il réclame ses légions à un mort."], [1, "Il me les avait confiées avec tant de politesse."]],
+    ],
+  },
   granique: {
     avant: [
       [1, "Il est tard, l'eau est froide, et je tiens la berge. Attends demain."],

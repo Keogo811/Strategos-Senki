@@ -12,7 +12,7 @@ const TENTES = {
   gaule: () => Array.from({ length: 12 }, (_, i) => { const a = i * 2.4 + 0.4, d = 7 + 6.4 * Math.sqrt(i); return [Math.cos(a) * d, Math.sin(a) * d * 0.9, 7, 7, a]; }),
 };
 /** Chaque nation campe comme son peuple parent. */
-const FACON = { macedoine: "grec", epire: "grec", cesar: "rome", parthes: "perse" };
+const FACON = { macedoine: "grec", epire: "grec", cesar: "rome", parthes: "perse", germains: "gaule" };
 const memoire = new Map();
 
 export function dessinerCamp(ctx, vue, c, camp, nation, { prise = 0, pris = false, temps = 0 }) {

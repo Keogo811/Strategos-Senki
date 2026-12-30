@@ -214,6 +214,31 @@ export const CARTES = {
     cours: [[1010, -260], [1040, -80], [1000, 100], [1050, 280], [1010, 460], [1060, 640], [1015, 820], [1050, 1000], [1010, 1260]], eaux: [20, 17], gues: [[1005, 120, 60], [1040, 300, 60], [1012, 470, 70], [1056, 640, 60], [1020, 830, 60]],
     bois: [[640, 880, 70, 40], [700, 130, 80, 45], [1350, 220, 120, 70], [250, 820, 110, 70]],
   },
+  sardes: {
+    ...vide, cle: "sardes", nom: "La plaine de Sardes", texte: "Une grande plaine nue devant la ville la plus riche du monde. L'Hermos au nord, et rien pour arrêter des chevaux.",
+    graine: 547, base: 30, ondulation: 4, versant: 12, climat: "sec",
+    cours: [[-260, 70], [-90, 100], [140, 74], [390, 108], [640, 80], [880, 112], [1120, 84], [1370, 110], [1620, 82], [1850, 100]], eaux: [23, 18], gues: [[560, 88, 36], [1190, 90, 36]],
+    bosses: [[70, 860, 260, 230, 46], [110, 560, 130, 120, 18], [1500, 930, 260, 120, 22]], bois: [[330, 940, 100, 45], [1460, 230, 90, 55]],
+  },
+  cheronee: {
+    ...vide, cle: "cheronee", nom: "La plaine de Chéronée", texte: "Les collines à droite, une rivière à gauche, deux kilomètres entre les deux. Personne ne peut passer à côté.",
+    graine: 338, base: 32, ondulation: 5, versant: 12, climat: "sec", nord: 0.4,
+    cours: [[-260, 90], [-80, 64], [130, 96], [380, 66], [620, 98], [860, 70], [1110, 100], [1360, 72], [1600, 100], [1850, 78]], eaux: [23, 18], gues: [[720, 84, 30]],
+    bosses: [[520, 1010, 260, 150, 40], [980, 1000, 280, 170, 46], [1400, 960, 220, 170, 38], [1180, 770, 150, 95, 12]], bois: [[150, 900, 120, 70], [1480, 760, 90, 80], [760, 965, 90, 40]],
+  },
+  aix: {
+    ...vide, cle: "aix", nom: "Les sources d'Aix", texte: "Un camp sur une hauteur, une plaine rouge en dessous, et derrière, des ravins couverts de bois.",
+    graine: 102, base: 28, ondulation: 6, versant: 13, climat: "sec",
+    cours: [[-260, 950], [-90, 925], [140, 955], [380, 925], [620, 950], [860, 920], [1100, 948], [1340, 918], [1580, 945], [1850, 925]], eaux: [22, 17], gues: [[540, 940, 34], [1010, 935, 34]],
+    bosses: [[190, 480, 330, 380, 40], [1500, 170, 230, 200, 44], [1520, 520, 170, 150, 30], [1450, 820, 170, 120, 22]], bois: [[1400, 300, 130, 110], [1430, 560, 110, 90], [1330, 90, 130, 60], [90, 110, 90, 60]],
+  },
+  teutobourg: {
+    ...vide, cle: "teutobourg", nom: "Le passage de Kalkriese", texte: "Au sud, une colline couverte d'arbres. Au nord, un marais sans fond. Entre les deux, une bande de sable.",
+    graine: 9009, base: 24, ondulation: 5, versant: 9, climat: "vert", brume: 300, nord: 0.1,
+    marais: [[130, 150, 260, 130], [480, 120, 270, 145], [850, 150, 270, 125], [1210, 110, 270, 150], [1530, 160, 210, 125]],
+    cretes: [{ points: [[-80, 930], [220, 860], [520, 885], [800, 850], [1090, 880], [1390, 850], [1700, 910]], montee: 50, largeur: 250 }],
+    bois: [[150, 720, 170, 85], [440, 740, 150, 90], [720, 725, 150, 85], [1000, 740, 150, 90], [1290, 725, 160, 85], [1520, 760, 110, 100], [300, 890, 190, 80], [680, 900, 200, 75], [1060, 900, 200, 75], [1420, 910, 170, 70]],
+  },
 };
 for (const c of Object.values(CARTES)) for (const [k, v] of Object.entries(vide)) c[k] ??= v;
 
