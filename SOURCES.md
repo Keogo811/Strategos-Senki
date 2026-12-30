@@ -247,6 +247,7 @@ chiffres du combat (force, vitesse, courage) sont de nous, en comparant avec les
 | Des éléphants en fuite bousculent leur propre armée | SOURCE | Polybe 15.12, relu : ils se jettent sur les cavaliers numides de Carthage |
 | Les javelots les rendent fous | SOURCE | Polybe 15.12, relu : des javelots les chassent du champ ; chiffre de nous |
 | Un éléphant compte pour dix hommes, douze par troupe | ÉQUILIBRAGE | choisi par nous |
+| On dessine plus d'éléphants qu'il n'y en avait, mais le nombre affiché est le vrai | ÉQUILIBRAGE | vingt bêtes à l'échelle d'une grande bataille ne feraient que deux dessins, sans poids. `vrais` dans la fiche de la troupe : 20 à Héraclée, 80 à Zama, 15 à Gaugamèles, 37 à Tunis d'après le livre |
 | Les chevaux de Carthage ne craignent pas les éléphants | HYPOTHÈSE | ils vivent avec eux |
 | Une ligne en ordre arrête des éléphants une fois sur deux, et presque toujours si des vélites l'aident | ÉQUILIBRAGE | mesuré, voir `docs/equilibrage.md` |
 
@@ -303,6 +304,12 @@ La liste complète, avec la source de chacun, est dans `batailles/moments.js`.
 | Sur un sentier, une troupe s'étire en colonne : seul compte le sol du chemin | HYPOTHÈSE | logique du terrain |
 | Les Grecs gagnent s'ils tiennent jusqu'au soir ; perdre leur camp ne suffit plus à les faire perdre | ÉQUILIBRAGE | l'ancienne règle, celle des sièges, donnait la victoire aux Perses contre une armée intacte |
 | « Première déviation » : Frondeuses de Gorgô, éléphants, charge du sixième jour, camp brûlé, Léonidas vivant | UCHRONIE | Krieg Senki, de Keogo, arc 2, actes 7.5 à 10. Effectifs choisis par nous |
+| « Victoire antique » : Léonidas vivant à Platées, Léontides, cavaliers cachés au nord | UCHRONIE | Krieg Senki, arc 2, acte 12. 45 000 hoplites d'après le livre ; Perses et Léontides comptés par nous |
+| « Le lac Régille » : Io et Ia contre Camille | UCHRONIE | Krieg Senki, arc 3, acte 10. L'histoire : Tite-Live, 2.19-20, vers 499 ou 496. Contingents par ville choisis par nous |
+| « Deux heures trop tard » : la marche d'Io vers Bénévent, 22 000 contre 40 000 | UCHRONIE | Krieg Senki, arc 3, acte 12. L'histoire : Plutarque, Pyrrhus, 24-25, relu ; Denys d'Halicarnasse, 20.10-12, à vérifier |
+| Pyrrhus gagne s'il tient jusqu'au soir, et Io arrive après quarante minutes | ÉQUILIBRAGE | choisi par nous : dans le livre, Io arrive quand tout est fini |
+| « Tunis » : Io à la place de Xanthippe | UCHRONIE | Krieg Senki, arc 4, acte 4. L'histoire : Polybe, 1.32-34, de mémoire |
+| « La solde impayée » : Io et Ia avec les mercenaires révoltés | UCHRONIE | Krieg Senki, arc 4, acte 7. L'histoire : Polybe, 1.65-88, de mémoire |
 
 **Le soir d'une bataille.** Celui qui reste maître du terrain a gagné : il dresse un trophée, et l'autre demande
 une trêve pour ramasser ses morts (Thucydide 4.97-101 à Délion, de mémoire). Dans le jeu, il faut avoir 1,4 fois

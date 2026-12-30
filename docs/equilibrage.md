@@ -92,6 +92,21 @@ Les quatre batailles, huit parties, chacun suivant le plan de l'époque : Sardes
 Philippe 7 - 0 ; Teutobourg, Arminius 8 - 0. Les vaincus peuvent gagner en changeant de plan : à Chéronée, les cités à l'assaut
 gagnent 3 fois sur 3, et à Teutobourg les légions qui foncent sur le mur gagnent 2 fois sur 3.
 
+## Arc 20.1 : les batailles des livres
+
+Chaque camp suit le plan écrit dans la bataille. Pour Io et Ia, aucune faveur : mêmes règles, mêmes troupes que les autres.
+
+| Bataille | Parties | Résultat | Dans le livre |
+|---|---|---|---|
+| Victoire antique | 8 | Léonidas 5 - 3 | Léonidas gagne |
+| Le lac Régille | 8 | Camille 8 - 0 | Camille gagne |
+| Deux heures trop tard | 12 | Pyrrhus 6 - 6 | Curius gagne avant l'arrivée d'Io |
+| Tunis | 10 | Io 9 - 1 | Io gagne |
+| La solde impayée | 8 | Hamilcar 8 - 0 | Hamilcar gagne |
+
+Les vaincus du livre peuvent gagner : les Latins l'emportent 2 fois sur 4 avec d'autres hasards, les mercenaires 1 fois sur 4 en
+attendant de pied ferme au lieu de foncer, Régulus 4 fois sur 4 en courant prendre le camp de Carthage.
+
 ## Ce qui a changé pendant cet arc
 
 - **La cohue.** Une troupe avec des amis collés devant et derrière, et l'ennemi sur le côté, se bat

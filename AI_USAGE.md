@@ -35,6 +35,8 @@
 | 17 | un mode réaliste | règle du retard des nouvelles, interface sans chiffres, tests |
 | 18 | des cartes en plus, des nouveautés | climats, cinq cartes, lauriers, menu, documents |
 | 19 | les bugs des Thermopyles, une bataille d'après son livre, la place d'Io parmi les Trois Cents, le lien vers ses livres | lecture des actes 7.5 à 10, terrain, sentiers, règles de victoire, dialogues, tests |
+| 20 | des troupes propres à César, à la Macédoine, à l'Épire et aux Parthes, la nation des Germains, des généraux « qui le méritent » ; le menu de chantier qui cachait la carte | sources, 25 troupes, 10 armées, quatre batailles, six portraits à l'encre, dialogues, équilibrage, tests |
+| 20.1 | des batailles uchroniques tirées de ses livres et des dialogues fidèles, plus de récits des anciens, un README complet, le sous-titre du menu | lecture des arcs 2 à 4, choix des batailles, cartes, moments, dialogues, 51 récits et leurs sources, captures et animations, texte du README, tests |
 
-Arcs 12 à 18 : faits en une nuit par Claude, à la demande de Keogo. Il n'a encore rien relu ni testé ; les
-décisions prises sans lui sont marquées « à valider par Keogo » dans [DECISIONS.md](DECISIONS.md).
+Arcs 12 à 18 : écrits en une nuit par Claude, à la demande de Keogo, qui les a fusionnés puis joués. Ses retours ont
+donné les arcs 19 à 20.1. Les décisions prises sans lui sont marquées « à valider par Keogo » dans [DECISIONS.md](DECISIONS.md).
