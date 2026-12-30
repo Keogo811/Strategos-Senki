@@ -1,5 +1,4 @@
-// Les peuples du nord : la Gaule de Vercingétorix (52 av. J.-C.), les Gaulois de Télamon (225) et les
-// Germains d'Arioviste (58). Presque tout ce qu'on sait d'eux a été écrit par leurs ennemis.
+// La Gaule de Vercingétorix (52 av. J.-C.) et les Gaulois de Télamon (225). Presque tout ce qu'on sait d'eux a été écrit par leurs ennemis.
 // Sources et doutes : voir SOURCES.md.
 const flanc = [["flanc", "face"]], esquive = [["approche", "replier"]], fonce = [["recule", "charger"]];
 
@@ -40,16 +39,6 @@ export const GAULE = {
       corps: 1.5, protection: 1.1, masse: 1.7, poids: 0.6, essoufflement: 0.0015, poursuite: 0.12, trempe: 0.95, tenue: 1.3,
       tir: { arme: "javelots", coups: 6, portee: 34, touche: 0.022, trouble: 0.02, cadence: 13 },
     },
-    sueves: {
-      type: "lourde", nom: "Suèves", quoi: "Le plus grand peuple de Germanie. Ils se battent par familles, serrés comme une phalange, et chantent avant de charger.", hommes: 460, rangs: 9, ecartFile: 1.05, ecartRang: 1.2, bouclier: "oval",
-      marche: 1.34, course: 2.75, elan: 0.52, serree: true,
-      corps: 1.02, protection: 0.84, masse: 1.18, poids: 0.88, essoufflement: 0.0033, poursuite: 0.03, trempe: 0.92,
-    },
-    cavaliersgermains: {
-      type: "cavalerie", nom: "Troupe de cavaliers germains", quoi: "Chaque cavalier a son fantassin, qui court accroché à la crinière. César les paie pour qu'ils soient de son côté.", hommes: 190, rangs: 5, ecartFile: 1.7, ecartRang: 3, bouclier: "oval",
-      marche: 2.8, course: 6.3, elan: 0.88, serree: true, montee: true,
-      corps: 1.16, protection: 0.84, masse: 1.18, poids: 0.72, essoufflement: 0.0012, poursuite: 0.075, trempe: 0.72,
-    },
   },
   profil: { g1: [1, 1], g2: [1, 1], g3: [1, 0], g4: [1, 1], g5: [0, 0], s1: [4, 2], a1: [1, 1], a2: [0, 0], c1: [3, 2], c2: [2, 2], c3: [2, 1] },
   bataille: [
@@ -79,19 +68,6 @@ export const GAULE = {
         { code: "h2", modele: "chars", nom: "Troupe de chars de droite", devant: 14, droite: 205, consignes: esquive },
         { code: "c1", modele: "noblesgaulois", nom: "Troupe de cavaliers insubres", devant: -20, droite: -270 },
         { code: "c2", modele: "noblesgaulois", nom: "Troupe de cavaliers boïens", devant: -20, droite: 270 },
-      ],
-    },
-    arioviste: {
-      nom: "Les Germains d'Arioviste", quoi: "58. Des familles serrées bouclier contre bouclier, et des cavaliers que même César préfère acheter.",
-      profil: { s1: [2, 1], s2: [2, 0], s3: [2, 1], s4: [1, 0], r1: [4, 2], j1: [1, 0], j2: [1, 0], c1: [3, 1], c2: [3, 1], c3: [2, 1] },
-      bataille: [
-        ...[-1.5, -0.5, 0.5, 1.5].map((i, n) => ({ code: `s${n + 1}`, modele: "sueves", nom: ["Ligne de Harudes", "Ligne de Marcomans", "Ligne de Triboques", "Ligne de Némètes"][n], devant: 0, droite: i * 66, consignes: n === 0 || n === 3 ? flanc : fonce })),
-        { code: "r1", modele: "soldures", nom: "Suite d'Arioviste", devant: -56, droite: 0, general: true, consignes: [["voisine", "soutenir"]] },
-        { code: "j1", modele: "lanceurs", nom: "1re troupe de coureurs", devant: 46, droite: -90, consignes: esquive },
-        { code: "j2", modele: "lanceurs", nom: "2e troupe de coureurs", devant: 46, droite: 90, consignes: esquive },
-        { code: "c1", modele: "cavaliersgermains", nom: "1re troupe de cavaliers", devant: -8, droite: -205 },
-        { code: "c2", modele: "cavaliersgermains", nom: "2e troupe de cavaliers", devant: -8, droite: 205 },
-        { code: "c3", modele: "cavaliersgermains", nom: "3e troupe de cavaliers", devant: -48, droite: 205 },
       ],
     },
   },

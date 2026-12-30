@@ -3,13 +3,14 @@ import { CARTHAGE } from "./carthage.js";
 import { CESAR } from "./cesar.js";
 import { EPIRE } from "./epire.js";
 import { GAULE } from "./gaule.js";
+import { GERMAINS } from "./germains.js";
 import { GRECS } from "./grecs.js";
 import { MACEDOINE } from "./macedoine.js";
 import { PARTHES } from "./parthes.js";
 import { PERSE } from "./perse.js";
 import { ROME } from "./rome.js";
 
-export const NATIONS = { grec: GRECS, perse: PERSE, macedoine: MACEDOINE, epire: EPIRE, rome: ROME, carthage: CARTHAGE, gaule: GAULE, cesar: CESAR, parthes: PARTHES };
+export const NATIONS = { grec: GRECS, perse: PERSE, macedoine: MACEDOINE, epire: EPIRE, rome: ROME, carthage: CARTHAGE, gaule: GAULE, cesar: CESAR, germains: GERMAINS, parthes: PARTHES };
 
 /**
  * Une armée précise. « grec » : l'armée de base ; « grec/sparte » : une de ses variantes.

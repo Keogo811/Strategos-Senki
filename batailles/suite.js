@@ -4,7 +4,7 @@
 // `tenir` : le camp qui gagne s'il est encore debout le soir. `place`, `route`, `poste` : voir moteur/armees.js.
 
 const E = 0, O = Math.PI, S = Math.PI / 2;
-const flanc = [["flanc", "face"]], esquive = [["approche", "replier"]], releve = [["courage", "relever"]], prend = [["releve", "soutenir"], ["courage", "relever"]], soutien = [["voisine", "soutenir"], ["flanc", "face"]];
+const flanc = [["flanc", "face"]], esquive = [["approche", "replier"]], releve = [["courage", "relever"]], prend = [["releve", "soutenir"], ["courage", "relever"]], soutien = [["voisine", "soutenir"], ["flanc", "face"]], fonce = [["recule", "charger"]];
 const ouest = { fuite: [-1, 0], cap: E }, est = { fuite: [1, 0], cap: O };
 const n = (i) => `${i}${i === 1 ? "re" : "e"}`;
 
@@ -171,7 +171,7 @@ export const SUITE = {
       { nation: "epire", nom: "Pyrrhus", chef: "Pyrrhus", plan: { nom: "la phalange, puis les éléphants", rythme: "avancer", elephants: "tard", cavalerie: "cavaliers" }, defi: "Use-les avec tes phalanges. Tes éléphants gagnent la bataille, si tu ne les montres pas trop tôt.",
         ...ouest, x: 500, y: 500, camp: [190, 480], zone: [80, 60, 660, 940], bataille: [
           { ligne: [
-            { code: "h1", modele: "hoplites", nom: "Ligne de Tarentins", hommes: 3500, rangs: 10, niveau: 0, consignes: flanc },
+            { code: "h1", modele: "boucliersblancs", nom: "Phalange blanche de Tarente", hommes: 3500, rangs: 12, niveau: 0, consignes: flanc },
             { code: "p1", modele: "phalangites", niveau: 2, nom: "Ligne de Thesprotes", hommes: 4500, rangs: 16 },
             { code: "m1", modele: "molosses", niveau: 4, materiel: 3, nom: "Garde des Molosses", hommes: 3500, rangs: 14, general: true, consignes: soutien },
             { code: "p2", modele: "phalangites", niveau: 2, nom: "Ligne de Chaoniens", hommes: 4500, rangs: 16 },
@@ -180,7 +180,8 @@ export const SUITE = {
           { code: "e1", modele: "elephantsinde", niveau: 2, nom: "1re troupe d'éléphants", hommes: 800, devant: -90, droite: -130 },
           { code: "e2", modele: "elephantsinde", niveau: 2, nom: "2e troupe d'éléphants", hommes: 800, devant: -90, droite: 130 },
           { code: "a1", modele: "cretois", niveau: 1, nom: "Troupe d'archers et frondeurs", hommes: 2500, devant: 55, droite: 0, consignes: esquive },
-          { code: "c1", modele: "thessaliens", niveau: 2, nom: "Troupe de cavaliers thessaliens", hommes: 1500, devant: 0, droite: 260 },
+          { code: "c1", modele: "thessaliens", niveau: 2, nom: "Troupe de cavaliers thessaliens", hommes: 800, devant: 0, droite: 260 },
+          { code: "g1", modele: "agema", niveau: 3, materiel: 2, nom: "Garde à cheval du roi", hommes: 700, devant: -95, droite: 0, consignes: soutien },
           { code: "c2", modele: "tarentins", niveau: 2, nom: "Troupe de cavaliers de Tarente", hommes: 1500, devant: 0, droite: -260, consignes: esquive },
         ] },
       { nation: "rome", nom: "Les légions de Laevinus", chef: "Publius Valerius Laevinus", plan: { nom: "traverser et enfoncer", rythme: "assaut", cavalerie: "cavaliers" }, defi: "De face, tu n'entreras pas dans ces piques. Passe à côté. Et garde des javelots pour les bêtes.",
@@ -263,13 +264,14 @@ export const SUITE = {
       { nation: "macedoine", nom: "Phalange de Philippe V", chef: "Philippe V", plan: { nom: "descendre la pente, piques baissées", rythme: "assaut", axe: "droite", cavalerie: "cavaliers" }, defi: "Descends sur eux tant que ta droite est rangée. Et prie pour que ta gauche arrive à temps.",
         ...est, x: 1010, y: 500, camp: [1440, 500], zone: [880, 60, 1540, 940], bataille: [
           { ligne: [
-            { code: "p1", modele: "phalangites", niveau: 0, nom: "1re phalange de gauche", hommes: 4000, rangs: 16, devant: -70, depart: { cohesion: 0.5 } },
-            { code: "p2", modele: "phalangites", niveau: 0, nom: "2e phalange de gauche", hommes: 4000, rangs: 16, devant: -50, depart: { cohesion: 0.55 } },
-            { code: "p3", modele: "phalangites", niveau: 2, nom: "1re phalange de droite", hommes: 4000, rangs: 24 },
-            { code: "p4", modele: "phalangites", niveau: 2, nom: "2e phalange de droite", hommes: 4000, rangs: 24, general: true },
-            { code: "y1", modele: "hypaspistes", niveau: 3, materiel: 2, nom: "Ligne de peltastes de la garde", hommes: 2000, rangs: 10, consignes: flanc },
+            { code: "p1", modele: "chalcaspides", niveau: 0, nom: "1re phalange de gauche", hommes: 4000, rangs: 16, devant: -70, depart: { cohesion: 0.5 } },
+            { code: "p2", modele: "chalcaspides", niveau: 0, nom: "2e phalange de gauche", hommes: 4000, rangs: 16, devant: -50, depart: { cohesion: 0.55 } },
+            { code: "p3", modele: "chalcaspides", niveau: 2, nom: "1re phalange de droite", hommes: 4000, rangs: 24 },
+            { code: "p4", modele: "chalcaspides", niveau: 2, nom: "2e phalange de droite", hommes: 4000, rangs: 24, general: true },
+            { code: "y1", modele: "peltastesroyaux", niveau: 3, materiel: 2, nom: "Garde des peltastes du roi", hommes: 2000, rangs: 10, consignes: flanc },
           ] },
-          { code: "k1", modele: "peltastes", nom: "Troupe de Thraces et Illyriens", hommes: 4000, rangs: 10, devant: 70, droite: 30, consignes: esquive },
+          { code: "k1", modele: "peltastes", nom: "Troupe d'Illyriens", hommes: 2000, rangs: 8, devant: 70, droite: -40, consignes: esquive },
+          { code: "k2", modele: "thraces", niveau: 1, nom: "Ligne de Thraces", hommes: 2000, rangs: 8, devant: 60, droite: 70 },
           { code: "c1", modele: "thessaliens", niveau: 2, nom: "Troupe de cavaliers thessaliens", hommes: 1000, devant: 10, droite: 230 },
           { code: "c2", modele: "prodromoi", nom: "Troupe de cavaliers macédoniens", hommes: 1000, devant: -40, droite: -230 },
         ] },
@@ -420,6 +422,7 @@ export const SUITE = {
           { code: "q1", modele: "dixieme", niveau: 4, nom: "Ligne cachée", hommes: 3000, rangs: 7, devant: -95, droite: 235, consignes: [["approche", "charger"], ["flanc", "face"]] },
           { code: "s1", modele: "cretois", niveau: 2, nom: "Troupe d'archers", hommes: 1000, devant: 50, droite: 0, consignes: esquive },
           { code: "k1", modele: "cavaliersgermains", niveau: 3, nom: "Troupe de mille cavaliers", hommes: 1000, devant: 0, droite: 300 },
+          { code: "v1", modele: "antesignani", niveau: 4, nom: "Troupe d'antesignani", hommes: 1300, devant: 36, droite: 262, consignes: [["voisine", "soutenir"]] },
         ] },
       { nation: "cesar", nom: "L'armée de Pompée", chef: "Pompée", plan: { nom: "la cavalerie décide seule", rythme: "attendre", cavalerie: "flanc" }, defi: "Ta cavalerie est sept fois la sienne. Mais elle est jeune. Ne lui demande pas tout.",
         ...est, x: 1060, y: 500, camp: [1450, 500], zone: [920, 60, 1540, 940], bataille: [
@@ -428,12 +431,169 @@ export const SUITE = {
           { code: "k1", modele: "equites", niveau: 0, materiel: 3, nom: "Troupe des jeunes nobles de Rome", hommes: 2600, rangs: 7, devant: 0, droite: -270 },
           { code: "k2", modele: "noblesgaulois", niveau: 2, nom: "Troupe de Galates et Thraces", hommes: 2600, rangs: 7, devant: -20, droite: -330 },
           { code: "k3", modele: "thessaliens", niveau: 1, nom: "Troupe de cavaliers d'Orient", hommes: 1600, rangs: 6, devant: -60, droite: -300 },
-          { code: "s1", modele: "cretois", nom: "Troupe d'archers et frondeurs", hommes: 3000, rangs: 6, devant: 10, droite: -215, consignes: esquive },
+          { code: "s1", modele: "cretois", nom: "Troupe d'archers et frondeurs", hommes: 1800, rangs: 6, devant: 10, droite: -215, consignes: esquive },
+          { code: "s2", modele: "itureens", nom: "Troupe d'archers de Syrie", hommes: 1000, rangs: 5, devant: 55, droite: -120, consignes: esquive },
+          { code: "e1", modele: "evocati", niveau: 3, nom: "Ligne des rappelés de Pompée", hommes: 1000, rangs: 6, depart: { moral: 0.75 }, devant: -85, droite: 215, consignes: flanc },
         ] },
     ],
     recit: "Les hommes de Pompée reçoivent l'ordre d'attendre sans bouger. Ceux de César s'arrêtent à mi-chemin pour souffler, puis repartent. La cavalerie de Pompée balaie celle de César et tombe sur la quatrième ligne, qui frappe au visage. Tout le flanc s'ouvre. Pompée rentre sous sa tente sans un mot.",
     lecon: "Quand tu sais où l'ennemi va frapper, son meilleur coup devient le tien.",
     source: "César, Guerre civile, 3.85-99",
-    doute: "César se donne 22 000 hommes contre 45 000. Certains historiens pensent qu'il grandit l'écart. Il compte 15 000 morts chez Pompée et 200 chez lui ; Asinius Pollion, qui y était, disait 6 000.",
+    doute: "César se donne 22 000 hommes contre 45 000, plus deux mille rappelés que Pompée avait dispersés dans ses rangs ; nous les gardons ensemble. Certains historiens pensent qu'il grandit l'écart. Il compte 15 000 morts chez Pompée et 200 chez lui ; Asinius Pollion, qui y était, disait 6 000.",
+  },
+  sardes: {
+    nom: "La plaine de Sardes", echelle: 6, date: "automne 547 av. J.-C.", an: -547, carte: "sardes", lieu: "Lydie",
+    accroche: "La meilleure cavalerie du monde connu, contre des bêtes de somme qui sentent mauvais.",
+    contexte: "Crésus a demandé à un oracle s'il devait attaquer. On lui a répondu qu'un grand empire tomberait. Il a renvoyé ses alliés pour l'hiver, et Cyrus est déjà devant sa ville. Un officier mède, Harpage, a remarqué que les chevaux détestent les chameaux du convoi.",
+    camps: [
+      { nation: "perse", nom: "Cyrus", chef: "Cyrus", plan: { nom: "les chameaux devant, la ligne derrière", rythme: "avancer", cavalerie: "garde" }, defi: "Leurs lances à cheval te balaieraient. Mets tes chameaux devant elles, et garde tes propres chevaux loin de l'odeur.",
+        ...est, x: 1080, y: 500, camp: [1450, 500], zone: [920, 150, 1540, 900], bataille: [
+          { code: "h1", modele: "chameliers", niveau: 1, nom: "1re troupe de chameaux", hommes: 900, rangs: 5, devant: 95, droite: 118 },
+          { code: "h2", modele: "chameliers", niveau: 1, nom: "2e troupe de chameaux", hommes: 900, rangs: 5, devant: 95, droite: -118 },
+          { ligne: [
+            { code: "t1", modele: "takabara", niveau: 1, nom: "Ligne de Mèdes", hommes: 3600, rangs: 12, consignes: flanc },
+            { code: "a1", modele: "sparabara", niveau: 2, nom: "1re ligne de Perses", hommes: 3600, rangs: 12 },
+            { code: "i1", modele: "immortels", niveau: 3, materiel: 2, nom: "Garde de Cyrus", hommes: 2400, rangs: 12, general: true, consignes: soutien },
+            { code: "a2", modele: "sparabara", niveau: 2, nom: "2e ligne de Perses", hommes: 3600, rangs: 12 },
+            { code: "t2", modele: "takabara", niveau: 1, nom: "Ligne d'Hyrcaniens", hommes: 3600, rangs: 12, consignes: flanc },
+          ] },
+          { code: "k1", modele: "asabari", niveau: 2, nom: "1re troupe de cavaliers perses", hommes: 1300, rangs: 6, devant: -120, droite: 235 },
+          { code: "k2", modele: "asabari", niveau: 2, nom: "2e troupe de cavaliers perses", hommes: 1300, rangs: 6, devant: -120, droite: -235 },
+        ] },
+      { nation: "grec", nom: "L'armée de Crésus", chef: "Crésus", plan: { nom: "les lances à cheval d'abord", rythme: "assaut", cavalerie: "cavaliers" }, defi: "Tes cavaliers sont les meilleurs, sauf près des chameaux. Fais le tour, ou frappe avant qu'ils ne soient là.",
+        ...ouest, x: 520, y: 500, camp: [200, 420], zone: [90, 150, 690, 900], bataille: [
+          { ligne: [
+            { code: "l1", modele: "ioniens", niveau: 1, nom: "1re ligne de Lydiens", hommes: 3600, rangs: 10, consignes: flanc },
+            { code: "c1", modele: "hoplites", niveau: 2, materiel: 2, nom: "Ligne de mercenaires cariens", hommes: 3000, rangs: 10, general: true },
+            { code: "l2", modele: "ioniens", niveau: 1, nom: "2e ligne de Lydiens", hommes: 3600, rangs: 10, consignes: flanc },
+          ] },
+          { code: "p1", modele: "psiloi", niveau: 1, nom: "Troupe de frondeurs lydiens", hommes: 1800, devant: 52, droite: 0, consignes: esquive },
+          { code: "k1", modele: "hippeis", niveau: 4, materiel: 2, nom: "1re troupe de lances lydiennes", hommes: 1900, rangs: 7, devant: 20, droite: 215 },
+          { code: "k2", modele: "hippeis", niveau: 4, materiel: 2, nom: "2e troupe de lances lydiennes", hommes: 1900, rangs: 7, devant: 20, droite: -215 },
+          { code: "k3", modele: "hippeis", niveau: 3, materiel: 2, nom: "Garde à cheval de Crésus", hommes: 1300, rangs: 6, devant: -80, droite: 90, consignes: soutien },
+        ] },
+    ],
+    recit: "Cyrus fait décharger les chameaux du convoi, y met des hommes armés et les place devant tout le monde. Quand les chevaux lydiens les voient et les sentent, ils tournent bride. Les Lydiens ne s'enfuient pas pour autant : ils sautent à terre et se battent à pied. Ils finissent par reculer dans la ville. Quatorze jours plus tard, elle tombe. Le grand empire de l'oracle, c'était le sien.",
+    lecon: "La meilleure arme de l'autre a toujours une faiblesse bête. Il faut quelqu'un pour la remarquer, et un chef pour l'écouter.",
+    source: "Hérodote, 1.79-84",
+    doute: "Hérodote ne donne aucun effectif : les nôtres sont inventés. Les lanciers lydiens utilisent la fiche des cavaliers grecs, avec beaucoup d'expérience. Les Immortels ne sont attestés que plus tard ; nous en faisons la garde du roi. Xénophon raconte une autre bataille, à Thymbrée, qui tient du roman.",
+  },
+
+  cheronee: {
+    nom: "Chéronée", echelle: 8, date: "août 338 av. J.-C.", an: -338, carte: "cheronee", lieu: "Béotie",
+    accroche: "Les cités grecques contre un roi borgne. À gauche, un garçon de dix-huit ans.",
+    contexte: "Philippe descend sur Athènes et Thèbes, qui se détestaient encore le mois dernier. Démosthène est dans les rangs, avec « Bonne chance » écrit en lettres d'or sur son bouclier. Les Grecs ferment toute la plaine, des collines à la rivière. Il n'y a pas de côté par où passer.",
+    camps: [
+      { nation: "macedoine", nom: "Philippe et Alexandre", chef: "Philippe II", plan: { nom: "reculer à droite, frapper à gauche", rythme: "avancer", axe: "gauche", cavalerie: "coin" }, defi: "Ils tiennent toute la largeur. Fais bouger leur aile de citoyens, attends le trou, et envoie ton fils dedans.",
+        ...ouest, x: 540, y: 500, camp: [200, 480], zone: [100, 140, 700, 890], bataille: [
+          { ligne: [
+            { code: "p1", modele: "phalangites", niveau: 2, nom: "1re phalange", hommes: 3800, rangs: 16 },
+            { code: "p2", modele: "phalangites", niveau: 2, nom: "2e phalange", hommes: 3800, rangs: 16 },
+            { code: "p3", modele: "phalangites", niveau: 2, nom: "3e phalange", hommes: 3800, rangs: 16 },
+            { code: "p4", modele: "phalangites", niveau: 2, nom: "4e phalange", hommes: 3800, rangs: 16 },
+            { code: "y1", modele: "hypaspistes", niveau: 4, materiel: 2, nom: "Garde à pied de Philippe", hommes: 3000, rangs: 9, general: true, consignes: flanc },
+          ] },
+          { code: "c1", modele: "compagnons", niveau: 3, materiel: 3, nom: "Troupe de Compagnons d'Alexandre", hommes: 1300, rangs: 7, devant: -40, droite: -245 },
+          { code: "t1", modele: "thessaliens", niveau: 3, nom: "Troupe de Thessaliens", hommes: 900, rangs: 6, devant: -85, droite: -180 },
+          { code: "k1", modele: "peltastes", niveau: 1, nom: "Troupe de Thraces", hommes: 1600, devant: 58, droite: 60, consignes: esquive },
+          { code: "a1", modele: "cretois", niveau: 2, nom: "Troupe d'archers", hommes: 1200, devant: 58, droite: -80, consignes: esquive },
+        ] },
+      { nation: "grec", nom: "Les cités alliées", chef: "Charès et Théagénès", plan: { nom: "tenir toute la largeur", rythme: "attendre", cavalerie: "garde" }, defi: "Ta ligne touche les collines et la rivière. Tant que personne ne la quitte pour courir après la victoire, il ne passe pas.",
+        ...est, x: 930, y: 500, camp: [1420, 470], zone: [800, 140, 1520, 890], bataille: [
+          { ecart: 4, ligne: [
+            { code: "a1", modele: "hoplites", niveau: 1, nom: "1re ligne d'Athéniens", hommes: 5500, rangs: 9, consignes: [["recule", "charger"]] },
+            { code: "a2", modele: "hoplites", niveau: 1, nom: "2e ligne d'Athéniens", hommes: 5500, rangs: 9, consignes: flanc },
+            { code: "m1", modele: "hoplites", niveau: 3, nom: "Ligne de mercenaires", hommes: 4000, rangs: 10, general: true },
+            { code: "x1", modele: "hoplites", niveau: 2, nom: "Ligne de Corinthiens et d'Achéens", hommes: 4500, rangs: 10 },
+            { code: "b1", modele: "hoplites", niveau: 3, nom: "1re ligne de Thébains", hommes: 4400, rangs: 14 },
+            { code: "b2", modele: "hoplites", niveau: 3, nom: "2e ligne de Thébains", hommes: 4400, rangs: 14 },
+            { code: "s1", modele: "sacre", niveau: 4, materiel: 3, nom: "Bande sacrée de Thèbes", hommes: 900, rangs: 8, consignes: flanc },
+          ] },
+          { code: "k1", modele: "hippeis", niveau: 1, nom: "Troupe de cavaliers thébains", hommes: 1200, rangs: 6, devant: -120, droite: 200 },
+          { code: "j1", modele: "psiloi", niveau: 1, nom: "Troupe de légers", hommes: 2400, devant: 56, droite: 0, consignes: esquive },
+        ] },
+    ],
+    recit: "À droite, Philippe recule pas à pas devant les Athéniens, qui croient gagner et avancent en criant. La ligne grecque s'étire et se déchire. À l'autre bout, Alexandre entre dans la brèche et tourne autour des Thébains. Le bataillon sacré meurt sur place. Alors Philippe s'arrête de reculer.",
+    lecon: "Celui qui poursuit trop tôt quitte sa place. Une fausse retraite ne trompe que ceux qui ont envie d'y croire.",
+    source: "Diodore, 16.85-86 ; Polyen, 4.2.2 ; Plutarque, Vie d'Alexandre, 9",
+    doute: "Aucun auteur ancien ne dit qu'Alexandre était à cheval : c'est l'idée la plus courante, et des historiens la refusent. La retraite feinte vient de Polyen, qui aime les ruses. Le bataillon sacré comptait 300 hommes ; nous y ajoutons ses voisins, sinon il ne pèserait rien à cette échelle. On a retrouvé 254 squelettes sous le lion de pierre.",
+  },
+
+  aix: {
+    nom: "Aix", echelle: 9, date: "automne 102 av. J.-C.", an: -102, carte: "aix", lieu: "Provence",
+    accroche: "Trois peuples en marche, et un paysan devenu consul qui refuse de se battre. Jusqu'à ce matin.",
+    contexte: "En dix ans, les Cimbres et les Teutons ont détruit cinq armées romaines. Pendant six jours, ils ont défilé devant le camp de Marius en demandant aux soldats s'ils avaient un message pour leurs femmes. Avant-hier, les Ambrons sont morts dans la rivière. Cette nuit, Marcellus est parti avec trois mille hommes derrière la colline boisée.",
+    camps: [
+      { nation: "cesar", nom: "Marius", chef: "Marius", plan: { nom: "les laisser monter", rythme: "attendre", cavalerie: "garde" }, defi: "Reste sur ta pente et laisse-les monter vers toi, essoufflés. Marcellus sortira des bois derrière eux : tiens jusque-là.",
+        ...ouest, x: 440, y: 480, camp: [150, 480], zone: [70, 120, 640, 860], bataille: [
+          { ligne: [1, 2, 3, 4].map((i) => ({ code: `a${i}`, modele: "legionnaires", niveau: 3, nom: `${n(i)} ligne de légionnaires`, hommes: 4200, consignes: releve })) },
+          { ligne: [1, 2, 3].map((i) => ({ code: `b${i}`, modele: "legionnaires", niveau: 3, nom: `${n(i)} ligne de réserve`, hommes: 4000, devant: -66, general: i === 2, consignes: prend })) },
+          { code: "l1", modele: "ligures", niveau: 2, nom: "Troupe d'alliés ligures", hommes: 2500, rangs: 7, devant: 62, droite: 0, consignes: esquive },
+          { code: "k1", modele: "equites", niveau: 1, nom: "Troupe de cavaliers romains", hommes: 1500, rangs: 6, devant: 30, droite: 262 },
+          { code: "k2", modele: "cavaliersallies", niveau: 1, nom: "Troupe de cavaliers alliés", hommes: 1500, rangs: 6, devant: 30, droite: -262 },
+          { code: "m1", modele: "legionnaires", niveau: 4, nom: "Cohorte de Marcellus", hommes: 3000, rangs: 7, devant: 0, droite: 0, place: [1330, 300, 2.7], attendu: true },
+        ] },
+      { nation: "germains", nom: "Les Teutons et leurs alliés", chef: "Teutobod", plan: { nom: "monter et les enfoncer", rythme: "assaut", cavalerie: "cavaliers" }, defi: "Ils sont en haut, tu es en bas, et tu es plus nombreux. Ne monte pas en courant, et surveille les bois derrière toi.",
+        ...est, x: 900, y: 480, camp: [1240, 640], zone: [700, 120, 1320, 860], bataille: [
+          { ligne: [
+            { code: "t1", modele: "framees", niveau: 2, nom: "1re ligne de Teutons", hommes: 6500, rangs: 12, consignes: fonce },
+            { code: "t2", modele: "framees", niveau: 2, nom: "2e ligne de Teutons", hommes: 6500, rangs: 12, consignes: fonce },
+            { code: "r1", modele: "comites", niveau: 4, materiel: 2, nom: "Garde du roi Teutobod", hommes: 2500, rangs: 9, general: true, consignes: soutien },
+            { code: "t3", modele: "framees", niveau: 2, nom: "3e ligne de Teutons", hommes: 6500, rangs: 12, consignes: fonce },
+            { code: "t4", modele: "framees", niveau: 1, nom: "4e ligne de Teutons", hommes: 6500, rangs: 12, consignes: fonce },
+          ] },
+          { code: "a1", modele: "ambrons", niveau: 1, nom: "Ligne des derniers Ambrons", hommes: 4500, rangs: 12, devant: -80, droite: 0, depart: { moral: 0.75 }, consignes: soutien },
+          { code: "t5", modele: "framees", niveau: 1, nom: "5e ligne de Teutons", hommes: 5000, rangs: 12, devant: -85, droite: 125, consignes: soutien },
+          { code: "k1", modele: "cimbres", niveau: 2, nom: "Troupe de cavaliers teutons", hommes: 2200, rangs: 7, devant: 0, droite: 270 },
+          { code: "j1", modele: "centcoureurs", niveau: 1, nom: "Troupe de jeunes coureurs", hommes: 2200, rangs: 6, devant: 56, droite: -60, consignes: esquive },
+        ] },
+    ],
+    recit: "Marius range ses hommes devant le camp et envoie sa cavalerie dans la plaine pour les faire venir. Les Teutons n'attendent pas et montent en courant. Les javelots partent d'en haut, puis les épées. À midi, ils redescendent pas à pas. Alors Marcellus sort des ravins et leur tombe dans le dos. Plutarque compte cent mille morts ou prisonniers. On dit que les vignerons de Marseille ont clôturé leurs vignes avec les os.",
+    lecon: "Attendre n'est pas avoir peur. Marius a laissé insulter ses hommes six jours pour choisir l'heure et la pente.",
+    source: "Plutarque, Vie de Marius, 15-21 ; Frontin, 2.4.6",
+    doute: "Les chiffres anciens sont énormes et invérifiables. Nous mettons 37 000 Romains et 42 000 Teutons. Les cavaliers utilisent la fiche des Cimbres, que Plutarque décrit un an plus tard à Verceil. Le lieu exact est inconnu.",
+  },
+
+  teutobourg: {
+    nom: "Teutobourg", echelle: 6, date: "septembre 9 ap. J.-C.", an: 9, carte: "teutobourg", lieu: "Germanie", jour: 5400, tenir: 0,
+    accroche: "Trois légions en colonne, sous la pluie, entre une colline et un marais. Leur guide vient de disparaître.",
+    contexte: "Arminius est citoyen romain, chevalier, officier. Il dîne à la table du gouverneur Varus et lui conseille un raccourci. On a prévenu Varus la veille ; il n'y a pas cru. Depuis deux jours, on tire sur la colonne depuis les arbres. Les chariots ont été brûlés. Il reste un passage de sable, et au bord, un mur que personne n'avait vu.",
+    camps: [
+      { nation: "cesar", nom: "Les légions de Varus", chef: "Varus", plan: { nom: "faire face au mur", rythme: "attendre", cavalerie: "garde" }, defi: "Tu es étiré, trempé, et on t'attend. Forme une ligne, tiens jusqu'à la nuit, ou enfonce le mur.",
+        x: 780, y: 440, cap: O, fuite: [1, 0], camp: [1480, 440], zone: [200, 350, 1440, 535], bataille: [
+          { code: "k1", modele: "equites", niveau: 1, nom: "Troupe de cavaliers de Numonius Vala", hommes: 900, rangs: 5, devant: 480, droite: 0, depart: { cohesion: 0.7, moral: 0.75 } },
+          { code: "a1", modele: "legionnaires", niveau: 3, nom: "1re ligne de la Dix-septième", hommes: 2100, rangs: 8, devant: 385, droite: 0, tourne: -1.1, depart: { cohesion: 0.65, moral: 0.84, fatigue: 0.18 }, consignes: flanc },
+          { code: "a2", modele: "legionnaires", niveau: 2, nom: "2e ligne de la Dix-septième", hommes: 2100, rangs: 8, devant: 285, droite: 0, tourne: -1.1, depart: { cohesion: 0.65, moral: 0.84, fatigue: 0.18 }, consignes: flanc },
+          { code: "b1", modele: "legionnaires", niveau: 3, nom: "1re ligne de la Dix-huitième", hommes: 2100, rangs: 8, devant: 175, droite: 0, tourne: -1.1, depart: { cohesion: 0.6, moral: 0.82, fatigue: 0.18 }, consignes: flanc },
+          { code: "g1", modele: "legionnaires", niveau: 4, materiel: 2, nom: "Garde de Varus", hommes: 1200, rangs: 7, devant: 75, droite: 0, tourne: -1.1, general: true, depart: { cohesion: 0.7, fatigue: 0.2 }, consignes: soutien },
+          { code: "b2", modele: "legionnaires", niveau: 2, nom: "2e ligne de la Dix-huitième", hommes: 2100, rangs: 8, devant: -30, droite: 0, tourne: -1.1, depart: { cohesion: 0.6, moral: 0.82, fatigue: 0.18 }, consignes: flanc },
+          { code: "x1", modele: "volones", niveau: 0, materiel: 0, nom: "Colonne des valets et des blessés", hommes: 1800, rangs: 9, devant: -140, droite: 0, depart: { cohesion: 0.3, moral: 0.55, fatigue: 0.35 } },
+          { code: "c1", modele: "legionnaires", niveau: 2, nom: "1re ligne de la Dix-neuvième", hommes: 2100, rangs: 8, devant: -250, droite: 0, tourne: -1.1, depart: { cohesion: 0.65, moral: 0.84, fatigue: 0.18 }, consignes: flanc },
+          { code: "c2", modele: "legionnaires", niveau: 2, nom: "2e ligne de la Dix-neuvième", hommes: 2100, rangs: 8, devant: -355, droite: 0, tourne: -1.1, depart: { cohesion: 0.65, moral: 0.84, fatigue: 0.18 }, consignes: flanc },
+          { code: "s1", modele: "cretois", niveau: 1, nom: "Troupe d'archers auxiliaires", hommes: 700, devant: -450, droite: 0, depart: { moral: 0.7 }, consignes: esquive },
+        ] },
+      { nation: "germains", nom: "Le soulèvement", chef: "Arminius", plan: { nom: "descendre de la colline", rythme: "assaut", cavalerie: "flanc" }, defi: "Coupe la colonne en morceaux et ne laisse pas ces morceaux se rejoindre. À la nuit, ceux qui tiennent encore seront sauvés.",
+        x: 780, y: 645, cap: -S, fuite: [0, 1], camp: [760, 880], zone: [150, 585, 1480, 900], bataille: [
+          { ecart: 14, ligne: [
+            { code: "c1", modele: "tencteres", niveau: 2, nom: "Troupe de cavaliers bructères", hommes: 900, rangs: 5 },
+            { code: "b1", modele: "framees", niveau: 1, nom: "Ligne de Bructères", hommes: 3000, rangs: 9, consignes: fonce },
+            { code: "h1", modele: "cherusques", niveau: 2, nom: "1re ligne de Chérusques", hommes: 2700, rangs: 10, consignes: fonce },
+            { code: "r1", modele: "comites", niveau: 4, materiel: 2, nom: "Suite d'Arminius", hommes: 900, rangs: 6, general: true, consignes: soutien },
+            { code: "h2", modele: "cherusques", niveau: 1, nom: "2e ligne de Chérusques", hommes: 2700, rangs: 10, consignes: fonce },
+            { code: "x1", modele: "chattes", niveau: 3, nom: "Ligne de Chattes", hommes: 2400, rangs: 9, consignes: flanc },
+            { code: "m1", modele: "framees", niveau: 1, nom: "Ligne de Marses", hommes: 2400, rangs: 9, consignes: fonce },
+          ] },
+          { code: "j1", modele: "centcoureurs", niveau: 2, nom: "1re troupe des cent coureurs", hommes: 1200, devant: 36, droite: -200, consignes: esquive },
+          { code: "j2", modele: "centcoureurs", niveau: 2, nom: "2e troupe des cent coureurs", hommes: 1200, devant: 36, droite: 200, consignes: esquive },
+          { code: "y1", modele: "framees", niveau: 0, nom: "1re bande venue trop tard", hommes: 1800, rangs: 9, devant: 0, droite: 0, place: [430, 720, -S], attendu: true },
+          { code: "y2", modele: "framees", niveau: 0, nom: "2e bande venue trop tard", hommes: 1800, rangs: 9, devant: 0, droite: 0, place: [1150, 720, -S], attendu: true },
+        ] },
+    ],
+    ouvrages: [["palissade", 1, [[560, 566], [690, 560]], { solidite: 2600 }], ["palissade", 1, [[740, 560], [860, 562]], { solidite: 2600 }], ["palissade", 1, [[910, 560], [1040, 566]], { solidite: 2600 }]],
+    meteo: { cle: "pluie" },
+    recit: "Les légions ne peuvent pas se ranger. Les cordes des arcs et les boucliers sont trempés. Elles attaquent le mur, reculent, recommencent. Numonius Vala s'enfuit avec les cavaliers ; on les rattrape. Varus, blessé, se tue comme son père et son grand-père. En trois jours, trois légions disparaissent. On n'a plus jamais donné leurs numéros. À Rome, le vieil Auguste se cogne la tête contre les portes.",
+    lecon: "Une armée en colonne n'est pas une armée. Celui qui choisit la route a déjà choisi la bataille.",
+    source: "Dion Cassius, 56.18-23 ; Velleius Paterculus, 2.117-119 ; Tacite, Annales, 1.60-62 ; Suétone, Auguste, 23",
+    doute: "On a trouvé à Kalkriese un mur de terre et des milliers d'objets romains ; des archéologues discutent encore si c'est le bon endroit. Le nombre des Germains est inconnu : nous en mettons 20 000. Trois ou quatre jours tiennent ici en une heure et demie. La liste des peuples présents varie selon les auteurs.",
   },
 };
