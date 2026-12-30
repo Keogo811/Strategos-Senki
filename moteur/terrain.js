@@ -12,7 +12,8 @@ export const allurePente = (s) => Math.exp(-3.5 * Math.abs(s + 0.05) + 0.175);
 const BOIS = { lourde: 0.55, archers: 0.6, legere: 0.85, cavalerie: 0.4 }; // part de l'allure gardée sous les arbres
 const BOUE = { lourde: 0.5, archers: 0.55, legere: 0.75, cavalerie: 0.35 }; // et dans un marais
 
-export function creerEffets(relief) {
+/** `portee` : jusqu'où l'on voit, si le temps qu'il fait compte (voir meteo.js). */
+export function creerEffets(relief, portee = () => relief.brume) {
   /** Trois points de la ligne : la gauche, le centre, la droite. */
   const points = (u) => [-1, 0, 1].map((k) => [u.x - Math.sin(u.cap) * k * u.front * 0.35, u.y + Math.cos(u.cap) * k * u.front * 0.35]);
 
@@ -59,7 +60,7 @@ export function creerEffets(relief) {
   /** Voit-on ce point ? Une crête ou un bois entre les deux cache tout. */
   function voitPoint(x0, y0, x1, y1, oeil = 1.7) {
     const dx = x1 - x0, dy = y1 - y0, d = Math.sqrt(dx * dx + dy * dy);
-    if (d > relief.brume) return false;
+    if (d > portee()) return false;
     const n = Math.floor(d / 10);
     const h0 = relief.hauteurRapide(x0, y0) + oeil, h1 = relief.hauteurRapide(x1, y1) + 1.7;
     let arbres = 0;

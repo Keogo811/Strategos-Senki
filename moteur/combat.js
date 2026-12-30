@@ -10,6 +10,9 @@ import { nouveauxFaits } from "./qualite.js";
 import { presDuCamp } from "./camps.js";
 import { chanceDeTomber, GENERAL } from "./general.js";
 import { hasardCase } from "./bruit.js";
+import { couvertPar, OUVRAGES } from "./ouvrages.js";
+import { passager } from "./moments.js";
+import { effetTir, meteoDe } from "./meteo.js";
 
 export const REGLES = {
   rangsAuContact: 2,          // seuls les premiers rangs frappent
@@ -71,7 +74,7 @@ const entre = (etat, [min, max]) => min + (max - min) * tirer(etat);
 const appui = (u) => borner(epaisseur(u) ** (u.type === "archers" ? -0.2 : -0.55), 0.45, 1.6);
 const poussee = (u) => epaisseur(u) ** (u.type === "archers" ? 0.05 : 0.45);
 /** v > 0 fait baisser, v < 0 fait remonter. Une troupe aguerrie perd courage moins vite. */
-const baisser = (u, cle, v) => { u[cle] = borner(u[cle] - (cle === "moral" && v > 0 ? v * fiche(u).trempe * appui(u) * (u.general ? GENERAL.peur : 1) : v), 0, 1); };
+export const baisser = (u, cle, v) => { u[cle] = borner(u[cle] - (cle === "moral" && v > 0 ? v * fiche(u).trempe * appui(u) * passager(u, "peur") * (u.general ? GENERAL.peur : 1) : v), 0, 1); };
 
 /** Le mur de boucliers d'osier : planté en une minute, utile de face tant que les rangs tiennent. */
 const MUR = 60;
@@ -80,7 +83,7 @@ export const mur = (u) => fiche(u).mur && u.plante >= MUR && u.cohesion > 0.5;
  * Ce qui traverse, de face, quand on lève son bouclier sous les flèches ou les pierres. Un javelot
  * lourd, lancé de près, passe mieux : on n'en retient que la moitié.
  */
-const COUVERT = { rond: 0.3, scutum: 0.28, oval: 0.4, croissant: 0.75, osier: 0.45, aucun: 1 };
+const COUVERT = { rond: 0.3, scutum: 0.28, oval: 0.4, pelte: 0.42, croissant: 0.75, osier: 0.45, aucun: 1 };
 const couvert = (u, arme) => { const c = COUVERT[fiche(u).bouclier] ?? 1; return arme === "javelots" ? (1 + c) / 2 : c; };
 /** Une masse très profonde n'a presque pas de côté : les hommes du bord se tournent, et elle continue. */
 const masse = (u) => borner((epaisseur(u) - 1.5) / 4, 0, 1);
@@ -92,7 +95,7 @@ export function secteur(u, dx, dy) {
   return a < 1 ? "front" : a < 2.3 ? "flanc" : "dos";
 }
 
-function blesser(etat, u, nombre, vers, tour, auteur) {
+export function blesser(etat, u, nombre, vers, tour, auteur) {
   u.blesses += nombre;
   const n = Math.min(Math.floor(u.blesses), u.effectif);
   if (n < 1) return;
@@ -152,9 +155,11 @@ export function pression(u, unites) {
 /** Combien d'hommes se battent vraiment, et dans quel état. */
 export function force(u, largeur, cote, monde, contre) {
   const t = fiche(u);
-  const hommes = Math.min((largeur / t.ecartFile) * REGLES.rangsAuContact, u.effectif) * (REGLES.faceTournee[cote] + (cote === "flanc" ? 0.35 : cote === "dos" ? 0.15 : 0) * masse(u));
+  // Les piques longues : cinq fers devant chaque homme, mais rien sur le côté, et rien du tout en désordre.
+  const pique = t.pointes > 2, rangs = !pique ? REGLES.rangsAuContact : cote === "front" ? 2 + (t.pointes - 2) * borner((u.cohesion - 0.45) / 0.35, 0, 1) : 1;
+  const hommes = Math.min((largeur / t.ecartFile) * rangs, u.effectif) * (REGLES.faceTournee[cote] + (cote === "flanc" ? 0.35 : cote === "dos" ? 0.15 : 0) * masse(u));
   const pente = monde.avantageHauteur ? monde.avantageHauteur(u, contre) : 1;
-  return hommes * (1 - 0.6 * (u.serre ?? 0)) * t.corps * poussee(u) * (0.35 + 0.65 * u.cohesion) * (1 - 0.5 * u.fatigue) * pente;
+  return hommes * (1 - 0.6 * (u.serre ?? 0)) * t.corps * poussee(u) * (pique ? u.cohesion * (0.25 + 0.75 * u.cohesion) : 0.35 + 0.65 * u.cohesion) * (1 - 0.5 * u.fatigue) * pente;
 }
 
 /** Le premier contact, quand quelqu'un arrive en courant. Renvoie l'effet, à appliquer ensuite. */
@@ -162,7 +167,7 @@ function choquer(attaquant, defenseur, dx, dy, cote) {
   const elan = attaquant.vitesse * Math.cos(Math.atan2(dy, dx) - attaquant.cap);
   if (elan < 1.5) return null;
   let brise = false;
-  let impact = Math.min(1.5, elan / 2.3) * fiche(attaquant).masse * attaquant.cohesion;
+  let impact = Math.min(1.5, elan / 2.3) * fiche(attaquant).masse * attaquant.cohesion * passager(attaquant, "elan");
   if (fiche(attaquant).montee && fiche(attaquant).effroi !== "elephants" && fiche(defenseur).serree && !fiche(defenseur).montee && cote === "front" && defenseur.cohesion > 0.5) {
     // Un cheval ne se jette pas sur une haie de lances en ordre : la charge se brise.
     impact *= 0.2;
@@ -206,9 +211,11 @@ export function melees(etat, contacts, dt, monde, tour) {
     const cle = `${a.id}|${b.id}`;
     vus.add(cle);
     let p = etat.pouls.get(cle);
+    // Une palissade entre les deux : pas de choc, pas de poussée, et l'un frappe par-dessus.
+    const obstacle = etat.ouvrages?.length ? monde.entre(a, b) : null;
     if (!p) {
       // Les deux chocs se calculent avant de s'appliquer : personne ne frappe le premier.
-      const chocs = [[a, b, cb, choquer(a, b, dx, dy, cb)], [b, a, ca, choquer(b, a, -dx, -dy, ca)]];
+      const chocs = [[a, b, cb, obstacle ? null : choquer(a, b, dx, dy, cb)], [b, a, ca, obstacle ? null : choquer(b, a, -dx, -dy, ca)]];
       for (const [, , , c] of chocs) c?.effet();
       // Deux lignes qui se cognent de nouveau après un pas de recul, ce n'est pas une nouvelle.
       if (tour.t - (etat.contacts.get(cle) ?? -Infinity) > 25) {
@@ -252,10 +259,11 @@ export function melees(etat, contacts, dt, monde, tour) {
     // Devant une palissade debout, on frappe par-dessus, de loin et mal.
     const gene = (u, cote) => (cote === "front" && mur(u) ? 0.68 : 1);
     const renverse = (u, v) => (!fiche(u).serree && !fiche(u).montee && fiche(v).montee ? 0.55 : 1);
-    const fa = force(a, l, ca, monde, b) * p.ea * gene(b, cb) * renverse(a, b), fb = force(b, l, cb, monde, a) * p.eb * gene(a, ca) * renverse(b, a);
+    const derriere = (u) => (obstacle ? (obstacle.camp === u.camp ? OUVRAGES[obstacle.type] : null) : null);
+    const fa = force(a, l, ca, monde, b) * p.ea * gene(b, cb) * renverse(a, b) * (derriere(b)?.gene ?? 1), fb = force(b, l, cb, monde, a) * p.eb * gene(a, ca) * renverse(b, a) * (derriere(a)?.gene ?? 1);
     const pa = fa / (fa + fb || 1);
-    blesser(etat, b, (fa * REGLES.taux * dt) / protection(b, cb), [-dx, -dy], tour, a);
-    blesser(etat, a, (fb * REGLES.taux * dt) / protection(a, ca), [dx, dy], tour, b);
+    blesser(etat, b, (fa * REGLES.taux * dt) / (protection(b, cb) * (derriere(b)?.abri ?? 1)), [-dx, -dy], tour, a);
+    blesser(etat, a, (fb * REGLES.taux * dt) / (protection(a, ca) * (derriere(a)?.abri ?? 1)), [dx, dy], tour, b);
     for (const [u, part] of [[a, pa], [b, 1 - pa]]) {
       const domine = Math.max(0, 0.5 - part) * 2; // 0 à égalité, 1 si l'on est submergé
       baisser(u, "moral", (REGLES.usureMelee + 0.008 * domine) * dt);
@@ -263,7 +271,7 @@ export function melees(etat, contacts, dt, monde, tour) {
       baisser(u, "fatigue", -0.0011 * dt);
     }
     // Le plus fort fait reculer l'autre, pas à pas.
-    const pousse = (pa - 0.5) * 0.7 * dt;
+    const pousse = obstacle ? 0 : (pa - 0.5) * 0.7 * dt;
     a.x += dx * pousse; a.y += dy * pousse;
     b.x += dx * pousse; b.y += dy * pousse;
   }
@@ -297,7 +305,7 @@ export function tirs(etat, dt, monde, tour) {
     // Au-delà de dix rangs, ceux de derrière ne voient plus rien et gardent leurs traits.
     const lanceurs = Math.min(u.effectif, Math.ceil(u.effectif / u.rangs) * 10);
     const couverture = secteur(cible, dx, dy) === "front" ? couvert(cible, tir.arme) : 1;
-    const touches = (lanceurs * tir.touche * decouvert * couverture * abri * (0.6 + 0.8 * tirer(etat))) / protection(cible, secteur(cible, dx, dy));
+    const touches = (lanceurs * tir.touche * decouvert * couverture * abri * effetTir(etat, u, tir.arme) * passager(u, "tirFait") * passager(cible, "tirSubi") * (etat.ouvrages?.length ? couvertPar(monde.entre(u, cible), cible) : 1) * (0.6 + 0.8 * tirer(etat))) / protection(cible, secteur(cible, dx, dy));
     effets.push(() => {
       blesser(etat, cible, touches, [dx, dy], tour, u);
       const gene = tir.trouble * decouvert * abri * (0.4 + 0.6 * couverture) * (tir.arme === "javelots" && fiche(cible).effroi === "elephants" ? REGLES.furie : 1);
@@ -327,7 +335,7 @@ export function derouter(etat, vainqueur, tour) {
 
 /** Effort, repos, ordre des rangs, puis la question : tient-on encore ? */
 export function etats(etat, dt, tour, monde) {
-  const paniques = [], cris = [], betes = etat.unites.filter((u) => fiche(u).effroi);
+  const ciel = meteoDe(etat), paniques = [], cris = [], betes = etat.unites.filter((u) => fiche(u).effroi);
   for (const u of etat.unites) {
     if (u.perdue) continue;
     const t = fiche(u);
@@ -347,8 +355,8 @@ export function etats(etat, dt, tour, monde) {
         cris.push(u);
       } else if (!court) u.crie = false;
       // `effort` et `derange` viennent du terrain traversé (terrain.js).
-      baisser(u, "fatigue", (u.vitesse < 0.1 ? (etat.camps?.[u.camp]?.effet ? 0.0004 : 0.001) : (court ? -t.essoufflement : -0.00035) * (u.effort ?? 1)) * dt);
-      if (u.vitesse >= 0.1) baisser(u, "cohesion", (u.derange ?? 0) * t.tenue * dt);
+      baisser(u, "fatigue", (u.vitesse < 0.1 ? (etat.camps?.[u.camp]?.effet ? 0.0004 : 0.001) : (court ? -t.essoufflement : -0.00035) * (u.effort ?? 1) * passager(u, "souffle") * (ciel.souffle ?? 1)) * dt);
+      if (u.vitesse >= 0.1) baisser(u, "cohesion", (u.derange ?? 0) * t.tenue * (ciel.rangs ?? 1) * dt);
       baisser(u, "cohesion", (u.vitesse < 0.1 ? -0.009 : court ? (t.serree ? 0.006 : 0.002) * t.tenue : u.cohesion < 0.8 ? -0.001 : 0.0002) * dt);
       // Sans camp, on ne se remet pas : plus d'eau, plus de tentes, plus d'endroit où revenir.
       const sansCamp = etat.camps?.[u.camp]?.effet, plafond = 1 - 1.2 * (1 - u.effectif / u.initial) - (sansCamp ? 0.2 : 0);

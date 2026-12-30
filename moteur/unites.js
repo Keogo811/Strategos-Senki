@@ -10,9 +10,10 @@ import { ficheAjustee, NIVEAUX, niveauDe, nouveauxFaits } from "./qualite.js";
 // trempe : 1 pour un homme ordinaire ; plus bas, il s'effraie moins vite
 // serree : rangs serrés, qui ne laissent passer personne
 // effroi : la bête que les chevaux craignent ; habitue : celles que ces chevaux-là connaissent
+// pointes : combien de rangs frappent de face. Deux d'habitude ; davantage quand les piques sont longues
 // groupe : combien d'« hommes » compte une seule figurine (dix pour un éléphant)
 // tenue : à quelle vitesse les rangs se défont ; reaction : le temps de comprendre un ordre
-const BASE = { nation: "grec", trempe: 1, tenue: 1, reaction: 1, tir: null, derive: 0, intervalles: false, mur: false, bouclier: "rond", montee: false, effroi: null, habitue: [], groupe: 1 };
+const BASE = { nation: "grec", trempe: 1, tenue: 1, reaction: 1, tir: null, derive: 0, intervalles: false, mur: false, bouclier: "rond", montee: false, effroi: null, habitue: [], pointes: 2, groupe: 1 };
 
 /** Des troupes neutres, pour les tests et les essais. */
 const ESSAI = {
@@ -35,9 +36,11 @@ const ESSAI = {
 };
 
 export const MODELES = {};
-for (const [cle, m] of Object.entries(ESSAI)) MODELES[cle] = { ...BASE, ...m };
-for (const [nation, n] of Object.entries(NATIONS)) {
-  for (const [cle, m] of Object.entries(n.modeles)) MODELES[cle] = { ...BASE, ...m, nation };
+{
+  // Toutes les fiches ont les mêmes champs, dans le même ordre : le moteur les lit deux fois plus vite.
+  const brutes = [...Object.entries(ESSAI).map(([cle, m]) => [cle, { ...BASE, ...m }]), ...Object.entries(NATIONS).flatMap(([nation, n]) => Object.entries(n.modeles).map(([cle, m]) => [cle, { ...BASE, ...m, nation }]))];
+  const champs = [...new Set(brutes.flatMap(([, m]) => Object.keys(m)))].sort();
+  for (const [cle, m] of brutes) { const f = {}; for (const c of champs) f[c] = m[c]; MODELES[cle] = f; }
 }
 
 /** Les caractéristiques d'une troupe, avec son expérience et son matériel. */
@@ -55,6 +58,10 @@ export function creerUnite(id, camp, modele, x, y, cap, nom, plus = {}) {
     id, camp, modele, type: m.type, nation: m.nation, nom: nom ?? m.nom, x, y, cap,
     rangs: plus.rangs ?? m.rangs, depart: plus.depart ?? null,
     effectif: plus.hommes ?? m.hommes, vitesse: 0, demiTour: 0, ordre: null, consignes: [], front: 0, profondeur: 0,
+    // Tout ce qu'une bataille ajoutera, déjà à sa place.
+    general: false, attendu: false, attente: null, reflexe: null, cohesion: 1, fatigue: 0, moral: 1, fuite: false, perdue: false, aneantie: false, engage: null, initial: 0, blesses: 0, chocs: 0, calme: 0, rallie: 0,
+    recharge: 0, coups: 0, coupsDepart: 0, plante: 0, rupture: 0.25, px: x, py: y, serre: 0, effort: 1, derange: 0, cerne: null, issue: null, axe: null, depuisFuite: 0, frappes: 0, crie: false, passe: null, bute: null,
+    ravitaille: 0, pocheVue: null, effroiVu: null,
   };
   mesurer(u);
   return u;

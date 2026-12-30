@@ -1,4 +1,4 @@
-// Sept batailles réelles. Des données seulement : où sont les troupes au premier matin.
+// Les batailles réelles (la suite est dans suite.js, les moments dans moments.js). Des données seulement : où sont les troupes au premier matin.
 // `hommes` : le vrai nombre, d'après les sources ou, quand elles exagèrent, d'après les historiens.
 // `echelle` : combien d'hommes représente chaque soldat du simulateur. Les forces ne sont pas
 // rapprochées : si c'était inégal, c'est inégal ici aussi. Chaque chiffre est justifié dans SOURCES.md.
@@ -12,7 +12,10 @@ const E = 0, O = Math.PI, S = Math.PI / 2; // regarder vers l'est, l'ouest, le s
 const flanc = [["flanc", "face"]], esquive = [["approche", "replier"]], releve = [["courage", "relever"]], prend = [["releve", "soutenir"], ["courage", "relever"]], plie = [["courage", "replier"]];
 const ouest = { fuite: [-1, 0], cap: E }, est = { fuite: [1, 0], cap: O };
 
-export const BATAILLES = {
+import { MOMENTS } from "./moments.js";
+import { SUITE } from "./suite.js";
+
+const DEBUT = {
   marathon: {
     nom: "Marathon", echelle: 3, date: "septembre 490 av. J.-C.", an: -490, carte: "marathon", lieu: "Attique",
     accroche: "Une ligne trop longue, un centre trop mince. Et courir quand même.",
@@ -282,4 +285,6 @@ export const BATAILLES = {
     doute: "On discute encore de quel côté du fleuve on s'est battu, et du nombre de morts. Polybe compte 80 000 fantassins romains, dont 10 000 laissés au camp : ils ne sont pas sur notre carte. Nous donnons aux Romains beaucoup de recrues, et à Hannibal des hommes qui se battent avec lui depuis deux ans.",
   },
 };
-for (const [cle, b] of Object.entries(BATAILLES)) b.cle = cle;
+/** Toutes les batailles réelles, dans l'ordre du temps. */
+export const BATAILLES = Object.fromEntries(Object.entries({ ...DEBUT, ...SUITE }).sort((a, b) => a[1].an - b[1].an));
+for (const [cle, b] of Object.entries(BATAILLES)) { b.cle = cle; b.moments = MOMENTS[cle] ?? []; }

@@ -4,13 +4,16 @@
 //       "moi" ou "autre", vu du joueur ; "io" ou "ia", par leur nom ; "" pour la voix du récit.
 // Aucune phrase ne dit si celui qui parle est un homme ou une femme : chacun peut être l'un ou l'autre.
 
+import { SUITE_HISTOIRES } from "./dialogues-suite.js";
+
 export const COMMENCEMENT = [
-  ["", "Ils ont le même visage, les mêmes cheveux blancs. Sparte les appelait ses démons."],
-  ["", "Quand il n'y a plus de guerre, ils s'assoient face à face, et ils en inventent une."],
+  ["", "Très loin à l'est, là où les cartes de Rome deviennent blanches."],
+  ["", "Ils ont le même visage, les mêmes cheveux blancs. Sparte les appelait ses démons. Le nouvel Auguste n'en a pas voulu sous son ciel."],
+  ["", "Il ne leur reste plus de guerre. Alors ils s'assoient face à face, et ils reprennent celles des autres."],
   ["ia", "Ferme les yeux. Une plaine. Le vent vient de l'ouest."],
   ["io", "Je la vois. Combien d'hommes ?"],
   ["ia", "Assez pour que ça compte."],
-  ["", "Il n'y a ni plaine, ni armée. Seulement deux esprits, une carte entre eux, et des morts qui n'ont jamais vécu."],
+  ["", "Il n'y a ni plaine, ni armée. Seulement deux esprits, une carte entre eux, et des morts que plus personne ne pleure."],
   ["io", "Si je les ferme assez longtemps, j'entends les boucliers."],
   ["ia", "Moi, j'entends ton erreur."],
   ["io", "Laquelle ?"],
@@ -27,6 +30,7 @@ export const PREMIERE_LECON = [
 
 /** Avant une vraie bataille, et après, selon l'armée qui l'emporte. */
 export const HISTOIRES = {
+  ...SUITE_HISTOIRES,
   marathon: {
     avant: [
       [1, "Je débarque avec la flotte de Darius. Toi, tu as des paysans en bronze."],

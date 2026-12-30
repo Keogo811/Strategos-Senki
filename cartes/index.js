@@ -115,6 +115,67 @@ export const CARTES = {
     eaux: [22, 17], gues: [[250, 890, 34], [1350, 885, 34]],
     bosses: [[800, -20, 420, 110, 16]], bois: [[80, 90, 90, 50]],
   },
+
+  thermopyles: {
+    ...vide, cle: "thermopyles", nom: "Les Portes chaudes", texte: "La montagne à gauche, la mer à droite, et entre les deux la largeur d'un chariot.",
+    graine: 4800, base: 20, ondulation: 3, versant: 5, climat: "sec", nord: 1.571,
+    lac: [[-500, 130], [40, 190], [300, 250], [560, 330], [760, 400], [900, 432], [1010, 428], [1160, 360], [1330, 290], [1560, 260], [2200, 230], [2200, -600], [-500, -600]], eaux: [9, 9],
+    cretes: [{ points: [[-60, 1010], [260, 930], [560, 800], [780, 700], [930, 670], [1080, 690], [1270, 790], [1480, 900], [1700, 960]], montee: 96, largeur: 190 }],
+    bosses: [[1330, 430, 120, 70, 9]], bois: [[300, 820, 130, 60], [1400, 780, 110, 50]],
+  },
+  granique: {
+    ...vide, cle: "granique", nom: "Le Granique", texte: "Une rivière vive entre deux berges raides. En face, la terre remonte.",
+    graine: 334, base: 28, ondulation: 5, versant: 13, climat: "sec",
+    cours: [[830, -260], [800, -110], [780, 40], [815, 190], [790, 340], [760, 490], [790, 640], [820, 780], [785, 920], [800, 1060], [810, 1260]],
+    eaux: [24, 18], gues: [[800, 110, 55], [806, 265, 55], [768, 440, 60], [782, 610, 60], [812, 760, 55], [790, 900, 50]],
+    bosses: [[1240, 480, 260, 400, 17]], bois: [[220, 160, 110, 70], [1420, 860, 120, 60]],
+  },
+  gaugameles: {
+    ...vide, cle: "gaugameles", nom: "La plaine de Gaugamèles", texte: "Rien. Darius a fait enlever jusqu'aux buissons.",
+    graine: 331, base: 32, ondulation: 2.5, climat: "aride", bosses: [[60, 200, 260, 200, 16], [40, 820, 240, 190, 14]],
+  },
+  heraclee: {
+    ...vide, cle: "heraclee", nom: "Les bords du Siris", texte: "Une plaine au bord d'un fleuve, entre Pandosie et Héraclée.",
+    graine: 280, base: 28, ondulation: 5, versant: 12, climat: "sec", nord: -0.4,
+    cours: [[-260, 60], [-90, 90], [120, 70], [360, 105], [600, 80], [850, 110], [1100, 82], [1350, 112], [1600, 80], [1850, 100]], eaux: [23, 18], gues: [[480, 92, 40], [975, 98, 40], [1230, 98, 34]],
+    bosses: [[260, 900, 240, 140, 16], [1340, 900, 240, 140, 16]], bois: [[110, 280, 80, 60], [1490, 760, 90, 70]],
+  },
+  zama: {
+    ...vide, cle: "zama", nom: "La plaine de Zama", texte: "Une plaine africaine, sèche et ouverte. L'eau est du côté de Scipion.",
+    graine: 202, base: 34, ondulation: 4, climat: "aride", bosses: [[90, 500, 200, 260, 14], [1510, 500, 210, 280, 15], [820, 1010, 420, 90, 14]], bois: [[210, 140, 80, 50]],
+  },
+  cynoscephales: {
+    ...vide, cle: "cynoscephales", nom: "Les Têtes de chien", texte: "Une crête cassée, des bosses et des ravins. Le pire endroit du monde pour une phalange.",
+    graine: 197, base: 28, ondulation: 9, climat: "vert", brume: 300,
+    cretes: [{ points: [[760, -40], [800, 180], [770, 380], [830, 560], [790, 760], [850, 1040]], montee: 38, largeur: 250 }],
+    bosses: [[610, 250, 100, 85, 16], [640, 640, 110, 90, 18], [980, 170, 100, 80, 15], [1000, 800, 120, 95, 17], [560, 860, 100, 80, 14]], bois: [[420, 130, 80, 60], [1180, 620, 90, 70]],
+  },
+  carrhes: {
+    ...vide, cle: "carrhes", nom: "Le désert de Carrhes", texte: "Ni arbre, ni colline, ni ruisseau. Un guide a juré que c'était le bon chemin.",
+    graine: 53, base: 30, ondulation: 5, climat: "aride",
+  },
+  avaricum: {
+    ...vide, cle: "avaricum", nom: "Avaricum", texte: "Une ville entourée d'eau et de marais. Un seul côté est à sec, et il est fermé par un mur.",
+    graine: 5201, base: 26, ondulation: 4, versant: 8, climat: "vert",
+    lac: [[930, -500], [900, 120], [990, 205], [1180, 190], [1420, 215], [1560, 330], [1575, 520], [1560, 690], [1400, 795], [1160, 810], [990, 795], [900, 880], [930, 1500], [2300, 1500], [2300, -500]], eaux: [10, 10],
+    marais: [[790, 90, 150, 90], [790, 915, 150, 85]], bosses: [[1290, 500, 200, 190, 9]], bois: [[180, 130, 130, 80], [220, 880, 130, 70], [480, 110, 90, 55]],
+  },
+  gergovie: {
+    ...vide, cle: "gergovie", nom: "Le plateau de Gergovie", texte: "Trois cents mètres au-dessus de la plaine. Un petit mur à mi-pente, la ville tout en haut.",
+    graine: 5202, base: 26, ondulation: 6, climat: "vert",
+    bosses: [[1290, 480, 500, 440, 68], [300, 180, 130, 100, 24], [1290, 480, 230, 210, -9]], bois: [[620, 130, 130, 75], [640, 880, 120, 70], [150, 820, 100, 80]],
+  },
+  alesia: {
+    ...vide, cle: "alesia", nom: "La plaine sous Alésia", texte: "À l'est, la ville sur son mont. À l'ouest, une plaine de trois mille pas. Entre les deux, César a creusé.",
+    graine: 5203, base: 28, ondulation: 4, versant: 8, climat: "vert",
+    bosses: [[1500, 500, 330, 420, 58], [90, 60, 260, 150, 34], [120, 960, 260, 150, 30]], bois: [[60, 260, 70, 60], [1240, 60, 90, 45], [330, 930, 100, 45]],
+  },
+  pharsale: {
+    ...vide, cle: "pharsale", nom: "La plaine de Pharsale", texte: "L'Énipée protège un côté. De l'autre, rien n'arrête des chevaux.",
+    graine: 48, base: 30, ondulation: 4, versant: 11, climat: "sec",
+    cours: [[-260, 130], [-90, 100], [130, 125], [370, 92], [610, 125], [860, 95], [1100, 128], [1350, 98], [1600, 122], [1850, 100]], eaux: [23, 18], gues: [[740, 110, 30]],
+    bosses: [[1500, 940, 240, 130, 26], [120, 940, 230, 120, 20]], bois: [[1300, 210, 80, 45], [250, 215, 80, 45]],
+  },
 };
 for (const c of Object.values(CARTES)) for (const [k, v] of Object.entries(vide)) c[k] ??= v;
 

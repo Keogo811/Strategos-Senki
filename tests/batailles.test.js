@@ -15,10 +15,11 @@ test("chaque bataille se déploie au sec, dans sa zone, sans chevauchement", () 
     const relief = reliefs[b.carte], { places, unites } = armeesBataille(b);
     assert.equal(new Set(unites.map((u) => u.id)).size, unites.length, b.nom);
     for (const u of unites) {
+      if (u.attendu) continue; // ils arriveront plus tard, et d'ailleurs
       const [x0, y0, x1, y1] = places[u.camp].zone;
       assert.ok(u.x > x0 && u.x < x1 && u.y > y0 && u.y < y1, `${b.nom} : ${u.nom} hors de sa zone (${u.x.toFixed()}, ${u.y.toFixed()})`);
       assert.ok(relief.bordEau(u.x, u.y) > 10, `${b.nom} : ${u.nom} dans l'eau`);
-      assert.match(u.nom, /^(\d+r?e )?(ligne|troupe|tribu|colonne|bande|garde|ligne)/i, `« La ${u.nom} » doit se dire`);
+      assert.match(u.nom, /^(\d+r?e )?(ligne|troupe|tribu|colonne|bande|garde|cohorte|légion|phalange|vague|suite|réserve|dixième)/i, `« La ${u.nom} » doit se dire`);
       for (const c of u.consignes) assert.ok(c.si in SITUATIONS && c.alors in ACTIONS);
     }
     for (const camp of ["io", "ia"]) assert.equal(unites.filter((u) => u.camp === camp && u.general).length, 1, `${b.nom} : un général par camp`);

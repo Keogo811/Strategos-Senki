@@ -38,6 +38,10 @@ import { ECOLE } from "../batailles/ecole.js";
 import { Demo } from "./demo.js";
 
 const $ = (id) => document.getElementById(id);
+/** La nation d'un camp, et pas celle de sa première troupe : il y a des mercenaires partout. */
+const nationDe = (p, camp) => p.etat.nations?.[camp] ?? "grec";
+// Quatre voix enregistrées pour neuf peuples : chacun crie comme son plus proche voisin.
+const CRIS = { macedoine: "grec", epire: "grec", cesar: "rome", gaule: "carthage", parthes: "perse" };
 const toile = $("carte"), ctx = toile.getContext("2d");
 const options = new URLSearchParams(location.search);
 const sons = new Sons(), musique = new Musique(), jumeaux = new Jumeaux();
@@ -109,7 +113,7 @@ function dessiner(dt, maintenant) {
   dessinerMorts(ctx, vue, partie.morts, Infinity);
   if (partie.film) dessinerMorts(ctx, vue, partie.film.morts, enFilm ? temps : Infinity);
   const camps = Object.entries(partie.camps());
-  for (const [c, k] of camps) dessinerCamp(ctx, vue, k, c, partie.etat.unites.find((u) => u.camp === c).nation, { prise: k.prise, pris: k.pris, temps: maintenant / 1000 });
+  for (const [c, k] of camps) dessinerCamp(ctx, vue, k, c, nationDe(partie, c), { prise: k.prise, pris: k.pris, temps: maintenant / 1000 });
   if (enFilm) for (const u of montrees) dessinerPoussiere(ctx, vue, u, temps);
   // Les fuyards d'abord : ils passent sous ceux qui tiennent.
   // Qui tire en ce moment ? On le voit au geste des hommes.
@@ -167,7 +171,7 @@ function dessinerDemo(dt, maintenant) {
   if (!p) return Boolean(fondu);
   const t = p.film.t, poses = p.poses();
   dessinerMorts(ctx, vue, p.morts, Infinity); dessinerMorts(ctx, vue, p.film.morts, t);
-  for (const [c, k] of Object.entries(p.camps())) dessinerCamp(ctx, vue, k, c, p.etat.unites.find((u) => u.camp === c).nation, { prise: k.prise, pris: k.pris, temps: maintenant / 1000 });
+  for (const [c, k] of Object.entries(p.camps())) dessinerCamp(ctx, vue, k, c, nationDe(p, c), { prise: k.prise, pris: k.pris, temps: maintenant / 1000 });
   for (const u of poses) dessinerPoussiere(ctx, vue, u, t);
   const tireurs = new Set(p.film.lancers.filter((l) => l.t <= t + 2 && l.t > t - 3).map((l) => l.de));
   for (const u of [...poses].sort((a, b) => b.fuite - a.fuite)) { u.tire = tireurs.has(u.id); dessinerUnite(ctx, vue, u, t, densite); }
@@ -294,7 +298,7 @@ function alerteDe(e) {
 function sonsDe(e) {
   const u = partie.unite(e.id), cavalier = u?.type === "cavalerie";
   switch (e.type) {
-    case "assaut": return cavalier ? [["cheval", 0]] : [[`cri-${u?.nation ?? "grec"}`, 0]];
+    case "assaut": return cavalier ? [["cheval", 0]] : [[`cri-${CRIS[u?.nation] ?? u?.nation ?? "grec"}`, 0]];
     case "choc": return [[cavalier ? "choc-cavalerie" : "choc", 0]];
     case "flanc": return [["choc", 0]];
     case "brisee": return [["choc-cavalerie", 0], ["cheval", 0.7]];
@@ -304,7 +308,7 @@ function sonsDe(e) {
     case "aneantie": return [["deroute", 0]];
     case "debacle": return [["deroute", 0], ["victoire", 1.1], ["deroute", 2.2]];
     case "rallie": return [["ordre", 0]];
-    case "chefmort": return [["deroute", 0], [`cri-${u?.nation ?? "grec"}`, 0.9]];
+    case "chefmort": return [["deroute", 0], [`cri-${CRIS[u?.nation] ?? u?.nation ?? "grec"}`, 0.9]];
     case "camp": return [["deroute", 0], ["victoire", 1.2]];
     default: return [];
   }
@@ -313,7 +317,7 @@ function sonsDe(e) {
 function finDuFilm() {
   dernierT = 0;
   sons.ambiance({ pres: presence() });
-  const { fin } = partie.etat, nation = partie.etat.unites.find((u) => partie.mienne(u)).nation;
+  const { fin } = partie.etat, nation = nationDe(partie, partie.camp);
   if (!fin) { musique.jouer(nation); parler(situationsJumeaux(partie, aEcran), 700); surveiller(); return; }
   const gagne = fin.vainqueur === partie.camp;
   if (partie.finie) return;

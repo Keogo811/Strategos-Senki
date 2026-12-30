@@ -40,7 +40,7 @@ test("chaque camp des vraies batailles est au sec et loin des lignes adverses", 
     const { places, unites } = armeesBataille(b), p = planterCamps(creerRelief({ ...CARTES[b.carte], gouttes: 1500 }), places);
     for (const c of ["io", "ia"]) {
       const [x, y] = p[c].camp;
-      for (const u of unites) if (u.camp !== c) assert.ok(Math.hypot(u.x - x, u.y - y) > 150, `${b.nom} : ${u.nom} trop près du camp`);
+      for (const u of unites) if (u.camp !== c && !u.attendu) assert.ok(Math.hypot(u.x - x, u.y - y) > 150, `${b.nom} : ${u.nom} trop près du camp`);
     }
   }
 });
