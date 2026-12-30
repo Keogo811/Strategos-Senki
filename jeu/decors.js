@@ -93,7 +93,7 @@ export class Decor {
     if (nom === this.nom && (this.vivant || this.toile.hidden)) return;
     const moi = ++this.numero;
     this.boite.classList.add("change");
-    const images = Promise.all([charger(url(nom)), charger(url(`${nom}-relief`)).catch(() => null)]);
+    const images = Promise.all([charger(url(nom)), charger(url(`${nom}-relief`)).catch(() => null)]); images.catch(() => {});
     if (this.nom) await new Promise((r) => setTimeout(r, 420));
     let image, relief;
     try { [image, relief] = await images; } catch { this.boite.classList.remove("change"); return; }

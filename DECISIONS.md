@@ -76,6 +76,11 @@ Format : choix, alternative, raison.
 | 30/12/2026 | Le film ralentit quand un moment d'histoire arrive | un message qui passe vite | on doit pouvoir le lire sans perdre la bataille des yeux | Claude, à valider par Keogo |
 | 30/12/2026 | Un général est une façon de préférer des plans, jamais un pouvoir | des bonus par général | même règle que partout ; un plan d'Hannibal peut rater | Claude, d'après Keogo |
 | 30/12/2026 | Dans le duel libre, on choisit le ciel et le temps de bâtir ; Ia bâtit autant que toi | réservé aux batailles historiques | plus de variété, sans avantage caché | Claude, à valider par Keogo |
+| 30/12/2026 | Derrière les dialogues, un paysage ou une bataille vus à hauteur d'homme, avec un peu de vie | un fond sombre | demande de Keogo : « des yeux d'un soldat, comme Total War » | Keogo, images de Claude |
+| 30/12/2026 | Ces images sont calculées par un petit traceur de rayons écrit pour le projet, avec les modèles libres de 0 A.D. | une image générée, une photo, une vidéo | gratuit, cohérent d'une scène à l'autre, et la licence est claire | Claude, à valider par Keogo |
+| 30/12/2026 | Les visages clignent et respirent, rien de plus | faire bouger les cheveux et la bouche | Keogo : « seulement si bien visuellement ». Le reste déformait son dessin | Claude, à valider par Keogo |
+| 30/12/2026 | Huit généraux simulés : un visage, une manière, une faille, des paroles | seulement des noms | demande de Keogo | Keogo |
+| 30/12/2026 | Ton général peut remplir les ordres que tu n'as pas donnés | jouer seul contre tous | aide à débuter, et montre comment il pense ; tu gardes la main | Claude, à valider par Keogo |
 
 Encore ouvert : un ou deux ordres normaux par unité et par tour (un seul noté pour
 l'instant), contenu du mode réaliste, façon de monter en grade.

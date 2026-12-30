@@ -184,6 +184,7 @@ export class Partie {
     this.projections.clear();
     this.pause = false;
     this.phase = "film";
+    this.conseil = null;
     this.penser();
     return true;
   }

@@ -2,13 +2,14 @@
 import { creerIa } from "../ia/regles.js";
 import { etatConnu } from "../moteur/vision.js";
 
-export function creerAdversaire({ carte, relief, effets, force, camp = "ia" }) {
+/** `doctrine` : la manière d'un général (voir generaux/index.js), ou rien. */
+export function creerAdversaire({ carte, relief, effets, force, camp = "ia", doctrine = null }) {
   const graine = (Math.random() * 4294967296) >>> 0, attentes = new Map();
   let fil = null, secours = null, numero = 0;
   const panne = (e) => {
     console.warn("Ia réfléchit sans fil séparé :", e?.message ?? e);
     fil?.terminate(); fil = null;
-    secours ??= creerIa({ camp, force, graine });
+    secours ??= creerIa({ camp, force, graine, doctrine });
     for (const { etat, tenir } of attentes.values()) tenir(secours.penser({ ...etat, relief }));
     attentes.clear();
   };
@@ -16,7 +17,7 @@ export function creerAdversaire({ carte, relief, effets, force, camp = "ia" }) {
     fil = new Worker(new URL("./fil-ia.js", import.meta.url), { type: "module" });
     fil.onmessage = ({ data }) => { attentes.get(data.numero)?.tenir(data); attentes.delete(data.numero); };
     fil.onerror = panne;
-    fil.postMessage({ nouvelle: true, carte, camp, force, graine });
+    fil.postMessage({ nouvelle: true, carte, camp, force, graine, doctrine });
   } catch (e) { panne(e); }
   return {
     /** Rend une promesse : { ordres, consignes, plan }. */

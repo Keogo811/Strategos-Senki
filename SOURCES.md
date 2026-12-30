@@ -318,3 +318,18 @@ plus ou moins confiance quand l'Ia les essaie dans sa tête. Alexandre cherche l
 enveloppement, Vercingétorix refuse la bataille rangée. Ces préférences sont une HYPOTHÈSE tirée de leurs
 batailles, notée dans `generaux/index.js` avec la source de leurs paroles. Les paroles sont des citations
 anciennes résumées avec nos mots.
+
+### Leurs visages
+
+Dessinés pour le jeu, d'après des indices. Ce sont des HYPOTHÈSES, sauf mention contraire.
+
+| Général | Ce qu'on a suivi |
+|---|---|
+| Alexandre | les mèches dressées au milieu du front et la tête penchée : Plutarque, Alexandre, 4 et Pompée, 2, de mémoire ; le bandeau des monnaies |
+| Pyrrhus | le casque à haute aigrette et cornes de bouc : Plutarque, Pyrrhus, 11, de mémoire |
+| Hannibal | un œil perdu dans les marais de l'Arno : Polybe 3.79 et Tite-Live 22.2, de mémoire ; l'œil droit d'après Cornélius Népos |
+| Scipion | rasé de près, cheveux courts ; son buste n'est pas certain |
+| César | front dégarni, visage maigre, couronne de laurier portée tout le temps : Suétone, César, 45, de mémoire ; monnaies de 44 |
+| Vercingétorix | cheveux longs et torque. La moustache vient des images du XIXe siècle : les monnaies le montrent sans |
+| Épaminondas | un seul manteau, tant il était pauvre : Plutarque, Fabius, 27, de mémoire |
+| Suréna | le visage fardé et la raie au milieu, à la mode des Mèdes : Plutarque, Crassus, 24, relu |

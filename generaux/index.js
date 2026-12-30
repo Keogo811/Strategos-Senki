@@ -94,3 +94,5 @@ for (const [cle, g] of Object.entries(GENERAUX)) g.cle = cle;
 export const doctrineDe = (cle) => { const g = GENERAUX[cle]; return g ? { plans: g.plans, foi: g.foi } : null; };
 /** À quel tirage correspond sa place préférée dans `choisirGeneral`. */
 export const posteDe = (cle) => ({ centre: 0.1, elite: 0.7, cavalerie: 0.95 })[GENERAUX[cle]?.poste] ?? null;
+/** Le général simulé qui se cache derrière « César », « Hannibal » ou « Épaminondas et Pélopidas », s'il y en a un. */
+export const generalNomme = (chef = "") => Object.values(GENERAUX).find((g) => chef.startsWith(g.nom))?.cle ?? null;

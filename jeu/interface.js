@@ -4,6 +4,8 @@ import { JOUR } from "../moteur/bataille.js";
 import { mur, MUNITIONS } from "../moteur/combat.js";
 import { experienceGagnee, MATERIELS, NIVEAUX, niveauDe } from "../moteur/qualite.js";
 import { NATIONS } from "../armees/index.js";
+import { GENERAUX } from "../generaux/index.js";
+import { svgPortrait } from "./visages.js";
 import { CAMPS } from "./dessin-unites.js";
 import { mettreAJourChantier } from "./chantier.js";
 import { METEOS } from "../moteur/meteo.js";
@@ -17,10 +19,10 @@ const $ = (id) => document.getElementById(id);
 const ecrire = (el, texte) => { if (el.textContent !== texte) el.textContent = texte; };
 const style = (el, cle, v) => { if (el.style.getPropertyValue(cle) !== v) el.style.setProperty(cle, v); };
 
-export function construire(partie, noms, { choisir, ordonner, montrer, centrer, consigner, commander }) {
+export function construire(partie, noms, { choisir, ordonner, montrer, centrer, consigner, commander, conseiller }) {
   const c = CAMPS[partie.camp];
   for (const [k, v] of [["--couleur-camp", c.plaque], ["--plaque", c.plaque], ["--sombre", c.cimier], ["--bord", c.casque]]) document.documentElement.style.setProperty(k, v);
-  $("titre-armee").textContent = `${noms[partie.camp]}, ${(partie.etat.places[partie.camp].nom ?? "").replace(/^L(?=[ea]s? |')/, "l") || NATIONS[partie.etat.unites.find((u) => partie.mienne(u)).nation].nom}`;
+  $("titre-armee").textContent = `${noms[partie.camp]}, ${(partie.etat.places[partie.camp].nom ?? "").replace(/^L(?=[ea]s? |')/, "l") || NATIONS[partie.etat.nations[partie.camp]].nom}`;
   $("troupes").style.setProperty("--nombre", partie.etat.unites.filter((u) => partie.mienne(u)).length);
   $("troupes").replaceChildren(...partie.etat.unites.filter((u) => partie.mienne(u)).map((u) => {
     const li = document.createElement("li"), b = document.createElement("button");
@@ -35,6 +37,9 @@ export function construire(partie, noms, { choisir, ordonner, montrer, centrer, 
     li.append(b);
     return li;
   }));
+  const cle = partie.generaux?.io, conseil = $("demander");
+  conseil.innerHTML = cle ? `<i>${svgPortrait(cle)}</i><span>Que ferait ${GENERAUX[cle].nom} ?</span>` : "";
+  conseil.onclick = () => { conseil.blur(); conseiller(); };
   $("commander").onclick = () => { $("commander").blur(); commander(); };
   $("ordres").replaceChildren(...Object.entries(ORDRES).map(([type, o], i) => {
     const b = document.createElement("button");
@@ -298,6 +303,8 @@ export function mettreAJour(partie, noms, poses, { vue, sons, centrer }) {
   $("lancer").disabled = partie.enAttente;
   ecrire($("lancer"), partie.enAttente ? `${noms[partie.camp === "io" ? "ia" : "io"]} réfléchit…` : plan ? `Lancer le tour ${etat.tour + 1}` : "Commencer la bataille");
   $("revoir").hidden = !plan || !film;
+  $("demander").hidden = !plan || finie || !partie.generaux?.io;
+  $("demander").disabled = Boolean(partie.conseil);
   if (enFilm) {
     ecrire($("pause"), partie.pause ? "Reprendre" : "Pause");
     ecrire($("vitesse"), `Vitesse × ${partie.rythme}`);

@@ -10,6 +10,7 @@ import { fiche } from "../moteur/unites.js";
 import { choisirGeneral, seDeployer } from "../ia/regles.js";
 import { batirSeul } from "../ia/chantier.js";
 import { nommerGeneral } from "../moteur/general.js";
+import { doctrineDe, generalNomme, posteDe } from "../generaux/index.js";
 import { filmer, preparerLecon } from "../ia/lecon.js";
 import { creerAdversaire } from "./adversaire.js";
 import { dessinerCamp, nommerCamp } from "./dessin-camps.js";
@@ -24,6 +25,7 @@ import { COMMENCEMENT, PREMIERE_LECON } from "./dialogues.js";
 import { Musique } from "./musique.js";
 import { prologue } from "./prologue.js";
 import { decorDe } from "./decors.js";
+import { animerVisages } from "./visages.js";
 import { remplirManuel } from "./manuel.js";
 import { dessinerSignes } from "./signes.js";
 import { brancherMenu, eteindreMenu, choixDuJoueur, ouvrirPage, pageDuMenu } from "./menu.js";
@@ -61,24 +63,27 @@ let partie = nouvellePartie({ difficulte: "facile" }), commandes = null, voile =
 
 const fond = new Fond(relief, { pret: () => { quandPret?.(); quandPret = null; redessiner(); } });
 
-function nouvellePartie({ difficulte, grade = 4, mienne = "grec", leur = "grec", armees: voulues = { io: mienne, ia: leur }, bataille = null, cote = 0, qualite = {}, force = "rivale", meteo = null, travail = 0 }) {
+function nouvellePartie({ difficulte, grade = 4, mienne = "grec", leur = "grec", armees: voulues = { io: mienne, ia: leur }, bataille = null, cote = 0, qualite = {}, force = "rivale", meteo = null, travail = 0, generaux = null }) {
   // ?duree=180 essaie des tours plus longs, sans toucher au code.
   const duree = Number(options.get("duree")), ecole = bataille === "ecole", b = ecole ? ECOLE : BATAILLES[bataille];
   const { unites, places: prevues, echelle } = b ? armeesBataille(b, cote) : { unites: armees(voulues, undefined, qualite) };
   const places = planterCamps(relief, prevues);
   const etat = creerBataille({
     relief, unites: assecher(unites, relief, places), places, grade, echelle, brouillard: difficulte !== "facile", graine: (Math.random() * 4294967296) >>> 0,
+    nations: b ? { io: b.camps[cote].nation, ia: b.camps[1 - cote].nation } : { io: mienne, ia: leur },
     ...(b ? reglesBataille(b, cote) : meteo && { meteo: { cle: meteo, pour: Math.random() < 0.5 ? "io" : "ia" } }), ...(duree >= 20 && duree <= 600 && { dureeTour: duree }),
   });
   if (!b) { // dans une vraie bataille, elle garde le déploiement et le chef historiques
     seDeployer(etat, "ia");
-    nommerGeneral(etat, choisirGeneral(etat, "ia", Math.random()));
+    nommerGeneral(etat, choisirGeneral(etat, "ia", posteDe(generaux?.ia) ?? Math.random()));
+    if (generaux?.io) nommerGeneral(etat, choisirGeneral(etat, "io", posteDe(generaux.io)));
     if (travail && !accueil) batirSeul(etat, "ia", travail, Math.random());
   }
-  const adversaire = accueil ? { penser: () => ({ ordres: new Map() }) } : creerAdversaire({ carte: relief.carte, relief, effets, force });
+  const adversaire = accueil ? { penser: () => ({ ordres: new Map() }) } : creerAdversaire({ carte: relief.carte, relief, effets, force, doctrine: doctrineDe(generaux?.ia) });
   // Pendant la leçon, son premier tour est écrit d'avance : ses lignes avancent, ses frondeurs restent seuls.
   const lecon = { penser: (e) => (e.tour > 0 ? adversaire.penser(e) : { ordres: new Map(e.unites.filter((u) => u.camp === "ia").map((u) => [u.id, u.type === "lourde" ? { type: "marcher", etape: 0, chemin: [[u.x - 120, u.y]] } : { type: "tenir", etape: 0 }])) }), arreter: () => adversaire.arreter?.() };
   const p = new Partie(etat, ecole && !accueil ? lecon : adversaire);
+  p.generaux = generaux ?? {};
   p.bataille = ecole ? null : b ?? null; p.cote = cote;
   const moi = b?.camps[cote];
   const heures = moi ? moi.travail : travail;
@@ -410,10 +415,13 @@ function raconterOrigine() {
 
 function commencer(choix = choixDuJoueur()) {
   sons.demarrer();
+  // Dans une vraie bataille, César est César des deux côtés de la table.
+  const vraie = BATAILLES[choix.bataille];
+  if (vraie) choix.generaux = Object.fromEntries([["io", choix.cote], ["ia", 1 - choix.cote]].map(([c, i]) => [c, generalNomme(vraie.camps[i].chef)]));
   if (choix.bataille === "ecole") return commencerEcole(choix);
   const b = BATAILLES[choix.bataille], carte = b ? CARTES[b.carte] : choix.carte, pret = dresser(carte);
   musique.jouer(b ? b.camps[choix.cote].nation : choix.mienne);
-  jumeaux.commencer(choix.joueur, b ? choix.cote : null);
+  jumeaux.commencer(choix.joueur, b ? choix.cote : null, choix.generaux);
   if (!reglages.jumeaux || options.has("bataille") || options.has("carte")) return pret.then(() => entrer(choix));
   prologue({
     titre: b ? b.nom : carte.nom, lieu: b ? b.date[0].toUpperCase() + b.date.slice(1) : carte.texte,
@@ -443,7 +451,7 @@ function entrer(choix) {
   const { joueur } = choix, autre = joueur === "Io" ? "Ia" : "Io";
   noms = { io: joueur, ia: autre };
   choisirPalettes(joueur);
-  partie.ia.arreter?.();
+  partie.ia.arreter?.(); partie.conseiller?.arreter();
   demo?.arreter(); demo = null;
   accueil = false;
   partie = commandes.partie = nouvellePartie(choix);
@@ -461,6 +469,7 @@ function entrer(choix) {
     centrer,
     consigner: () => { basculerConsignes(); redessiner(); },
     commander: () => { placerGeneral(); redessiner(); },
+    conseiller: demanderConseil,
   });
   ouvrirConsignes(false);
   accueil = false;
@@ -497,6 +506,8 @@ function parler(situations, delai = 500) {
   const p = partie, phase = p.phase;
   attenteParole = setTimeout(() => {
     if (accueil || p !== partie || partie.phase !== phase || partie.ecole?.partie) return;
+    const g = jumeaux.motDuGeneral(situations);
+    if (g) return jumeaux.dire(g);
     const d = jumeaux.choisir(situations);
     if (d) jumeaux.dire(d.texte, { main: d.main, cible: d.cible });
   }, delai);
@@ -548,6 +559,21 @@ function placerGeneral() {
   if (partie.phase !== "deploiement" || partie.choisies.length !== 1 || u.general) return;
   if (nommerGeneral(partie.etat, u)) sons.jouer("ordre");
 }
+/** « Que ferait Hannibal ? » Ton général remplit les ordres que tu n'as pas donnés. Tu gardes la main. */
+async function demanderConseil() {
+  const p = partie, cle = p.generaux.io;
+  if (!cle || p.phase !== "plan" || p.etat.fin || p.conseil) return;
+  p.conseil = "attente"; redessiner();
+  p.conseiller ??= creerAdversaire({ carte: relief.carte, relief, effets, force: "rivale", camp: "io", doctrine: doctrineDe(cle) });
+  const avis = await p.conseiller.penser(p.etat);
+  if (p !== partie || p.phase !== "plan") { p.conseil = null; return; }
+  let n = 0;
+  for (const [id, ordre] of avis.ordres) { const u = p.unite(id); if (u && !u.fuite && !u.perdue && !p.brouillons.has(id) && ordre) { p.donner(u, ordre); n++; } }
+  p.conseil = "donne";
+  jumeaux.dire([["mongeneral", n ? `Mon plan : ${avis.plan?.nom ?? "tenir"}. Change ce que tu veux.` : "Tu as déjà tout ordonné. Je n'ai rien à ajouter."]]);
+  sons.jouer("ordre"); redessiner();
+}
+
 function changerMusique() { regler({ musique: !reglages.musique }); musique.appliquer(); }
 function changerEnseignes() { const l = ["pleines", "discretes", "cachees"]; regler({ enseignes: l[(l.indexOf(reglages.enseignes) + 1) % 3] }); }
 
@@ -615,6 +641,7 @@ function brancher() {
 }
 
 remplirManuel();
+animerVisages();
 sons.regler(reglages.volume);
 brancherMenu({ jouer: (nom, plus) => sons.jouer(nom, plus), quand: () => { if (sons.volume !== reglages.volume) sons.regler(reglages.volume); musique.appliquer(); redessiner(); } });
 brancher();
