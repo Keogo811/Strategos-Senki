@@ -43,7 +43,7 @@ import {
 import { commencerImage } from "./figurines.js";
 import { dessinerOuvrages, dessinerTirs } from "./dessin-ouvrages.js";
 import { dessinerCiel } from "./ciel.js";
-import { brancherChantier } from "./chantier.js";
+import { brancherChantier, plier } from "./chantier.js";
 import { brancherCampagne, campagneOuverte, fermerCampagne, ouvrirCampagne, rapporter, reprendre, sauvegarde } from "./campagne.js";
 import { resumer } from "../campagnes/moteur.js";
 import { brancherRegard, mettreAJourRegard } from "./regard.js";
@@ -662,6 +662,7 @@ function brancher() {
     else if (e.key.toLowerCase() === "f") changerEnseignes();
     else if (e.key.toLowerCase() === "g") placerGeneral();
     else if (e.key.toLowerCase() === "n") regler({ nouvelles: !reglages.nouvelles });
+    else if (e.key.toLowerCase() === "t") plier(partie);
     else if (e.code === "Digit6" || e.code === "Numpad6") basculerConsignes();
     else return false;
     e.preventDefault();

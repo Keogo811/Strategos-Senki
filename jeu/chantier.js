@@ -1,6 +1,7 @@
 // Avant la bataille, on bâtit : un choix d'ouvrages, un temps de travail, et l'on trace sur la carte.
 import { OUVRAGES, travailDe } from "../moteur/ouvrages.js";
 import { vignette } from "./dessin-ouvrages.js";
+import { svgIcone } from "./icones.js";
 
 const $ = (id) => document.getElementById(id);
 const heures = (n) => `${n} h`;
@@ -10,6 +11,7 @@ export function brancherChantier(laPartie, changer) {
     const b = e.target.closest("button"), p = laPartie();
     if (!b || !p.chantier) return;
     b.blur();
+    if (b.id === "plier-chantier") { plier(p); return changer(); }
     if (b.dataset.ouvrage) p.chantier.type = p.chantier.type === b.dataset.ouvrage ? null : b.dataset.ouvrage;
     else if (b.id === "defaire") p.defaire(p.etat.ouvrages.filter((o) => o.lot).at(-1));
     if (p.chantier.type) p.selection.clear();
@@ -17,6 +19,20 @@ export function brancherChantier(laPartie, changer) {
   });
   $("chantier").addEventListener("pointerover", (e) => { const b = e.target.closest("[data-ouvrage]"); dire(laPartie(), b?.dataset.ouvrage); });
   $("chantier").addEventListener("pointerleave", () => dire(laPartie()));
+}
+
+/** Rangé quand on le demande, dès qu'on choisit une troupe à placer, et quand il ne reste plus assez de temps. */
+export function estPlie(p) {
+  const c = p.chantier;
+  if (p.selection.size && !c.type) c.plie = true;
+  return c.plie ?? !c.trousse.some((t) => OUVRAGES[t].travail <= c.reste);
+}
+/** Ouvre ou range le menu. L'ouvrir lâche les troupes choisies : on fait une chose à la fois. */
+export function plier(p) {
+  if (!p.chantier || p.phase !== "deploiement") return;
+  const ferme = !estPlie(p);
+  p.chantier.plie = ferme;
+  if (ferme) p.chantier.type = null; else p.selection.clear();
 }
 
 function dire(p, type = p.chantier?.type) {
@@ -29,6 +45,13 @@ export function mettreAJourChantier(p) {
   const boite = $("chantier"), c = p.chantier;
   boite.hidden = !c || p.phase !== "deploiement";
   if (boite.hidden) return;
+  const plie = estPlie(p), onglet = $("plier-chantier");
+  boite.classList.toggle("plie", plie);
+  onglet.setAttribute("aria-expanded", String(!plie));
+  if (!onglet.firstElementChild.innerHTML) onglet.firstElementChild.innerHTML = svgIcone("batir");
+  const [titre, suite] = plie ? ["Bâtir", `${heures(c.reste)} de travail`] : ["Placer mes troupes", "range ce menu"];
+  if (onglet.children[1].textContent !== titre) onglet.children[1].textContent = titre;
+  if (onglet.children[2].textContent !== suite) onglet.children[2].textContent = suite;
   if (boite.dataset.trousse !== c.trousse.join()) {
     boite.dataset.trousse = c.trousse.join();
     boite.querySelector(".pieces").innerHTML = c.trousse.map((t) => `<button type="button" data-ouvrage="${t}"><canvas width="112" height="76"></canvas><b>${OUVRAGES[t].nom}</b><small>${heures(OUVRAGES[t].travail)}${OUVRAGES[t].forme === "ligne" ? " les 26 m" : ""}</small></button>`).join("");

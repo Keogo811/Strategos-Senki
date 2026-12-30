@@ -79,6 +79,7 @@ et les résultats, bons ou mauvais, dans [docs/equilibrage.md](docs/equilibrage.
 - [x] Arc 18 : la neige, le sable, cinq cartes, un laurier par bataille gagnée
 - [x] Arc 19 : les Thermopyles refaites (la montagne se franchit), et leur version uchronique d'après le livre de Keogo
 - [x] Arc 19.1 : les huit généraux repeints à l'encre d'après des marbres antiques
+- [x] Arc 19.2 : le menu pour bâtir se range et ne cache plus la carte
 - [ ] Mise en ligne
 
 Le plan complet est dans [docs/contexte.md](docs/contexte.md).
