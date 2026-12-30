@@ -176,11 +176,41 @@ export const CARTES = {
     cours: [[-260, 130], [-90, 100], [130, 125], [370, 92], [610, 125], [860, 95], [1100, 128], [1350, 98], [1600, 122], [1850, 100]], eaux: [23, 18], gues: [[740, 110, 30]],
     bosses: [[1500, 940, 240, 130, 26], [120, 940, 230, 120, 20]], bois: [[1300, 210, 80, 45], [250, 215, 80, 45]],
   },
+  oasis: {
+    ...vide, cle: "oasis", nom: "L'oasis", texte: "De l'eau pour une seule armée, et du sable pour les deux.",
+    graine: 211, base: 30, ondulation: 7, versant: 14, climat: "desert",
+    lac: [[742, 432], [800, 412], [858, 432], [882, 500], [858, 568], [800, 588], [742, 568], [718, 500]], eaux: [10, 10],
+    cretes: [{ points: [[330, -40], [380, 240], [330, 520]], montee: 13, largeur: 165 }, { points: [[1270, 1040], [1220, 760], [1270, 480]], montee: 13, largeur: 165 }],
+    bois: [[665, 420, 60, 80], [935, 580, 60, 80], [800, 350, 110, 36], [800, 650, 110, 36]],
+  },
+  dunes: {
+    ...vide, cle: "dunes", nom: "Les dunes", texte: "Entre deux vagues de sable, une troupe entière disparaît.",
+    graine: 223, base: 26, ondulation: 5, climat: "desert",
+    cretes: [{ points: [[520, 40], [580, 260], [520, 470]], montee: 16, largeur: 180 }, { points: [[1080, 960], [1020, 740], [1080, 530]], montee: 16, largeur: 180 }, { points: [[780, 560], [830, 760], [770, 1000]], montee: 14, largeur: 165 }, { points: [[820, 440], [770, 240], [830, 0]], montee: 14, largeur: 165 }],
+  },
+  col: {
+    ...vide, cle: "col", nom: "Le col enneigé", texte: "La neige efface les chemins, pas les traces. On passe par le milieu, ou on monte.",
+    graine: 227, base: 34, ondulation: 7, climat: "neige",
+    bosses: [[800, 60, 420, 190, 52], [800, 940, 420, 190, 52], [420, 520, 110, 90, 12], [1180, 480, 110, 90, 12]],
+    bois: [[560, 300, 100, 55], [1040, 700, 100, 55], [240, 180, 110, 70], [1360, 820, 110, 70]],
+  },
+  deuxgues: {
+    ...vide, cle: "deuxgues", nom: "Les deux gués", texte: "Une rivière large et basse, une hauteur sur chaque rive. Celui qui traverse a les pieds froids.",
+    graine: 229, base: 26, ondulation: 6, versant: 13, climat: "sec",
+    cours: [[840, -260], [800, -100], [760, 60], [800, 220], [850, 360], [800, 500], [750, 640], [800, 780], [840, 940], [800, 1100], [760, 1260]], eaux: [22, 17], gues: [[770, 130, 46], [830, 870, 46], [800, 500, 30]],
+    bosses: [[560, 330, 150, 120, 24], [1040, 670, 150, 120, 24]], bois: [[640, 760, 80, 60], [960, 240, 80, 60], [260, 700, 110, 70], [1340, 300, 110, 70]],
+  },
+  trebie: {
+    ...vide, cle: "trebie", nom: "La Trébie", texte: "Un matin de décembre. La rivière monte à la poitrine, et il neige.",
+    graine: 233, base: 26, ondulation: 5, versant: 9, climat: "neige",
+    cours: [[1010, -260], [1040, -80], [1000, 100], [1050, 280], [1010, 460], [1060, 640], [1015, 820], [1050, 1000], [1010, 1260]], eaux: [20, 17], gues: [[1005, 120, 60], [1040, 300, 60], [1012, 470, 70], [1056, 640, 60], [1020, 830, 60]],
+    bois: [[640, 880, 70, 40], [700, 130, 80, 45], [1350, 220, 120, 70], [250, 820, 110, 70]],
+  },
 };
 for (const c of Object.values(CARTES)) for (const [k, v] of Object.entries(vide)) c[k] ??= v;
 
 /** Cartes proposées pour un duel libre, et cartes des vraies batailles. */
-export const LIBRES = ["vallee", "plaine", "fleuve", "defile", "crete", "marais", "rivage", "foret", "collines"];
+export const LIBRES = ["vallee", "plaine", "fleuve", "defile", "crete", "marais", "rivage", "foret", "collines", "col", "oasis", "dunes", "deuxgues"];
 
 /** Une carte tirée au sort. Les deux moitiés se répondent : personne n'est avantagé. */
 export function carteAuHasard(graine) {

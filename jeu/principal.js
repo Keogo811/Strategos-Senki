@@ -375,6 +375,9 @@ function finDuFilm() {
   musique.jouer(gagne ? "victoire" : "defaite");
   clearTimeout(attenteParole);
   jumeaux.taire();
+  // Un laurier par camp : une bataille gagnée des deux côtés est vraiment comprise.
+  const cle = partie.bataille?.campagne ? null : partie.bataille?.cle;
+  if (gagne && cle) regler({ lauriers: { ...reglages.lauriers, [cle]: [...new Set([...(reglages.lauriers[cle] ?? []), partie.cote])] } });
   const texte = apresBataille({ bataille: partie.bataille?.campagne ? null : partie.bataille?.cle, gagnant: !fin.vainqueur ? null : gagne ? partie.cote : 1 - partie.cote, gagne, joueur: noms[partie.camp] });
   enseigner(partie, gagne);
   $("fin").querySelector(".paroles").innerHTML = texte.map(([q, t]) => `<li class="${jumeaux.nommer(q) || "recit"}">${t}</li>`).join("");

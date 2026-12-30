@@ -133,8 +133,8 @@ svg { display: block; width: 100%; height: 100%; }
 .rangee input:checked + span { background: var(--os); color: var(--noir); font-weight: 700; box-shadow: none; }
 .rangee input:focus-visible + span { outline: 3px solid var(--argile); outline-offset: 2px; }
 .rangee p { margin-top: 7px; font-size: 18px; line-height: 1.28; color: var(--sable); }
-#depart { position: sticky; bottom: 0; padding: 12px max(60px, calc(50vw - 720px)) 16px; display: grid; grid-template-columns: auto auto auto auto 1fr; align-items: start; gap: 8px 22px; background: var(--noir); border-top: 3px solid var(--argile); }
-#depart .rangee { margin: 0; } #depart legend { font-size: 18px; margin-bottom: 3px; } #depart .rangee div { gap: 5px; flex-wrap: nowrap; } #depart .rangee span { padding: 3px 9px 5px; font-size: 17px; white-space: nowrap; }
+#depart { position: sticky; bottom: 0; padding: 12px max(60px, calc(50vw - 720px)) 16px; display: grid; grid-template-columns: max-content max-content minmax(210px, 1fr) max-content max-content; align-items: start; gap: 8px 24px; background: var(--noir); border-top: 3px solid var(--argile); }
+#depart .rangee { margin: 0; } #depart legend { font-size: 18px; margin-bottom: 3px; } #depart .rangee div { gap: 5px; flex-wrap: nowrap; } #depart .rangee.forces div { flex-wrap: wrap; } #depart .rangee span { padding: 3px 9px 5px; font-size: 17px; white-space: nowrap; }
 #depart .majeur { white-space: nowrap; justify-self: end; align-self: center; padding: 12px 24px 15px; } #depart p { grid-column: 1 / -1; font-size: 17px; line-height: 1.2; color: var(--sable); }
 
 #rayons { display: flex; gap: 8px; margin-left: 24px; }
@@ -463,3 +463,7 @@ input[type="range"] { accent-color: var(--argile); cursor: pointer; }
 
 #entrees .reprise i { padding: 0; background: none; } #entrees .reprise:is(:hover, :focus-visible) i { background: none; }
 @media (max-height: 830px) { #entrees span { display: none; } #entrees i { width: 38px; height: 38px; padding: 8px; } #entrees button { grid-template-columns: 38px 1fr; align-items: center; } #entrees i { grid-row: auto; } #entrees .reprise span { display: block; grid-column: 2; } }
+
+/* Un laurier par camp avec lequel on a gagné. */
+#liste-batailles button { position: relative; } #liste-batailles button em { position: absolute; right: 6px; top: 12px; display: flex; gap: 2px; } #liste-batailles button em i { width: 22px; height: 22px; padding: 0; color: #ffc81f; } #liste-batailles button[aria-pressed="true"] em i { color: var(--argile-fonce); }
+#cotes em.laurier { display: inline-block; width: 22px; height: 22px; margin: 0 0 0 9px; vertical-align: -3px; color: #ffc81f; } #cotes button[aria-pressed="true"] em.laurier { color: var(--argile-fonce); }

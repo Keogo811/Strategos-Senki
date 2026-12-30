@@ -36,6 +36,8 @@ const CHANTIERS = { 0: ["Rien", "Les armées se rencontrent en marche."], 12: ["
 const CIELS = { hasard: { nom: "Au hasard", texte: "Le ciel décidera." }, ...METEOS };
 const unCiel = () => { const l = ["clair", "clair", "clair", ...Object.keys(METEOS)]; return l[Math.floor(Math.random() * l.length)]; };
 
+const VUES = { facile: "Tu vois toute la carte.", normal: "Tu vois ce que voient tes troupes.", realiste: "Tu vois autour de ton général ; le reste, un cavalier te le raconte." };
+
 const ENTREES = {
   ecole: { nom: "Première bataille", texte: "Apprends en jouant, en cinq minutes.", icone: "general" },
   campagnes: { nom: "Campagnes", texte: "Hannibal, César, Alexandre. Une armée, une route.", icone: "camp" },
@@ -140,7 +142,7 @@ function montrer() {
   const nation = etat.page === "histoire" ? BATAILLES[etat.bataille].camps[etat.cote].nation : f.get("mienne"), g = GRADES[Number(f.get("grade")) - 1];
   document.querySelectorAll("#grades span").forEach((s, i) => { s.textContent = GRADES[i].noms[nation]; });
   $("sens-grade").textContent = `${majuscule(g.sens[nation])}. Tu peux changer tes ordres toutes les ${g.duree / 60} minutes de bataille.`;
-  $("sens-force").textContent = FORCES[f.get("force")].texte;
+  $("sens-force").textContent = `${VUES[f.get("difficulte")]} ${f.get("place") === "observateur" ? "Tu regardes : les deux camps ont le même cerveau." : FORCES[f.get("force")].texte}`;
   const c = f.get("carte") === "hasard" ? { texte: "Une terre tirée au sort, différente à chaque fois. Les deux moitiés se valent." } : CARTES[f.get("carte")];
   $("sens-terrain").textContent = c.texte;
   $("sens-ciel").textContent = `${CIELS[f.get("meteo")].texte} ${CHANTIERS[f.get("travail")][1]}`;
@@ -204,7 +206,7 @@ function montrerCampagnes() {
   $("campagnes").innerHTML = Object.values(CAMPAGNES).map((c) => { const s = sauvegarde(c.cle), ou = resumeSauvegarde(c.cle), finie = Boolean(s?.fin); return `<article class="affiche"><div class="vignette" style="background-image:url(campagnes/cartes/${c.carte}.webp)"><span>${svgPortrait(c.portrait, { rond: false })}</span></div>
     <h3>${c.nom}</h3><p class="quand">${c.general}, ${c.dates}</p><p>${c.accroche}</p>${ou ? `<p class="repris">${ou}</p>` : ""}
     <p class="gestes">${s && !finie ? `<button type="button" class="majeur" data-campagne="${c.cle}">Reprendre</button><button type="button" data-campagne="${c.cle}" data-neuve>Recommencer</button>` : `<button type="button" class="majeur" data-campagne="${c.cle}" data-neuve>${finie ? "Rejouer" : "Commencer"}</button>`}</p></article>`; }).join("")
-    + `<fieldset class="rangee"><legend>Dans les batailles, tu vois</legend><div>${bouton("vision-campagne", "facile", "Tout", reglages.visionCampagne === "facile")}${bouton("vision-campagne", "normal", "Ce que voient tes troupes", reglages.visionCampagne === "normal")}${bouton("vision-campagne", "realiste", "Réaliste", reglages.visionCampagne === "realiste")}</div></fieldset>
+    + `<fieldset class="rangee"><legend>Dans les batailles, tu vois</legend><div>${bouton("vision-campagne", "facile", "Tout", reglages.visionCampagne === "facile")}${bouton("vision-campagne", "normal", "Tes troupes", reglages.visionCampagne === "normal")}${bouton("vision-campagne", "realiste", "Réaliste", reglages.visionCampagne === "realiste")}</div></fieldset>
     <fieldset class="rangee"><legend>En face</legend><div>${Object.entries(FORCES).map(([k, x]) => bouton("force-campagne", k, x.nom, reglages.forceCampagne === k)).join("")}</div></fieldset><p class="note">Ces réglages valent pour une nouvelle campagne.</p>`;
 }
 
@@ -234,7 +236,11 @@ function animerPlan(b, cote) {
 
 function montrerBataille() {
   const b = BATAILLES[etat.bataille], p = $("bataille");
-  document.querySelectorAll("#liste-batailles button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.bataille === b.cle)));
+  document.querySelectorAll("#liste-batailles button").forEach((x) => {
+    x.setAttribute("aria-pressed", String(x.dataset.bataille === b.cle));
+    const n = String(reglages.lauriers[x.dataset.bataille]?.length ?? 0);
+    if (x.dataset.lauriers !== n) { x.dataset.lauriers = n; x.querySelector("em")?.remove(); if (n > 0) x.insertAdjacentHTML("beforeend", `<em title="${n > 1 ? "Gagnée des deux côtés" : "Gagnée d'un côté"}">${`<i>${svgIcone("laurier")}</i>`.repeat(n)}</em>`); }
+  });
   const vue = `${b.cle}|${etat.cote}|${CAMPS.io.plaque}`;
   if (p.dataset.vue !== vue) { p.dataset.vue = vue; animerPlan(b, etat.cote); }
   const img = p.querySelector("img");
@@ -242,7 +248,7 @@ function montrerBataille() {
   p.querySelector("h3").textContent = b.nom;
   p.querySelector(".quand").textContent = `${majuscule(b.date)}, ${b.lieu}`;
   p.querySelector(".contexte").textContent = b.contexte;
-  $("cotes").innerHTML = b.camps.map((c, i) => `<button type="button" data-cote="${i}" aria-pressed="${i === etat.cote}">${generalNomme(c.chef) ? `<span class="medaille">${svgPortrait(generalNomme(c.chef))}</span>` : ""}<b>${c.nom}</b><i>${c.chef}</i><em>${hommes(effectifReel(c))} hommes</em><span>${c.defi}</span></button>`).join("");
+  $("cotes").innerHTML = b.camps.map((c, i) => `<button type="button" data-cote="${i}" aria-pressed="${i === etat.cote}">${generalNomme(c.chef) ? `<span class="medaille">${svgPortrait(generalNomme(c.chef))}</span>` : ""}<b>${c.nom}${reglages.lauriers[b.cle]?.includes(i) ? `<em class="laurier" title="Tu as déjà gagné de ce côté">${svgIcone("laurier")}</em>` : ""}</b><i>${c.chef}</i><em>${hommes(effectifReel(c))} hommes</em><span>${c.defi}</span></button>`).join("");
   p.querySelector(".doute").innerHTML = `<b>Source</b> ${b.source}. <b>Prudence</b> ${b.doute}`;
 }
 
