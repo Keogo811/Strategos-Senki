@@ -38,3 +38,20 @@ test("Ia bâtit chez elle, sans dépasser son temps", () => {
   }
   assert.equal(travailDe("palissade", [[0, 0], [52, 0]]), 6);
 });
+
+test("le menu pour bâtir se range : à la demande, quand on place une troupe, ou sans temps", async () => {
+  globalThis.document ??= { getElementById: () => null };
+  const { estPlie, plier } = await import("../jeu/chantier.js");
+  const p = partie(24);
+  assert.equal(estPlie(p), false);
+  p.selection.add(p.etat.unites[0].id);
+  assert.equal(estPlie(p), true, "une troupe choisie : on voit la carte");
+  p.selection.clear();
+  assert.equal(estPlie(p), true, "et il ne revient pas tout seul");
+  p.selection.add(p.etat.unites[0].id); plier(p);
+  assert.equal(estPlie(p), false); assert.equal(p.selection.size, 0);
+  p.chantier.type = "fosse"; plier(p);
+  assert.equal(p.chantier.type, null, "rangé, on ne bâtit plus par erreur");
+  const vide = partie(24); vide.chantier.reste = 0.5;
+  assert.equal(estPlie(vide), true);
+});

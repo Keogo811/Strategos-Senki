@@ -36,10 +36,12 @@ export class Commandes {
   brancher() {
     const t = this.toile;
     t.addEventListener("contextmenu", (e) => e.preventDefault());
-    t.addEventListener("pointerdown", (e) => this.appuyer(e));
+    // Pendant un geste sur la carte, les menus posés dessus s'effacent.
+    const enGeste = () => document.body.classList.toggle("geste", Boolean(this.geste));
+    t.addEventListener("pointerdown", (e) => { this.appuyer(e); enGeste(); });
     t.addEventListener("pointermove", (e) => this.glisser(e));
-    t.addEventListener("pointerup", (e) => this.relacher(e));
-    t.addEventListener("pointercancel", () => { this.geste = null; t.classList.remove("tire"); this.changer(); });
+    t.addEventListener("pointerup", (e) => { this.relacher(e); enGeste(); });
+    t.addEventListener("pointercancel", () => { this.geste = null; t.classList.remove("tire"); enGeste(); this.changer(); });
     t.addEventListener("pointerleave", () => { if (!this.geste) { this.souris = null; this.changer(); } });
     t.addEventListener("wheel", (e) => {
       e.preventDefault();
