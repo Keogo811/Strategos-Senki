@@ -333,6 +333,8 @@ export const FORCES = {
   eleve: { nom: "Élève", texte: "En face, un réseau de neurones joue comme il a appris. Il ne réfléchit pas : il sent.", plans: 0, oubli: 0, seul: true, apprend: true },
   maitre: { nom: "Maître", texte: "L'instinct propose, l'imagination essaie, et un deuxième réseau juge.", plans: 6, hesitation: 0.01, oubli: 0, apprend: true },
 };
+/** Sans mur à tenir, « tenir les ouvrages » et « attendre de pied ferme » sont le même plan : on additionne leurs chances. */
+export const sansMurs = (p) => { const q = Float32Array.from(p); q[2] += q[14]; q[14] = 0; return q; };
 /** Un juge qui a appris, corrigé d'un quart par les règles écrites : il ne se laisse pas endormir par un camp pillé. */
 export const juge = (oeil) => (e, camp) => (e.fin ? (e.fin.vainqueur === camp ? 1.2 : e.fin.vainqueur ? -0.2 : 0.35) : 0.75 * oeil.juger(e, camp) + 0.25 * evaluer(e, camp));
 const PAS_REVE = 120; // secondes entre deux ordres, dans sa tête
