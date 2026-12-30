@@ -1,4 +1,6 @@
-# Les portraits d'Io et d'Ia
+# Les portraits
+
+## Io et Ia
 
 L'image d'origine a été fournie par Keogo. Claude y a fait ces retouches, demandées par lui, et rien d'autre :
 
@@ -22,5 +24,20 @@ ample déformait le dessin.
 
 ## Les généraux
 
-Ils ne sont pas ici : `jeu/portraits-generaux.js` les dessine en code, dans le même style d'encre. Personne ne
-connaît leur vrai visage. Voir `SOURCES.md`.
+Huit images repeintes par Claude, choisies avec Keogo. On garde la lumière d'une sculpture antique, on lui donne des
+couleurs, puis on repasse les traits à l'encre. Les yeux, les cheveux et les vêtements sont redessinés. Le manteau
+sculpté du buste de Capoue habille aussi Alexandre, Pyrrhus, César et Scipion. La fibule est celle d'Io.
+
+| Portrait | D'après | Photo et licence |
+|---|---|---|
+| `alexandre` | marbre du British Museum, sculpture 1857 | Wikimedia Commons, `Bust Alexander BM 1857.jpg`, domaine public |
+| `pyrrhus` | marbre de Naples, inv. 6150 | Marie-Lan Nguyen, Wikimedia Commons, CC BY 2.5 |
+| `hannibal` | buste dit de Capoue | Fratelli Alinari, dans Mommsen, *Römische Geschichte*, domaine public |
+| `scipion` | tête romaine de la Ny Carlsberg Glyptotek, Copenhague. Le nez, cassé, est repris du marbre de Naples ci-dessus | Carole Raddato, Wikimedia Commons, CC BY-SA 2.0 ; nez : Marie-Lan Nguyen, CC BY 2.5 |
+| `cesar` | buste antique | photo ancienne fournie par Keogo, **origine à préciser** |
+| `surena` | statue d'un prince parthe trouvée à Shami, Iran | Marco Prins, livius.org, CC0 |
+| `vercingetorix` | portrait du jeu 0 A.D. | © Wildfire Games, CC BY-SA 3.0 |
+| `epaminondas` | portrait de Xénophon dans le jeu 0 A.D. | © Wildfire Games, CC BY-SA 3.0 |
+
+Toutes ces images sont modifiées. `scipion`, `vercingetorix` et `epaminondas` restent sous la licence de leur source
+(CC BY-SA), paupières comprises : qui les reprend doit citer les auteurs et garder la même licence.

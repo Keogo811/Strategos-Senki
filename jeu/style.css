@@ -409,15 +409,14 @@ input[type="range"] { accent-color: var(--argile); cursor: pointer; }
 .portrait.mi .mi-clos, .portrait.ferme .clos { opacity: 1; }
 .portrait.entier { overflow: visible; transform-origin: 50% 100%; animation: respirer 3.1s ease-in-out infinite alternate; } .portrait.entier.ia { animation-duration: 2.7s; }
 @keyframes respirer { from { transform: scale(1, 1); } to { transform: scale(1.0015, 1.007); } }
-.general.entier .tete { animation: tete 4.3s ease-in-out infinite alternate; transform-origin: 540px 860px; }
-@keyframes tete { from { rotate: -.5deg; } to { rotate: .7deg; translate: 0 3px; } }
-@media (prefers-reduced-motion: reduce) { .portrait.entier, .general.entier .tete { animation: none; } }
+.portrait.plaque { overflow: hidden; } .plaque .souffle { transform-box: view-box; transform-origin: 50% 100%; animation: respirer 3.4s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .portrait.entier, .plaque .souffle { animation: none; } }
 
 /* ---------- Les généraux ---------- */
 .chefs { display: flex; flex-wrap: wrap; gap: 5px; } .chefs button { width: 44px; height: 44px; border-radius: 50%; opacity: .72; transition: opacity .2s, transform .2s; } .chefs button:hover { opacity: 1; transform: scale(1.12); } .chefs button[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 3px var(--noir), 0 0 0 6px var(--os); }
 .armee .chefs { margin-top: 8px; } .sens-chef { min-height: 3.7em; margin-top: 8px; font-size: 17px; line-height: 1.24; color: var(--sable); text-wrap: pretty; } .sens-chef b { color: var(--os); } .sens-chef i { color: #ffb184; }
 .onglets.chefs { gap: 12px; margin-bottom: 6px; } .onglets.chefs button { width: 74px; height: 74px; padding: 0; background: none; box-shadow: none; } .onglets.chefs button[aria-pressed="true"] { background: none; box-shadow: 0 0 0 3px var(--noir), 0 0 0 7px var(--os); }
-.grand-general { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 1.35fr); gap: 0 56px; align-items: end; } .grand-general .buste { align-self: end; height: min(66vh, 620px); } .grand-general .buste svg { width: 100%; height: 100%; }
+.grand-general { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 1.35fr); gap: 0 56px; align-items: end; } .grand-general .buste { align-self: center; display: flex; justify-content: center; } .grand-general .buste svg { width: auto; height: min(64vh, 600px); max-width: 100%; aspect-ratio: .8; background: radial-gradient(circle at 50% 42%, #6b3325, #2c1712 78%); border: 3px solid var(--argile); outline: 9px solid var(--noir); box-shadow: 0 0 0 12px var(--argile); margin: 14px; }
 .grand-general > div:last-child { align-self: center; padding: 20px 0 30px; } .grand-general h3 { font-size: 58px; font-weight: 400; line-height: 1; color: var(--argile); } #rayon .grand-general .devise { margin: 4px 0 16px; } .grand-general p { font-size: 20px; line-height: 1.36; }
 .grand-general blockquote { margin: 16px 0; padding-left: 18px; font-size: 25px; font-style: italic; line-height: 1.25; border-left: 5px solid var(--argile); }
 .grand-general dl div { margin-top: 11px; } .grand-general dt { font-weight: 700; font-size: 19px; } .grand-general dd { font-size: 19px; line-height: 1.32; color: var(--sable); }

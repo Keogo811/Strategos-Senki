@@ -78,6 +78,7 @@ et les résultats, bons ou mauvais, dans [docs/equilibrage.md](docs/equilibrage.
 - [x] Arc 17 : le mode réaliste
 - [x] Arc 18 : la neige, le sable, cinq cartes, un laurier par bataille gagnée
 - [x] Arc 19 : les Thermopyles refaites (la montagne se franchit), et leur version uchronique d'après le livre de Keogo
+- [x] Arc 19.1 : les huit généraux repeints à l'encre d'après des marbres antiques
 - [ ] Mise en ligne
 
 Le plan complet est dans [docs/contexte.md](docs/contexte.md).
@@ -88,6 +89,8 @@ Io et Ia viennent de **Krieg Senki**, les livres de Keogo, à lire en ligne : ht
 
 ## Licences
 
+Les portraits des généraux sont repeints d'après des photos de sculptures, sous plusieurs licences (domaine public,
+CC BY, CC BY-SA) : voir [jeu/portraits/LISEZMOI.md](jeu/portraits/LISEZMOI.md).
 Les sons et les musiques viennent du jeu libre 0 A.D., © Wildfire Games, sous licence
 CC BY-SA 3.0 : voir [sons/LICENCE.md](sons/LICENCE.md) et [musiques/LICENCE.md](musiques/LICENCE.md). La police Cardo est sous licence OFL :
 voir [polices/OFL-Cardo.txt](polices/OFL-Cardo.txt).

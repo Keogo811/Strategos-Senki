@@ -5,7 +5,7 @@
 .affiche { display: flex; flex-direction: column; }
 .affiche .vignette { position: relative; height: clamp(190px, 32vh, 330px); overflow: hidden; background-size: 190%; background-position: 45% 40%; box-shadow: inset 0 -90px 70px -30px rgb(13 9 7 / .9); border-bottom: 3px solid var(--argile); transition: background-size .9s cubic-bezier(.2, .7, .2, 1); }
 .affiche:hover .vignette { background-size: 205%; }
-.affiche .vignette span { position: absolute; right: 2%; bottom: 0; height: 96%; aspect-ratio: .82; filter: drop-shadow(0 0 18px rgb(13 9 7 / .8)); } .affiche .vignette svg { position: absolute; inset: 0; }
+.affiche .vignette span { position: absolute; right: 2%; bottom: 0; height: 96%; aspect-ratio: .82; filter: drop-shadow(0 0 18px rgb(13 9 7 / .8)); } .affiche .vignette svg { position: absolute; inset: 0; width: 100%; height: 100%; mask: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
 .affiche h3 { margin-top: 16px; font-size: 34px; font-weight: 400; line-height: 1.05; color: var(--argile); } .affiche .quand { margin-bottom: 8px; color: var(--sable); }
 .affiche .repris { margin-top: 10px; padding-left: 12px; border-left: 3px solid var(--argile); color: var(--sable); }
 .affiche .gestes { display: flex; align-items: center; gap: 18px; margin-top: auto; padding-top: 16px; } .affiche .gestes button:not(.majeur) { text-decoration: underline; text-underline-offset: 4px; color: var(--sable); } .affiche .gestes button:not(.majeur):hover { color: var(--os); }

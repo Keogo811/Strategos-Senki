@@ -19,7 +19,7 @@ import { svgFrise } from "./frise.js";
 import { REGLES_DU_JEU } from "./manuel.js";
 import { Decor, decorDe } from "./decors.js";
 import { dessinerIcone, svgIcone } from "./icones.js";
-import { svgPortrait } from "./visages.js";
+import { origineVisage, svgPortrait } from "./visages.js";
 import { montrerEcole } from "./ecole-jumeaux.js";
 import { CAMPAGNES } from "../campagnes/index.js";
 import { derniereCampagne, resumeSauvegarde, sauvegarde } from "./campagne.js";
@@ -281,7 +281,7 @@ function montrerGeneraux() {
     <blockquote>« ${g.paroles.debut[0]} »</blockquote>
     <dl><div><dt>Sa manière</dt><dd>${g.maniere}</dd></div><div><dt>Sa faille</dt><dd>${g.faille}</dd></div><div><dt>Ses plans</dt><dd>${g.plans.map((p) => majuscule(p.nom)).join(". ")}.</dd></div></dl>
     ${siennes.length ? `<p class="siennes">${siennes.map((b) => `<button type="button" data-aller="histoire" data-bataille="${b.cle}">${b.nom}</button>`).join("")}</p>` : ""}
-    <p class="source">${g.source}. Son visage est imaginé d'après les monnaies et les textes.</p></div></article>`;
+    <p class="source">${g.source}. ${origineVisage(g.cle)}</p></div></article>`;
 }
 
 const barre = (nom, v) => `<div><dt>${nom}</dt><dd style="--v:${Math.round(Math.max(0.04, Math.min(1, v)) * 100)}%"></dd></div>`;

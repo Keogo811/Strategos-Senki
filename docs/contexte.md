@@ -398,6 +398,7 @@ Tests de bon sens du simulateur :
 | 17 | Mode réaliste | on a envie de placer son général au bon endroit |
 | 18 | Cartes, menu, documents | tout est relié depuis le menu |
 | 19 | Les Thermopyles refaites, en deux versions ; un verdict juste ; le lien vers les livres | on passe par la montagne, et on sait pourquoi on a gagné ou perdu |
+| 19.1 | Les huit généraux repeints d'après des marbres antiques. Les jumeaux restent le dessin de Keogo | Keogo reconnaît chaque général |
 | 20 | Le cours en vrai : Keogo refait l'entraînement avec PyTorch | j'explique chaque couche |
 | 21 | Mise en ligne | jouable depuis un lien |
 

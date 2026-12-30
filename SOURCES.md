@@ -345,18 +345,19 @@ anciennes résumées avec nos mots.
 
 ### Leurs visages
 
-Dessinés pour le jeu, d'après des indices. Ce sont des HYPOTHÈSES, sauf mention contraire.
+Repeints pour le jeu d'après des sculptures antiques. Les noms qu'on donne à ces sculptures sont souvent discutés,
+donc ces visages restent des HYPOTHÈSES. Les photos et leurs licences sont dans `jeu/portraits/LISEZMOI.md`.
 
 | Général | Ce qu'on a suivi |
 |---|---|
-| Alexandre | les mèches dressées au milieu du front et la tête penchée : Plutarque, Alexandre, 4 et Pompée, 2, de mémoire ; le bandeau des monnaies |
-| Pyrrhus | le casque à haute aigrette et cornes de bouc : Plutarque, Pyrrhus, 11, de mémoire |
-| Hannibal | un œil perdu dans les marais de l'Arno : Polybe 3.79 et Tite-Live 22.2, de mémoire ; l'œil droit d'après Cornélius Népos |
-| Scipion | rasé de près, cheveux courts ; son buste n'est pas certain |
-| César | front dégarni, visage maigre, couronne de laurier portée tout le temps : Suétone, César, 45, de mémoire ; monnaies de 44 |
-| Vercingétorix | cheveux longs et torque. La moustache vient des images du XIXe siècle : les monnaies le montrent sans |
-| Épaminondas | un seul manteau, tant il était pauvre : Plutarque, Fabius, 27, de mémoire |
-| Suréna | le visage fardé et la raie au milieu, à la mode des Mèdes : Plutarque, Crassus, 24, relu |
+| Alexandre | un marbre du British Museum. Les mèches dressées au milieu du front et la tête penchée : Plutarque, Alexandre, 4 et Pompée, 2, de mémoire. Le châtain et les favoris : la mosaïque de Naples |
+| Pyrrhus | le marbre de Naples qu'on dit être le sien, rasé, casque couronné de chêne. Les cornes de bouc : Plutarque, Pyrrhus, 11, de mémoire |
+| Hannibal | le buste de Capoue, attribution discutée. L'œil perdu dans les marais de l'Arno : Polybe 3.79 et Tite-Live 22.2, de mémoire ; l'œil droit d'après Cornélius Népos. Le bandeau est imaginé, à la demande de Keogo |
+| Scipion | une tête de Copenhague : la légende de la photo propose son nom avec un point d'interrogation. Rasé de près : Pline, Histoire naturelle, 7.211, de mémoire. Le manteau blanc est imaginé |
+| César | un buste antique, tête nue. Front dégarni et visage maigre : Suétone, César, 45, de mémoire ; monnaies de 44 |
+| Vercingétorix | imaginé : le portrait de 0 A.D. La moustache vient des images du XIXe siècle, les monnaies le montrent sans |
+| Épaminondas | imaginé : le Xénophon de 0 A.D., avec son casque |
+| Suréna | la statue du prince de Shami, un Parthe, pas forcément lui. Le visage fardé et la raie au milieu : Plutarque, Crassus, 24, relu |
 
 ## Les campagnes, arc 16
 
