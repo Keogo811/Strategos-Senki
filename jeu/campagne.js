@@ -74,7 +74,7 @@ function preparerCarte() {
   // Les routes ne sont pas droites : une légère courbe, toujours la même pour la même route.
   const traces = c.routes.map((r, i) => { const a = p(r.a), b = p(r.b), dx = b.x - a.x, dy = b.y - a.y, s = (i % 2 ? 1 : -1) * 0.09; return `<path data-route="${r.a}|${r.b}" d="M${a.x} ${a.y}Q${(a.x + b.x) / 2 - dy * s} ${(a.y + b.y) / 2 + dx * s} ${b.x} ${b.y}"/>`; }).join("");
   monde.innerHTML = `<img src="campagnes/cartes/${c.carte}.webp" alt="" width="${cadre.l}" height="${cadre.h}" draggable="false"><svg viewBox="0 0 ${cadre.l} ${cadre.h}" aria-hidden="true"><g class="ombre">${traces}</g><g class="routes">${traces}</g></svg>
-    ${Object.entries(c.lieux).map(([id, l]) => { const q = p(id); return `<button type="button" class="lieu ${l.camp}" data-lieu="${id}" style="left:${q.x}px;top:${q.y}px"><i></i><b>${l.nom}</b></button>`; }).join("")}
+    ${Object.entries(c.lieux).map(([id, l]) => { const q = p(id); return `<button type="button" class="lieu ${l.camp}${l.nomA ? ` ${l.nomA}` : ""}" data-lieu="${id}" style="left:${q.x}px;top:${q.y}px"><i></i><b>${l.nom}</b></button>`; }).join("")}
     <div id="pion"><span>${svgPortrait(c.portrait)}</span></div>`;
 }
 const pointDe = (id) => placer(CADRES[c.carte], c.lieux[id].lon, c.lieux[id].lat);
@@ -169,6 +169,13 @@ function montrer() {
   montrerLieu(routes); montrerTiroir();
 }
 
+/** Une phrase pour qui débute, ou pour qui va avoir faim. Jamais deux à la fois. */
+function avis(l, reste) {
+  const q = M.quinzaines(e), d = M.dateDe(c, e.tour), t = q < 0.05 ? "Il n'y a plus rien à manger. Des hommes partent chaque nuit." : q < 1.5 ? `Il reste ${q < 1 ? "quelques jours" : "trois semaines"} de vivres. ${reste > 20 ? "Cherche du blé ici, ou achètes-en." : "Ici, la terre est vide : il faut marcher."}`
+    : e.moral < 0.3 ? "On ne croit plus en toi. Un peu de repos ne serait pas du luxe." : e.tour < 2 ? "Chaque geste prend quinze jours. Marche vers un lieu qui brille, ou prépare-toi avant de partir." : d.mois >= 9 && d.mois <= 10 && !l.quartiers ? "L'hiver arrive. Il se passe mieux dans une ville que dans une tente." : "";
+  return t ? `<p class="avis-campagne">${t}</p>` : "";
+}
+
 const rudesse = (r) => (r.rude > 0.05 ? "Terrible" : r.rude > 0.015 ? "Dure" : "");
 function montrerLieu(routes) {
   const boite = $("ici");
@@ -178,7 +185,7 @@ function montrerLieu(routes) {
   }
   const l = c.lieux[e.lieu], ds = M.decisions(c, e), of = M.offres(c, e).filter((o) => o.reste || o.non !== "Plus personne."), b = M.ble(c, e), reste = (l.richesse ?? 0) * (1 - (e.epuise[e.lieu] ?? 0)), attente = Boolean(e.attente || e.fin);
   const geste = (x) => `<button type="button" class="geste" data-decision="${x.cle}"${x.non || attente ? " disabled" : ""}><b>${x.nom}</b><span>${x.effet}</span><em>${x.prix ? `${x.prix} d'argent, ` : ""}15 jours</em></button>`;
-  boite.innerHTML = `<h2>${l.nom}</h2><p>${l.texte}</p>
+  boite.innerHTML = `<h2>${l.nom}</h2><p>${l.texte}</p>${avis(l, reste)}
     <p class="terre">${reste > 130 ? "Terre riche" : reste > 60 ? "De quoi manger" : reste > 12 ? "Presque plus rien" : "Terre vide"}${l.camp === "ennemi" ? ", chez l'ennemi" : l.camp === "ami" ? ", chez des amis" : ""}${l.quartiers ? ". De bons quartiers d'hiver" : ""}.</p>
     <h3>Marcher</h3><div class="gestes">${routes.map((r) => `<button type="button" class="geste route" data-vers="${r.vers}"${r.ferme || attente ? " disabled" : ""}><b>${c.lieux[r.vers].nom}</b><span>${r.ferme ?? r.texte}</span><em>${r.tours * 15} jours${rudesse(r) ? `. ${rudesse(r)}` : ""}</em></button>`).join("") || "<p>Aucune route ne part d'ici.</p>"}</div>
     <h3>Rester</h3><div class="gestes">${ds.map(geste).join("")}</div>

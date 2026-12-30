@@ -27,11 +27,12 @@
 #monde .lieu i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--sable); border: 3px solid var(--noir); transition: transform .25s, background .25s; }
 #monde .lieu.ennemi i { background: #7d8fc9; } #monde .lieu.ami i { background: #d9675a; }
 #monde .lieu b { position: absolute; left: 16px; top: -15px; white-space: nowrap; font-size: 19px; font-weight: 400; color: var(--os); text-shadow: 0 0 5px var(--noir), 0 0 5px var(--noir), 0 0 9px var(--noir); opacity: .82; }
+#monde .lieu.gauche b { left: auto; right: 16px; } #monde .lieu:is(.haut, .bas) b { top: -44px; left: 0; transform: translateX(-50%); } #monde .lieu.bas b { top: 11px; }
 #monde .lieu.vu b, #monde .lieu.la b, #monde .lieu.ici b { opacity: 1; }
-#monde .lieu.la { cursor: pointer; } #monde .lieu.la::before { content: ""; position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; } #monde .lieu.la i { background: var(--os); transform: scale(1.35); animation: appel 1.8s ease-in-out infinite; } #monde .lieu.la b { font-weight: 700; font-size: 21px; left: 20px; }
+#monde .lieu.la { cursor: pointer; } #monde .lieu.la::before { content: ""; position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; } #monde .lieu.la i { background: var(--os); transform: scale(1.35); animation: appel 1.8s ease-in-out infinite; } #monde .lieu.la b { font-weight: 700; font-size: 21px; }
 #monde .lieu.la:is(:hover, .visee, :focus-visible) i { background: #ffc81f; transform: scale(1.7); } #monde .lieu:focus-visible { outline: none; }
 @keyframes appel { 50% { box-shadow: 0 0 0 9px rgb(255 244 214 / .26); } }
-#monde .lieu.ici { z-index: 2; } #monde .lieu.ici b { color: #ffc81f; top: -94px; left: 0; transform: translateX(-50%); font-weight: 700; }
+#monde .lieu.ici { z-index: 2; } #monde .lieu.ici b { color: #ffc81f; top: -94px; left: 0; right: auto; transform: translateX(-50%); font-weight: 700; }
 #pion { position: absolute; z-index: 3; width: 0; height: 0; transform: scale(var(--loupe)); transition: left 1s cubic-bezier(.4, 0, .3, 1), top 1s cubic-bezier(.4, 0, .3, 1); pointer-events: none; }
 #pion span { position: absolute; left: -36px; top: -58px; width: 72px; height: 72px; filter: drop-shadow(0 7px 5px rgb(13 9 7 / .65)); } #pion::before { content: ""; position: absolute; left: -9px; top: 6px; border: 9px solid transparent; border-top: 12px solid var(--noir); border-bottom: 0; }
 
@@ -48,7 +49,7 @@
 #ici, #tiroir { position: absolute; top: 64px; bottom: 0; width: 392px; padding: 20px 22px 26px; overflow: auto; background: rgb(23 16 13 / .975); }
 #ici { left: 0; border-right: 3px solid var(--argile); } #tiroir { right: 0; width: 470px; border-left: 3px solid var(--argile); animation: tiroir .35s cubic-bezier(.2, .7, .2, 1); } @keyframes tiroir { from { transform: translateX(60px); opacity: 0; } }
 #ici h2, #tiroir h2 { font-size: 34px; font-weight: 400; line-height: 1.05; color: var(--argile); } #ici h3 { margin: 20px 0 7px; font-size: 21px; }
-#ici > p { margin-top: 7px; } #ici .terre { font-size: 17px; color: var(--sable); }
+#ici > p { margin-top: 7px; } #ici .avis-campagne { padding: 7px 0 9px 12px; border-left: 3px solid var(--argile); line-height: 1.25; } #ici .terre { font-size: 17px; color: var(--sable); }
 .gestes { display: grid; gap: 6px; } #campagne .gestes { margin: 0; }
 .geste { display: grid; gap: 1px; padding: 8px 13px 10px; text-align: left; background: rgb(255 244 214 / .06); transition: background .18s; }
 .geste b { font-size: 20px; line-height: 1.15; } .geste span { font-size: 16.500px; line-height: 1.22; color: var(--sable); } .geste em { font-size: 16px; font-style: normal; color: var(--argile); }

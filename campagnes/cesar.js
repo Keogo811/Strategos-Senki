@@ -21,14 +21,14 @@ export const CESAR = {
 
   lieux: {
     narbonne: { nom: "Narbonne", lon: 3.0, lat: 43.18, camp: "ami", richesse: 60, quartiers: true, texte: "La Province. Des toges, des vignes, et des gens très inquiets pour leurs vignes.", recrues: [{ code: "r1", modele: "legionnaires", nom: "Légion des recrues", hommes: 2000, prix: 5, points: 20 }] },
-    cevennes: { nom: "Les Cévennes", lon: 3.85, lat: 44.62, camp: "neutre", richesse: 0, texte: "Six pieds de neige. Aucun homme seul n'est jamais passé en cette saison." },
+    cevennes: { nom: "Les Cévennes", nomA: "gauche", lon: 3.85, lat: 44.62, camp: "neutre", richesse: 0, texte: "Six pieds de neige. Aucun homme seul n'est jamais passé en cette saison." },
     arvernes: { nom: "Le pays arverne", lon: 3.35, lat: 45.2, camp: "ennemi", richesse: 40, texte: "Son pays à lui. Ils se croyaient à l'abri derrière la montagne comme derrière un mur." },
     vienne: { nom: "Vienne", lon: 4.87, lat: 45.52, camp: "ami", richesse: 60, quartiers: true, texte: "Une cavalerie fraîche t'y attend, envoyée depuis des semaines." },
     lingons: { nom: "Le pays des Lingons", lon: 5.33, lat: 47.86, camp: "ami", richesse: 110, quartiers: true, texte: "Deux légions hivernent ici. Des Gaulois qui ne t'ont jamais trahi." },
     rhin: { nom: "Le Rhin", lon: 7.55, lat: 48.45, camp: "neutre", richesse: 30, texte: "Des gens que tu as battus, et qui t'aiment bien depuis.", recrues: [{ code: "g1", modele: "cavaliersgermains", nom: "Garde germaine", hommes: 3000, prix: 7, points: 220, materiel: 1, lot: 500 }] },
     sens: { nom: "Agedincum", lon: 3.28, lat: 48.2, camp: "ami", richesse: 110, quartiers: true, texte: "Six légions, des palissades, du pain. Presque Rome." },
-    cenabum: { nom: "Cenabum", lon: 1.9, lat: 47.9, camp: "ennemi", richesse: 130, texte: "C'est ici que tout a commencé : on y a égorgé les marchands romains, un matin." },
-    noviodunum: { nom: "Noviodunum", lon: 2.13, lat: 47.45, camp: "ennemi", richesse: 60, texte: "Une petite ville, qui ouvre ses portes, puis qui voit arriver ses propres cavaliers au loin." },
+    cenabum: { nom: "Cenabum", nomA: "gauche", lon: 1.9, lat: 47.9, camp: "ennemi", richesse: 130, texte: "C'est ici que tout a commencé : on y a égorgé les marchands romains, un matin." },
+    noviodunum: { nom: "Noviodunum", nomA: "gauche", lon: 2.13, lat: 47.45, camp: "ennemi", richesse: 60, texte: "Une petite ville, qui ouvre ses portes, puis qui voit arriver ses propres cavaliers au loin." },
     avaricum: { nom: "Avaricum", lon: 2.4, lat: 47.08, camp: "ennemi", richesse: 70, texte: "La plus belle ville de toute la Gaule. Un marais, une rivière, une seule entrée." },
     decize: { nom: "Decetia", lon: 3.46, lat: 46.83, camp: "ami", richesse: 90, texte: "Chez les Éduens, tes plus vieux amis. Ils ont deux chefs cette année, et un seul siège.", recrues: [{ code: "k1", modele: "noblesgaulois", nom: "Troupe de cavaliers éduens", hommes: 2500, prix: 4, points: 160, materiel: 2, si: (e) => !e.drapeaux.eduens, sinon: "Les Éduens ne sont plus tes amis." }] },
     gergovie: { nom: "Gergovie", lon: 3.12, lat: 45.71, camp: "ennemi", richesse: 35, texte: "Une ville posée sur une montagne plate. Son père y a été tué, il y est né." },
