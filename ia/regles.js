@@ -331,7 +331,7 @@ export const FORCES = {
   stratege: { nom: "Stratège", texte: "En face, on imagine six plans, et trois réponses à chacun.", plans: 6, hesitation: 0.02, oubli: 0 },
   // Ces deux-là ont appris en se battant l'un contre l'autre (voir entrainement/ et docs/cours-reseau.md).
   eleve: { nom: "Élève", texte: "En face, un réseau de neurones joue comme il a appris. Il ne réfléchit pas : il sent.", plans: 0, oubli: 0, seul: true, apprend: true },
-  maitre: { nom: "Maître", texte: "L'instinct propose, l'imagination essaie, et un deuxième réseau juge.", plans: 5, hesitation: 0.01, oubli: 0, apprend: true },
+  maitre: { nom: "Maître", texte: "L'instinct propose, l'imagination essaie, et un deuxième réseau juge.", plans: 6, hesitation: 0.01, oubli: 0, apprend: true },
 };
 /** Un juge qui a appris, corrigé d'un quart par les règles écrites : il ne se laisse pas endormir par un camp pillé. */
 export const juge = (oeil) => (e, camp) => (e.fin ? (e.fin.vainqueur === camp ? 1.2 : e.fin.vainqueur ? -0.2 : 0.35) : 0.75 * oeil.juger(e, camp) + 0.25 * evaluer(e, camp));
@@ -376,11 +376,10 @@ export function creerIa({ camp = "ia", force = "rivale", graine = 1, doctrine = 
     // Un général historique pense d'abord à ce qu'il a toujours fait (voir generaux/).
     const murs = etat.ouvrages?.some((o) => o.camp === camp && o.debout && OUVRAGES[o.type].bloque) ? PLANS[14] : null;
     // Avec un instinct, on n'essaie que ce qu'il souffle, et on prête à l'autre ce que son instinct lui soufflerait.
-    // Et comme le coup d'œil sait juger une bataille en cours, on peut rêver moins loin.
     const suite = intuition ? intuition.ordre.slice(0, plans) : [PLANS[0], PLANS[2], PLANS[3], PLANS[1], PLANS[6], PLANS[4], PLANS[5]];
     const candidats = [...new Set([dernier, connu.places?.[camp]?.plan, murs, ...(doctrine?.plans ?? []), ...suite])].filter(Boolean).slice(0, plans);
-    const vite = Boolean(noteur && instinct), duree = connu.tour === 0 ? (vite ? 600 : 1200) : vite ? 240 : 480; // la première décision se rêve plus loin
-    const reponses = vite ? [...new Set([...dInstinct(instinctAdverse ?? instinct, etat, autre).ordre.slice(0, 2), PLANS[0]])].slice(0, 2) : REPONSES;
+    const duree = connu.tour === 0 ? 1200 : 480; // la première décision se rêve plus loin
+    const reponses = instinct ? [...new Set([...dInstinct(instinctAdverse ?? instinct, etat, autre).ordre.slice(0, 2), PLANS[0], PLANS[1]])].slice(0, 3) : REPONSES;
     const noter = (p) => {
       const vues = reponses.map((reponse, r) => {
         const reve = rever(etat, camp, PAS_REVE, 1000 + r * 77 + connu.tour);

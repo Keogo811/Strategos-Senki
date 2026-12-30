@@ -12,7 +12,7 @@ import { creerEffets } from "../moteur/terrain.js";
 import { etatConnu } from "../moteur/vision.js";
 
 const reglages = JSON.parse(readFileSync(process.argv[2], "utf8")), debut = Number(process.argv[3]), n = Number(process.argv[4]), lignes = [];
-const lire = (f) => JSON.parse(readFileSync(f, "utf8")), oeil = new CoupDoeil(lire(reglages.oeil)), eleves = { io: new Instinct(lire(reglages.io)), ia: new Instinct(lire(reglages.ia)) };
+const lire = (f) => JSON.parse(readFileSync(f, "utf8")), oeil = new CoupDoeil(lire(reglages.oeil)), eleves = { io: new Instinct(lire(reglages.io), oeil), ia: new Instinct(lire(reglages.ia), oeil) };
 const arrondir = (l) => Array.from(l, (v) => Math.round(v * 1e4) / 1e4);
 for (let g = debut; g < debut + n; g++) {
   const { h, etat } = bataille(g), effets = creerEffets(etat.relief, () => porteeVue(etat)), plans = {}, moments = new Set([h() < 0.5 ? 0 : 3, 6 + 3 * Math.floor(h() * 3)]);

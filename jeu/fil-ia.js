@@ -12,7 +12,7 @@ async function preparer(data) {
   if (!FORCES[data.force].apprend) return creerIa(data);
   try {
     const c = await chargerCerveaux(), { qui = "ia", generation, poids } = data.eleve ?? {}, autre = qui === "io" ? "ia" : "io";
-    return creerIa({ ...data, instinct: poids ? new Instinct(poids) : c.instinct(qui, generation), instinctAdverse: c.instinct(autre), noteur: data.force === "maitre" ? juge(c.oeil) : null });
+    return creerIa({ ...data, instinct: poids ? new Instinct(poids, c.oeil) : c.instinct(qui, generation), instinctAdverse: c.instinct(autre), noteur: data.force === "maitre" ? juge(c.oeil) : null });
   } catch (e) { console.warn("Réseaux introuvables :", e.message); return creerIa({ ...data, force: "stratege" }); }
 }
 

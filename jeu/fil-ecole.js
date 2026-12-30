@@ -3,7 +3,7 @@
 import { chargerCerveaux } from "../ia/cerveaux.js";
 import { appliquerPlan, PLANS } from "../ia/regles.js";
 import { Instinct, tirer } from "../ia/reseau.js";
-import { cible, lecon } from "../ia/reves.js";
+import { lecon } from "../ia/reves.js";
 import { bataille, hasardDe } from "../ia/tirage.js";
 import { jouerTour } from "../moteur/bataille.js";
 import { porteeVue } from "../moteur/meteo.js";
@@ -11,28 +11,30 @@ import { creerRelief } from "../moteur/relief.js";
 import { creerEffets } from "../moteur/terrain.js";
 import { etatConnu } from "../moteur/vision.js";
 
-const MEMOIRE = 400, PAS = 0.06; // combien de leçons on garde sous la main, et la taille d'un pas
+// Combien de leçons on garde sous la main, la taille d'un pas, et combien de pas par leçon. Des pas plus grands
+// abîmaient ce qu'ils savaient déjà : mesuré avant de choisir.
+const MEMOIRE = 400, PAS = 0.02, FOIS = 4;
 let c = null, eleves = null, sac = [], actif = false, graine = (Math.random() * 1e9) >>> 0;
 const autreDe = (camp) => (camp === "io" ? "ia" : "io");
 
 async function preparer(poids) {
   c ??= await chargerCerveaux();
-  if (poids || !eleves) eleves = { io: poids?.io ? new Instinct(poids.io) : c.instinct("io"), ia: poids?.ia ? new Instinct(poids.ia) : c.instinct("ia") };
+  if (poids || !eleves) eleves = { io: poids?.io ? new Instinct(poids.io, c.oeil) : c.instinct("io"), ia: poids?.ia ? new Instinct(poids.ia, c.oeil) : c.instinct("ia") };
 }
 
-/** Contrôle d'abord, leçon ensuite. Rend, pour chacun, ce que valait son choix : 0 comme le hasard, 1 comme le meilleur rêve. */
+/** Contrôle d'abord, leçon ensuite. Rend, pour chacun, ce que valait son choix de plus qu'un plan au hasard. */
 function etudier(l) {
   const bilan = {};
   for (const q of ["io", "ia"]) {
     const p = eleves[q].chances(l.x).p, choix = p.indexOf(Math.max(...p)), moyenne = l[q].reduce((s, v) => s + v, 0) / l[q].length, max = Math.max(...l[q]);
-    bilan[q] = { plan: choix, mieux: l[q].indexOf(max), gain: max - l[q][choix], choisi: l[q][choix] - moyenne, possible: max - moyenne };
+    bilan[q] = { plan: choix, mieux: l[q].indexOf(max), gain: max - l[q][choix], choisi: l[q][choix] - moyenne };
   }
-  sac.push({ x: l.x, io: cible(l.io), ia: cible(l.ia) });
+  sac.push({ x: l.x, io: l.io, ia: l.ia });
   if (sac.length > MEMOIRE) sac.shift();
   // Quelques pas sur un mélange de leçons, pour ne pas oublier les anciennes.
-  for (const q of ["io", "ia"]) for (let k = 0; k < 12; k++) {
+  for (const q of ["io", "ia"]) for (let k = 0; k < FOIS; k++) {
     const lot = Array.from({ length: Math.min(16, sac.length) }, (_, i) => (i ? sac[Math.floor(Math.random() * sac.length)] : sac.at(-1)));
-    eleves[q].apprendre(lot.map((s) => ({ x: s.x, cible: s[q] })), PAS);
+    eleves[q].apprendre(lot.map((s) => ({ x: s.x, notes: s[q] })), PAS);
     eleves[q].lecons += k ? 0 : 1;
   }
   return bilan;

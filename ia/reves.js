@@ -4,7 +4,7 @@
 import { jouerTour } from "../moteur/bataille.js";
 import { pertes } from "./recompense.js";
 import { appliquerPlan, evaluer, PLANS, rever } from "./regles.js";
-import { lireSituation } from "./traits.js";
+import { lireEntree } from "./reseau.js";
 
 const PAS = 120, LOIN = 5; // dix minutes de bataille, un ordre toutes les deux minutes
 
@@ -26,18 +26,11 @@ export function noterPlans(etat, camp, reponses, oeil, graine = 1) {
   return notes;
 }
 
-/** Les notes deviennent des chances : le meilleur rêve est le plus probable, les presque aussi bons aussi. */
-export const NETTETE = 0.05;
-export function cible(notes) {
-  const max = Math.max(...notes), p = notes.map((v) => Math.exp((v - max) / NETTETE)), s = p.reduce((a, v) => a + v, 0);
-  return Float32Array.from(p, (v) => v / s);
-}
-
-/** Ce que l'autre fera sans doute, et ce qu'il pourrait faire d'autre. */
+/** Ce que l'autre fera sans doute ; une fois sur deux, autre chose. Une seule réponse : mieux vaut deux leçons un peu floues qu'une nette. */
 export function reponsesDe(instinct, etat, camp, hasard) {
-  const p = instinct.devant(etat, camp), probable = PLANS[p.indexOf(Math.max(...p))];
-  return [...new Set([probable, PLANS[Math.floor(hasard() * 4)]])];
+  const p = instinct.devant(etat, camp), sort = hasard(), autre = PLANS[Math.floor(hasard() * 4)];
+  return [sort < 0.5 ? PLANS[p.indexOf(Math.max(...p))] : autre];
 }
 
 /** Une leçon entière pour les deux élèves, à partir de ce que `camp` voit : { x, io: notes, ia: notes }. */
-export const lecon = (etat, camp, instinctAdverse, oeil, hasard, graine) => ({ x: lireSituation(etat, camp), ...noterPlans(etat, camp, reponsesDe(instinctAdverse, etat, camp === "io" ? "ia" : "io", hasard), oeil, graine) });
+export const lecon = (etat, camp, instinctAdverse, oeil, hasard, graine) => ({ x: lireEntree(etat, camp, oeil), ...noterPlans(etat, camp, reponsesDe(instinctAdverse, etat, camp === "io" ? "ia" : "io", hasard), oeil, graine) });
