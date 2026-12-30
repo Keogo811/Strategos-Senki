@@ -132,7 +132,7 @@ svg { display: block; width: 100%; height: 100%; }
 .rangee input:checked + span { background: var(--os); color: var(--noir); font-weight: 700; box-shadow: none; }
 .rangee input:focus-visible + span { outline: 3px solid var(--argile); outline-offset: 2px; }
 .rangee p { margin-top: 7px; font-size: 18px; line-height: 1.28; color: var(--sable); }
-#depart { position: sticky; bottom: 0; padding: 12px max(60px, calc(50vw - 720px)) 16px; display: grid; grid-template-columns: auto auto auto 1fr; align-items: start; gap: 8px 26px; background: var(--noir); border-top: 3px solid var(--argile); }
+#depart { position: sticky; bottom: 0; padding: 12px max(60px, calc(50vw - 720px)) 16px; display: grid; grid-template-columns: auto auto auto auto 1fr; align-items: start; gap: 8px 22px; background: var(--noir); border-top: 3px solid var(--argile); }
 #depart .rangee { margin: 0; } #depart legend { font-size: 18px; margin-bottom: 3px; } #depart .rangee div { gap: 5px; flex-wrap: nowrap; } #depart .rangee span { padding: 3px 9px 5px; font-size: 17px; white-space: nowrap; }
 #depart .majeur { white-space: nowrap; justify-self: end; align-self: center; padding: 12px 24px 15px; } #depart p { grid-column: 1 / -1; font-size: 17px; line-height: 1.2; color: var(--sable); }
 
@@ -422,3 +422,36 @@ input[type="range"] { accent-color: var(--argile); cursor: pointer; }
 .siennes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; } .siennes button { padding: 5px 14px 8px; font-size: 19px; box-shadow: inset 0 0 0 2px var(--argile); } .siennes button:hover { background: var(--argile); color: var(--noir); } .grand-general .source { margin-top: 14px; font-size: 17px; font-style: italic; color: var(--sable); }
 #cotes .medaille { float: right; align-self: flex-end; width: 66px; height: 66px; margin: -2px -4px -66px 0; }
 #demander { display: flex; align-items: center; gap: 10px; padding: 5px 18px 5px 6px; font-size: 19px; background: var(--vernis); border-left: 5px solid var(--argile); } #demander i { width: 48px; height: 48px; } #demander:hover:enabled { background: #3a2419; } #demander:disabled { opacity: .55; }
+
+/* ---------- Observer : deux têtes qui pensent, et une aiguille entre les deux ---------- */
+.spectateur :is(#armee, #bilan-troupes) { display: none; }
+#regard { position: fixed; top: 0; left: 0; bottom: 0; width: 300px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; overflow: auto; background: var(--vernis); }
+#regard::after { content: ""; position: fixed; left: 300px; top: 0; bottom: 0; width: 3px; background: var(--argile); }
+#regard header { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; } #regard header svg { width: 52px; height: 52px; }
+#regard header b { display: block; font-size: 24px; line-height: 1; } #regard header span { font-size: 16px; color: var(--sable); }
+#regard .projet { margin: 8px 0 6px; font-size: 20px; line-height: 1.2; }
+#regard h3 { font-size: 20px; line-height: 1.1; } #regard .mene { color: var(--sable); }
+#regard .note, #ecole-jumeaux .note { font-size: 16px; line-height: 1.25; color: var(--sable); }
+#regard > svg { height: auto; margin: 6px 0; overflow: visible; } #regard svg .haut { fill: #d9483d; opacity: .16; } #regard svg .bas { fill: #5b83dc; opacity: .16; }
+#regard > svg line { stroke: var(--sable); stroke-opacity: .5; } #regard > svg path { fill: none; stroke: var(--os); stroke-width: 2; stroke-linejoin: round; } #regard > svg circle { fill: var(--os); stroke: var(--noir); stroke-width: 2; }
+#regard button { padding: 8px 12px 10px; text-align: left; box-shadow: inset 0 0 0 2px var(--argile); } #regard button:hover { color: var(--noir); background: var(--argile); }
+#regard ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; font-size: 17px; line-height: 1.2; } #regard li.io { border-left: 3px solid #d9483d; padding-left: 9px; } #regard li.ia { border-left: 3px solid #5b83dc; padding-left: 9px; }
+#regard ol, .avis ol { display: grid; gap: 4px; }
+#regard ol li, .avis li { position: relative; display: flex; justify-content: space-between; gap: 8px; padding: 2px 8px 4px; font-size: 16px; line-height: 1.2; }
+#regard ol li::before, .avis li::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v); opacity: .42; border-radius: 0 4px 4px 0; transition: width .4s; }
+#regard .io li::before, .avis.io li::before { background: #d9483d; } #regard .ia li::before, .avis.ia li::before { background: #5b83dc; }
+#regard ol li > *, .avis li > * { position: relative; } #regard ol b, .avis li b { font-weight: 400; white-space: nowrap; }
+
+/* ---------- L'école des jumeaux ---------- */
+#ecole-jumeaux { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 0 64px; align-items: start; padding-bottom: 5vh; }
+#ecole-jumeaux h3 { margin: 26px 0 8px; font-size: 28px; font-weight: 400; color: var(--argile); } #ecole-jumeaux .cahier:last-child h3 { margin-top: 0; }
+#ecole-jumeaux .chapeau { font-size: 21px; } #ecole-jumeaux figure { margin: 0; } #ecole-jumeaux figcaption { font-size: 16px; color: var(--sable); }
+#ecole-jumeaux figure svg { height: auto; touch-action: none; } #ecole-jumeaux svg text { font: 16px Cardo, serif; fill: var(--sable); } #ecole-jumeaux svg .bout { font-size: 19px; fill: var(--os); }
+#ecole-jumeaux .grille { stroke: var(--sable); stroke-opacity: .2; } #ecole-jumeaux .base { stroke-opacity: .7; } #ecole-jumeaux .marque { stroke: var(--argile); stroke-dasharray: 3 5; } #ecole-jumeaux .lu line { stroke: var(--os); } #ecole-jumeaux .lu rect { fill: var(--noir); stroke: var(--argile-fonce); } #ecole-jumeaux .lu text { fill: var(--os); }
+#ecole-jumeaux .curseur { margin-top: 14px; } #ecole-jumeaux .derniere { margin-top: 6px; color: var(--sable); }
+#ecole-jumeaux .gestes { display: flex; gap: 12px; margin-top: 12px; } #ecole-jumeaux .gestes button { padding: 7px 16px 10px; box-shadow: inset 0 0 0 2px var(--argile); } #ecole-jumeaux .gestes button:hover { color: var(--noir); background: var(--argile); }
+.deux-avis { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin: 16px 0; }
+.avis header { display: grid; grid-template-columns: 74px 1fr; gap: 14px; align-items: center; margin-bottom: 10px; } .avis header svg { width: 74px; height: 74px; } .avis header b { display: block; font-size: 26px; line-height: 1; } .avis header span { font-size: 17px; line-height: 1.15; display: block; color: var(--sable); }
+.avis li { font-size: 17px; }
+#ecole-jumeaux .majeur { margin-top: 18px; }
+@media (max-width: 1180px) { #ecole-jumeaux { grid-template-columns: 1fr; gap: 30px; } }

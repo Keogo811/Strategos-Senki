@@ -209,11 +209,11 @@ function fin(partie, noms) {
   if (!montrer) return false;
   const pertes = (c) => etat.unites.filter((u) => u.camp === c).reduce((s, u) => s + u.initial - u.effectif, 0);
   const autre = partie.camp === "io" ? "ia" : "io";
-  ecrire($("fin").querySelector("h2"), etat.fin.vainqueur === partie.camp ? `L'armée d'${noms[autre]} s'est rompue` : etat.fin.vainqueur ? "Ton armée s'est rompue" : etat.fin.nuit ? "La nuit sépare les armées" : "Les deux armées se sont rompues");
+  ecrire($("fin").querySelector("h2"), partie.spectateur && etat.fin.vainqueur ? `L'armée d'${noms[etat.fin.vainqueur === "io" ? "ia" : "io"]} s'est rompue` : etat.fin.vainqueur === partie.camp ? `L'armée d'${noms[autre]} s'est rompue` : etat.fin.vainqueur ? "Ton armée s'est rompue" : etat.fin.nuit ? "La nuit sépare les armées" : "Les deux armées se sont rompues");
   const v = $("fin").querySelector(".vrai"), b = partie.bataille;
   v.hidden = !b;
   if (b) { ecrire(v.querySelector(".recit"), b.recit); ecrire(v.querySelector(".lecon"), b.lecon); ecrire(v.querySelector(".source"), b.source); }
-  ecrire($("fin").querySelector(".bilan"), `En ${etat.fin.tour} tours, tu as perdu ${hommes(pertes(partie.camp), etat.echelle)} hommes, et ${noms[autre]} ${hommes(pertes(autre), etat.echelle)}.`);
+  ecrire($("fin").querySelector(".bilan"), partie.spectateur ? `En ${etat.fin.tour} tours, ${noms.io} a perdu ${hommes(pertes("io"), etat.echelle)} hommes, et ${noms.ia} ${hommes(pertes("ia"), etat.echelle)}.` : `En ${etat.fin.tour} tours, tu as perdu ${hommes(pertes(partie.camp), etat.echelle)} hommes, et ${noms[autre]} ${hommes(pertes(autre), etat.echelle)}.`);
   if ($("bilan-troupes").dataset.cle !== String(etat.grain)) { $("bilan-troupes").dataset.cle = etat.grain; bilanTroupes(partie); }
   montrerLecon(partie);
   return true;
@@ -293,17 +293,17 @@ export function mettreAJour(partie, noms, poses, { vue, sons, centrer }) {
   temps(partie);
   mettreAJourChantier(partie);
   const c = conseil(partie);
-  $("conseil").hidden = !c || consignesOuvertes() || Boolean(partie.ecole?.partie);
+  $("conseil").hidden = !c || partie.spectateur || consignesOuvertes() || Boolean(partie.ecole?.partie);
   if ($("conseil").dataset.texte !== c) { $("conseil").dataset.texte = c; $("conseil").innerHTML = c; }
-  $("ordres").hidden = !plan || finie;
+  $("ordres").hidden = !plan || finie || partie.spectateur;
   if (!plan) $("fiche-ordre").hidden = true;
   for (const b of $("ordres").children) b.setAttribute("aria-pressed", String(b.dataset.type ? b.dataset.type === partie.type : consignesOuvertes()));
   $("film").hidden = !enFilm;
-  $("lancer").hidden = enFilm || finie;
+  $("lancer").hidden = enFilm || finie || (partie.spectateur && partie.auto);
   $("lancer").disabled = partie.enAttente;
-  ecrire($("lancer"), partie.enAttente ? `${noms[partie.camp === "io" ? "ia" : "io"]} réfléchit…` : plan ? `Lancer le tour ${etat.tour + 1}` : "Commencer la bataille");
+  ecrire($("lancer"), partie.enAttente ? `${noms[partie.camp === "io" ? "ia" : "io"]} réfléchit…` : partie.spectateur ? "Tour suivant" : plan ? `Lancer le tour ${etat.tour + 1}` : "Commencer la bataille");
   $("revoir").hidden = !plan || !film;
-  $("demander").hidden = !plan || finie || !partie.generaux?.io;
+  $("demander").hidden = partie.spectateur || !plan || finie || !partie.generaux?.io;
   $("demander").disabled = Boolean(partie.conseil);
   if (enFilm) {
     ecrire($("pause"), partie.pause ? "Reprendre" : "Pause");

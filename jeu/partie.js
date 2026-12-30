@@ -13,6 +13,9 @@ export class Partie {
   /** `ia` : { penser(etat) } rend une promesse de { ordres, consignes, plan }. Voir jeu/adversaire.js. */
   constructor(etat, ia, camp = "io") {
     this.ia = ia;
+    this.autre = null;          // en observateur : celui qui commande l'armée du bas, à ta place
+    this.auto = true;           // en observateur : les tours s'enchaînent tout seuls
+    this.pensees = [];          // en observateur : ce que chacun a pensé à chaque tour
     this.pensee = null;         // ce qu'Ia prépare pour le prochain tour, sans voir mes ordres
     this.enAttente = false;
     this.etat = etat;
@@ -37,6 +40,7 @@ export class Partie {
     this.lot = 0;
   }
 
+  get spectateur() { return Boolean(this.autre); }
   get armees() { return [...new Set(this.etat.unites.map((u) => u.nation ?? "grec"))]; }
   get zone() { return this.etat.places[this.camp].zone; }
   unite(id) { return this.etat.unites.find((u) => u.id === id); }
@@ -68,12 +72,14 @@ export class Partie {
 
   /** Ce que voient mes troupes maintenant : les ennemis, et l'ombre du terrain. */
   vus() {
+    if (this.spectateur) return (this.tousVus ??= new Set(this.etat.unites.map((u) => u.id)));
     if (this.phase !== "film") return (this.vusPlan ??= ennemisVisibles(this.etat.unites, this.camp, this.effets, this.etat.brouillard, this.etat.ouvrages));
     return this.vusA(this.film.t);
   }
 
   /** Pendant le film, la vue est refaite toutes les deux secondes de bataille. */
   vusA(t) {
+    if (this.spectateur) return this.vus();
     const k = Math.min(this.film.images.length - 1, Math.floor(t / 2) * Math.round(2 / this.film.pas));
     if (!this.film.vus.has(k)) this.film.vus.set(k, ennemisVisibles(this.imageComplete(k), this.camp, this.effets, this.etat.brouillard, this.ouvrages(t)));
     return this.film.vus.get(k);
@@ -159,7 +165,14 @@ export class Partie {
   }
 
   /** Ia commence à réfléchir dès que le terrain est connu : elle n'attend pas mes ordres. */
-  penser() { this.pensee = this.etat.fin ? null : Promise.resolve(this.ia.penser(this.etat)); }
+  penser() {
+    if (!this.spectateur) { this.pensee = this.etat.fin ? null : Promise.resolve(this.ia.penser(this.etat)); return; }
+    const tour = this.etat.tour;
+    this.pensee = this.etat.fin ? null : Promise.all([this.autre.penser(this.etat), this.ia.penser(this.etat)]).then(([io, ia]) => {
+      this.pensees[tour] = { io: { plan: io.plan, chances: io.chances }, ia: { plan: ia.plan, chances: ia.chances } };
+      return { plan: ia.plan, ordres: new Map([...io.ordres, ...ia.ordres]), consignes: new Map([...(io.consignes ?? []), ...(ia.consignes ?? [])]) };
+    });
+  }
 
   /** Rend vrai quand il s'est passé quelque chose. */
   async lancer() {
@@ -170,14 +183,14 @@ export class Partie {
     this.enAttente = false;
     if (this.film) this.morts.push(...this.film.morts);
     this.planAdverse = sienne.plan ?? null; // gardé pour la leçon d'après-bataille
-    const messages = partir(this.etat, this.camp, this.brouillons, (u) => delaiOrdre(this.etat, u));
+    const messages = this.spectateur ? [] : partir(this.etat, this.camp, this.brouillons, (u) => delaiOrdre(this.etat, u));
     const avant = photographier(this.etat), ordres = new Map([...sienne.ordres, ...this.brouillons]), consignes = new Map([...(sienne.consignes ?? []), ...this.consignes]);
     this.film = { ...jouerTour(this.etat, ordres, consignes), messages, t: 0, vus: new Map(), ombres: new Map() };
     this.oublierVue();
     this.journal.push({ avant, ordres, consignes, evenements: this.film.evenements, lancers: this.film.lancers, apres: photographier(this.etat) });
     // On n'apprend que ce qui arrive à ses troupes, ou à des ennemis en vue.
     for (const m of this.film.morts) m.vu = m.camp === this.camp || this.vusA(m.t).has(m.id);
-    this.film.nouvelles = this.film.evenements.filter((e) => e.camp === this.camp || ["camp", "breche", "ruine", "moment"].includes(e.type) || e.type !== "consigne" && e.type !== "nouvelle" && this.vusA(e.t).has(e.id));
+    this.film.nouvelles = this.film.evenements.filter((e) => (this.spectateur ? !["consigne", "nouvelle", "releve"].includes(e.type) : false) || e.camp === this.camp || ["camp", "breche", "ruine", "moment"].includes(e.type) || e.type !== "consigne" && e.type !== "nouvelle" && this.vusA(e.t).has(e.id));
     this.anecdote = null;
     this.brouillons.clear();
     this.consignes.clear();

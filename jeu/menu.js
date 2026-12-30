@@ -20,6 +20,7 @@ import { REGLES_DU_JEU } from "./manuel.js";
 import { Decor, decorDe } from "./decors.js";
 import { dessinerIcone, svgIcone } from "./icones.js";
 import { svgPortrait } from "./visages.js";
+import { montrerEcole } from "./ecole-jumeaux.js";
 import { regler, reglages } from "./reglages.js";
 import { hommes } from "./textes.js";
 
@@ -37,6 +38,7 @@ const ENTREES = {
   ecole: { nom: "Première bataille", texte: "Apprends en jouant, en cinq minutes.", icone: "general" },
   histoire: { nom: "Batailles historiques", texte: "Marathon, Gaugamèles, Cannes, Alésia…", icone: "laurier" },
   duel: { nom: "Duel libre", texte: "Une carte, deux armées, ton plan.", icone: "choc" },
+  jumeaux: { nom: "L'école des jumeaux", texte: "Io et Ia apprennent à se battre. Regarde.", icone: "masques" },
   bibliotheque: { nom: "Bibliothèque", texte: "Les règles, les troupes, les récits.", icone: "consignes" },
 };
 
@@ -118,7 +120,7 @@ export function ouvrirPage(page, plus = {}) { Object.assign(etat, { page }, plus
 /** Ce que le joueur a choisi, prêt pour la partie. */
 export function choixDuJoueur() {
   const f = new FormData($("choix"));
-  const commun = { joueur: f.get("joueur"), grade: Number(f.get("grade")), difficulte: f.get("difficulte"), force: f.get("force") };
+  const commun = { joueur: f.get("joueur"), grade: Number(f.get("grade")), difficulte: f.get("difficulte"), force: f.get("force"), place: f.get("place") };
   if (etat.page === "titre") return { ...commun, bataille: "ecole", cote: 0, grade: 3, difficulte: "facile", force: "apprentie" };
   if (etat.page === "histoire") return { ...commun, bataille: etat.bataille, cote: etat.cote };
   return { ...commun, carte: f.get("carte") === "hasard" ? carteAuHasard(etat.hasard) : CARTES[f.get("carte")], mienne: f.get("mienne"), leur: f.get("leur"), armees: { io: cleArmee("mienne", f.get("mienne")), ia: cleArmee("leur", f.get("leur")) },
@@ -142,8 +144,9 @@ function montrer() {
   if (etat.page === "duel") for (const q of ["mienne", "leur"]) montrerArmee(q, f.get(q));
   if (etat.page === "histoire") montrerBataille();
   if (etat.page === "bibliotheque") montrerRayon();
+  if (etat.page === "jumeaux") montrerEcole();
   if (etat.page === "titre") fond?.arreter();
-  else (fond ??= new Decor($("fond-menu"))).montrer(etat.page === "histoire" ? decorDe({ bataille: etat.bataille }) : etat.page === "duel" ? decorDe({ nation: f.get("mienne"), meteo: f.get("meteo") }) : etat.page === "bibliotheque" ? "ville" : "camp");
+  else (fond ??= new Decor($("fond-menu"))).montrer(etat.page === "histoire" ? decorDe({ bataille: etat.bataille }) : etat.page === "duel" ? decorDe({ nation: f.get("mienne"), meteo: f.get("meteo") }) : etat.page === "bibliotheque" ? "ville" : etat.page === "jumeaux" ? "exil" : "camp");
   changement(etat);
 }
 let fond = null;
@@ -152,7 +155,7 @@ export const eteindreMenu = () => fond?.arreter();
 
 /** Le premier écran : ce qu'on n'a jamais fait passe devant. */
 function montrerTitre(joueur) {
-  const ordre = reglages.ecole ? ["histoire", "duel", "bibliotheque", "ecole"] : ["ecole", "histoire", "duel", "bibliotheque"];
+  const ordre = reglages.ecole ? ["histoire", "duel", "jumeaux", "bibliotheque", "ecole"] : ["ecole", "histoire", "duel", "jumeaux", "bibliotheque"];
   if ($("entrees").dataset.cle !== ordre.join()) {
     $("entrees").dataset.cle = ordre.join();
     $("entrees").innerHTML = ordre.map((k, i) => { const e = ENTREES[k]; return `<button type="${k === "ecole" ? "submit" : "button"}" ${k === "ecole" ? "" : `data-aller="${k}"`} style="--i:${i}"${k === "ecole" && !reglages.ecole ? ' class="premiere"' : ""}><i>${svgIcone(e.icone)}</i><b>${e.nom}</b><span>${e.texte}</span></button>`; }).join("");

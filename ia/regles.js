@@ -258,7 +258,7 @@ function estimer(u) {
 }
 
 /** Une copie pour rêver : rien de ce qui s'y passe ne touche la vraie bataille. */
-function rever(etat, camp, dureeTour, graine) {
+export function rever(etat, camp, dureeTour, graine) {
   return {
     ...etat, dureeTour, grain: graine, rapports: [], pouls: new Map(), contacts: new Map(), brouillard: false, leger: true, moments: [], ouvrages: etat.ouvrages?.map((o) => ({ ...o })),
     camps: etat.camps && Object.fromEntries(Object.entries(etat.camps).map(([k, c]) => [k, { ...c }])),
@@ -328,7 +328,12 @@ export const FORCES = {
   apprentie: { nom: "Novice", texte: "En face, on change d'avis et on oublie des troupes.", plans: 0, oubli: 0.2 },
   rivale: { nom: "Adversaire", texte: "En face, on imagine quatre plans, mais on hésite.", plans: 4, hesitation: 0.12, oubli: 0.1 },
   stratege: { nom: "Stratège", texte: "En face, on imagine six plans, et trois réponses à chacun.", plans: 6, hesitation: 0.02, oubli: 0 },
+  // Ces deux-là ont appris en se battant l'un contre l'autre (voir entrainement/ et docs/cours-reseau.md).
+  eleve: { nom: "Élève", texte: "En face, un réseau de neurones joue comme il a appris. Il ne réfléchit pas : il sent.", plans: 0, oubli: 0, seul: true, apprend: true },
+  maitre: { nom: "Maître", texte: "L'instinct propose, l'imagination essaie, et un deuxième réseau juge.", plans: 5, hesitation: 0.01, oubli: 0, apprend: true },
 };
+/** Un juge qui a appris, corrigé d'un quart par les règles écrites : il ne se laisse pas endormir par un camp pillé. */
+export const juge = (oeil) => (e, camp) => (e.fin ? (e.fin.vainqueur === camp ? 1.2 : e.fin.vainqueur ? -0.2 : 0.35) : 0.75 * oeil.juger(e, camp) + 0.25 * evaluer(e, camp));
 const PAS_REVE = 120; // secondes entre deux ordres, dans sa tête
 // Ce que l'autre pourrait faire : l'assaut, l'approche, l'attente. Avec l'assaut seul, elle attendait
 // toujours, et perdait contre quiconque avançait sans charger.
@@ -338,11 +343,13 @@ const REPONSES = [PLANS[0], PLANS[1], PLANS[2]];
  * Une adversaire pour toute une bataille. Elle se souvient de ce qu'elle a vu disparaître.
  * `penser(etatConnu)` rend { ordres, consignes, plan }.
  */
-export function creerIa({ camp = "ia", force = "rivale", graine = 1, doctrine = null, noteur = null } = {}) {
-  const { plans, hesitation = 0, oubli } = FORCES[force], memoire = new Map();
+export function creerIa({ camp = "ia", force = "rivale", graine = 1, doctrine = null, noteur = null, instinct = null, instinctAdverse = null } = {}) {
+  const { plans, hesitation = 0, oubli, seul = false } = FORCES[force], memoire = new Map(), autre = camp === "io" ? "ia" : "io";
   // `noteur` : qui juge la fin d'un rêve. Les règles écrites, ou un réseau qui a appris (voir reseau.js).
   const juger = noteur ?? evaluer;
-  let grain = graine >>> 0, dernier = null;
+  let grain = graine >>> 0, dernier = null, chances = null;
+  /** Les plans du plus au moins probable, selon ce qu'un instinct a appris (voir reseau.js). */
+  const dInstinct = (qui, etat, c) => { const p = qui.devant(etat, c); return { p, ordre: [...p.keys()].sort((a, b) => p[b] - p[a]).map((i) => PLANS[i]) }; };
   const hasard = () => { grain = (Math.imul(grain, 1664525) + 1013904223) >>> 0; return grain / 4294967296; };
 
   function penser(connu) {
@@ -351,22 +358,36 @@ export function creerIa({ camp = "ia", force = "rivale", graine = 1, doctrine = 
     for (const u of connu.unites) if (u.camp !== camp) memoire.set(u.id, { u: { ...u }, tour: connu.tour });
     const souvenirs = [...memoire.values()].filter((m) => !vus.has(m.u.id) && connu.tour - m.tour <= 2 && !m.u.fuite && !m.u.perdue).map((m) => m.u);
     const etat = { ...connu, unites: [...connu.unites, ...souvenirs] };
+    const intuition = instinct && dInstinct(instinct, etat, camp);
+    chances = intuition ? Array.from(intuition.p) : null;
+    // L'élève joue comme il a appris, sans rien imaginer : on voit son instinct tout nu.
+    if (seul && intuition) {
+      if (dernier && etat.tour % 3) return rendre(etat, dernier, null);
+      let x = hasard(), i = 0;
+      const vif = intuition.p.map((v) => v ** 1.6), s = vif.reduce((a, v) => a + v, 0);
+      while (i < vif.length - 1 && (x -= vif[i] / s) > 0) i++;
+      return rendre(etat, PLANS[i], null);
+    }
     // Novice : un plan au hasard, et une fois sur trois il en change.
     if (!plans) return rendre(etat, dernier && hasard() < 0.65 ? dernier : PLANS[Math.floor(hasard() * PLANS.length)], null);
     // On essaie toujours le plan en cours : changer d'avis à chaque tour épuise une armée.
     // Dans une vraie bataille, le plan du vrai général est toujours sur la table.
     // Un général historique pense d'abord à ce qu'il a toujours fait (voir generaux/).
     const murs = etat.ouvrages?.some((o) => o.camp === camp && o.debout && OUVRAGES[o.type].bloque) ? PLANS[14] : null;
-    const candidats = [...new Set([dernier, connu.places?.[camp]?.plan, murs, ...(doctrine?.plans ?? []), PLANS[0], PLANS[2], PLANS[3], PLANS[1], PLANS[6], PLANS[4], PLANS[5]])].filter(Boolean).slice(0, plans);
-    const autre = camp === "io" ? "ia" : "io", duree = connu.tour === 0 ? 1200 : 480; // la première décision se rêve jusqu'au bout
+    // Avec un instinct, on n'essaie que ce qu'il souffle, et on prête à l'autre ce que son instinct lui soufflerait.
+    // Et comme le coup d'œil sait juger une bataille en cours, on peut rêver moins loin.
+    const suite = intuition ? intuition.ordre.slice(0, plans) : [PLANS[0], PLANS[2], PLANS[3], PLANS[1], PLANS[6], PLANS[4], PLANS[5]];
+    const candidats = [...new Set([dernier, connu.places?.[camp]?.plan, murs, ...(doctrine?.plans ?? []), ...suite])].filter(Boolean).slice(0, plans);
+    const vite = Boolean(noteur && instinct), duree = connu.tour === 0 ? (vite ? 600 : 1200) : vite ? 240 : 480; // la première décision se rêve plus loin
+    const reponses = vite ? [...new Set([...dInstinct(instinctAdverse ?? instinct, etat, autre).ordre.slice(0, 2), PLANS[0]])].slice(0, 2) : REPONSES;
     const noter = (p) => {
-      const vues = REPONSES.map((reponse, r) => {
+      const vues = reponses.map((reponse, r) => {
         const reve = rever(etat, camp, PAS_REVE, 1000 + r * 77 + connu.tour);
         // Quelques minutes d'avance : chacun suit son plan et l'adapte à ce qu'il voit.
         for (let k = 0; k < duree / PAS_REVE && !reve.fin; k++) jouerTour(reve, new Map([...appliquerPlan(reve, camp, p), ...appliquerPlan(reve, autre, reponse)]));
         return juger(reve, camp);
       });
-      return { p, nom: p.nom, note: 0.7 * moyenne(vues, (v) => v) + 0.3 * Math.min(...vues) + (p === dernier ? 0.035 : 0) + (doctrine?.plans.includes(p) ? doctrine.foi ?? 0.03 : 0) + hasard() * hesitation };
+      return { p, nom: p.nom, note: 0.7 * moyenne(vues, (v) => v) + 0.3 * Math.min(...vues) + (p === dernier ? 0.035 : 0) + (doctrine?.plans.includes(p) ? doctrine.foi ?? 0.03 : 0) + (intuition && PLANS.includes(p) ? 0.12 * intuition.p[PLANS.indexOf(p)] : 0) + hasard() * hesitation };
     };
     const notes = candidats.map(noter).sort((x, y) => y.note - x.note);
     return rendre(etat, notes[0].p, notes);
@@ -382,7 +403,7 @@ export function creerIa({ camp = "ia", force = "rivale", graine = 1, doctrine = 
     }
     const ordres = appliquerPlan(etat, camp, plan);
     if (etat.tour) for (const id of [...ordres.keys()]) if (hasard() < oubli) ordres.delete(id);
-    return { ordres, consignes, plan: plan.nom, notes };
+    return { ordres, consignes, plan: plan.nom, notes, chances };
   }
   return { penser, get plan() { return dernier?.nom ?? null; } };
 }
