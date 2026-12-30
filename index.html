@@ -7,6 +7,7 @@
 <meta name="description" content="Jeu de stratégie antique vu du haut. Deux généraux planifient, puis regardent.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="jeu/style.css">
+<link rel="stylesheet" href="jeu/campagne.css">
 <script type="module" src="jeu/principal.js"></script>
 </head>
 <body class="accueil">
@@ -28,6 +29,11 @@
       <p id="demo" title="Une vraie bataille, avec les règles du jeu"></p>
       <label class="jumeau io"><input type="radio" name="joueur" value="Io" checked><span class="portrait"></span><span class="nom"><b>Io</b><i></i></span></label>
       <label class="jumeau ia"><input type="radio" name="joueur" value="Ia"><span class="portrait"></span><span class="nom"><b>Ia</b><i></i></span></label>
+    </section>
+
+    <section class="page large" data-page="campagnes" hidden>
+      <header><button type="button" class="retour" data-aller="titre" aria-label="Revenir au menu"></button><h2>Campagnes</h2></header>
+      <div id="campagnes"></div>
     </section>
 
     <section class="page large" data-page="histoire" hidden>
@@ -84,6 +90,15 @@
     </footer>
   </form>
 </main>
+
+<section id="campagne" hidden aria-label="Campagne">
+  <div id="fond-campagne"><div id="monde"></div></div>
+  <header id="haut-campagne"><div id="temps-qui-passe"></div><div id="ressources"></div>
+    <nav><button type="button" data-tiroir="armee">L'armée</button><button type="button" data-tiroir="carnet">Le carnet</button><button type="button" data-centrer>Où suis-je ?</button><button type="button" data-quitter>Menu</button></nav></header>
+  <aside id="ici" aria-live="polite"></aside>
+  <aside id="tiroir" hidden></aside>
+</section>
+<section id="recit" hidden aria-live="polite"><div class="decor" aria-hidden="true"></div><div class="page-recit"></div></section>
 
 <section id="prologue" hidden aria-live="polite">
   <span class="grand io"></span>

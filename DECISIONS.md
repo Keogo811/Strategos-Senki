@@ -81,6 +81,11 @@ Format : choix, alternative, raison.
 | 30/12/2026 | Les visages clignent et respirent, rien de plus | faire bouger les cheveux et la bouche | Keogo : « seulement si bien visuellement ». Le reste déformait son dessin | Claude, à valider par Keogo |
 | 30/12/2026 | Huit généraux simulés : un visage, une manière, une faille, des paroles | seulement des noms | demande de Keogo | Keogo |
 | 30/12/2026 | Ton général peut remplir les ordres que tu n'as pas donnés | jouer seul contre tous | aide à débuter, et montre comment il pense ; tu gardes la main | Claude, à valider par Keogo |
+| 30/12/2026 | Trois campagnes courtes et écrites, plutôt qu'un grand jeu de conquête | une carte du monde à conquérir | Keogo : « raconter une histoire, et pas que des batailles » ; une histoire a un début et une fin | Claude, à valider par Keogo |
+| 30/12/2026 | Cinq ressources seulement, une décision par quinzaine | impôts, bâtiments, villes à gérer | intuitif, et chaque choix se sent | Claude, à valider par Keogo |
+| 30/12/2026 | Après chaque choix, on peut lire ce qui s'est vraiment passé | un encart avant de choisir | on joue d'abord, on apprend ensuite | Claude, à valider par Keogo |
+| 30/12/2026 | On peut confier une bataille à ses officiers : elle est vraiment jouée | un tirage au sort | aucune règle cachée | Claude, à valider par Keogo |
+| 30/12/2026 | Io et Ia ouvrent et ferment chaque campagne, et se taisent entre-temps | les faire commenter partout | ce sont leurs souvenirs de lecture ; le livre sur leur exil n'est pas écrit, on n'en dit presque rien | Claude, d'après Keogo |
 
 Encore ouvert : un ou deux ordres normaux par unité et par tour (un seul noté pour
 l'instant), contenu du mode réaliste, façon de monter en grade.

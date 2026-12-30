@@ -1,48 +1,57 @@
-# La campagne : ce qui existe déjà, et des idées à trancher
+# Les campagnes
 
-Rien n'est décidé ici. Keogo y réfléchit. Ce document rassemble ce qui est prêt et propose.
+Trois campagnes : Hannibal (218-216), César (52), Alexandre (334-331). Une seule armée, une route, des
+choix. Les batailles sont celles du jeu, avec tes troupes, leurs morts et leur expérience.
 
-## Déjà codé (arc 8.4)
+## Une quinzaine
 
-- Cinq niveaux : Recrues, Formés, Aguerris, Vétérans, Légende. Quatre qualités de matériel.
-- Après une bataille, `experienceGagnee(u)` compte les ennemis tués, le temps au combat et la
-  pression supportée sans fuir. Fuir divise le gain par deux.
-- `relever(u)` : on complète une troupe avec des recrues, et sa moyenne d'expérience baisse.
-  C'est l'idée des Total War, et elle crée un vrai choix : garder peu de vétérans, ou beaucoup d'hommes.
+Un tour dure quinze jours. On y fait une chose : marcher, chercher du blé, se reposer, s'entraîner,
+envoyer des éclaireurs. Acheter du blé, engager des hommes, distribuer des armes et réunir deux
+troupes ne prend pas de temps.
 
-## Proposition : « Les nuits »
-
-Io et Ia jouent une guerre entière, une nuit après l'autre. Chaque nuit est une bataille imaginée.
-
-1. **Une armée à toi.** Douze troupes, avec leur nom. Elles gardent leurs morts, leur expérience, leurs surnoms.
-2. **Trois chemins par nuit.** Par exemple une plaine riche, un défilé sûr, un gué risqué. Le terrain
-   se voit avant de choisir, pas l'armée d'en face.
-3. **Le butin est du matériel**, pas de l'or : les armes prises aux vaincus, comme Hannibal après Trasimène.
-4. **Le grade monte par les victoires**, et raccourcit les tours (la question du grade serait réglée).
-5. **Ia apprend.** Elle garde un résumé de tes nuits et te le dit : « Tu commences toujours par la droite. »
-6. **La fin** : une dernière bataille, contre ta propre armée. Elle a pris la même que toi.
-
-Risque : c'est beaucoup de travail. Version minimale : cinq nuits, trois chemins, une sauvegarde locale.
-
-## Décidé par Keogo
-
-- **Une troupe anéantie** (29/12/2026) : son expérience et son matériel sont perdus. Son nom reste, et on peut
-  la reformer avec des recrues. Une troupe seulement battue garde ses survivants et leur expérience.
-
-## Autres idées pour le menu et le jeu
-
-| Idée | Pourquoi ça te plairait | Effort |
+| Ce qu'on possède | À quoi ça sert | Ce qui le change |
 |---|---|---|
-| **Et si ?** Rejouer une bataille avec un seul changement : Varron laisse de la place, Agis donne son ordre plus tôt | uchronie pure, presque gratuit avec les batailles déjà faites | petit |
-| **Le mur des morts** : les troupes perdues, avec leur nom et leur dernier fait d'armes | immersion, poids des décisions | petit |
-| **Le carnet** : tes batailles passées, avec le film à revoir | comprendre ses progrès | moyen |
-| **Éléphants et chars** : Zama, la Trébie, Ipsos | gros effet, vraies règles de panique | moyen |
-| **Macédoniens** : Cynoscéphales, Gaugamèles, Pydna | la phalange aux longues piques | moyen |
-| **L'atelier** : placer soi-même deux armées et les regarder | tester des idées sans perdre | moyen |
-| **Défi du jour** : même carte et même graine pour tout le monde | envie de revenir | petit |
-| **Mode réaliste** : pas d'enseignes chez l'ennemi, des rapports qui arrivent en retard et parfois faux | la vraie peur du général | moyen |
+| Hommes | l'armée elle-même, troupe par troupe | batailles, montagne, hiver, faim, recrues |
+| Vivres | comptés en quinzaines pour toute l'armée | la terre où l'on est, les saisons, le nombre d'hommes |
+| Argent | recrues, blé, cadeaux | victoires, villes, choix |
+| Courage | le courage de départ dans la prochaine bataille | repos, victoires, discours, faim |
+| Renom | ouvre des portes et amène des alliés | victoires, façon de traiter les gens |
 
-## Questions pour Keogo
+À zéro vivre, l'armée perd 6 % de ses hommes par quinzaine et beaucoup de courage. Sous un quart de
+courage, on déserte. L'hiver, la terre donne moins de la moitié, et camper hors d'une ville use l'armée.
 
-1. La campagne raconte-t-elle une vraie guerre (Hannibal en Italie) ou une guerre rêvée par les jumeaux ?
-2. Le matériel s'achète-t-il, se gagne-t-il, ou s'use-t-il aussi ?
+## Les récits
+
+Un récit s'ouvre quand on arrive quelque part, en chemin, ou quand quelque chose s'est passé. Chaque
+choix a un prix, et rien n'est « le bon choix » : souvent, ce qu'a fait le vrai général coûte cher.
+Après le choix, « Ce qui s'est vraiment passé » dit ce que racontent les sources.
+
+- Les dialogues sont inventés, sauf quand la note dit le contraire.
+- Quand une campagne quitte l'histoire (l'assaut de Rome, la paix avec Darius), la note l'écrit : « Uchronie ».
+- Io et Ia n'apparaissent qu'au début, au milieu et à la fin. Le reste appartient au général.
+
+## Les batailles
+
+- Ton armée est rangée toute seule, puis tu la déplaces. Une troupe de plus de 340 soldats dessinés se
+  partage en corps (I, II, III) : ils se retrouvent le soir, avec un seul nom et une seule expérience.
+- Un même soldat dessiné vaut plusieurs hommes : l'échelle est choisie pour que les deux armées tiennent.
+- « Laisser faire tes officiers » joue vraiment la bataille, avec les mêmes règles, sans l'afficher. Ils
+  essaient trois plans en imagination, puis s'y tiennent. Ils gagnent les batailles faciles.
+- Le coup d'œil (le réseau de neurones de l'arc 15) donne une chance avant de choisir.
+- Après une victoire, la moitié des hommes tombés sont des blessés, qui reviennent si l'on se repose.
+  Après une défaite, un sur cinq.
+- Une troupe anéantie perd son expérience et son matériel. Son nom attend de nouvelles recrues.
+
+## Équilibre
+
+Mesuré en jouant des centaines de parties au hasard, puis avec de vraies batailles confiées aux officiers
+(`tests/campagne.test.js` en rejoue cent par campagne) :
+
+- chaque récit peut arriver, et aucune partie ne reste bloquée ;
+- quelqu'un qui choisit au hasard finit rarement bien : la plupart de ses parties s'arrêtent faute de temps ;
+- Cannes confiée aux officiers est presque toujours perdue. Elle se gagne à la main, ou pas du tout.
+
+## Ajouter une campagne
+
+Un fichier de données dans `campagnes/`, une ligne dans `campagnes/index.js`, une carte peinte par
+`outils/cartes/peindre.py`. Le moteur ne connaît aucun nom propre.

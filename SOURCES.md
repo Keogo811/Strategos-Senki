@@ -333,3 +333,20 @@ Dessinés pour le jeu, d'après des indices. Ce sont des HYPOTHÈSES, sauf menti
 | Vercingétorix | cheveux longs et torque. La moustache vient des images du XIXe siècle : les monnaies le montrent sans |
 | Épaminondas | un seul manteau, tant il était pauvre : Plutarque, Fabius, 27, de mémoire |
 | Suréna | le visage fardé et la raie au milieu, à la mode des Mèdes : Plutarque, Crassus, 24, relu |
+
+## Les campagnes, arc 16
+
+Les événements viennent des auteurs anciens, cités de mémoire à chaque récit (« de mémoire » : le passage n'a pas été relu mot à mot).
+
+| Règle ou chiffre | Statut | Source ou raison |
+|---|---|---|
+| Hannibal part avec 59 000 hommes après avoir laissé Hannon | SOURCE | Polybe, 3.35 : 50 000 fantassins et 9 000 cavaliers à la sortie des Pyrénées ; ici, dès Carthagène |
+| Il doit arriver en Italie avec bien moins : 20 000 et 6 000 | SOURCE | Polybe, 3.56, d'après la plaque du cap Lacinien |
+| César : dix légions de 4 200 hommes environ | HYPOTHÈSE | les légions des Gaules étaient sous leur effectif théorique |
+| Alexandre : 32 000 fantassins et 4 500 cavaliers | SOURCE | Diodore, 17.17, et Arrien, 1.11, arrondis ; les chiffres anciens varient de 30 000 à 43 000 fantassins |
+| Trente jours de vivres au départ de Macédoine | SOURCE | Plutarque, Alexandre, 15 |
+| Une quinzaine sans vivres : 6 % de pertes | ÉQUILIBRAGE | la faim doit faire peur sans finir la partie d'un coup |
+| La montagne et l'hiver tuent plus que les combats | SOURCE | Polybe, 3.60, sur les Alpes ; les taux sont de l'équilibrage |
+| Blessés qui reviennent : 50 % après une victoire, 20 % après une défaite | HYPOTHÈSE | le vainqueur garde le terrain et ramasse ses blessés |
+| L'armée de secours d'Alésia ramenée à 59 000 hommes | ÉQUILIBRAGE | César, 7.76, donne 240 000 fantassins et 8 000 cavaliers ; chiffre très discuté |
+| Une grande troupe se bat en plusieurs corps | ÉQUILIBRAGE | sinon une troupe de huit mille hommes n'a que deux flancs, et tombe d'un coup |

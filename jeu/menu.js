@@ -21,6 +21,8 @@ import { Decor, decorDe } from "./decors.js";
 import { dessinerIcone, svgIcone } from "./icones.js";
 import { svgPortrait } from "./visages.js";
 import { montrerEcole } from "./ecole-jumeaux.js";
+import { CAMPAGNES } from "../campagnes/index.js";
+import { resumeSauvegarde, sauvegarde } from "./campagne.js";
 import { regler, reglages } from "./reglages.js";
 import { hommes } from "./textes.js";
 
@@ -36,6 +38,7 @@ const unCiel = () => { const l = ["clair", "clair", "clair", ...Object.keys(METE
 
 const ENTREES = {
   ecole: { nom: "Première bataille", texte: "Apprends en jouant, en cinq minutes.", icone: "general" },
+  campagnes: { nom: "Campagnes", texte: "Hannibal, César, Alexandre. Une armée, une route.", icone: "camp" },
   histoire: { nom: "Batailles historiques", texte: "Marathon, Gaugamèles, Cannes, Alésia…", icone: "laurier" },
   duel: { nom: "Duel libre", texte: "Une carte, deux armées, ton plan.", icone: "choc" },
   jumeaux: { nom: "L'école des jumeaux", texte: "Io et Ia apprennent à se battre. Regarde.", icone: "masques" },
@@ -90,6 +93,8 @@ export function brancherMenu({ jouer, quand = () => {} }) {
   $("choix").addEventListener("change", (e) => {
     if (e.target.name === "mienne" || e.target.name === "leur") etat.troupes[e.target.name] = etat.armees[e.target.name] = null;
     const variante = e.target.name?.match(/^variante-(.+)$/)?.[1];
+    if (e.target.name === "vision-campagne") regler({ visionCampagne: e.target.value });
+    if (e.target.name === "force-campagne") regler({ forceCampagne: e.target.value });
     if (variante) { etat.armees[variante] = e.target.value; etat.troupes[variante] = null; }
     if (e.target.name === "carte" && e.target.value === "hasard") etat.hasard = 1 + Math.floor(Math.random() * 99999);
     if (e.target.name) signaler("choisir");
@@ -145,8 +150,9 @@ function montrer() {
   if (etat.page === "histoire") montrerBataille();
   if (etat.page === "bibliotheque") montrerRayon();
   if (etat.page === "jumeaux") montrerEcole();
+  if (etat.page === "campagnes") montrerCampagnes();
   if (etat.page === "titre") fond?.arreter();
-  else (fond ??= new Decor($("fond-menu"))).montrer(etat.page === "histoire" ? decorDe({ bataille: etat.bataille }) : etat.page === "duel" ? decorDe({ nation: f.get("mienne"), meteo: f.get("meteo") }) : etat.page === "bibliotheque" ? "ville" : etat.page === "jumeaux" ? "exil" : "camp");
+  else (fond ??= new Decor($("fond-menu"))).montrer(etat.page === "histoire" ? decorDe({ bataille: etat.bataille }) : etat.page === "duel" ? decorDe({ nation: f.get("mienne"), meteo: f.get("meteo") }) : etat.page === "bibliotheque" ? "ville" : etat.page === "campagnes" ? "marche" : etat.page === "jumeaux" ? "exil" : "camp");
   changement(etat);
 }
 let fond = null;
@@ -155,7 +161,7 @@ export const eteindreMenu = () => fond?.arreter();
 
 /** Le premier écran : ce qu'on n'a jamais fait passe devant. */
 function montrerTitre(joueur) {
-  const ordre = reglages.ecole ? ["histoire", "duel", "jumeaux", "bibliotheque", "ecole"] : ["ecole", "histoire", "duel", "jumeaux", "bibliotheque"];
+  const ordre = reglages.ecole ? ["campagnes", "histoire", "duel", "jumeaux", "bibliotheque", "ecole"] : ["ecole", "campagnes", "histoire", "duel", "jumeaux", "bibliotheque"];
   if ($("entrees").dataset.cle !== ordre.join()) {
     $("entrees").dataset.cle = ordre.join();
     $("entrees").innerHTML = ordre.map((k, i) => { const e = ENTREES[k]; return `<button type="${k === "ecole" ? "submit" : "button"}" ${k === "ecole" ? "" : `data-aller="${k}"`} style="--i:${i}"${k === "ecole" && !reglages.ecole ? ' class="premiere"' : ""}><i>${svgIcone(e.icone)}</i><b>${e.nom}</b><span>${e.texte}</span></button>`; }).join("");
@@ -186,6 +192,16 @@ function montrerArmee(q, nation) {
   for (const b of boite.children) b.setAttribute("aria-pressed", String((b.dataset.chef || null) === chef));
   a.querySelector(".sens-chef").innerHTML = g ? `<b>${g.nom}.</b> ${q === "mienne" ? `${g.maniere} Il peut te proposer un plan à chaque tour.` : `${g.maniere} <i>${g.faille}</i>`}` : `<b>${jumeau === "io" ? "Io" : "Ia"}.</b> ${q === "mienne" ? "Tu commandes sans conseiller." : "Un plan différent à chaque fois."}`;
   a.querySelector(".troupes").innerHTML = choisie.bataille.map((t) => { const { niveau, materiel } = etat.troupes[q][t.code]; return `<li data-code="${t.code}"><i>${svgEmbleme(t.modele)}</i><b>${t.nom}</b>${crans("niveau", NIVEAUX, niveau)}${crans("materiel", MATERIELS, materiel)}</li>`; }).join("");
+}
+
+// ---------- Les campagnes ----------
+/** Trois affiches : un visage, une carte, et de quoi reprendre là où on s'était arrêté. */
+function montrerCampagnes() {
+  $("campagnes").innerHTML = Object.values(CAMPAGNES).map((c) => { const s = sauvegarde(c.cle), ou = resumeSauvegarde(c.cle), finie = Boolean(s?.fin); return `<article class="affiche"><div class="vignette" style="background-image:url(campagnes/cartes/${c.carte}.webp)"><span>${svgPortrait(c.portrait, { rond: false })}</span></div>
+    <h3>${c.nom}</h3><p class="quand">${c.general}, ${c.dates}</p><p>${c.accroche}</p>${ou ? `<p class="repris">${ou}</p>` : ""}
+    <p class="gestes">${s && !finie ? `<button type="button" class="majeur" data-campagne="${c.cle}">Reprendre</button><button type="button" data-campagne="${c.cle}" data-neuve>Recommencer</button>` : `<button type="button" class="majeur" data-campagne="${c.cle}" data-neuve>${finie ? "Rejouer" : "Commencer"}</button>`}</p></article>`; }).join("")
+    + `<fieldset class="rangee"><legend>Dans les batailles, tu vois</legend><div>${bouton("vision-campagne", "facile", "Tout", reglages.visionCampagne === "facile")}${bouton("vision-campagne", "normal", "Ce que voient tes troupes", reglages.visionCampagne === "normal")}${bouton("vision-campagne", "realiste", "Réaliste", reglages.visionCampagne === "realiste")}</div></fieldset>
+    <fieldset class="rangee"><legend>En face</legend><div>${Object.entries(FORCES).map(([k, x]) => bouton("force-campagne", k, x.nom, reglages.forceCampagne === k)).join("")}</div></fieldset><p class="note">Ces réglages valent pour une nouvelle campagne.</p>`;
 }
 
 // ---------- Les batailles historiques ----------

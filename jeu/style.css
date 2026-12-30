@@ -455,3 +455,4 @@ input[type="range"] { accent-color: var(--argile); cursor: pointer; }
 .avis li { font-size: 17px; }
 #ecole-jumeaux .majeur { margin-top: 18px; }
 @media (max-width: 1180px) { #ecole-jumeaux { grid-template-columns: 1fr; gap: 30px; } }
+#troupes:has(> li:nth-child(19)) .troupe b { font-size: 16px; }

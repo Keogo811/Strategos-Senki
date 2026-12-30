@@ -281,7 +281,9 @@ function temps(partie) {
 
 export function mettreAJour(partie, noms, poses, { vue, sons, centrer }) {
   const { phase, etat, film } = partie, plan = phase === "plan", enFilm = phase === "film";
-  const finie = fin(partie, noms);
+  const finie = fin(partie, noms), enCampagne = Boolean(partie.bataille?.campagne);
+  ecrire($("recommencer"), enCampagne ? "Reprendre la campagne" : "Revenir au menu");
+  ecrire($("quitter"), enCampagne ? "Revenir à la campagne" : "Revenir à l'accueil");
   troupes(partie, poses);
   fiche(partie, poses);
   general(partie, noms);

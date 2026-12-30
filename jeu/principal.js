@@ -11,7 +11,7 @@ import { fiche } from "../moteur/unites.js";
 import { choisirGeneral, FORCES, seDeployer } from "../ia/regles.js";
 import { batirSeul } from "../ia/chantier.js";
 import { nommerGeneral } from "../moteur/general.js";
-import { doctrineDe, generalNomme, posteDe } from "../generaux/index.js";
+import { doctrineDe, GENERAUX, generalNomme, posteDe } from "../generaux/index.js";
 import { filmer, preparerLecon } from "../ia/lecon.js";
 import { creerAdversaire } from "./adversaire.js";
 import { dessinerCamp, nommerCamp } from "./dessin-camps.js";
@@ -42,6 +42,8 @@ import { commencerImage } from "./figurines.js";
 import { dessinerOuvrages, dessinerTirs } from "./dessin-ouvrages.js";
 import { dessinerCiel } from "./ciel.js";
 import { brancherChantier } from "./chantier.js";
+import { brancherCampagne, campagneOuverte, fermerCampagne, ouvrirCampagne, rapporter, reprendre } from "./campagne.js";
+import { resumer } from "../campagnes/moteur.js";
 import { brancherRegard, mettreAJourRegard } from "./regard.js";
 import { arreterEcole, brancherEcoleJumeaux } from "./ecole-jumeaux.js";
 import { poidsDe } from "./carnet.js";
@@ -67,9 +69,9 @@ let partie = nouvellePartie({ difficulte: "facile" }), commandes = null, voile =
 
 const fond = new Fond(relief, { pret: () => { quandPret?.(); quandPret = null; redessiner(); } });
 
-function nouvellePartie({ difficulte, grade = 4, mienne = "grec", leur = "grec", armees: voulues = { io: mienne, ia: leur }, bataille = null, cote = 0, qualite = {}, force = "rivale", meteo = null, travail = 0, generaux = null, place = "general", generation, joueur = "Io" }) {
+function nouvellePartie({ difficulte, grade = 4, mienne = "grec", leur = "grec", armees: voulues = { io: mienne, ia: leur }, bataille = null, cote = 0, qualite = {}, force = "rivale", meteo = null, travail = 0, generaux = null, place = "general", generation, joueur = "Io", donnee = null }) {
   // ?duree=180 essaie des tours plus longs, sans toucher au code.
-  const duree = Number(options.get("duree")), ecole = bataille === "ecole", b = ecole ? ECOLE : BATAILLES[bataille];
+  const duree = Number(options.get("duree")), ecole = bataille === "ecole", b = donnee ?? (ecole ? ECOLE : BATAILLES[bataille]);
   const { unites, places: prevues, echelle } = b ? armeesBataille(b, cote) : { unites: armees(voulues, undefined, qualite) };
   const places = planterCamps(relief, prevues);
   const etat = creerBataille({
@@ -364,7 +366,7 @@ function finDuFilm() {
   musique.jouer(gagne ? "victoire" : "defaite");
   clearTimeout(attenteParole);
   jumeaux.taire();
-  const texte = apresBataille({ bataille: partie.bataille?.cle, gagnant: !fin.vainqueur ? null : gagne ? partie.cote : 1 - partie.cote, gagne, joueur: noms[partie.camp] });
+  const texte = apresBataille({ bataille: partie.bataille?.campagne ? null : partie.bataille?.cle, gagnant: !fin.vainqueur ? null : gagne ? partie.cote : 1 - partie.cote, gagne, joueur: noms[partie.camp] });
   enseigner(partie, gagne);
   $("fin").querySelector(".paroles").innerHTML = texte.map(([q, t]) => `<li class="${jumeaux.nommer(q) || "recit"}">${t}</li>`).join("");
 }
@@ -486,6 +488,16 @@ function commencerEcole(choix) {
   prologue({ titre: ECOLE.nom, lieu: "Une plaine, neuf troupes, rien à perdre", texte: PREMIERE_LECON, decor: "phalange", nommer: (q) => jumeaux.nommer(q), pret, bouton: "Apprendre à commander", suite });
 }
 
+/** Une bataille de campagne : la même table, mais avec ton armée à toi, ses morts et ses vétérans. */
+function livrerCampagne(b, { difficulte, force, general }) {
+  const carte = CARTES[b.carte], pret = dresser(carte), choix = { joueur: "Io", grade: 3, difficulte, force, donnee: b, bataille: null, cote: 0, generaux: { io: general, ia: generalNomme(b.camps[1].chef) }, mienne: b.camps[0].nation, leur: b.camps[1].nation };
+  $("campagne").hidden = true;
+  musique.jouer(b.camps[0].nation);
+  jumeaux.commencer("Io", null, choix.generaux);
+  const parole = doctrineDe(general) && GENERAUX[general].paroles.debut;
+  prologue({ titre: b.nom, lieu: b.date[0].toUpperCase() + b.date.slice(1), texte: [["", b.camps[0].defi || `${b.camps[1].nom}, ${b.camps[1].chef}.`], ...(parole ? [["", `${GENERAUX[general].nom} : « ${parole[Math.floor(Math.random() * parole.length)]} »`]] : [])], decor: b.decor, nommer: (q) => jumeaux.nommer(q), pret, bouton: "Entrer dans la bataille", suite: () => entrer(choix) });
+}
+
 function entrer(choix) {
   const { joueur } = choix, autre = joueur === "Io" ? "Ia" : "Io";
   noms = { io: joueur, ia: autre };
@@ -568,6 +580,13 @@ function crier(e) {
 function surveiller() {
   clearTimeout(veille);
   if (!accueil && !partie.spectateur && partie.phase === "plan" && !partie.etat.fin) veille = setTimeout(() => parler([{ quand: "attente" }], 0), 75000);
+}
+
+/** La bataille est finie, ou abandonnée : la campagne reprend sa place. */
+function revenirEnCampagne() {
+  const p = partie, r = p.etat.fin ? resumer(p.etat, "io") : null;
+  quitter("campagnes"); eteindreMenu();
+  if (r) rapporter(r); else reprendre();
 }
 
 /** Retour au menu, sans recharger la page : la musique et les réglages restent. */
@@ -657,8 +676,10 @@ function brancher() {
   brancherEcoleJumeaux({ jouer: (n) => sons.jouer(n), regarder: observerJumeaux });
   brancherChantier(() => partie, () => { sons.jouer("choisir"); redessiner(); });
   brancherConsignes(() => partie, () => { sons.jouer("choisir"); redessiner(); });
-  clic("recommencer", () => quitter(origineObservee ? origineObservee : partie.ecole ? "titre" : partie.bataille ? "histoire" : "duel"));
-  clic("quitter", () => quitter());
+  brancherCampagne({ son: (n) => sons.jouer(n), musique: (n) => musique.jouer(n), livrer: livrerCampagne, quitter: () => { fermerCampagne(); quitter("campagnes"); } });
+  $("choix").addEventListener("click", (e) => { const b = e.target.closest("[data-campagne]"); if (!b) return; sons.demarrer(); sons.jouer("tour"); eteindreMenu(); ouvrirCampagne(b.dataset.campagne, { neuve: "neuve" in b.dataset, difficulte: reglages.visionCampagne, force: reglages.forceCampagne }); });
+  clic("recommencer", () => partie.bataille?.campagne ? revenirEnCampagne() : quitter(origineObservee ? origineObservee : partie.ecole ? "titre" : partie.bataille ? "histoire" : "duel"));
+  clic("quitter", () => (campagneOuverte() ? revenirEnCampagne() : quitter()));
   $("lecon").addEventListener("click", (e) => {
     const quoi = e.target.dataset.voir, l = partie.lecon;
     if (!quoi) return;
