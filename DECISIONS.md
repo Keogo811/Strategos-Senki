@@ -100,6 +100,10 @@ Format : choix, alternative, raison.
 | 30/12/2026 | L'écran de fin dit pourquoi on a gagné ou perdu, et le but est affiché avant de commencer | « Ton armée s'est rompue » dans tous les cas | c'était faux une fois sur deux | Claude |
 | 30/12/2026 | Le soir, celui qui est resté maître du terrain a gagné | match nul dès que la nuit tombe | c'est ainsi que les Grecs comptaient | Claude, à valider par Keogo |
 | 30/12/2026 | Le lien vers Krieg Senki est dans le menu, l'histoire des jumeaux, la bibliothèque et la bataille du livre | un seul lien caché | demande de Keogo, pour comprendre les jumeaux | Keogo |
+| 30/12/2026 | Les batailles des livres gardent leur vainqueur probable, sans aucune faveur pour Io et Ia | rendre les jumeaux plus forts | « aucun bonus magique » vaut aussi pour eux | Claude, d'après Keogo |
+| 30/12/2026 | Cinq batailles des livres seulement ; Syracuse, Véies, l'Isclero et l'Illyrie restent dans les livres | tout adapter | Keogo : « si trop mineure, évite » | Claude, d'après Keogo |
+| 30/12/2026 | À Bénévent, on gagne en tenant jusqu'au soir | rejouer la défaite telle quelle | un autre problème à résoudre : durer au lieu de vaincre | Claude, à valider par Keogo |
+| 30/12/2026 | Le vrai nombre d'éléphants est affiché, même si l'on en dessine davantage | compter les dessins | « historique n'oublie pas » : 20 bêtes à Héraclée, pas 160 | Claude, à valider par Keogo |
 
 Encore ouvert : un ou deux ordres normaux par unité et par tour (un seul noté pour
 l'instant), façon de monter en grade.

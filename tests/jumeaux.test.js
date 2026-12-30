@@ -7,6 +7,7 @@ import { BATAILLES } from "../batailles/index.js";
 import { CARTES, LIBRES } from "../cartes/index.js";
 import { NATIONS } from "../armees/index.js";
 import { ANECDOTES, THEMES } from "../jeu/anecdotes.js";
+import { LIVRES } from "../jeu/livres.js";
 
 const verifier = (texte, permis, ou) => {
   assert.ok(texte.length, ou);
@@ -58,7 +59,24 @@ test("chaque carte a son image, chaque morceau de musique existe et cite sa lice
   for (const n of Object.keys(NATIONS)) assert.match(listes, new RegExp(`${n}: \\[`));
 });
 
+test("les batailles des livres mènent au bon acte, et disent ce qui est vrai", () => {
+  const livres = Object.values(BATAILLES).filter((b) => b.uchronie);
+  assert.ok(livres.length >= 6);
+  for (const b of livres) {
+    assert.match(b.uchronie.lien, /^https:\/\/kriegsenki\.keogo\.workers\.dev\/acte\.html#a\d/, b.nom);
+    assert.match(b.source, /Krieg Senki/, b.nom);
+    assert.ok(b.doute.length > 80 && b.doute.length < 460, `${b.nom} : ${b.doute.length}`);
+    assert.ok(LIVRES.some((l) => l.batailles?.includes(b.cle)), `${b.nom} : aucun livre ne la propose`);
+    for (const m of b.moments) assert.match(m.source, /Krieg Senki/, m.titre);
+    // Dans leurs souvenirs, Io et Ia parlent par leur nom.
+    assert.ok(HISTOIRES[b.cle].avant.every(([q]) => ["io", "ia", ""].includes(q)), b.nom);
+  }
+  for (const l of LIVRES) for (const k of l.batailles ?? []) assert.ok(k in BATAILLES, k);
+});
+
 test("chaque anecdote a un thème connu et figure dans la liste de vérification", () => {
   const doc = readFileSync(new URL("../docs/anecdotes.md", import.meta.url), "utf8");
   for (const a of ANECDOTES) { assert.ok(a.theme in THEMES, a.titre); assert.ok(doc.includes(`| ${a.titre} |`), a.titre); }
+  assert.ok(doc.includes(`Il y a ${ANECDOTES.length} anecdotes`), "le compte est à jour");
+  for (const etat of ["relu", "à vérifier"]) assert.ok(doc.includes(`(${doc.split(`| ${etat} |`).length - 1})`), etat);
 });

@@ -80,7 +80,10 @@ export function hommes(n, echelle = 1) {
 }
 
 /** Combien ils sont : « 480 hommes », ou « 12 éléphants ». `m` : la fiche de la troupe. */
-export const combien = (n, m, echelle = 1) => (m.groupe > 1 ? `${hommes(Math.ceil(n / m.groupe), echelle)} ${m.nom.toLowerCase()}` : `${hommes(n, echelle)} hommes`);
+export const combien = (n, m, echelle = 1, u = {}) => (m.groupe > 1 ? `${reste(u, n, m, echelle)} ${m.nom.toLowerCase()}` : `${hommes(n, echelle)} hommes`);
+
+/** Ce qu'il reste d'une troupe, en vrais hommes ou en vraies bêtes. `n` : l'effectif calculé. */
+export const reste = (u, n, m, echelle = 1) => (u.vrais ? String(Math.ceil((u.vrais * n) / (u.initial || n || 1))) : hommes(Math.ceil(n / m.groupe), echelle));
 
 const mot = (v, seuils) => seuils.find(([max]) => v <= max)[1];
 export const COURAGE = (v) => mot(v, [[0.35, "prêts à fuir"], [0.6, "ébranlés"], [0.85, "inquiets"], [1, "résolus"]]);

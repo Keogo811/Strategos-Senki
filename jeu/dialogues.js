@@ -47,12 +47,12 @@ export const HISTOIRES = {
   },
   platees: {
     avant: [
+      ["ia", "La version d'Hérodote. Le roi est mort, Pausanias commande, et personne ne parle des Léontides."],
+      ["io", "Il a passé onze jours à ne rien faire. C'était la bonne idée."],
       [1, "Onze jours que tu ne bouges pas. Tu as soif."],
       [0, "Et toi, des milliers de bouches à nourrir. On verra qui a faim."],
       [1, "Mes cavaliers tiennent la source."],
       [0, "Moi, la pente. Traverse, je t'en prie."],
-      [1, "Mardonios a traversé parce qu'il croyait que les Grecs fuyaient."],
-      [0, "Et toi, que crois-tu ?"],
     ],
     fin: [
       [[0, "Tu as traversé."], [1, "J'ai traversé."], [0, "Ils traversent toujours."]],
@@ -89,6 +89,8 @@ export const HISTOIRES = {
   },
   leuctres: {
     avant: [
+      ["io", "Dans nos souvenirs, Sparte bat Thèbes en une seule bataille."],
+      ["ia", "Dans les leurs, c'est ici qu'elle perd tout. Jouons les leurs."],
       [1, "Des Spartiates. Personne ne bat des Spartiates en ligne."],
       [0, "Je sais. Depuis deux siècles, tout le monde le sait."],
       [1, "Alors pourquoi ce sourire ?"],

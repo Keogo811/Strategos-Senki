@@ -109,8 +109,8 @@ export function reglesBataille(b, mien = 0) {
   };
 }
 
-/** Combien d'hommes étaient vraiment là. */
-export const effectifReel = (camp) => camp.bataille.flatMap((t) => t.ligne ?? [t]).reduce((s, t) => s + t.hommes, 0);
+/** Combien d'hommes étaient vraiment là. `vrais` : le nombre de bêtes, quand la troupe en dessine plus pour qu'elles pèsent leur poids. */
+export const effectifReel = (camp) => camp.bataille.flatMap((t) => t.ligne ?? [t]).reduce((s, t) => s + (t.vrais ?? t.hommes), 0);
 
 /** Deux armées d'essai identiques, pour les tests. */
 export function armeesEssai() {

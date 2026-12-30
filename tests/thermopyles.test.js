@@ -109,7 +109,7 @@ test("la leçon ne parle pas de malus quand le camp était tout l'enjeu", () => 
 
 test("la version du livre dit qu'elle en est une, et mène au livre", () => {
   const b = BATAILLES.deviation;
-  assert.ok(b.uchronie.lien.startsWith(SITE) && /uchronie/i.test(b.doute));
+  assert.ok(b.uchronie.lien.startsWith(SITE) && /n'est arrivé/.test(b.doute));
   assert.ok(LIVRES.length >= 5 && LIVRES.every((l) => l.texte.length > 40 && l.cle));
   assert.ok(HISTOIRES.thermopyles.avant.some(([q, t]) => q === "io" && /gauche du roi/.test(t)), "Io était l'un des Trois Cents");
 });

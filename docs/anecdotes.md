@@ -1,9 +1,9 @@
 # Les anecdotes : ce qui est vérifié
 
-Il y a 105 anecdotes dans `jeu/anecdotes.js`. Toutes sont réécrites avec nos mots.
+Il y a 160 anecdotes dans `jeu/anecdotes.js`. Toutes sont réécrites avec nos mots.
 
-- **Relu** : Claude a retrouvé le passage en ligne, en extrait ou en résumé (43).
-- **À vérifier** : écrit de mémoire, avec la référence. Ouvre le passage avant de publier (62).
+- **Relu** : Claude a retrouvé le passage en ligne, en extrait ou en résumé (75).
+- **À vérifier** : écrit de mémoire, avec la référence. Ouvre le passage avant de publier (85).
 
 Attention : « c'est écrit dans une source antique » ne veut pas dire « c'est arrivé ». Beaucoup de
 ces histoires ont été embellies par les anciens eux-mêmes.
@@ -119,3 +119,54 @@ ces histoires ont été embellies par les anciens eux-mêmes.
 | Loin des chevaux | Hérodote, 7.86-87 | relu |
 | La corde des Sagartiens | Hérodote, 7.85 | relu |
 | Une tête contre la liberté | Tite-Live, 24.14-16 | à vérifier |
+| Glisser sur son bouclier | Plutarque, Marius, 23 | relu |
+| Une cheville en bois | Plutarque, Marius, 25 | relu |
+| Ils ont déjà de la terre | Plutarque, Marius, 24 | relu |
+| Une armée de fantômes | Tacite, Germanie, 43 | relu |
+| Perdre son bouclier | Tacite, Germanie, 6 | relu |
+| Les familles derrière la ligne | Tacite, Germanie, 7-8 | relu |
+| Le chant du bouclier | Tacite, Germanie, 3 | relu |
+| Rends-moi mes légions | Suétone, Auguste, 23 | à vérifier |
+| L'aigle dans le marais | Florus, 2.30 | à vérifier |
+| Un cavalier, un coureur | César, Guerre des Gaules, 1.48 | à vérifier |
+| Deux fois à travers l'ennemi | César, Guerre des Gaules, 7.66 | à vérifier |
+| Sautez, si vous ne voulez pas la perdre | César, Guerre des Gaules, 4.25 | à vérifier |
+| Pullo et Vorénus | César, Guerre des Gaules, 5.44 | à vérifier |
+| Une lettre au bout d'un javelot | César, Guerre des Gaules, 5.48 | à vérifier |
+| Des lys et des aiguillons | César, Guerre des Gaules, 7.73 | à vérifier |
+| Cent vingt trous | Suétone, César, 68 | relu |
+| Du pain d'herbe | Suétone, César, 68 | relu |
+| Un seul mot | Suétone, César, 70 | relu |
+| Dire la vérité, en pire | Suétone, César, 66 | relu |
+| Je te tiens, Afrique | Suétone, César, 59 | à vérifier |
+| Il leur manquait un vainqueur | Plutarque, César, 39 ; Suétone, César, 36 | à vérifier |
+| La vaisselle d'argent | César, Guerre civile, 3.96 | à vérifier |
+| L'homme aux deux cents chariots | Plutarque, Crassus, 21 et 24 | relu |
+| Cloués | Plutarque, Crassus, 25 | à vérifier |
+| La tête sur la scène | Plutarque, Crassus, 33 | à vérifier |
+| Il a peur de son ombre | Plutarque, Alexandre, 6 | relu |
+| Je ne vole pas la victoire | Plutarque, Alexandre, 31 | à vérifier |
+| L'eau renversée | Arrien, 6.26 | à vérifier |
+| Trente jours de farine | Frontin, 4.1.6 | relu |
+| Comme les béliers | Polyen, 2.38.2 ; Diodore, 16.35 | à vérifier |
+| Contre vos pères | Plutarque, Eumène, 16 | relu |
+| Leur général contre des bagages | Plutarque, Eumène, 16-17 | relu |
+| Et après ? | Plutarque, Pyrrhus, 14 | relu |
+| L'éléphant derrière le rideau | Plutarque, Pyrrhus, 20 | relu |
+| Le petit éléphant de Bénévent | Florus, 1.13 ; Denys d'Halicarnasse, 20.12 | à vérifier |
+| Nicon cherche son maître | Plutarque, Pyrrhus, 33 | relu |
+| Une tuile | Plutarque, Pyrrhus, 34 | relu |
+| Des cochons en feu | Polyen, 4.6.3 ; Élien, 16.36 | relu |
+| Un vainqueur qui s'en va vite | Polybe, 1.36 | à vérifier |
+| Le seul mot que tous comprenaient | Polybe, 1.69 | à vérifier |
+| Faire semblant de reculer | Polybe, 1.76 | à vérifier |
+| Les champs qu'on n'a pas brûlés | Frontin, 1.8.2 | relu |
+| Des officiers en esclaves | Frontin, 1.1.3 | relu |
+| Il a neuf ans | Polybe, 2.1 et 3.11 | relu |
+| Des anneaux dans le vestibule | Tite-Live, 23.12 | à vérifier |
+| La queue du cheval | Frontin, 1.10.1 ; Plutarque, Sertorius, 16 | relu |
+| Les armes ont disparu du temple | Frontin, 1.11.16 | relu |
+| Je l'ai laissé comme je l'ai trouvé | Frontin, 3.12.2 | à vérifier |
+| Pas combien, mais où | Plutarque, Apophtegmes laconiens, 215D | relu |
+| Les murs de Sparte | Plutarque, Apophtegmes laconiens, 210E | relu |
+| Même une souris | Plutarque, Apophtegmes de rois et de généraux, 190B | relu |

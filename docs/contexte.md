@@ -401,6 +401,7 @@ Tests de bon sens du simulateur :
 | 19.1 | Les huit généraux repeints d'après des marbres antiques. Les jumeaux restent le dessin de Keogo | Keogo reconnaît chaque général |
 | 19.2 | Le menu pour bâtir se range | rien ne cache la carte quand on place ses troupes |
 | 20 | Les Germains. Des troupes propres à César, à la Macédoine, à l'Épire et aux Parthes. Sardes, Chéronée, Aix, Teutobourg. Cyrus, Léonidas, Philippe II, Marius, Pompée, Arminius | chaque nation se joue autrement |
+| 20.1 | Cinq batailles des livres (Platées avec Léonidas, lac Régille, Bénévent, Tunis, les mercenaires), Héraclée racontée par ceux qui y étaient, 160 récits des anciens, le vrai nombre d'éléphants, un README complet | on joue une bataille du livre, et on sait ce qui est vrai |
 | 21 | Le cours en vrai : Keogo refait l'entraînement avec PyTorch | j'explique chaque couche |
 | 22 | Mise en ligne | jouable depuis un lien |
 
@@ -424,6 +425,22 @@ Léonidas. Il traque Éphialtès et traverse le camp perse, mal gardé. Ia mène
 arrêtent les Immortels dans le sentier. Le sixième jour, les Grecs chargent jusqu'au camp et le brûlent. Io est
 blessé au pied. Il convainc Léonidas de rentrer vivant : c'est la « première déviation » de cette histoire.
 Dans le jeu, « Thermopyles » suit Hérodote, et « Première déviation » suit le livre.
+
+Les autres batailles des livres (`batailles/uchronies.js`) :
+
+- **Platées**, 479 (arc 2, première partie, acte 12) : Léonidas, blessé, commande depuis une plateforme. Alkéos pousse à
+  droite, Io mène les Léontides. Des cavaliers sortent de la forêt du nord et prennent la phalange à revers. Ia est à Sparte,
+  avec Gorgô, face à la révolte des Hilotes.
+- **Lac Régille** (arc 3, acte 10) : cent talents, trois mois d'exercices, une première défaite à Aricie, puis Camille perce
+  l'aile droite. Les jumeaux s'échappent. Le livre ne date pas la bataille ; « vers 386 » est notre lecture.
+- **Héraclée, Ausculum, Bénévent** (arc 3, actes 11 et 12) : Io commande les Tarentins, Ia la logistique, Pyrrhus se moque
+  d'elle. À Bénévent, Io arrive deux heures trop tard.
+- **Tunis**, 255 (arc 4, acte 4) : Io prend la place de Xanthippe. Trente-sept éléphants, vingt mille mercenaires.
+- **Guerre des Mercenaires** (arc 4, acte 7) : les jumeaux sont avec les révoltés, Hamilcar gagne et les laisse partir en bateau.
+
+Pas dans le jeu, trop petites ou impossibles à jouer ici : la défense de Syracuse (surtout navale), les raids de Véies, la
+vallée de l'Isclero contre les Samnites (sans vainqueur), l'Illyrie. Les livres publiés s'arrêtent vers 229 : les jumeaux
+n'ont pas encore vécu Trasimène, Cannes ni la suite.
 
 ## 14. MA MÉTHODE
 

@@ -57,7 +57,7 @@ export function creerUnite(id, camp, modele, x, y, cap, nom, plus = {}) {
     experience, niveau, materiel, fiche: ficheAjustee(modele, m, niveau, materiel), faits: nouveauxFaits(),
     id, camp, modele, type: m.type, nation: m.nation, nom: nom ?? m.nom, x, y, cap,
     rangs: plus.rangs ?? m.rangs, depart: plus.depart ?? null,
-    effectif: plus.hommes ?? m.hommes, vitesse: 0, demiTour: 0, ordre: null, consignes: [], front: 0, profondeur: 0,
+    effectif: plus.hommes ?? m.hommes, vrais: plus.vrais ?? null, vitesse: 0, demiTour: 0, ordre: null, consignes: [], front: 0, profondeur: 0,
     // Tout ce qu'une bataille ajoutera, déjà à sa place.
     general: false, attendu: false, attente: null, reflexe: null, cohesion: 1, fatigue: 0, moral: 1, fuite: false, perdue: false, aneantie: false, engage: null, initial: 0, blesses: 0, chocs: 0, calme: 0, rallie: 0,
     recharge: 0, coups: 0, coupsDepart: 0, plante: 0, rupture: 0.25, px: x, py: y, serre: 0, effort: 1, derange: 0, cerne: null, issue: null, axe: null, depuisFuite: 0, frappes: 0, crie: false, passe: null, bute: null,

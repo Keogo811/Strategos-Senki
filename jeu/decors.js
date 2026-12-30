@@ -28,7 +28,7 @@ export const DECORS = {
 };
 
 const BATAILLES = {
-  marathon: "marathon", thermopyles: "defile", deviation: "defile", platees: "phalange", delion: "phalange", mantinee: "phalange", leuctres: "phalange", granique: "riviere", gaugameles: "piques", heraclee: "elephants", trebie: "alpes",
+  marathon: "marathon", thermopyles: "defile", deviation: "defile", victoire: "phalange", regille: "embuscade", benevent: "elephants", tunis: "elephants", mercenaires: "cavaliers", platees: "phalange", delion: "phalange", mantinee: "phalange", leuctres: "phalange", granique: "riviere", gaugameles: "piques", heraclee: "elephants", trebie: "alpes",
   trasimene: "brouillard", cannes: "legion", zama: "elephants", cynoscephales: "piques", carrhes: "cavaliers", avaricum: "siege", gergovie: "gaule", alesia: "rempart", pharsale: "legion", sardes: "cavaliers", cheronee: "phalange", aix: "legion", teutobourg: "embuscade", ecole: "phalange",
 };
 const NATIONS = { grec: "phalange", perse: "marathon", macedoine: "piques", epire: "elephants", rome: "legion", carthage: "elephants", gaule: "gaule", cesar: "rempart", parthes: "cavaliers", germains: "embuscade" };
