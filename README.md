@@ -1,6 +1,8 @@
 # Strategos Senki
 
-**Simulateur de bataille antique**, dans le navigateur, sans rien installer d'autre que Node.
+**Simulateur de bataille antique**, dans le navigateur, sans rien installer.
+
+**[Jouer en ligne](https://keogo811.github.io/Strategos-Senki/)**, sur ordinateur, avec une souris.
 
 ![Le menu : Io et Ia devant une armée romaine](docs/images/menu.webp)
 
@@ -30,13 +32,17 @@ C'est quatre choses à la fois :
 
 ## Lancer le jeu
 
-Il faut [Node](https://nodejs.org) 22 ou plus. Aucune bibliothèque à installer.
+En ligne : https://keogo811.github.io/Strategos-Senki/
+
+Pour débuter : « Première bataille », cinq minutes.
+
+Chez soi, il faut [Node](https://nodejs.org) 22 ou plus. Aucune bibliothèque à installer.
 
     git clone https://github.com/Keogo811/Strategos-Senki.git
     cd Strategos-Senki
     npm start
 
-Puis ouvrir http://localhost:8080. Pour débuter : « Première bataille », cinq minutes.
+Puis ouvrir http://localhost:8080.
 
 ## Un jeu de stratégie
 
@@ -200,7 +206,7 @@ Les choix et leurs raisons sont dans [DECISIONS.md](DECISIONS.md), le plan entie
 - [x] Arc 19.2 : le menu pour bâtir se range et ne cache plus la carte
 - [x] Arc 20 : les Germains, vingt-cinq troupes, dix armées, quatre batailles et six généraux de plus
 - [x] Arc 20.1 : cinq batailles des livres, cinquante et une anecdotes de plus, le vrai compte des éléphants, cette page
-- [ ] Mise en ligne
+- [x] Arc 22 : mise en ligne, jouable depuis un lien
 
 </details>
 
